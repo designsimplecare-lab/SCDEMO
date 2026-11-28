@@ -8729,6 +8729,53 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
 <link rel="stylesheet" href="assets/design-system/simplecare-ui.css?v=2026-11-14j">
 <script src="assets/design-system/simplecare-icons.js?v=2026-11-14j"></script>
 <script src="assets/design-system/simplecare-ui.js?v=2026-11-14j" defer></script>
+
+<style id="ui-audit-28nov">
+/* Portal-wide audit (Ani, 28 Nov: "audit everywhere and find similar issues"). Text at least 14px everywhere */
+.text-body-3,.sv-table-cell-content__secondary,.sv-stat__label,.sv-stat__detail,.sv-dropdown__label{font-size:14px !important;line-height:20px !important;}
+.sv-tag,.sv-tag .truncate,.sv-tag .tabular-nums{font-size:14px !important;}
+.sv-table-group-row__cell .ml-auto,.sv-table-group-row__cell .ml-auto span{font-size:14px !important;}
+.box-title{font-size:15px !important;letter-spacing:0 !important;}
+.sched-note,.btn.xs,.vc-more,.doc-st,.doc-t{font-size:14px !important;}
+.doc-kind{font-size:14px !important;letter-spacing:0 !important;}
+.doc-t{width:72px !important;}
+#screen-calendar .hd,#screen-calendar .hr,#screen-calendar .slot,#screen-support .btn{font-size:14px !important;}
+/* cards are white on grey, never outlined */
+.sv-stat-group{border-color:transparent !important;background:var(--panel);border-radius:var(--radius-sm);}
+#screen-earnings .cl-stats{border-color:transparent !important;}
+#screen-claims .sv-scroll-area,#screen-tasks .sv-scroll-area{border-color:transparent !important;border-radius:var(--radius-sm);}
+#cv2-chk{border-color:transparent !important;background:var(--wash);}
+</style>
+<script>
+/* every button says what it does on hover: icon-only buttons take their accessible name; section toggles say so */
+(function(){
+  /* what clicking does, for buttons built without a title; "screen:label" first, then the label alone */
+  var T = {'day-label':'Choose another day', 'rv-srcbtn':'Show or hide the source document beside the review', 'rv-no':'Record that this result needs no follow-up', 'rv-yes':'Record that this result needs follow-up, then choose what',
+    'v2t-review':'Go to Review: results and items to check', 'v2t-note':'Go to Note: the visit note and Cedar\'s suggestions', 'v2t-orders':'Go to Action: prescribe, order, refer, task', 'v2t-sign':'Go to Sign off: what is left before you sign', 'v2t-chart':'Show the patient\'s chart',
+    'v2-na-all':'Show everything that needs your attention', 'nd-copy':'Copy the note as text', 'cs-ins-btn':'Insert a template or text from a past note', 't23-dxuse':'Use this diagnostic code on the claim', 't23-dxbtn':'Choose another diagnostic code',
+    'svc-btn':'Change whether you appear in the scheduler; patients see the line below', 'tk-new':'Create a new task',
+    'patientchart:Accept':'Accept Cedar\'s suggestion as written', 'patientchart:Edit':'Edit Cedar\'s suggestion before accepting it', 'patientchart:Reject':'Reject Cedar\'s suggestion', 'patientchart:Call':'Call this patient',
+    'claims:Accept':'Accept MSP\'s change to this claim', 'support:Call':'Call SimpleCare support',
+    'Review result':'Open this result to review it', 'Review ECG':'Open this ECG to review it', 'Prescribe':'Write a prescription for this patient', 'Order labs':'Order lab tests on a requisition', 'Order imaging':'Order imaging for this patient',
+    'Refer':'Refer this patient to a specialist', 'Document':'Create a letter, form or other document', 'Task':'Send a task to Cedar or the office', 'Note to patient':'Send this patient a note in the portal',
+    'Show call audit trail':'Show every call and delivery attempt', 'Run':'Run this command', 'Go to Today →':'Go to Today', 'View week':'See your call windows for the week', 'Edit windows':'Change your call windows',
+    'Sign off & ask MSP to reassess':'Sign off and ask MSP to reassess this claim', 'Correct instead':'Correct the claim instead', 'Open visit':'Open the visit this claim is for', 'Correct':'Correct this claim and send it again',
+    'Dispute instead':'Dispute MSP\'s decision instead', 'Dispute':'Dispute MSP\'s decision', 'Fix it now':'Fix this claim now', 'The diagnosis is right · resubmit as is':'Keep the diagnosis and send the claim again',
+    'Open in Claims':'Open this claim in Claims', 'Complete':'Mark this task complete', 'New task':'Create a new task', 'Start chat':'Chat with SimpleCare support', 'Email':'Email SimpleCare support', 'Report a problem':'Tell us what went wrong'};
+  function fill(root){ (root.querySelectorAll ? root : document).querySelectorAll('button').forEach(function(b){
+    if(b.title) return;
+    var txt = b.textContent.replace(/\s+/g, ' ').trim(), scr = b.closest('.screen'), sid = scr ? scr.id.replace(/^screen-/, '') : '';
+    if(b.classList.contains('sv-table-group-row__toggle')) b.title = (b.getAttribute('aria-expanded') === 'false' ? 'Show' : 'Hide') + ' this section';
+    else if(b.id && T[b.id]) b.title = T[b.id];
+    else if(T[sid + ':' + txt]) b.title = T[sid + ':' + txt];
+    else if(T[txt]) b.title = T[txt];
+    else if(b.classList.contains('ern-num')) b.title = 'Show what makes up this amount';
+    else if(b.getAttribute('aria-label') && !txt) b.title = b.getAttribute('aria-label');
+  }); }
+  new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(n){ if(n.nodeType === 1) fill(n.parentNode || n); }); }); }).observe(document.documentElement, {childList:true, subtree:true});
+  document.addEventListener('DOMContentLoaded', function(){ fill(document); });
+})();
+</script>
 </head>
 <body>
 
@@ -9763,12 +9810,10 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
 
     <!-- ===================== ENCOUNTER LOG ===================== -->
     <div class="screen" id="screen-encounterlog">
-      <h1>Encounter Log</h1>
-      <p class="sub">Every document this practice has sent, and whether it arrived.</p>
+      <h1 data-info="Every document this practice has sent, and whether it arrived.">Encounter Log</h1>
       <div class="ia-note">IA change: this is a document-delivery audit trail (faxes / patient deliveries), not full clinical encounter records (SOAP notes, visit summaries). Renamed so the label matches the content — flagged as a real content gap if full encounter records don't exist elsewhere yet.</div>
       <div class="box">
-        <p class="box-title">Today</p>
-        <p class="sched-note" style="margin-top:0;">Source documents are named by what they are, then date, then transmission status.</p>
+        <p class="box-title" data-info="Source documents are named by what they are, then date, then transmission status.">Today</p>
         <div class="doc-row"><span class="doc-kind rx">RX</span><span class="doc-name">Prescription &ndash; Shoppers Drug Mart &ndash; 2026.07.23</span><span class="doc-st ok">Fax Completed</span><span class="doc-t">07:18 PM</span></div>
         <div class="doc-row"><span class="doc-kind lab">LAB</span><span class="doc-name">Renal function panel &mdash; 2026.07.23</span><span class="doc-st warn">Fax Pending</span><span class="doc-t">06:54 PM</span></div>
         <div class="doc-row"><span class="doc-kind lab">LAB</span><span class="doc-name">Lab Work &mdash; 2026.07.23</span><span class="doc-st ok">Fax Delivered</span><span class="doc-t">06:25 PM</span></div>
@@ -9805,8 +9850,7 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
 
     <!-- ===================== COPILOT (advanced/standalone) ===================== -->
     <div class="screen" id="screen-copilot">
-      <h1>Cedar — advanced console</h1>
-      <p class="sub">Ask for anything on this screen without leaving it.</p>
+      <h1 data-info="Ask for anything on this screen without leaving it.">Cedar — advanced console</h1>
       <div class="ia-note">IA change: Copilot's everyday outputs (Patient Brief, Summarize Day) now surface as contextual panels from the Today queue — click "Brief" on any patient row. This screen stays only for physicians who want the raw command interface; it's no longer where most people encounter the feature.</div>
       <div class="box">
         <p class="box-title">Command</p>
@@ -9823,8 +9867,7 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
 
     <!-- ===================== CALENDAR (merged with Set Schedule) ===================== -->
     <div class="screen" id="screen-calendar">
-      <h1>Calendar</h1>
-      <p class="sub">Your call windows, and when you are on service.</p>
+      <h1 data-info="Your call windows, and when you are on service.">Calendar</h1>
       <div class="ia-note">IA change: previously two separate destinations with two different day-pickers for the same underlying data. Now one screen, one picker, two modes.</div>
       <section class="ad-card" id="brk-card" aria-labelledby="brk-h"></section>
       <section class="ad-card" id="alrt-card"></section>
@@ -9946,8 +9989,7 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
       <div id="pnl-root"></div>
     </div>
     <div class="screen" id="screen-feesettings">
-      <h1>Fee Settings</h1>
-      <p class="sub">What you bill for each kind of visit.</p>
+      <h1 data-info="What you bill for each kind of visit.">Fee Settings</h1>
       <div class="box"><div class="sched-row"><span>Private Visit Fee</span><span>$100 CAD</span></div></div>
     </div>
     <div class="screen" id="screen-tasks">
@@ -9997,16 +10039,14 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
     </div>
 
     <div class="screen" id="screen-registerpatient">
-      <h1>Register Patient</h1>
-      <p class="sub">Add a patient to today&rsquo;s sheet.</p>
+      <h1 data-info="Add a patient to today&rsquo;s sheet.">Register Patient</h1>
       <div class="ia-note">Flagged: likely belongs in the MO portal rather than the physician portal — confirm whether physicians register patients themselves.</div>
       <div class="box"><div class="sched-row"><span>Preferred name</span><span>[input]</span></div><div class="sched-row"><span>PHN</span><span>[input]</span></div></div>
     </div>
 
     <!-- ===================== ACCOUNT stubs ===================== -->
     <div class="screen" id="screen-calllogs">
-      <h1>Call Logs</h1>
-      <p class="sub">Your details as they appear to patients and to MSP.</p>
+      <h1 data-info="Your details as they appear to patients and to MSP.">Call Logs</h1>
       <div class="ia-note">Flagged: confirm whether physicians place these calls themselves or this is MOA-driven (in which case it moves to the MO portal).</div>
       <div class="box">
         <div class="sched-row"><span>Ada — (236) 882-1425</span><span>No answer</span></div>
@@ -10014,8 +10054,7 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
       </div>
     </div>
     <div class="screen" id="screen-profile">
-      <h1>Profile</h1>
-      <p class="sub">Calls placed from this account.</p>
+      <h1 data-info="Calls placed from this account.">Profile</h1>
       <div class="box"><div class="sched-row"><span>Daniel Pannozzo · CCFP</span><span>daniel.pannozzo@simplecare.ca</span></div></div>
     </div>
 
