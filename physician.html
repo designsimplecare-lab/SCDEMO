@@ -8772,6 +8772,19 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
     else if(b.classList.contains('ern-num')) b.title = 'Show what makes up this amount';
     else if(b.getAttribute('aria-label') && !txt) b.title = b.getAttribute('aria-label');
   }); }
+  /* Ani, 28 Nov ("why do the drop-downs not work"): a section toggle always works. The inbox keeps what you collapsed; any other table
+     that draws section rows without its own handler gets this one: it hides or shows the rows up to the next section */
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('.sv-table-group-row__toggle'); if(!b) return;
+    var tr = b.closest('tr'), was = tr && tr.getAttribute('data-expanded');
+    if(tr && tr.hasAttribute('data-ri-sec') && typeof riRender === 'function'){ var k = tr.getAttribute('data-ri-sec'); RI.collapsed = RI.collapsed || {}; RI.collapsed[k] = !RI.collapsed[k]; riRender(); return; }
+    setTimeout(function(){
+      if(!tr || !tr.isConnected || tr.getAttribute('data-expanded') !== was) return;   /* the screen's own handler did it */
+      var open = was === 'false';
+      tr.setAttribute('data-expanded', String(open)); b.setAttribute('aria-expanded', String(open)); b.title = (open ? 'Hide' : 'Show') + ' this section';
+      for(var n = tr.nextElementSibling; n && !n.classList.contains('sv-table-group-row'); n = n.nextElementSibling) n.hidden = !open;
+    }, 0);
+  }, true);   /* capture: read the state before any screen's own handler changes it */
   new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(n){ if(n.nodeType === 1) fill(n.parentNode || n); }); }); }).observe(document.documentElement, {childList:true, subtree:true});
   document.addEventListener('DOMContentLoaded', function(){ fill(document); });
 })();
@@ -14980,8 +14993,10 @@ function riRender(){
     if(!G.length) return;
     var lim = S[3] && !RI.more[S[0]] && G.length > S[3] + 1 ? S[3] : 0, shown = lim ? G.slice(0, lim) : G, hid = lim ? G.slice(lim) : [];
     var nn = G.filter(function(k){ return groups[k][0] && riIsNew(groups[k][0]); }).length;
-    body += SC.html('TableGroupRow', {colSpan:7, label:S[1] + (RI.type && S[0] === 'critical' ? ' · always shown' : ''), count:G.length, expanded:true})
+    RI.collapsed = RI.collapsed || {}; var shut = !!RI.collapsed[S[0]];
+    body += SC.html('TableGroupRow', {colSpan:7, label:S[1] + (RI.type && S[0] === 'critical' ? ' · always shown' : ''), count:G.length, expanded:!shut}).replace('<tr class="sv-table-group-row"', '<tr class="sv-table-group-row" data-ri-sec="' + S[0] + '"')
       .replace('</button></div>', '</button>' + (nn && RI.tab === 'review' ? '<span class="ri-gnew">' + nn + ' new</span>' : '') + (S[2] ? scInfoHtml(S[2]) : '') + '</div>');
+    if(shut) return;
     shown.forEach(function(k){
       var L = groups[k];
       if(!L.length){   /* every report signed off, the urgent visit not yet arranged */

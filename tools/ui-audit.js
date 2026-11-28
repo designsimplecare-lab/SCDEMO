@@ -52,6 +52,15 @@
       try { if(id === 'patientchart' && typeof openChart === 'function') openChart('Gloria Mcdonald, 74F'); else showScreen(id); } catch(e){ res[id] = [{rule:'screen failed to open', what:e.message}]; continue; }
       await wait(500); window.scrollTo(0, 0);
       res[id] = scAudit(document.getElementById('screen-' + id));
+      /* every section toggle must open and close its section (Ani, 28 Nov: "why do the drop-downs not work") */
+      var scr = document.getElementById('screen-' + id), tg = [].slice.call(scr.querySelectorAll('.sv-table-group-row__toggle')).filter(vis);
+      for(var j = 0; j < Math.min(tg.length, 3); j++){
+        var nth = function(){ return scr.querySelectorAll('.sv-table-group-row__toggle')[j]; }, t0 = nth(); if(!t0) break;
+        var lab = (t0.textContent || '').replace(/\s+/g, ' ').trim(), before = t0.closest('tr').getAttribute('data-expanded');
+        t0.click(); await wait(250);
+        var b2 = nth(), after = b2 ? b2.closest('tr').getAttribute('data-expanded') : before;
+        if(after === before) res[id].push({rule:'section toggle does nothing', what:lab, where:'#screen-' + id}); else if(b2){ b2.click(); await wait(250); }
+      }
     }
     return res;
   };
