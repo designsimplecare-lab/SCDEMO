@@ -8394,11 +8394,15 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
 #ri-root .ri-tdiv{width:1px;height:24px;margin:0 8px;background:var(--line-strong);flex:none;}
 #ri-root [role=tab]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--radius-xs);}
 #ri-root tr.ri-flash > td{background:var(--wash);transition:background .6s;}
-#ri-cedar{position:fixed;z-index:3000;max-width:340px;padding:12px 14px;border-radius:var(--radius-xs);background:var(--panel);box-shadow:var(--shadow-elevation-2);font-size:14px;line-height:20px;color:var(--ink);pointer-events:none;}
+#ri-cedar{position:fixed;z-index:3000;max-width:400px;padding:12px 14px;border-radius:var(--radius-xs);background:var(--panel);box-shadow:var(--shadow-elevation-2);font-size:14px;line-height:20px;color:var(--ink);pointer-events:none;}
 #ri-cedar p{margin:0;}
 #ri-cedar .ri-ced-h{display:flex;align-items:center;gap:6px;margin-bottom:6px;}
 #ri-cedar .ri-ced-mark{color:var(--accent);}
 #ri-cedar .ri-ced-n{margin-top:6px;color:var(--ink-soft);}
+#ri-cedar .ri-ced-s{margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--line);display:grid;gap:4px;}
+#ri-cedar .ri-ced-s div{display:grid;grid-template-columns:88px 1fr;gap:8px;}
+#ri-cedar .ri-ced-s dt{color:var(--ink-soft);}
+#ri-cedar .ri-ced-s dd{margin:0;}
 #ri-root .ri-wl{display:grid;gap:16px;}
 #ri-root .ri-wlp{background:var(--panel);border-radius:var(--radius-sm);padding:18px 20px;}
 #ri-root .ri-wlh{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;}
@@ -14385,7 +14389,7 @@ var RI_SEC = [['critical', 'Critical'], ['abnormal', 'Abnormal'], ['updates', 'U
 var RI_FAX = 'Fax of 22 November, 6:48 AM · 11 pages · cover page not filed';
 var RI_PT = {
   gloria:{n:'Gloria Anne McDonald', dob:'28 October 1951', sex:'Female', phn:'9650 115 886', chart:'Gloria Mcdonald, 74F', urgent:true},
-  fenwick:{n:'Robert Fenwick', dob:'9 June 1958', sex:'Male', phn:'9651 402 118', urgent:true, orders:[{n:'Troponin I, repeat', d:'22 November 2026', by:'Dr. M. Osei, Emergency, Royal Jubilee'}]},
+  fenwick:{n:'Robert Fenwick', dob:'9 June 1958', sex:'Male', phn:'9651 402 118', orders:[{n:'Troponin I, repeat', d:'22 November 2026', by:'Dr. M. Osei, Emergency, Royal Jubilee'}]},
   behdis:{n:'Behdis Maleki', dob:'20 February 1991', sex:'Female', phn:'9650 333 502', chart:'Behdis Maleki, 35F', urgent:true},
   manjit:{n:'Manjit Dhaliwal', dob:'20 May 1968', sex:'Male', phn:'9650 293 478', urgent:true},
   teresa:{n:'Teresa Alvarez', dob:'2 August 1965', sex:'Female', phn:'9652 118 340'},
@@ -14412,7 +14416,7 @@ var RI_ROWS = [
     bat:[{n:'Cardiac markers', r:[['Troponin I', '0.42', 'µg/L', 'HH', '<0.04'], ['Creatine kinase', '210', 'U/L', 'H', '30–200']]}]},
   {id:'r2', pt:'gloria', type:'Appointment notice', via:'Fax', from:'Cardiology, Dr. S. Rao', pages:'1 of 1', rec:'21 November, 3:10 PM', act:'notice',
     text:'Appointment booked: Tuesday 3 December 2026, 10:30 AM, Cardiology clinic, Royal Jubilee. Referral of 20 November.'},
-  {id:'r3', pt:'fenwick', type:'Bloodwork', lab:'LifeLabs', via:'Fax', fax:true, pages:'4–5 of 11', by:'Dr. M. Osei, Emergency, Royal Jubilee', copy:true, acc:'L-26-448120', col:'21 November, 11:05 PM', rec:'22 November, 6:48 AM', act:'ack',
+  {id:'r3', pt:'fenwick', type:'Bloodwork', lab:'LifeLabs', via:'Fax', fax:true, pages:'4–5 of 11', by:'Dr. M. Osei, Emergency, Royal Jubilee', copy:true, acc:'L-26-448120', col:'21 November, 11:05 PM', rec:'22 November, 6:48 AM', act:'seen',
     bat:[{n:'Cardiac markers', r:[['Troponin I', '0.31', 'µg/L', 'HH', '<0.04']]}]},
   {id:'r4', pt:'behdis', type:'Bloodwork', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-447991', col:'22 November, 6:15 AM', rec:'22 November, 7:22 AM', ix:'Renal function panel',
     bat:[{n:'Chemistry', r:[['Potassium', '6.3', 'mmol/L', 'HH', '3.5–5.1'], ['Creatinine', '104', 'µmol/L', 'H', '45–90'], ['Estimated glomerular filtration rate', '54', 'mL/min', 'L', '>60'], ['Urea', '9.1', 'mmol/L', 'H', '2.5–7.1'], ['Sodium', '139', 'mmol/L', '', '135–145']],
@@ -14579,7 +14583,7 @@ function riSt(r){
 function riPending(r){ return (r.bat || []).some(function(b){ return (b.pend || []).length; }); }
 function riStatus(r){ return !r.bat ? '' : riPending(r) ? 'Partial' : 'Final'; }
 function riFlag(r){
-  if(r.withdrawn || !r.bat) return '';
+  if(r.withdrawn || !r.bat || r.copy) return '';   /* Daniel, 28 Nov: another doctor's order copied to you is not flagged to you */
   var f = []; r.bat.forEach(function(b){ b.r.forEach(function(x){ f.push(x[3]); }); });
   return f.some(function(x){ return x === 'HH' || x === 'LL'; }) ? 'critical' : f.some(Boolean) ? 'abnormal' : '';
 }
@@ -14596,12 +14600,13 @@ function riAct(r){
   if(r.order) return 'order';
   if(r.ex && !RI.fix[r.id]) return r.ex.k;
   if(r.act) return r.act;
-  if(r.copy) return 'ack';
+  if(r.copy) return 'seen';
   return 'signoff';
 }
 var RI_ACT = {
   signoff:['secondary-main', 'Sign off', 'check', 'Sign off every result in this report as it is now'],
   ack:['secondary-main', 'Acknowledge', 'check', 'Record that you have seen this'],
+  seen:['secondary-main', 'Seen', 'check', 'Record that you have seen this copy; the doctor who ordered it follows it up'],
   approve:['secondary-main', 'Approve', 'check', 'Approve the renewal; a signed fax goes back to the pharmacy'],
   referral:['secondary-main', 'Make referral', 'send', 'Start the referral this result calls for'],
   summary:['secondary-main', 'Send summary', 'send', 'Send the hospital a summary of this patient\'s care'],
@@ -14634,7 +14639,7 @@ function riLines(r){
   var collapse = B.length > 5 && riFlag(r) !== 'critical' ? B.filter(inRange) : [];
   var out = B.filter(function(b){ return collapse.indexOf(b) < 0; }).map(function(b){
     var ab = b.r.filter(function(x){ return x[3]; }), ok = b.r.filter(function(x){ return !x[3]; });
-    var tags = ab.map(function(x){ var crit = x[3] === 'HH' || x[3] === 'LL';
+    var tags = ab.map(function(x){ var crit = (x[3] === 'HH' || x[3] === 'LL') && !r.copy;
       var tg = SC.html('Tag', {color:crit ? 'error' : 'neutral', title:x[0] + ' ' + riVal(x) + (x[4] ? ' · reference ' + x[4] : '')}, x[0] + ' ' + riVal(x) + riArrow(x[3], x[1]) + (crit ? ' · critical' : ''));
       return x[5] ? '<span class="ri-corr">' + csEsc(x[0]) + ' <s>' + csEsc(x[5]) + '</s> ' + SC.html('Tag', {color:'neutral'}, 'CORRECTED') + ' ' + tg + '</span>' : tg; }).join('');
     var plain = ok.map(function(x){ return x[5] ? '<span class="ri-corr">' + csEsc(x[0]) + ' <s>' + csEsc(x[5]) + '</s> ' + SC.html('Tag', {color:'neutral'}, 'CORRECTED') + ' ' + csEsc(riVal(x)) + '</span>' : csEsc(x[0]) + ' ' + csEsc(riVal(x)); });
@@ -14738,10 +14743,10 @@ function riRender(){
   rows.forEach(function(r){ var k = r.type === 'Appointment notice' ? 'n' + r.id : r.ex && !RI.fix[r.id] && r.ex.k !== 'nolab' && r.ex.k !== 'noacc' ? 'x' + r.id : r.pt; if(!groups[k]){ groups[k] = []; order.push(k); } groups[k].push(r); });
   if(RI.tab === 'review' && !RI.type) Object.keys(RI_PT).forEach(function(pt){ if(riNeedsVisit(pt) && !groups[pt]){ groups[pt] = []; order.push(pt); } });
   var isCrit = function(k){ return k.charAt(0) !== 'n' && (!groups[k].length || groups[k].some(function(r){ return riSec(r) === 'critical'; })); };
-  var gKind = function(k){ return k.charAt(0) === 'n' && groups[k].length && groups[k][0].type === 'Appointment notice' ? 'notices' : isCrit(k) ? 'critical' : groups[k].some(function(r){ return riSec(r) === 'protected'; }) ? 'protected' : groups[k].some(function(r){ return riSec(r) === 'filing'; }) ? 'filing' : 'rest'; };
+  var gKind = function(k){ return k.charAt(0) === 'n' && groups[k].length && groups[k][0].type === 'Appointment notice' ? 'notices' : groups[k].length && groups[k].every(function(r){ return r.copy; }) ? 'copies' : isCrit(k) ? 'critical' : groups[k].some(function(r){ return riSec(r) === 'protected'; }) ? 'protected' : groups[k].some(function(r){ return riSec(r) === 'filing'; }) ? 'filing' : 'rest'; };
   var first = function(k){ return groups[k].length ? Math.min.apply(null, groups[k].map(function(r){ return riTime(r.rec); })) : 0; };
   var body = '';
-  [['critical', 'Critical'], ['rest', RI.order === 'new' ? 'All other reports, newest first' : 'All other reports, in the order received'], ['filing', 'Needs filing'], ['protected', 'Protected'], ['notices', 'Notices']].forEach(function(S){
+  [['critical', 'Critical'], ['rest', RI.order === 'new' ? 'All other reports, newest first' : 'All other reports, in the order received'], ['filing', 'Needs filing'], ['protected', 'Protected'], ['notices', 'Notices'], ['copies', 'Copies from other doctors']].forEach(function(S){
     var G = order.filter(function(k){ return gKind(k) === S[0]; }).sort(function(x, y){ return (RI.order === 'new' ? -1 : 1) * (first(x) - first(y)); });
     if(!G.length) return;
     var n = G.reduce(function(a, k){ return a + groups[k].length; }, 0);
@@ -14819,7 +14824,7 @@ function riDo(id, k){
     toast(riPending(r) ? first + '\'s report signed off as it is now · it moves to Awaiting results and comes back when the rest arrives' : first + '\'s report signed off');
     riRender(); var d = document.getElementById('ri-drw'); if(d && d.open) d.close(); return;
   }
-  var L = {ack:'Acknowledged ' + riNow(), approve:'Approved · signed fax sent to the pharmacy', decline:'Declined · signed fax sent to the pharmacy', referral:'Referral started for colonoscopy',
+  var L = {seen:'Seen ' + riNow() + ' · the ordering doctor follows it up', ack:'Acknowledged ' + riNow(), approve:'Approved · signed fax sent to the pharmacy', decline:'Declined · signed fax sent to the pharmacy', referral:'Referral started for colonoscopy',
     summary:'Summary sent to Royal Jubilee', notforme:'Returned to sender with the standard note', unread:'Resend requested from 604 555 0199'}[k];
   if(L) return riDone(id, L);
   if(k === 'unmatched'){ RI.fix[id] = 1; r.pt = r.ex.sug; r.nameAs = r.ex.name; toast('Filed to ' + RI_PT[r.pt].n + ' · the lab is told the personal health number was unreadable'); riRender(); return; }
@@ -15658,15 +15663,30 @@ var RI_CEDAR = {
   douglas:'Several abnormal batteries: ferritin 19 with haemoglobin 128, LDL 4.2, A1c 6.3. A visit to go over them together would help.',
   gary:'Prostate-specific antigen 48 with known metastatic disease: the urgent CT and urology referral are not booked yet.'
 };
+/* Daniel, 28 Nov: pointing at the patient, Cedar gives a short summary as far as the results are concerned: what they are on, what you
+   did last, the problem you are working on, and (from CareConnect) any recent hospital visit. Example data. */
+var RI_SUM = {
+  gloria:{on:'Amlodipine 5 mg daily · metformin 500 mg twice daily · denosumab every 6 months', last:'Nov 20 video visit: chest pressure on exertion; referred to cardiology (Dr. S. Rao)', work:'Possible unstable angina', hosp:'Nov 3 · Royal Jubilee Emergency: chest pressure, troponin normal, sent home'},
+  fenwick:{on:'Apixaban 5 mg twice daily · metoprolol 25 mg twice daily', last:'Oct 2 visit: atrial fibrillation, rate controlled', work:'Atrial fibrillation', hosp:'Nov 21 · Royal Jubilee Emergency: chest pain, seen by Dr. M. Osei'},
+  behdis:{on:'Ferrous fumarate 300 mg daily', last:'Aug 4 visit: iron deficiency follow-up; repeat ferritin and blood count, abdominal ultrasound', work:'Iron deficiency; kidney follow-up'},
+  manjit:{on:'Naproxen 500 mg twice daily', last:'Nov 18 visit: tired, short of breath on stairs; blood count ordered', work:'Tiredness and low haemoglobin'},
+  teresa:{on:'Metformin 1000 mg twice daily', last:'Nov 18 visit: diabetes review; A1c and bowel screening ordered', work:'Diabetes control · bowel screening'},
+  kathleen:{on:'No regular medicines', last:'Nov 12 visit: heavy periods and tiredness', work:'Heavy periods with tiredness'},
+  grace:{on:'Warfarin 5 mg daily (mechanical heart valve)', last:'Nov 15: INR 2.9, dose kept the same', work:'INR control on warfarin'},
+  andrey:{on:'No regular medicines', last:'Nov 20 visit: tiredness; liver tests ordered', work:'Raised liver tests'},
+  douglas:{on:'No regular medicines', last:'Nov 21 annual check-up; blood work ordered', work:'Check-up results'},
+  gary:{on:'Leuprolide every 3 months · tamsulosin 0.4 mg daily', last:'Nov 20 visit: back pain; urgent CT and urology referral ordered', work:'Metastatic prostate cancer work-up'}
+};
 (function(){
   var tip = null, timer = null;
   document.addEventListener('mouseover', function(e){
     var cell = e.target.closest && e.target.closest('#ri-root .ri-pt'); if(!cell) return;
-    var tr = cell.closest('tr[data-ri]'), r = tr && riRow(tr.getAttribute('data-ri')), adv = r && RI_CEDAR[r.pt];
-    if(!adv || (RI_PT[r.pt].protected && !RI.unmask[r.pt])) return;
+    var tr = cell.closest('tr[data-ri]'), r = tr && riRow(tr.getAttribute('data-ri')), adv = r && RI_CEDAR[r.pt], S = r && RI_SUM[r.pt];
+    if((!adv && !S) || (RI_PT[r.pt].protected && !RI.unmask[r.pt])) return;
     clearTimeout(timer);
     if(!tip){ tip = document.createElement('div'); tip.id = 'ri-cedar'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); }
-    tip.innerHTML = '<p class="ri-ced-h"><span class="ri-ced-mark" aria-hidden="true">✦</span><b>Cedar</b>' + SC.html('Tag', {color:'neutral'}, 'AI-generated') + '</p><p class="ri-ced-t">' + csEsc(adv) + '</p><p class="ri-ced-n">Cedar\'s suggestion, not part of the lab report.</p>';
+    var sum = S ? '<dl class="ri-ced-s">' + [['On', S.on], ['Last time', S.last], ['Working on', S.work], S.hosp ? ['Hospital', S.hosp + ' (CareConnect)'] : null].filter(Boolean).map(function(x){ return '<div><dt>' + x[0] + '</dt><dd>' + csEsc(x[1]) + '</dd></div>'; }).join('') + '</dl>' : '';
+    tip.innerHTML = '<p class="ri-ced-h"><span class="ri-ced-mark" aria-hidden="true">✦</span><b>Cedar</b>' + SC.html('Tag', {color:'neutral'}, 'AI-generated') + '</p>' + sum + (adv ? '<p class="ri-ced-t">' + csEsc(adv) + '</p>' : '') + '<p class="ri-ced-n">Cedar\'s summary, not part of the lab report.</p>';
     var b = cell.getBoundingClientRect(); tip.style.left = Math.round(b.left) + 'px'; tip.style.top = Math.round(b.bottom + 6) + 'px'; tip.hidden = false;
   });
   document.addEventListener('mouseout', function(e){ var cell = e.target.closest && e.target.closest('#ri-root .ri-pt'); if(!cell || !tip) return; if(e.relatedTarget && cell.contains(e.relatedTarget)) return; timer = setTimeout(function(){ tip.hidden = true; }, 80); });
