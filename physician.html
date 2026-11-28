@@ -8335,6 +8335,20 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
 :is(#lfp-root,#pnl-root) .sv-progress > span[aria-hidden="true"]{display:none;}
 /* Admin and breaks (Daniel's v4, rebuilt with the design system, 24 Nov) */
 #ad-root{display:grid;gap:16px;}
+#ad-root .ad-shell{display:grid;grid-template-columns:212px minmax(0,1fr);gap:20px;align-items:start;}
+#ad-root .ad-nav .sv-list__item > svg,#ad-root .ad-nav .sv-list__item .sv-icon{display:none;}
+#ad-root .ad-nav{position:sticky;top:76px;padding:8px 4px;border-radius:var(--radius-sm);background:var(--panel);max-height:calc(100vh - 96px);overflow:auto;}
+#ad-root .ad-nav .sv-list__title{font-size:14px;line-height:20px;color:var(--ink-soft);font-weight:600;}
+#ad-root .ad-nav .sv-list__item{width:calc(100% - 8px);border:0;background:none;cursor:pointer;font-size:15px;color:var(--ink);}
+#ad-root .ad-nav .sv-list__item:hover{background:var(--wash);}
+#ad-root .ad-nav .sv-list__item.ad-on{background:var(--accent-wash);color:var(--accent-ink);font-weight:600;}
+#ad-root .ad-nav .sv-list__item:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
+#ad-root .ad-main{display:grid;gap:16px;min-width:0;}
+#ad-root .ad-ph{display:flex;align-items:flex-end;flex-wrap:wrap;gap:8px 16px;}
+#ad-root .ad-eye{margin:0;font-size:14px;line-height:20px;color:var(--ink-soft);}
+#ad-root .ad-pt{margin:0;font-size:22px;line-height:30px;font-weight:700;color:var(--ink);}
+#ad-root .sv-stat-group{border:0;border-radius:var(--radius-sm);background:var(--panel);}
+@media (max-width:1100px){ #ad-root .ad-shell{grid-template-columns:1fr;} #ad-root .ad-nav{position:static;max-height:none;} }
 #ad-root .ad-bar2{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;}
 #ad-root .ad-subs,#ad-root .ad-chips,.ad-chips{display:flex;flex-wrap:wrap;gap:8px;}
 #ad-root .ad-sp,.ad-sp{flex:1;}
@@ -15348,15 +15362,21 @@ function adPaint(){
   var cur = adTab(AD.k), hold = document.getElementById('ad-hold');
   ['lfp-root', 'pnl-root'].forEach(function(id){ var n = document.getElementById(id); if(n && hold && n.parentNode !== hold) hold.appendChild(n); });
   var groups = AD_GROUPS.filter(function(g){ return AD_TABS.some(function(t){ return t.g === g[0] && adShown(t); }); });
-  var tabs = '<div class="ad-tabs" onclick="var t=event.target.closest(\'[role=tab]\'); if(t) adGroup(t.id.split(\'-tab-\').pop())">' + SC.html('Tabs', {defaultValue:cur.g}, ['TabList', {'aria-label':'Admin sections'}].concat(groups.map(function(g){ return ['Tab', {value:g[0], title:'Show ' + g[1].toLowerCase()}, g[1]]; }))) + '</div>';
-  var subs = AD_TABS.filter(function(t){ return t.g === cur.g && adShown(t); });
-  var chips = subs.length > 1 ? '<div class="ad-subs" role="group" aria-label="Pages">' + subs.map(function(t){ return SC.html('Chip', {selected:t.k === cur.k, title:'Open ' + t.label.toLowerCase()}, t.label).replace('<button ', '<button onclick="adOpen(\'' + t.k + '\')" '); }).join('') + '</div>' : '';
+  /* Ani, 28 Nov ("Admin panel UI I do not like"): one settings-style list of pages on the left, grouped, instead of tabs plus a row of pills;
+     the page on the right with its own title */
+  var nav = '<nav class="ad-nav" aria-label="Admin pages">' + SC.html.apply(SC, ['List', {'aria-label':'Admin pages'}].concat(groups.map(function(g){
+    return ['ListSection', {title:g[1]}].concat(AD_TABS.filter(function(t){ return t.g === g[0] && adShown(t); }).map(function(t){ return ['ListItem', {label:t.label, onClick:'x'}]; })); })))
+    .replace(/<button type="button" class="sv-list__item([^"]*)"><span class="flex min-w-0 flex-1 flex-col gap-2xs"><span class="flex min-w-0 items-baseline gap-sm"><span class="sv-list__label min-w-0 flex-1 text-body-2">([^<]*)<\/span>/g, function(m, cls, lab){
+      var t = AD_TABS.filter(function(x){ return x.label.replace(/'/g, '&#x27;') === lab && adShown(x); })[0]; if(!t) return m; var on = t.k === cur.k;
+      return '<button type="button" class="sv-list__item' + cls + (on ? ' ad-on' : '') + '" onclick="adOpen(\'' + t.k + '\')" title="Open ' + t.label.toLowerCase().replace(/"/g, '') + '"' + (on ? ' aria-current="page"' : '') + '><span class="flex min-w-0 flex-1 flex-col gap-2xs"><span class="flex min-w-0 items-baseline gap-sm"><span class="sv-list__label min-w-0 flex-1 text-body-2">' + lab + '</span>'; }) + '</nav>';
+  var grp = (AD_GROUPS.filter(function(g){ return g[0] === cur.g; })[0] || ['', ''])[1];
   var timer = cur.timed ? '<span class="ad-timer" id="ad-timer">' + adTag('Timer · ' + cur.timed + ' · ' + adClock(), 'clock-time') + adB('link', 'Show the idle question', 'adIdle()', 'See what Simple asks after 5 minutes with no activity', '') + '</span>' : '';
   var body = (AD_RENDER[cur.k] || function(){ return ''; })();
-  root.innerHTML = tabs + '<div class="ad-bar2">' + chips + '<span class="ad-sp"></span>' + timer + '</div><div class="ad-pane" id="ad-pane">' + body + '</div>';
+  root.innerHTML = '<div class="ad-shell">' + nav + '<div class="ad-main"><div class="ad-ph"><div class="ad-pht"><p class="ad-eye">' + grp + '</p><h2 class="ad-pt">' + cur.label + '</h2></div><span class="ad-sp"></span>' + timer + '</div><div class="ad-pane" id="ad-pane">' + body + '</div></div></div>';
   if(cur.host){ var n = document.getElementById(cur.host); if(n) document.getElementById('ad-pane').appendChild(n); if(cur.host === 'lfp-root' && typeof lfpRender === 'function') lfpRender(); if(cur.host === 'pnl-root' && typeof pnlRender === 'function') pnlRender(); }
   adFlag();
 }
+function adDateNow(){ try { return new Intl.DateTimeFormat('en-CA', {timeZone:'America/Vancouver', weekday:'long', year:'numeric', month:'short', day:'2-digit'}).format(new Date()).replace(/^(\w+), (\w+)\.? (\d+), (\d+)$/, '$1 $4/$2/$3'); } catch(e){ return 'Today'; } }
 function adClock(){ if(!AD.t0) return '0 min'; var s = Math.floor((Date.now() - AD.t0) / 1000); return Math.floor(s / 60) + ' min ' + (s % 60 < 10 ? '0' : '') + (s % 60) + ' s'; }
 setInterval(function(){ var t = document.getElementById('ad-timer'); if(t && adTab(AD.k).timed){ var tg = t.querySelector('.sv-tag'); if(tg){ var x = tg.querySelector('.truncate') || tg.lastChild; if(x) x.textContent = 'Timer · ' + adTab(AD.k).timed + ' · ' + adClock(); } } }, 1000);
 function adFlag(){
@@ -15425,7 +15445,7 @@ function adToday(){
     : '<p class="ad-p" style="margin-top:0">' + (T.open ? T.open + (T.open === 1 ? ' block needs' : ' blocks need') + ' your decision first. ' : '') + 'When you confirm, Simple sends ' + T.sent + ' units (direct care ' + T.u.direct + ', indirect care ' + T.u.indirect + ', clinical administration ' + T.u.admin + '). Visit claims already went when you signed each note.</p>' +
       '<p class="ad-sub" style="margin-top:10px">I confirm the time above was spent by me providing the services described, with the start and end times shown.</p>' +
       '<div class="ad-acts">' + SC.html('Button', {variant:'primary', size:'medium', startIcon:'check', disabled:T.open ? true : undefined, title:T.open ? 'Decide the open blocks first' : 'Send today\'s time claims'}, 'Confirm and send time claims').replace('<button ', '<button onclick="adConfirm()" ') + '</div>';
-  return '<p class="ad-day">Thursday 19 November ' + adTag(AD.conf ? 'Confirmed' : 'To confirm', AD.conf ? 'check' : 'clock-time') + '</p>' + stats + blocks + '<div class="ad-cols">' + how + '<div class="ad-stack">' + lim + adCard('Confirm today', '', conf) + '</div></div>';
+  return '<p class="ad-day">' + adDateNow() + ' ' + adTag(AD.conf ? 'Confirmed' : 'To confirm', AD.conf ? 'check' : 'clock-time') + '</p>' + stats + blocks + '<div class="ad-cols">' + how + '<div class="ad-stack">' + lim + adCard('Confirm today', '', conf) + '</div></div>';
 }
 function adConfirm(){ if(adDayTotals().open) return; AD.conf = true; if(typeof LFP_DAYS !== 'undefined'){ var th = LFP_DAYS.filter(function(x){ return /^Thursday/.test(x.d); })[0]; if(th) th.appr = true; } adPaint(); adSay('Today\'s time confirmed · ' + adDayTotals().sent + ' units sent as time claims'); }
 
