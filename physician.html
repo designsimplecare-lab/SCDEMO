@@ -8377,7 +8377,9 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
 @media (max-width:1100px){ .ad-cols,.ad-cols-2{grid-template-columns:1fr;} .ad-form{grid-template-columns:1fr 1fr;} }
 
 .ad-card{background:var(--panel);border-radius:var(--radius-sm);padding:18px 20px;}
-#screen-calendar #brk-card{margin-bottom:16px;}
+#screen-calendar #brk-card,#screen-calendar #alrt-card{margin-bottom:16px;}
+#alrt-card .alrt-f{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;margin:0 0 16px;}
+#alrt-card .alrt-f > :not(sc-toggle){flex:0 0 260px;max-width:260px;}
 .ad-h{display:flex;align-items:center;gap:6px;margin:0 0 12px;font-size:17px;line-height:24px;font-weight:700;color:var(--ink);}
 .ad-h3{margin:18px 0 8px;font-size:15px;line-height:22px;font-weight:700;color:var(--ink);}
 .ad-sub,.ad-p{margin:0;font-size:14px;line-height:20px;color:var(--ink-soft);}
@@ -8394,6 +8396,37 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
 #ri-root .ri-tdiv{width:1px;height:24px;margin:0 8px;background:var(--line-strong);flex:none;}
 #ri-root [role=tab]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--radius-xs);}
 #ri-root tr.ri-flash > td{background:var(--wash);transition:background .6s;}
+/* Daniel, 28 Nov: one flag style; titles in sentence case; parts of a report; requisition drop-down; room for the Dolly bubble */
+#ri-root .ri-bn{letter-spacing:0;text-transform:none;font-size:15px;line-height:22px;color:var(--ink);margin-right:8px;}
+#ri-root .ri-fv,#ri-root .ri-ab{font-size:14px;line-height:20px;font-weight:600;color:var(--crit-text);}
+#ri-root .ri-nf{font-size:14px;line-height:20px;font-style:italic;color:var(--ink-soft);}
+#ri-root .ri-flg{display:grid;gap:4px;justify-items:start;}
+#ri-root .ri-clk{font-size:14px;line-height:20px;color:var(--ink-soft);}
+#ri-root .ri-clk-no{color:var(--crit-text);}
+#ri-root .ri-part{margin-top:4px;font-size:14px;line-height:20px;font-weight:600;color:var(--ink-soft);}
+#ri-root .ri-part.ri-new{color:var(--accent);}
+#ri-root .ri-pend{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:var(--radius-xs);background:var(--warn-wash);color:var(--ink);font-size:14px;line-height:20px;}
+#ri-root .ri-reqd{margin-top:6px;font-size:14px;line-height:20px;}
+#ri-root .ri-reqd summary{cursor:pointer;color:var(--accent);}
+#ri-root .ri-reqx{margin:6px 0 0 16px;}
+#ri-root .ri-gnew{font-size:14px;line-height:20px;color:var(--accent);}
+#ri-root .ri-ty .ri-tyw{white-space:nowrap;}
+#ri-root .ri-acts .sv-button{white-space:normal;height:auto;min-height:36px;padding-top:6px;padding-bottom:6px;text-align:center;}
+#screen-inbox #ri-root .ri-pt{width:204px;}
+#screen-inbox #ri-root .ri-when{width:116px;}
+#screen-inbox #ri-root .ri-ty{width:100px;}
+#screen-inbox #ri-root .ri-src{width:128px;}
+#screen-inbox #ri-root .ri-acts{width:132px;}
+/* 17. no empty space held for hidden actions: the other actions open below the main one on hover or focus */
+#screen-inbox #ri-root .ri-acts{position:relative;}
+#screen-inbox #ri-root tr.ri-row .ri-hv{display:none;position:absolute;top:calc(100% + 4px);right:0;z-index:20;min-width:190px;padding:8px;border-radius:var(--radius-sm);background:var(--panel);box-shadow:var(--shadow-elevation-2);align-items:stretch;}
+#screen-inbox #ri-root tr.ri-row:is(:hover,:focus-within) .ri-hv{display:flex;visibility:visible;}
+#screen-inbox #ri-root .ri-acts > .ri-hv:first-child{position:static;display:flex;visibility:visible;box-shadow:none;padding:0;min-width:0;background:none;}
+#screen-inbox #ri-root .ri-flg,#screen-inbox #ri-root .ri-nf{width:100px;display:grid;}
+#screen-inbox #ri-root .ri-wrap td,#screen-inbox #ri-root .ri-wrap th{padding-left:12px;padding-right:12px;}
+#ri-root abbr[title]{text-decoration:underline dotted;text-underline-offset:3px;cursor:help;}
+#screen-inbox{padding-bottom:96px;}
+#ri-root .ri-acts > .sv-button{align-self:flex-start;}
 #ri-cedar{position:fixed;z-index:3000;max-width:400px;padding:12px 14px;border-radius:var(--radius-xs);background:var(--panel);box-shadow:var(--shadow-elevation-2);font-size:14px;line-height:20px;color:var(--ink);pointer-events:none;}
 #ri-cedar p{margin:0;}
 #ri-cedar .ri-ced-h{display:flex;align-items:center;gap:6px;margin-bottom:6px;}
@@ -9763,6 +9796,7 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
       <p class="sub">Your call windows, and when you are on service.</p>
       <div class="ia-note">IA change: previously two separate destinations with two different day-pickers for the same underlying data. Now one screen, one picker, two modes.</div>
       <section class="ad-card" id="brk-card" aria-labelledby="brk-h"></section>
+      <section class="ad-card" id="alrt-card"></section>
       <div class="box svc-box" id="svc-box">
         <div class="svc-top">
           <div>
@@ -11068,7 +11102,7 @@ function renderCriticals(){
     var tier = labTier(c), cx = c.tests.filter(function(t){ return t.f && t.f.indexOf(tier === 'critical' ? 'crit' : 'alert') === 0; })[0];
     var fl = ATTN_INTAKE.filter(function(x){ return x.patient === c.patient; })[0];
     rows.push({rank:tier === 'critical' ? 0 : 1, act:'result', idx:INBOX_ITEMS.indexOf(c), who:c.patient, sub:attnAgeSex(c.age),
-      what:cx.n, whatSub:fl ? 'Intake flag: ' + fl.flag.toLowerCase() : '', val:cx.v + ' ' + cx.u, ref:cx.ref ? 'Reference ' + cx.ref : '',
+      what:cx.n, whatSub:[fl ? 'Intake flag: ' + fl.flag.toLowerCase() : '', typeof riClockFor === 'function' ? riClockFor(c.patient) : ''].filter(Boolean).join(' · '), val:cx.v + ' ' + cx.u, ref:cx.ref ? 'Reference ' + cx.ref : '',
       sev:['StatusTag', tier === 'critical' ? {status:'critical', label:lrFlag(cx.f, cx.v).word} : {status:'high', label:lrFlag(cx.f, cx.v).word}]});
   });
   ATTN_INTAKE.forEach(function(x){
@@ -14412,11 +14446,11 @@ var RI_PT = {
 };
 /* results: [test, value, unit, flag (H, L, HH, LL or empty), reference]; HH and LL are critical */
 var RI_ROWS = [
-  {id:'r1', pt:'gloria', type:'Bloodwork', lab:'Eagle Ridge Hospital laboratory', via:'Electronic feed', by:'you', acc:'ER-26-118402', col:'22 November, 6:40 AM', rec:'22 November, 7:50 AM', ix:'Cardiac markers',
+  {id:'r1', pt:'gloria', type:'Bloodwork', lab:'Eagle Ridge Hospital laboratory', via:'Electronic feed', by:'you', req:'Requisition of 22 November 2026', acc:'ER-26-118402', col:'22 November, 6:40 AM', rec:'22 November, 7:50 AM', ix:'Cardiac markers',
     bat:[{n:'Cardiac markers', r:[['Troponin I', '0.42', 'µg/L', 'HH', '<0.04'], ['Creatine kinase', '210', 'U/L', 'H', '30–200']]}]},
   {id:'r2', pt:'gloria', type:'Appointment notice', via:'Fax', from:'Cardiology, Dr. S. Rao', pages:'1 of 1', rec:'21 November, 3:10 PM', act:'notice',
     text:'Appointment booked: Tuesday 3 December 2026, 10:30 AM, Cardiology clinic, Royal Jubilee. Referral of 20 November.'},
-  {id:'r3', pt:'fenwick', type:'Bloodwork', lab:'LifeLabs', via:'Fax', fax:true, pages:'4–5 of 11', by:'Dr. M. Osei, Emergency, Royal Jubilee', copy:true, acc:'L-26-448120', col:'21 November, 11:05 PM', rec:'22 November, 6:48 AM', act:'seen',
+  {id:'r3', pt:'fenwick', type:'Bloodwork', lab:'LifeLabs', via:'Fax', fax:true, pages:'4–5 of 11', by:'Dr. M. Osei, Emergency, Royal Jubilee', copy:true, acc:'L-26-448120', col:'21 November, 11:05 PM', rec:'22 November, 6:48 AM',
     bat:[{n:'Cardiac markers', r:[['Troponin I', '0.31', 'µg/L', 'HH', '<0.04']]}]},
   {id:'r4', pt:'behdis', type:'Bloodwork', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-447991', col:'22 November, 6:15 AM', rec:'22 November, 7:22 AM', ix:'Renal function panel',
     bat:[{n:'Chemistry', r:[['Potassium', '6.3', 'mmol/L', 'HH', '3.5–5.1'], ['Creatinine', '104', 'µmol/L', 'H', '45–90'], ['Estimated glomerular filtration rate', '54', 'mL/min', 'L', '>60'], ['Urea', '9.1', 'mmol/L', 'H', '2.5–7.1'], ['Sodium', '139', 'mmol/L', '', '135–145']],
@@ -14425,10 +14459,10 @@ var RI_ROWS = [
     bat:[{n:'Haematology', r:[['Haemoglobin', '71', 'g/L', 'LL', '130–175'], ['Mean cell volume', '72', 'fL', 'L', '80–100'], ['Platelets', '244', '×10⁹/L', '', '150–400'], ['White cells', '6.1', '×10⁹/L', '', '4.0–11.0']]}]},
   {id:'r6', pt:'teresa', type:'Bloodwork', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-446120', req:'Requisition of 18 November 2026', col:'20 November, 8:10 AM', rec:'21 November, 2:30 PM', dup:true,
     bat:[{n:'Chemistry', r:[['Glucose, fasting', '8.4', 'mmol/L', 'H', '3.6–6.0'], ['Haemoglobin A1c', '7.9', '%', 'H', '<6.0'], ['Creatinine', '71', 'µmol/L', '', '45–90']]}]},
-  {id:'r7', pt:'teresa', type:'Urine', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-446121', req:'Requisition of 18 November 2026', col:'20 November, 8:10 AM', rec:'21 November, 3:05 PM',
+  {id:'r7', pt:'teresa', type:'Urine', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-446121', req:'Requisition of 18 November 2026', col:'20 November, 8:10 AM', rec:'21 November, 3:05 PM', signs:[{at:'21 November, 4:10 PM', st:'Final', cov:'Urinalysis (3 results); urine albumin to creatinine ratio (1 result)'}],
     bat:[{n:'Urinalysis', r:[['Protein', 'Trace', '', 'H', 'Negative'], ['Glucose', 'Negative', '', '', 'Negative'], ['Blood', 'Negative', '', '', 'Negative']]}, {n:'Urine albumin to creatinine ratio', r:[['Albumin to creatinine ratio', '4.1', 'mg/mmol', 'H', '<2.0']]}]},
   {id:'r8', pt:'teresa', type:'Screening', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-440882', col:'14 November, 9:00 AM', rec:'20 November, 11:12 AM', act:'referral',
-    bat:[{n:'Faecal immunochemical test', r:[['Faecal immunochemical test', 'Positive', '', 'H', 'Negative']]}]},
+    bat:[{n:'FIT', r:[['FIT', 'Positive', '', 'H', 'Negative']]}]},
   {id:'r9', pt:'douglas', type:'Bloodwork', lab:'LifeLabs', via:'Fax', fax:true, pages:'6–8 of 11', by:'you', acc:'L-26-447302', col:'21 November, 7:45 AM', rec:'22 November, 6:48 AM',
     bat:[{n:'Complete blood count', r:[['Haemoglobin', '128', 'g/L', 'L', '130–175'], ['White cells', '6.8', '×10⁹/L', '', '4.0–11.0'], ['Platelets', '310', '×10⁹/L', '', '150–400']]},
       {n:'Electrolytes', r:[['Sodium', '140', 'mmol/L', '', '135–145'], ['Potassium', '4.4', 'mmol/L', '', '3.5–5.1'], ['Chloride', '103', 'mmol/L', '', '98–107']]},
@@ -14448,7 +14482,7 @@ var RI_ROWS = [
     bat:[{n:'Complete blood count', r:[['Haemoglobin', '112', 'g/L', 'L', '120–160'], ['Mean cell volume', '76', 'fL', 'L', '80–100']], seen:'21 November, 4:12 PM'},
       {n:'Iron studies', r:[['Ferritin', '6', 'µg/L', 'L', '15–200'], ['Transferrin saturation', '8', '%', 'L', '20–50']], pend:['Iron', 'Total iron-binding capacity'], isNew:true}],
     signs:[{at:'21 November, 4:12 PM', st:'Partial', cov:'Complete blood count (2 results); iron studies pending'}]},
-  {id:'r13', pt:'wei', type:'Microbiology', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-445711', col:'19 November, 10:20 AM', rec:'22 November, 6:10 AM', upd:'new', ver:2,
+  {id:'r13', pt:'wei', type:'Urine', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-445711', col:'19 November, 10:20 AM', rec:'22 November, 6:10 AM', upd:'new', ver:2,
     bat:[{n:'Urine culture', r:[['Culture', 'Mixed growth, identification to follow', '', '', '']], seen:'20 November, 5:30 PM', prelim:true},
       {n:'Urine culture', r:[['Organism', 'Escherichia coli, more than 100 million per litre', '', '', ''], ['Nitrofurantoin', 'Susceptible', '', '', ''], ['Ciprofloxacin', 'Resistant', '', '', '']], isNew:true}],
     signs:[{at:'20 November, 5:30 PM', st:'Partial', cov:'Preliminary culture (1 result)'}]},
@@ -14492,7 +14526,7 @@ var RI_ROWS = [
     bat:[{n:'Chemistry', r:[['Ferritin', '22', 'µg/L', 'L', '30–400'], ['Vitamin B12', '310', 'pmol/L', '', '>150']]}]}
 ];
 /* rows that start in Waiting on lab and Signed off */
-var RI = {order:(function(){ try { return localStorage.getItem('sc.ri.order') || 'old'; } catch(e){ return 'old'; } })(), tab:'review', type:'', st:{r28:'waiting', r29:'signed', r33:'waiting'}, opened:{}, done:{}, signs:{}, unmask:{}, fix:{}, drw:null, book:{}, err:{}, failNext:false, recent:{}, showW:{}, last:'22 November, 9:14 AM',
+var RI = {order:(function(){ try { return localStorage.getItem('sc.ri.order') || 'old'; } catch(e){ return 'old'; } })(), tab:'review', type:'', st:{r28:'waiting', r29:'signed', r33:'waiting', r7:'signed'}, opened:{r5:'22 November, 7:10 AM'}, done:{}, signs:{}, unmask:{}, fix:{}, drw:null, book:{}, err:{}, failNext:false, recent:{}, showW:{}, last:'22 November, 9:14 AM',
   demo:(function(){ try { return new URLSearchParams(location.search).get('inbox') === 'states'; } catch(e){ return false; } })()};
 if(RI.demo) RI.failNext = true;
 RI_ROWS.push(
@@ -14504,7 +14538,7 @@ RI_ROWS.push(
     bat:[{n:'Prostate-specific antigen', r:[['Prostate-specific antigen', '48', 'µg/L', 'H', '<4.0']]}]},
   {id:'r31', pt:'hannah', type:'Bloodwork', lab:'Island Health laboratory', via:'Fax', fax:true, pages:'1 of 2', by:'you', acc:'IH-LAB-30215', col:'21 November, 8:05 AM', rec:'22 November, 7:30 AM',
     bat:[{n:'Complete blood count', r:[['Haemoglobin', '118', 'g/L', 'L', '120–160'], ['Mean cell volume', '79', 'fL', 'L', '80–100']]}, {n:'Iron studies', r:[], pend:['Ferritin']}]},
-  {id:'r32', pt:'anita', type:'Microbiology', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-446990', col:'19 November, 9:15 AM', rec:'21 November, 8:40 AM',
+  {id:'r32', pt:'anita', type:'Urine', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-446990', col:'19 November, 9:15 AM', rec:'21 November, 8:40 AM',
     bat:[{n:'Urine culture', r:[['Culture', 'No growth', '', '', '']]}]},
   {id:'r30', pt:null, type:'Unreadable fax', via:'Fax', from:'Fax from 604 555 0199', pages:'1–3 of 3', rec:'22 November, 8:47 AM', ex:{k:'unread', fax:'604 555 0199'},
     text:'3 pages received, none could be read: no patient, sender or report found.'},
@@ -14515,6 +14549,24 @@ RI_ROWS.push(
     bat:[{n:'Coagulation', r:[['International normalised ratio', '2.6', '', '', '2.0–3.0']]}], signs:[{at:'15 November, 1:05 PM', st:'Final', cov:'Coagulation (1 result)'}]}
 );
 function riRow(id){ return RI_ROWS.filter(function(r){ return r.id === id; })[0]; }
+/* Daniel, 28 Nov (16): one date across the portal. The inbox data was written for 22 November; it moves to today's British Columbia date
+   (the day sheet and Home already use today), keeping every gap between dates. Dates of birth and appointment letters are not moved. */
+var RI_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+var RI_SHIFT = (function(){ try { var p = {}; new Intl.DateTimeFormat('en-CA', {timeZone:'America/Vancouver', year:'numeric', month:'numeric', day:'numeric'}).formatToParts(new Date()).forEach(function(x){ p[x.type] = x.value; });
+  return Math.round((Date.UTC(+p.year, +p.month - 1, +p.day) - Date.UTC(2026, 10, 22)) / 864e5); } catch(e){ return 0; } })();
+function riShiftStr(t){ if(!RI_SHIFT || typeof t !== 'string') return t;
+  return t.replace(/\b(\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December)( \d{4})?/g, function(m, d, mo, y){
+    var D = new Date(Date.UTC(y ? +y : 2026, RI_MONTHS.indexOf(mo), +d) + RI_SHIFT * 864e5); return D.getUTCDate() + ' ' + RI_MONTHS[D.getUTCMonth()] + (y ? ' ' + D.getUTCFullYear() : ''); }); }
+(function(){ if(!RI_SHIFT) return;
+  RI_ROWS.forEach(function(r){ ['col', 'rec', 'req'].concat(r.type === 'Appointment notice' ? [] : ['text']).forEach(function(k){ r[k] = riShiftStr(r[k]); }); (r.signs || []).forEach(function(x){ x.at = riShiftStr(x.at); });
+    if(r.withdrawn) r.withdrawn.prev = riShiftStr(r.withdrawn.prev); (r.bat || []).forEach(function(b){ b.seen = riShiftStr(b.seen); }); });
+  Object.keys(RI_PT).forEach(function(k){ (RI_PT[k].orders || []).forEach(function(o){ o.d = riShiftStr(o.d); }); });
+  RI.last = riShiftStr(RI.last); Object.keys(RI.opened).forEach(function(k){ RI.opened[k] = riShiftStr(RI.opened[k]); });
+})();
+var RI_TODAY = riShiftStr('22 November'), RI_LASTVISIT = riShiftStr('21 November, 6:05 PM');
+function riIsNew(r){ return !!r.rec && riTime(r.rec) > riTime(RI_LASTVISIT); }
+function riDays(d){ var m = /(\d{1,2}) (\w+)( \d{4})?/.exec(d || ''); if(!m) return null; var t = /(\d{1,2}) (\w+)/.exec(RI_TODAY);
+  return Math.round((Date.UTC(2026, RI_MONTHS.indexOf(t[2]), +t[1]) - Date.UTC(m[3] ? +m[3] : 2026, RI_MONTHS.indexOf(m[2]), +m[1])) / 864e5); }
 /* ============================================================================
    Document labels (Simple Care Labelling Standard SC-LAB-001 v1.9, 12 Nov 2026; brought in from Daniel's v4, 24 Nov).
    Label: Document Type — Description / Panel Name — Source — Date — Remaining (when verified) — source-identified amendment.
@@ -14559,11 +14611,11 @@ function riLabel(r){
 function riLabelHtml(r){ var L = riLabel(r);
   return '<span class="ri-lab">' + csEsc(L.text) + (L.flag ? ' · ' + csEsc(L.flag) + scInfoHtml('This sender is not in the facility directory yet, so the label leaves the source out. It is flagged for directory review.') : '') + scInfoHtml('Document label (Simple Care Labelling Standard SC-LAB-001): type, what it is, source and date, built from approved fields only.') + '</span>'; }
 
-/* Ani, 22 Nov ("date format usually how doctors are used to"): day, short month, year, as on lab reports and in EMRs: 28 Oct 1951, 22 Nov, 6:40 AM */
+/* Daniel, 28 Nov (2): PLIS Volume 4E LabTx9.4: every date as yyyy/MMM/dd hh:mm (24-hour, the laboratory's local time), never "Today" */
+function riD(y, mo, d, hh, mm){ var p = function(n){ return (n < 10 ? '0' : '') + n; }; return y + '/' + mo.slice(0, 3) + '/' + p(+d) + (hh != null ? ' ' + p(hh) + ':' + p(+mm) : ''); }
 function riDates(h){
-  return h.replace(/\b(\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December)\b( \d{4})?(,?)/g, function(m, d, mo, y, c){
-    if(+d === 22 && mo === 'November' && (!y || y === ' 2026') && c === ',') return 'Today,';   /* the demo's today */
-    return mo.slice(0, 3) + ' ' + d + (y ? ',' + y : '') + c;
+  return h.replace(/\b(\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December)\b( \d{4})?(?:, (\d{1,2}):(\d{2}) (AM|PM))?/g, function(m, d, mo, y, H, M, ap){
+    return riD(y ? +y : 2026, mo, d, H != null ? (+H % 12) + (ap === 'PM' ? 12 : 0) : null, M);
   });
 }
 /* received times for the order of the inbox: "22 November, 7:22 AM" */
@@ -14583,7 +14635,7 @@ function riSt(r){
 function riPending(r){ return (r.bat || []).some(function(b){ return (b.pend || []).length; }); }
 function riStatus(r){ return !r.bat ? '' : riPending(r) ? 'Partial' : 'Final'; }
 function riFlag(r){
-  if(r.withdrawn || !r.bat || r.copy) return '';   /* Daniel, 28 Nov: another doctor's order copied to you is not flagged to you */
+  if(r.withdrawn || !r.bat) return '';
   var f = []; r.bat.forEach(function(b){ b.r.forEach(function(x){ f.push(x[3]); }); });
   return f.some(function(x){ return x === 'HH' || x === 'LL'; }) ? 'critical' : f.some(Boolean) ? 'abnormal' : '';
 }
@@ -14595,18 +14647,73 @@ function riSec(r){
   if(r.upd) return 'updates';
   return RI_DOCS.indexOf(r.type) > -1 ? 'docs' : 'notflagged';
 }
+/* Daniel, 28 Nov (11, 12): the sections of To review, in this order; the number is how many show before "Show more" (never for Critical) */
+var RI_KINDS = [
+  ['critical', 'Critical', 'Critical results you ordered, or that were ordered on your behalf. Always shown in full. A text alert goes out when one arrives (no patient details); if it is not opened within 30 minutes, Dolly phones you.', 0],
+  ['critothers', 'Critical results ordered by others', 'Copied to you. Not yours to manage, but you must take reasonable steps to make sure it is acted on (College of Physicians and Surgeons of BC, Primary Care Provision).', 0],
+  ['rest', 'All other reports', 'Flagged reports first, then in the order received.', 10],
+  ['requests', 'Requests', 'Pharmacy renewals and similar requests.', 0],
+  ['filing', 'Needs filing', 'Reports Simple could not file on its own.', 1],
+  ['protected', 'Protected', '', 0],
+  ['notices', 'Notices', 'Hospital admissions and appointment notices. Nothing to sign off.', 0]];
+function riKind(r){
+  if(r.type === 'Appointment notice' || r.act === 'summary') return 'notices';
+  var sec = riSec(r); if(sec === 'protected' || sec === 'filing') return sec;
+  if(r.type === 'Pharmacy request') return 'requests';
+  if(riFlag(r) === 'critical') return r.copy ? 'critothers' : 'critical';
+  return 'rest';
+}
+/* 20. the opened clock on Home › Needs your attention, from the inbox report of the same patient */
+function riClockFor(name){
+  var w = String(name || '').toLowerCase().split(/\s+/), r = RI_ROWS.filter(function(x){ var P = x.pt && RI_PT[x.pt]; if(!P || x.copy || riFlag(x) !== 'critical' || riSt(x) !== 'review' || RI.done[x.id]) return false;
+    var n = P.n.toLowerCase().split(/\s+/); return n[0] === w[0] && n[n.length - 1] === w[w.length - 1]; })[0];
+  if(!r) return ''; var o = RI.opened[r.id]; return o ? 'Opened ' + riHM(o) : 'Not opened · arrived ' + riHM(r.rec);
+}
+function riHM(t){ var m = /(\d{1,2}):(\d{2}) (AM|PM)/.exec(t || ''); if(!m) return ''; var h = (+m[1] % 12) + (m[3] === 'PM' ? 12 : 0); return (h < 10 ? '0' : '') + h + ':' + m[2]; }
+/* 6. pathology, imaging and cultures are often not flagged by the lab: say so, never add a flag the lab did not send */
+function riNotFlagged(r){ return !!r.bat && !r.withdrawn && !r.order && !riFlag(r) && (/^(Pathology|Imaging)$/.test(r.type) || r.bat.some(function(b){ return /culture/i.test(b.n); })) &&
+  !r.bat.every(function(b){ return b.r.every(function(x){ return /^(No growth|Negative|Not isolated)/i.test(x[1]); }); }); }
+/* 5, 20. one flag style; on a critical result you ordered, the opened clock (signing off stops it) */
+function riFlagCell(r, prot){
+  if(prot) return '';
+  var f = riFlag(r);
+  if(f === 'critical'){ var o = RI.opened[r.id];
+    var clk = r.copy ? '' : o ? '<span class="ri-clk">Opened ' + riHM(o) + ' · not signed off</span>' :
+      '<span class="ri-clk ri-clk-no" title="If it is still not opened 30 minutes after it arrived, Dolly phones you; if you do not answer, she phones the covering doctor">Not opened · arrived ' + riHM(r.rec) + '</span>';
+    return '<div class="ri-flg">' + SC.html('Tag', {color:'error'}, 'Critical') + clk + '</div>'; }
+  if(f === 'abnormal') return '<span class="ri-ab">Abnormal</span>';
+  if(riNotFlagged(r)) return '<span class="ri-nf">Not flagged by lab — read report</span>';
+  return '';
+}
+/* 12. a critical result another doctor ordered: record who you or Dolly reached, and when */
+function riConfirm(id){
+  var r = riRow(id), P = RI_PT[r.pt], f = P.n.split(' ')[0], by = r.by || '';
+  var host = document.getElementById('ri-host'); if(!host){ host = document.createElement('div'); host.id = 'ri-host'; document.body.appendChild(host); }
+  host.innerHTML = SC.html('Drawer', {id:'ri-cdrw', title:'Confirm it\'s being acted on', description:f + '\'s critical result was ordered by ' + by + '. They stay responsible; you record that someone there has it.', primaryAction:{label:'I reached them', id:'ri-cme'}, secondaryAction:{label:'Ask Dolly to call', id:'ri-cdo'}},
+    SC.raw('<div class="ri-aform">' + SC.html('Input', {label:'Who you reached', id:'ri-cwho'}) + SC.html('Input', {label:'What they said', id:'ri-cwhat', placeholder:'For example: repeat troponin ordered; patient kept in Emergency'}) + '</div>'));
+  var d = document.getElementById('ri-cdrw'); document.getElementById('ri-cwho').value = by;
+  d.addEventListener('click', function(e){
+    if(e.target === d) return d.close();
+    var b = e.target.closest('button'); if(!b) return;
+    var who = document.getElementById('ri-cwho').value.trim() || by, place = by.split(',').slice(1).join(',').trim() || by;
+    if(b.id === 'ri-cme'){ var what = document.getElementById('ri-cwhat').value.trim(); r.acted = {who:who, by:'you', at:riNow(), what:what}; d.close(); riDone(id, 'Acted on · you reached ' + who.split(',')[0] + ' · ' + riHM(riNow())); return; }
+    if(b.id === 'ri-cdo'){ riTask(r.pt, 'Call ' + place + ' to confirm ' + P.n + '\'s critical result is being acted on', 'urgent', 'Copy of a critical result ordered by ' + by + '. Record who you reached and when.'); d.close(); riDone(id, 'Dolly is calling ' + place + ' · ' + riHM(riNow())); return; }
+    if(b.getAttribute('aria-label') === 'Close') d.close();
+  });
+  d.showModal();
+}
 function riRank(k){ for(var i = 0; i < RI_SEC.length; i++) if(RI_SEC[i][0] === k) return i; return 9; }
 function riAct(r){
   if(r.order) return 'order';
   if(r.ex && !RI.fix[r.id]) return r.ex.k;
   if(r.act) return r.act;
-  if(r.copy) return 'seen';
+  if(r.copy) return riFlag(r) === 'critical' ? 'confirm' : 'ack';
   return 'signoff';
 }
 var RI_ACT = {
   signoff:['secondary-main', 'Sign off', 'check', 'Sign off every result in this report as it is now'],
   ack:['secondary-main', 'Acknowledge', 'check', 'Record that you have seen this'],
-  seen:['secondary-main', 'Seen', 'check', 'Record that you have seen this copy; the doctor who ordered it follows it up'],
+  confirm:['secondary-main', 'Confirm it\'s being acted on', 'check', 'Record who you or Dolly reached at the ordering department, and when'],
   approve:['secondary-main', 'Approve', 'check', 'Approve the renewal; a signed fax goes back to the pharmacy'],
   referral:['secondary-main', 'Make referral', 'send', 'Start the referral this result calls for'],
   summary:['secondary-main', 'Send summary', 'send', 'Send the hospital a summary of this patient\'s care'],
@@ -14618,41 +14725,72 @@ var RI_ACT = {
   access:['secondary-main', 'Enter access word', '', 'Show this patient\'s report; every unmasking is logged with a reason']
 };
 function riB(v, label, js, title, icon){ return caBtn(v, label, js, title, icon); }
-function riArrow(f, v){ if(v != null && !/^[<>]?\s*-?\d/.test(String(v))) return ''; return f === 'H' || f === 'HH' ? ' ↑' : f === 'L' || f === 'LL' ? ' ↓' : ''; }
+function riArrow(f){ return f === 'H' || f === 'HH' ? ' ↑' : f === 'L' || f === 'LL' ? ' ↓' : ''; }
 function riVal(x){ return x[1] + (x[2] ? ' ' + x[2] : ''); }
-/* one line per battery; abnormal first in grey tags, critical in red tags with the word, normal values after in grey */
+/* Daniel, 28 Nov (5, 7, 9, 23): report titles as on the BC out-patient requisition (HLTH 1901); flagged values in one style (bold, coloured,
+   arrow) on the title line, normal values on one grey line; a corrected report shows only its current values (the old value is in the
+   opened report); a report that arrives in parts shows New, then Reviewed · signed off [date] in grey, then Pending in amber. */
+var RI_REQN = {'Cardiac markers':'Chemistry', 'Haematology':'Hematology profile', 'Complete blood count':'Hematology profile', 'Electrolytes':'Chemistry', 'Renal function':'Chemistry',
+  'Liver function':'Chemistry', 'Diabetes screen':'Chemistry', 'Thyroid':'Chemistry', 'Iron studies':'Chemistry', 'Urate':'Chemistry', 'Lipid panel':'Lipid profile', 'Coagulation':'PT-INR',
+  'Urine culture':'Culture', 'Throat swab culture':'Culture', 'Urine albumin to creatinine ratio':'ACR'};
+function riBn(n){ return RI_REQN[n] || n; }
+/* 18. plain language: short forms stay as printed, with the full term on hover */
+var RI_ABBR = [['LDL cholesterol', 'Low-density lipoprotein cholesterol'], ['HDL cholesterol', 'High-density lipoprotein cholesterol'], ['×10⁹/L', 'Billion per litre'],
+  ['PT-INR', 'Prothrombin time and international normalised ratio'], ['ACR', 'Urine albumin to creatinine ratio'], ['FIT', 'Fecal immunochemical test']];
+function riAbbr(h){ RI_ABBR.forEach(function(x, i){ h = h.split(x[0]).join('\u0001' + i + '\u0002'); });
+  return h.replace(/\u0001(\d+)\u0002/g, function(m, i){ return '<abbr title="' + RI_ABBR[+i][1] + '">' + RI_ABBR[+i][0] + '</abbr>'; }); }
+function riValHtml(x, src, n){ return csEsc((x[0] === src || x[0] === n ? '' : x[0] + ' ') + riVal(x)) + riArrow(x[3]); }
+/* the batteries of one part of a report, merged under their requisition names */
+function riParts(L){ var out = [], by = {};
+  L.forEach(function(b){ var n = riBn(b.n), g = by[n]; if(!g){ g = by[n] = {n:n, src:b.n, r:[], canc:[]}; out.push(g); } g.r = g.r.concat(b.r); g.canc = g.canc.concat(b.canc || []); });
+  return out; }
+function riValLines(G, grey, noTitle){
+  return G.map(function(g){
+    var fl = g.r.filter(function(x){ return x[3]; }), ok = g.r.filter(function(x){ return !x[3]; });
+    var flag = fl.map(function(x){ return riValHtml(x, g.src, g.n); }).join(' · ');
+    var plain = ok.map(function(x){ return riValHtml(x, g.src, g.n); }).concat(g.canc.map(function(c){ return csEsc(c[0]) + ' cancelled (' + csEsc(c[1].toLowerCase()) + ')'; })).join(' · ');
+    var title = noTitle && G.length === 1 ? '' : '<span class="ri-bn">' + riAbbr(csEsc(g.n)) + '</span>';
+    return (title || flag ? '<div class="ri-l">' + title + (flag ? '<span class="' + (grey ? 'ri-g' : 'ri-fv') + '">' + riAbbr(flag) + '</span>' : '') + '</div>' : '') +
+      (plain ? '<div class="ri-sub ri-g">' + riAbbr(plain) + '</div>' : '');
+  }).join(''); }
 function riLines(r){
   if(r.order){ var o = riRow(r.recollOf);
-    return '<div class="ri-l"><span class="ri-bn">' + csEsc(r.bat[0].n) + '</span><span class="ri-g">Not yet collected</span></div>' +
+    return '<div class="ri-l"><span class="ri-bn">' + csEsc(riBn(r.bat[0].n)) + '</span><span class="ri-g">Not yet collected</span></div>' +
       '<div class="ri-sub">Recollection of withdrawn result from ' + csEsc((o && o.col || '').split(',')[0]) + ' · recollection requested by LifeLabs; ordered under Dr. Pannozzo</div>' +
       (o ? '<div class="ri-sub">' + riB('link', 'Withdrawn report', 'riGoTo(\'' + o.id + '\',\'review\')', 'Go to the withdrawn report this recollection replaces', '') + '</div>' : ''); }
   if(r.withdrawn){ var rc = riRow(r.recoll);
-    return '<div class="ri-l"><span class="ri-bn">' + csEsc(r.bat[0].n) + '</span>' + SC.html('Tag', {color:'neutral'}, 'WITHDRAWN') + '<span class="ri-g">by the reporting laboratory · values hidden · ' + csEsc(r.withdrawn.why) + '</span></div>' +
+    return '<div class="ri-l"><span class="ri-bn">' + csEsc(riBn(r.bat[0].n)) + '</span>' + SC.html('Tag', {color:'neutral'}, 'WITHDRAWN') + '<span class="ri-g">by the reporting laboratory · values hidden · ' + csEsc(r.withdrawn.why) + '</span></div>' +
       '<div class="ri-sub">Signed off by you ' + csEsc(r.withdrawn.prev) + ' (first version)</div>' +
       (rc ? '<div class="ri-sub">' + riB('link', 'Replaced by recollection, ordered ' + (rc.rec || '').split(',')[0], 'riGoTo(\'' + rc.id + '\',\'' + riSt(rc) + '\')', 'Go to the recollection order', '') + '</div>' : ''); }
   if(!r.bat) return '<div class="ri-l ri-doc"><span class="ri-g" style="color:var(--ink)">' + csEsc(r.text) + '</span></div>';
-  var nf = r.ex && r.ex.k === 'noacc' && !RI.fix[r.id] ? '<div class="ri-l"><span class="ri-unm"><i></i>' + (r.col ? 'Report number not found' : 'Report number and collection time not found') + '</span></div>' : '';
-  /* batteries with abnormal results first; each battery's observations read together */
-  var rank = function(b){ return b.r.some(function(x){ return x[3] === 'HH' || x[3] === 'LL'; }) ? 0 : b.r.some(function(x){ return x[3]; }) ? 1 : b.r.length ? 2 : 3; };
-  var B = r.bat.map(function(b, i){ return [b, i]; }).sort(function(x, y){ return rank(x[0]) - rank(y[0]) || x[1] - y[1]; }).map(function(x){ return x[0]; });
-  var inRange = function(b){ return b.r.length && b.r.every(function(x){ return !x[3] && !x[5]; }) && !b.isNew && !b.seen && !(b.pend || []).length && !(b.canc || []).length; };
-  var collapse = B.length > 5 && riFlag(r) !== 'critical' ? B.filter(inRange) : [];
-  var out = B.filter(function(b){ return collapse.indexOf(b) < 0; }).map(function(b){
-    var ab = b.r.filter(function(x){ return x[3]; }), ok = b.r.filter(function(x){ return !x[3]; });
-    var tags = ab.map(function(x){ var crit = (x[3] === 'HH' || x[3] === 'LL') && !r.copy;
-      var tg = SC.html('Tag', {color:crit ? 'error' : 'neutral', title:x[0] + ' ' + riVal(x) + (x[4] ? ' · reference ' + x[4] : '')}, x[0] + ' ' + riVal(x) + riArrow(x[3], x[1]) + (crit ? ' · critical' : ''));
-      return x[5] ? '<span class="ri-corr">' + csEsc(x[0]) + ' <s>' + csEsc(x[5]) + '</s> ' + SC.html('Tag', {color:'neutral'}, 'CORRECTED') + ' ' + tg + '</span>' : tg; }).join('');
-    var plain = ok.map(function(x){ return x[5] ? '<span class="ri-corr">' + csEsc(x[0]) + ' <s>' + csEsc(x[5]) + '</s> ' + SC.html('Tag', {color:'neutral'}, 'CORRECTED') + ' ' + csEsc(riVal(x)) + '</span>' : csEsc(x[0]) + ' ' + csEsc(riVal(x)); });
-    var text = plain.filter(function(p){ return p.indexOf('ri-corr') < 0; }), corr = plain.filter(function(p){ return p.indexOf('ri-corr') > -1; });
-    /* one label per battery, on its name: New (blue) if it has observations not yet signed off, or "Signed off by you [when]" in plain grey */
-    var label = b.isNew ? SC.html('Tag', {color:'information'}, 'New') : b.seen ? '<span class="ri-g">Signed off by you ' + csEsc(b.seen) + (b.prelim ? ' · replaced by the final result' : '') + '</span>' : '';
-    return '<div class="ri-l"><span class="ri-bn">' + csEsc(b.n) + (b.prelim ? ' · preliminary' : '') + '</span>' + label + tags + corr.join('') + (text.length ? '<span class="ri-g">' + text.join(' · ') + '</span>' : '') + '</div>' +
-      ((b.pend || []).length ? '<div class="ri-sub">Pending: ' + csEsc(b.pend.join(', ')) + '</div>' : '') +
-      (b.canc || []).map(function(c){ return '<div class="ri-sub">Cancelled: ' + csEsc(c[0]) + ' — ' + csEsc(c[1]) + '</div>'; }).join('');
-  });
-  if(nf) out.unshift(nf);
-  if(collapse.length) out.push('<div class="ri-l"><span class="ri-bn">Within range</span><span class="ri-g">' + collapse.map(function(b){ return csEsc(b.n); }).join(' · ') + '</span></div>');
-  return out.join('');
+  var nf = r.ex && r.ex.k === 'noacc' && !RI.fix[r.id] ? '<div class="ri-l"><span class="ri-unm"><i></i>' + (r.col ? 'Report number not found' : 'Report number and collection time not found') + ' on the fax</span></div>' : '';
+  var pend = r.bat.reduce(function(a, b){ return a.concat(b.pend || []); }, []);
+  var pendH = pend.length ? '<div class="ri-pend"><b>Pending:</b> ' + riAbbr(csEsc(pend.join(', '))) + '</div>' : '';
+  var withR = r.bat.filter(function(b){ return b.r.length; }), out;
+  if(r.bat.some(function(b){ return b.seen; })){
+    /* 9. new on top, reviewed below in grey, pending last */
+    var nw = withR.filter(function(b){ return !b.seen; }), old = withR.filter(function(b){ return b.seen; });
+    var title = r.title || riBn(r.bat[0].n), when = old.length ? old[0].seen.split(',')[0] : '';
+    out = '<div class="ri-l"><span class="ri-bn">' + riAbbr(csEsc(title)) + '</span></div>' +
+      (nw.length ? '<div class="ri-part ri-new">New</div>' + riValLines(riParts(nw), false, true) : '') +
+      (old.length ? '<div class="ri-part">Reviewed · signed off ' + csEsc(when) + (old.some(function(b){ return b.prelim; }) ? ' · preliminary, replaced by the final result' : '') + '</div>' + riValLines(riParts(old), true, true) : '');
+  } else {
+    /* a long report: groups all in range collapse to their names */
+    var G = riParts(withR), inR = function(g){ return g.r.every(function(x){ return !x[3]; }) && !g.canc.length; };
+    var col = G.length > 5 && riFlag(r) !== 'critical' ? G.filter(inR) : [];
+    G = G.filter(function(g){ return col.indexOf(g) < 0; }).sort(function(x, y){ return (inR(x) ? 1 : 0) - (inR(y) ? 1 : 0); });
+    out = riValLines(G) + (col.length ? '<div class="ri-l"><span class="ri-bn">Within range</span><span class="ri-g">' + col.map(function(g){ return riAbbr(csEsc(g.n)); }).join(' · ') + '</span></div>' : '');
+    if(!G.length && !col.length) out = '<div class="ri-l"><span class="ri-bn">' + riAbbr(csEsc(riBn(r.bat[0].n))) + '</span></div>';
+  }
+  return nf + out + pendH + riReqDrop(r);
+}
+/* 10. on a report from your requisition: the other reports from it you have already signed off, grey and read-only */
+function riReqDrop(r){
+  if(!r.req || r.by !== 'you') return '';
+  var L = RI_ROWS.filter(function(x){ return x.id !== r.id && x.req === r.req && x.pt === r.pt && (riSt(x) === 'signed' || RI.done[x.id]); });
+  if(!L.length) return '';
+  return '<details class="ri-reqd" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()"><summary title="Show the reports from this requisition you have already signed off">Signed-off reports on your requisition ' + csEsc(r.req.replace(/^Requisition of /, '')) + ' (' + L.length + ')</summary>' +
+    L.map(function(x){ return '<div class="ri-reqx"><div class="ri-g">' + csEsc(x.type) + ' · signed off ' + csEsc(((x.signs || []).slice(-1)[0] || {}).at || '') + '</div>' + riValLines(riParts(x.bat.filter(function(b){ return b.r.length; })), true) + '</div>'; }).join('') + '</details>';
 }
 function riPtCell(r, first, rows){
   if(!first) return '';
@@ -14660,15 +14798,15 @@ function riPtCell(r, first, rows){
   if(r.ex && r.ex.k === 'unmatched' && !RI.fix[r.id]){
     var E = r.ex, S = RI_PT[E.sug];
     return '<div class="ri-pt"><span class="ri-unm"><i></i>Unmatched</span><div class="ri-who">' + SC.html('AvatarCircle', {name:E.name, size:'small'}).replace('sv-avatar-circle', 'sv-avatar-circle ri-dash') + '<b>' + csEsc(E.name) + '</b></div>' +
-      '<span class="ri-id">As written: ' + csEsc(E.dob) + ' · PHN ' + csEsc(E.phn) + '</span><span class="ri-id">Suggested: ' + csEsc(S.n) + ', ' + csEsc(S.dob) + ' · PHN ' + csEsc(S.phn) + '</span>' +
+      '<span class="ri-id">As written: ' + csEsc(E.dob) + ' · <abbr title="Personal Health Number">PHN</abbr> ' + csEsc(E.phn) + '</span><span class="ri-id">Suggested: ' + csEsc(S.n) + ', ' + csEsc(S.dob) + ' · <abbr title="Personal Health Number">PHN</abbr> ' + csEsc(S.phn) + '</span>' +
       '<span class="ri-id">' + [E.dob === S.dob ? 'Date of birth matches' : '<b>Date of birth differs</b>', E.name.toLowerCase() === S.n.toLowerCase() ? 'name matches' : '<b>name differs</b>: ' + csEsc(E.name.split(' ').pop()) + ' on the report', 'PHN unreadable'].join(' · ') + '</span>' +
       '</div>';
   }
   if(!r.pt) return '<div class="ri-pt"><span class="ri-unm"><i></i>Not for me</span><b class="ri-nm">Addressed to ' + csEsc(r.ex.to) + '</b><span class="ri-id">' + csEsc(r.from) + '</span></div>';
   var P = RI_PT[r.pt];
-  if(P.protected && !RI.unmask[r.pt]) return '<div class="ri-pt"><div class="ri-who">' + SC.html('AvatarCircle', {name:'Protected', size:'small'}) + '<b>Protected patient</b></div><span class="ri-id">This patient has a protective access word</span></div>';
+  if(P.protected && !RI.unmask[r.pt]) return '<div class="ri-pt"><div class="ri-who">' + SC.html('AvatarCircle', {name:'Protected', size:'small'}) + '<b>Protected patient</b></div><span class="ri-id">Access word required</span></div>';
   var nm = P.chart ? '<button type="button" class="ri-nmb" onclick="openChart(\'' + P.chart.replace(/'/g, '\\\'') + '\')" title="Open ' + csEsc(P.n.split(' ')[0]) + '\'s chart">' + csEsc(P.n) + '</button>' : '<b class="ri-nm">' + csEsc(P.n) + '</b>';
-  return '<div class="ri-pt"><div class="ri-who">' + SC.html('AvatarCircle', {name:P.n, size:'small'}) + nm + '</div><span class="ri-id"><span class="ri-nw">' + csEsc(P.dob) + '</span> · ' + P.sex.charAt(0) + ' · <span class="ri-nw">PHN <b>' + csEsc(P.phn) + '</b></span></span>' +
+  return '<div class="ri-pt"><div class="ri-who">' + SC.html('AvatarCircle', {name:P.n, size:'small'}) + nm + '</div><span class="ri-id"><span class="ri-nw">' + csEsc(P.dob) + '</span> · <abbr title="' + P.sex + '">' + P.sex.charAt(0) + '</abbr> · <span class="ri-nw"><abbr title="Personal Health Number">PHN</abbr> <b>' + csEsc(P.phn) + '</b></span></span>' +
     (r.nameAs ? '<span class="ri-id">Name on the report: ' + csEsc(r.nameAs) + ' · filed by PHN and date of birth</span>' : '') + (RI.book[r.pt] ? '<span class="ri-bkst">' + riBookTag(r.pt) + '</span>' : '') +
     (riWatchedBy(r.pt).length ? '<span class="ri-bkst">' + SC.html('Tag', {color:'neutral', startIcon:'eye-on', title:'In your watch list ' + riWatchedBy(r.pt)[0].name}, 'Watching') + '</span>' : '') + '</div>';
 }
@@ -14676,11 +14814,14 @@ function riSrc(r){
   if(r.order) return '<div class="ri-src"><b>' + csEsc(r.lab) + '</b><span>Recollection</span></div>';
   var lab = r.ex && r.ex.k === 'nolab' && !RI.fix[r.id] ? '<b>Lab not recognised</b><span>Sent from fax ' + csEsc(r.ex.fax) + ' · letterhead "' + csEsc(r.ex.letter) + '"</span>' : '<b>' + csEsc(r.lab && r.lab !== 'unknown' ? r.lab : r.from || (r.ex && r.ex.letter) || '') + '</b>';
   return '<div class="ri-src">' + lab + '<span>' + r.via + (r.pages ? ' · page' + (/–/.test(r.pages) ? 's ' : ' ') + r.pages : '') + '</span>' +
-    (r.by && r.by !== 'you' ? '<span>' + (r.copy ? 'Copy · ordered by ' : 'Ordered by ') + csEsc(r.by.split(',')[0]) + '</span>' : '') + (r.dup ? '<span>Also received by fax</span>' : '') + '</div>';
+    (r.by === 'you' ? '<span>Ordered by Dr. Pannozzo</span>' : r.by ? '<span>' + (r.copy ? 'Copy to you · ordered by ' : 'Ordered by ') + csEsc(r.by) + '</span>' : '') +
+    (r.req ? '<span>' + csEsc(r.req.replace(/^Requisition of /, 'Requisition ')) + riReqBack(r) + '</span>' : '') + (r.dup ? '<span>Also received by fax</span>' : '') + '</div>';
 }
+function riReqBack(r){ var L = RI_ROWS.filter(function(x){ return x.req === r.req && x.pt === r.pt; }); return ' · ' + L.filter(function(x){ return !x.order && !riPending(x); }).length + ' of ' + L.length + ' back'; }
 function riWhen(r){
   if(r.order) return '<div class="ri-when"><span>Ordered ' + csEsc((r.rec || '').split(',')[0]) + '</span></div>';
-  return '<div class="ri-when"><span>' + (r.col ? csEsc(r.col) : r.bat ? '<b>Collection time not found</b>' : '—') + '</span><span class="ri-g">→ ' + csEsc(r.rec) + '</span></div>';
+  if(r.pt && RI_PT[r.pt] && RI_PT[r.pt].protected && !RI.unmask[r.pt]) return '<div class="ri-when"><span class="ri-g">Collected</span><span>' + csEsc(r.col) + '</span></div>';
+  return '<div class="ri-when">' + (r.bat ? '<span class="ri-g">Collected</span><span>' + (r.col ? csEsc(r.col) : '<b>Not found</b>') + '</span>' : '') + '<span class="ri-g">Received</span><span>' + csEsc(r.rec) + '</span></div>';
 }
 function riActCell(r, first, rows){
   var pa = first && r.pt && r.type !== 'Appointment notice' ? riPtActs(r.pt, rows || [r]) : '';
@@ -14697,21 +14838,27 @@ function riActCell0(r){
   if(st === 'waiting') return '<div class="ri-acts">' + SC.html('Tag', {color:'neutral', startIcon:'clock-time'}, 'Awaiting results') + '<span class="ri-g">' + csEsc((r.bat || []).reduce(function(a, b){ return a.concat(b.pend || []); }, []).join(', ')) + ' pending since ' + csEsc((r.col || '').split(',')[0]) + '</span>' + '</div>';
   var P = r.pt && RI_PT[r.pt], k = P && P.protected && !RI.unmask[r.pt] ? 'access' : riAct(r), A = RI_ACT[k];
   if(RI.err[r.id]) return '<div class="ri-acts">' + SC.html('Tag', {color:'neutral', startIcon:'warning'}, 'Sign-off not saved') + riB('secondary-main', 'Try again', 'riDo(\'' + r.id + '\',\'signoff\')', 'Sign off this report again', 'check') + '</div>';
-  if(k === 'notice') return '<div class="ri-acts"><div class="ri-hv">' + riNoticeBtns(r) + '</div></div>';
-  /* 7. one word for one action: when part of the report is already signed off, the button signs off only the new groups */
-  var part = k === 'signoff' && (r.bat || []).some(function(b){ return b.seen; });
-  var main = part ? riB('secondary-main', 'Sign off new', 'riDo(\'' + r.id + '\',\'signoff\')', 'Sign off the new groups only; the rest is already signed off', 'check') : riB(A[0], A[1], (RI_PREV[k] ? 'riPreview' : 'riDo') + '(\'' + r.id + '\',\'' + k + '\')', A[3], A[2]);
-  if(k === 'referral') main += riB('secondary-main', 'Sign off', 'riDo(\'' + r.id + '\',\'signoff\')', RI_ACT.signoff[3], 'check');
-  if(k === 'approve') main += riB('tertiary-main', 'Decline', 'riPreview(\'' + r.id + '\',\'decline\')', 'Decline the renewal; you see the signed fax before it goes', 'x');
-  if(k === 'noacc' && riMergeTargets(r).length) main = riB('secondary-main', 'Merge', 'riMergePick(\'' + r.id + '\')', 'Add these results to an existing report for this patient', '') + main;
-  if(k === 'unmatched') main += riB('link', 'Choose another', 'riChoose(\'' + r.id + '\')', 'Search for the right patient', '') + riB('link', 'Not my patient', 'riDone(\'' + r.id + '\',\'Returned as misdirected\')', 'Send it back to the lab as misdirected', '');
-  return '<div class="ri-acts"><div class="ri-hv">' + main + '</div></div>';
+  if(k === 'notice'){ var nb = riNoticeBtns(r), ni = nb.indexOf('</button>') + 9; return '<div class="ri-acts">' + nb.slice(0, ni) + '<div class="ri-hv">' + nb.slice(ni) + '</div></div>'; }
+  /* Daniel, 28 Nov (15): the main action always shows; the others on hover. (9) when part is signed off, the button signs off the new results */
+  var part = k === 'signoff' && (r.bat || []).some(function(b){ return b.seen; }), vis, more = '';
+  if(part) vis = riB('secondary-main', 'Sign off new results', 'riDo(\'' + r.id + '\',\'signoff\')', 'Sign off the new results only; the report stays open until the pending results arrive', 'check');
+  else if(k === 'referral'){ vis = riB('secondary-main', 'Sign off', 'riDo(\'' + r.id + '\',\'signoff\')', RI_ACT.signoff[3], 'check'); more = riB('secondary-main', A[1], 'riDo(\'' + r.id + '\',\'referral\')', A[3], A[2]); }
+  else vis = riB(A[0], A[1], (RI_PREV[k] ? 'riPreview' : 'riDo') + '(\'' + r.id + '\',\'' + k + '\')', A[3], A[2]);
+  if(k === 'approve') more += riB('tertiary-main', 'Decline', 'riPreview(\'' + r.id + '\',\'decline\')', 'Decline the renewal; you see the signed fax before it goes', 'x');
+  if(k === 'noacc'){   /* 13. say which report to merge into */
+    var T = riMergeTargets(r).filter(function(x){ return riPending(x); })[0];
+    if(T){ var tp = T.bat.reduce(function(a, b){ return a.concat(b.pend || []); }, []).join(', ').toLowerCase();
+      more = vis; vis = riB('secondary-main', 'Merge into ' + (T.col || '').split(',')[0] + ' report', 'riDo(\'' + r.id + '\',\'merge1\')', 'Add to the ' + (T.col || '').split(',')[0] + ' ' + riBn(T.bat[0].n).toLowerCase() + ' report (waiting for ' + tp + ')', ''); }
+    else if(riMergeTargets(r).length) more = riB('secondary-main', 'Merge', 'riMergePick(\'' + r.id + '\')', 'Add these results to an existing report for this patient', ''); }
+  if(k === 'unmatched') more += riB('link', 'Choose another', 'riChoose(\'' + r.id + '\')', 'Search for the right patient', '') + riB('link', 'Not my patient', 'riDone(\'' + r.id + '\',\'Returned as misdirected\')', 'Send it back to the lab as misdirected', '');
+  return '<div class="ri-acts">' + vis + (more ? '<div class="ri-hv">' + more + '</div>' : '') + '</div>';
 }
 function riTypeCell(r){
   if(r.order) return '<div class="ri-ty"><b>Ordered</b><span>Recollection</span></div>';
-  var s = riStatus(r);
-  var L = r.pt && RI_PT[r.pt] && RI_PT[r.pt].protected && !RI.unmask[r.pt] ? null : riLabel(r);
-  return '<div class="ri-ty"><b>' + r.type + (L ? scInfoHtml('Document label: ' + L.text + (L.flag ? '. ' + L.flag + ', flagged for directory review.' : '')) : '') + '</b>' + (s ? '<span>' + s + '</span>' : '') + (r.withdrawn ? '<span>' + SC.html('Tag', {color:'neutral'}, 'WITHDRAWN') + '</span>' : '') + (r.ver > 1 ? '<span>Version ' + r.ver + '</span>' : '') + '</div>';
+  if(r.pt && RI_PT[r.pt] && RI_PT[r.pt].protected && !RI.unmask[r.pt]) return '';   /* 1. LabTx7.12: a masked report shows only the collection time and the lab */
+  var s = riStatus(r), L = riLabel(r);
+  var tw = r.type.split(' '), tl = tw.pop();   /* 17. the (i) stays on the label line, with the last word */
+  return '<div class="ri-ty"><b>' + (tw.length ? tw.join(' ') + ' ' : '') + '<span class="ri-tyw">' + tl + (L ? scInfoHtml('Document label: ' + L.text + (L.flag ? '. ' + L.flag + ', flagged for directory review.' : '')) : '') + '</span></b>' + (s ? '<span>' + s + (r.upd === 'corrected' ? ' · corrected' : '') + '</span>' : '') + '</div>';
 }
 function riRender(){
   var root = document.getElementById('ri-root'); if(!root || !(window.SC && SC.html)) return;
@@ -14720,7 +14867,8 @@ function riRender(){
   var fl = document.getElementById('inbox-nav-flag'); if(fl){ fl.style.display = counts.review ? '' : 'none'; fl.textContent = counts.review; }
   var byType = {}; inTab.forEach(function(r){ byType[r.type] = (byType[r.type] || 0) + 1; });
   var rows = RI.type ? inTab.filter(function(r){ return r.type === RI.type || riSec(r) === 'critical'; }) : inTab;
-  var tab = function(v, label, ic){ return ['Tab', {value:v, startIcon:ic}, label + ' ' + counts[v]]; };
+  var nNew = RI_ROWS.filter(function(r){ return riSt(r) === 'review' && !RI.done[r.id] && riIsNew(r); }).length;
+  var tab = function(v, label, ic){ return ['Tab', {value:v, startIcon:ic}, label + ' ' + counts[v] + (v === 'review' && nNew ? ' · ' + nNew + ' new' : '')]; };
   /* 8. watch lists sit after the core tabs, behind a divider */
   var wtabs = (RI.wl || []).map(function(w){ var n = riWlNew(w); return ['Tab', {value:'wl-' + w.id, startIcon:'eye-on'}, w.name + (n ? ' ' + n : '')]; });
   var tabs = '<div class="ri-tabs" onclick="riTabClick(event)">' + SC.html('Tabs', {defaultValue:RI.tab}, ['TabList', {'aria-label':'Results inbox'}, tab('review', 'To review', 'eye-on'), tab('waiting', 'Awaiting results', 'clock-time'), tab('signed', 'Signed off', 'check-circle')].concat(wtabs))
@@ -14738,45 +14886,52 @@ function riRender(){
   var orderItems = [{v:'old', label:'Oldest first', on:RI.order !== 'new'}, {v:'new', label:'Newest first', on:RI.order === 'new'}];
   var chips = '<span class="ri-fwrap" data-ri-f="type">' + SC.html('Filter', {}, ['FilterButton', {label:'Type', selection:RI.type ? RI.type + ' · ' + (byType[RI.type] || 0) : 'All · ' + inTab.length, title:'Show one type of report'}]) + (RI.menu === 'type' ? menu('type', 'Type', typeItems) : '') + '</span>';
   var sortCtl = '<span class="ri-fwrap" data-ri-f="order">' + SC.html('Filter', {}, ['FilterButton', {label:'Order', selection:RI.order === 'new' ? 'Newest first' : 'Oldest first', title:'Change the order of reports after the critical ones'}]) + (RI.menu === 'order' ? menu('order', 'Order', orderItems) : '') + '</span>';
-  /* group by patient (unmatched and not-for-me rows stand alone); a patient sits in the section of their worst item */
+  /* Daniel, 28 Nov (8): every report is its own row with the full patient identity; (11, 12) each item in its own section */
+  RI.more = RI.more || {};
   var groups = {}, order = [];
-  rows.forEach(function(r){ var k = r.type === 'Appointment notice' ? 'n' + r.id : r.ex && !RI.fix[r.id] && r.ex.k !== 'nolab' && r.ex.k !== 'noacc' ? 'x' + r.id : r.pt; if(!groups[k]){ groups[k] = []; order.push(k); } groups[k].push(r); });
-  if(RI.tab === 'review' && !RI.type) Object.keys(RI_PT).forEach(function(pt){ if(riNeedsVisit(pt) && !groups[pt]){ groups[pt] = []; order.push(pt); } });
-  var isCrit = function(k){ return k.charAt(0) !== 'n' && (!groups[k].length || groups[k].some(function(r){ return riSec(r) === 'critical'; })); };
-  var gKind = function(k){ return k.charAt(0) === 'n' && groups[k].length && groups[k][0].type === 'Appointment notice' ? 'notices' : groups[k].length && groups[k].every(function(r){ return r.copy; }) ? 'copies' : isCrit(k) ? 'critical' : groups[k].some(function(r){ return riSec(r) === 'protected'; }) ? 'protected' : groups[k].some(function(r){ return riSec(r) === 'filing'; }) ? 'filing' : 'rest'; };
-  var first = function(k){ return groups[k].length ? Math.min.apply(null, groups[k].map(function(r){ return riTime(r.rec); })) : 0; };
-  var body = '';
-  [['critical', 'Critical'], ['rest', RI.order === 'new' ? 'All other reports, newest first' : 'All other reports, in the order received'], ['filing', 'Needs filing'], ['protected', 'Protected'], ['notices', 'Notices'], ['copies', 'Copies from other doctors']].forEach(function(S){
-    var G = order.filter(function(k){ return gKind(k) === S[0]; }).sort(function(x, y){ return (RI.order === 'new' ? -1 : 1) * (first(x) - first(y)); });
+  rows.forEach(function(r){ groups[r.id] = [r]; order.push(r.id); });
+  if(RI.tab === 'review' && !RI.type) Object.keys(RI_PT).forEach(function(pt){ if(riNeedsVisit(pt) && !rows.some(function(r){ return r.pt === pt; })){ groups['p' + pt] = []; order.push('p' + pt); } });
+  var gKind = function(k){ return groups[k].length ? riKind(groups[k][0]) : 'critical'; };
+  var first = function(k){ return groups[k].length ? riTime(groups[k][0].rec) : 0; };
+  var body = '', seenPt = {};
+  RI_KINDS.forEach(function(S){
+    var G = order.filter(function(k){ return gKind(k) === S[0]; }).sort(function(x, y){
+      if(S[0] === 'rest'){ var fx = groups[x][0] && riFlag(groups[x][0]) ? 0 : 1, fy = groups[y][0] && riFlag(groups[y][0]) ? 0 : 1; if(fx !== fy) return fx - fy; }   /* flagged reports first */
+      return (RI.order === 'new' ? -1 : 1) * (first(x) - first(y)); });
     if(!G.length) return;
-    var n = G.reduce(function(a, k){ return a + groups[k].length; }, 0);
-    body += SC.html('TableGroupRow', {colSpan:7, label:S[1] + (RI.type && S[0] === 'critical' ? ' · always shown' : ''), count:n, expanded:true});
-    G.forEach(function(k){
-      var L = groups[k].slice().sort(function(a, b){ return ((riSec(b) === 'critical') - (riSec(a) === 'critical')) || riTime(a.rec) - riTime(b.rec); });
+    var lim = S[3] && !RI.more[S[0]] && G.length > S[3] + 1 ? S[3] : 0, shown = lim ? G.slice(0, lim) : G, hid = lim ? G.slice(lim) : [];
+    var nn = G.filter(function(k){ return groups[k][0] && riIsNew(groups[k][0]); }).length;
+    body += SC.html('TableGroupRow', {colSpan:7, label:S[1] + (RI.type && S[0] === 'critical' ? ' · always shown' : ''), count:G.length, expanded:true})
+      .replace('</button></div>', '</button>' + (nn && RI.tab === 'review' ? '<span class="ri-gnew">' + nn + ' new</span>' : '') + (S[2] ? scInfoHtml(S[2]) : '') + '</div>');
+    shown.forEach(function(k){
+      var L = groups[k];
       if(!L.length){   /* every report signed off, the urgent visit not yet arranged */
-        body += SC.html('TableRow', {className:'ri-row'}, ['TableCell', {}, SC.raw(riPtCell({pt:k}, true, []))], ['TableCell', {}, ''],
-          ['TableCell', {}, SC.raw('<div class="ri-l"><span class="ri-g" style="color:var(--ink)">Reports signed off · urgent visit not yet arranged</span></div>')], ['TableCell', {}, ''], ['TableCell', {}, ''], ['TableCell', {}, ''], ['TableCell', {}, SC.raw('<div class="ri-acts"><div class="ri-hv">' + riPtActs(k, []) + '</div></div>')]);
+        var pk = k.slice(1);
+        body += SC.html('TableRow', {className:'ri-row'}, ['TableCell', {}, SC.raw(riPtCell({pt:pk}, true, []))], ['TableCell', {}, ''],
+          ['TableCell', {}, SC.raw('<div class="ri-l"><span class="ri-g" style="color:var(--ink)">Reports signed off · urgent visit not yet arranged</span></div>')], ['TableCell', {}, ''], ['TableCell', {}, ''], ['TableCell', {}, ''], ['TableCell', {}, SC.raw('<div class="ri-acts"><div class="ri-hv">' + riPtActs(pk, []) + '</div></div>')]);
         return;
       }
-      L.forEach(function(r, i){
-        var sec = riSec(r), f = sec === 'protected' ? '' : riFlag(r), prot = sec === 'protected';
-        body += SC.html('TableRow', {className:'ri-row' + (i ? ' ri-cont' : '') + (RI.opened[r.id] ? ' ri-opened' : ''), 'data-ri':r.id, tabindex:'0', 'aria-label':'Open the full report'},
-          ['TableCell', {}, SC.raw(riPtCell(r, !i, L))],
-          ['TableCell', {}, SC.raw(riTypeCell(r))],
-          ['TableCell', {}, SC.raw(prot ? '<div class="ri-l"><span class="ri-g" style="color:var(--ink)">' + csEsc(r.lab) + ' · collected ' + csEsc(r.col) + '</span></div>' : riLines(r))],
-          ['TableCell', {}, SC.raw(f === 'critical' ? SC.html('Tag', {color:'error'}, 'Critical') : f === 'abnormal' ? '<span class="ri-ab">Abnormal</span>' : '')],
-          ['TableCell', {}, SC.raw(prot ? '<div class="ri-src"><b>' + csEsc(r.lab) + '</b></div>' : riSrc(r))],
-          ['TableCell', {}, SC.raw(prot ? '<div class="ri-when"><span>' + csEsc(r.col) + '</span></div>' : riWhen(r))],
-          ['TableCell', {}, SC.raw(riActCell(r, !i, L))]);
-      });
-      var P = RI_PT[k]; if(P && P.orders && RI.tab === 'review') P.orders.forEach(function(o, oi){
-        body += SC.html('TableRow', {className:'ri-row ri-cont ri-ord'}, ['TableCell', {}, ''], ['TableCell', {}, SC.raw('<div class="ri-ty"><span>Ordered</span></div>')],
-          ['TableCell', {}, SC.raw('<div class="ri-l"><span class="ri-bn">Not yet collected</span><span class="ri-g">' + csEsc(o.n) + ' · ordered ' + csEsc(o.d) + (o.by && o.by !== 'you' ? ' by ' + csEsc(o.by) : '') + (o.overdue ? ' · <b>' + o.overdue + ' days</b>' : '') + '</span></div>')],
+      var r = L[0], sec = riSec(r), prot = sec === 'protected', firstPt = !!r.pt && !seenPt[r.pt]; if(r.pt) seenPt[r.pt] = 1;
+      var ptRows = r.pt ? rows.filter(function(x){ return x.pt === r.pt; }) : [r];
+      body += SC.html('TableRow', {className:'ri-row' + (RI.opened[r.id] ? ' ri-opened' : ''), 'data-ri':r.id, tabindex:'0', 'aria-label':'Open the full report'},
+        ['TableCell', {}, SC.raw(riPtCell(r, true, [r]))],
+        ['TableCell', {}, SC.raw(riTypeCell(r))],
+        ['TableCell', {}, SC.raw(prot ? '<div class="ri-l"><span class="ri-g">Content hidden until the access word is entered</span></div>' : riLines(r))],
+        ['TableCell', {}, SC.raw(riFlagCell(r, prot))],
+        ['TableCell', {}, SC.raw(prot ? '<div class="ri-src"><b>' + csEsc(r.lab) + '</b></div>' : riSrc(r))],
+        ['TableCell', {}, SC.raw(riWhen(r))],
+        ['TableCell', {}, SC.raw(riActCell(r, firstPt, ptRows))]);
+      var P = RI_PT[r.pt]; if(firstPt && P && P.orders && RI.tab === 'review') P.orders.forEach(function(o, oi){
+        var dw = riDays(o.d);   /* 14. ordered · days waiting, on every order not yet collected */
+        body += SC.html('TableRow', {className:'ri-row ri-ord'}, ['TableCell', {}, ''], ['TableCell', {}, SC.raw('<div class="ri-ty"><span>Ordered</span></div>')],
+          ['TableCell', {}, SC.raw('<div class="ri-l"><span class="ri-bn">Not yet collected</span></div><div class="ri-sub">' + csEsc(o.n) + ' · ordered ' + csEsc(o.d) + (o.by && o.by !== 'you' ? ' by ' + csEsc(o.by) : '') + (dw != null ? ' · ' + (o.overdue ? '<b>' + dw + ' days</b>' : dw + (dw === 1 ? ' day' : ' days')) : '') + '</div>')],
           ['TableCell', {}, ''], ['TableCell', {}, ''], ['TableCell', {}, ''],
-          ['TableCell', {}, SC.raw(o.overdue ? '<div class="ri-acts">' + (RI.done[k + 'o' + oi] ? SC.html('Tag', {color:'neutral', startIcon:'check'}, RI.done[k + 'o' + oi]) :
-            riB('secondary-main', 'Remind patient', 'riRemind(\'' + k + '\',' + oi + ',0)', 'Send ' + P.n.split(' ')[0] + ' a reminder in the patient portal', '') + riB('link', 'Task Dolly', 'riRemind(\'' + k + '\',' + oi + ',1)', 'Ask Dolly to call ' + P.n.split(' ')[0], '')) + '</div>' : '')]);
+          ['TableCell', {}, SC.raw(o.overdue ? '<div class="ri-acts">' + (RI.done[r.pt + 'o' + oi] ? SC.html('Tag', {color:'neutral', startIcon:'check'}, RI.done[r.pt + 'o' + oi]) :
+            riB('secondary-main', 'Remind patient', 'riRemind(\'' + r.pt + '\',' + oi + ',0)', 'Send ' + P.n.split(' ')[0] + ' a reminder in the patient portal', '') + riB('link', 'Task Dolly', 'riRemind(\'' + r.pt + '\',' + oi + ',1)', 'Ask Dolly to call ' + P.n.split(' ')[0], '')) + '</div>' : '')]);
       });
     });
+    if(hid.length){ var nm = []; hid.forEach(function(k){ var x = groups[k][0], n = x && x.pt && RI_PT[x.pt] ? RI_PT[x.pt].n : ''; if(n && nm.indexOf(n) < 0) nm.push(n); });
+      body += SC.html('TableRow', {className:'ri-morer'}, ['TableCell', {colSpan:7}, SC.raw(riB('link', S[0] === 'filing' ? 'Show ' + hid.length + ' more to file' : 'Show ' + hid.length + ' more reports' + (nm.length ? ' (' + nm.slice(0, 4).join(', ') + (nm.length > 4 ? ' and others' : '') + ')' : ''), 'RI.more.' + S[0] + '=1;riRender()', 'Show the rest of this section', ''))]); }
   });
   var feed = RI.demo && !RI.feedOk ? '<div class="ri-feed">' + SC.icon('warning', {size:20}) + '<span><b>No results from Clinical Data Exchange since 22 Nov, 6:10 AM.</b> Results may be waiting at the lab.</span>' +
     riB('secondary-main', 'Check again', 'RI.feedOk=1;riRender();toast(\'Clinical Data Exchange is back · 3 results received\')', 'Ask the feed for new results now', '') + '</div>' : '';
@@ -14786,7 +14941,7 @@ function riRender(){
       : {icon:'check-circle', title:'Nothing signed off yet', description:'Reports you sign off today appear here.'};
     root.innerHTML = riDates(tabs + feed + '<div class="ri-empty">' + SC.html('Empty', E) + '</div>'); return;
   }
-  var head = ['TableHeader', {}, ['TableHeaderRow', {}, ['TableHead', {}, 'Patient'], ['TableHead', {}, 'Type\u00a0and status'], ['TableHead', {}, 'Report'], ['TableHead', {}, 'Flag'], ['TableHead', {}, 'Source'], ['TableHead', {}, 'Collected\u00a0→ Received'], ['TableHead', {}, 'Action']]];
+  var head = ['TableHeader', {}, ['TableHeaderRow', {}, ['TableHead', {}, 'Patient'], ['TableHead', {}, 'Type\u00a0and status'], ['TableHead', {}, 'Report'], ['TableHead', {}, 'Flag'], ['TableHead', {}, 'Source and ordering'], ['TableHead', {}, 'Collected / Received'], ['TableHead', {}, 'Action']]];
   if(typeof riReqRender === 'function') try { riReqRender(); } catch(e){}
   root.innerHTML = riDates('<div class="ri-head">' + tabs + feed + '<div class="ri-bar">' + chips + '<span class="ad-sp"></span>' + sortCtl + '</div></div><div class="ri-wrap">' + SC.html('Table', {'aria-label':'Results inbox', framed:false}, head, ['TableBody', {}, SC.raw(body)]) + '</div>');
   riStick();
@@ -14808,7 +14963,7 @@ function riStick(){
 }
 window.addEventListener('resize', function(){ if(typeof riStick === 'function') riStick(); });
 function riTabClick(e){ var t = e.target.closest('[role=tab]'); if(!t) return; var v = t.id.split('-tab-').pop(); if(v && v !== RI.tab){ RI.tab = v; RI.type = ''; RI.recent = {}; riRender(); } }
-function riNow(){ return '22 November, ' + csNow(); }
+function riNow(){ return RI_TODAY + ', ' + csNow(); }
 function riSync(r){
   var i = riIx(r); if(i > -1 && INBOX_ITEMS[i].status === 'received' && typeof naMarkRev === 'function'){ try { naMarkRev(i); } catch(e){} }
 }
@@ -14824,7 +14979,9 @@ function riDo(id, k){
     toast(riPending(r) ? first + '\'s report signed off as it is now · it moves to Awaiting results and comes back when the rest arrives' : first + '\'s report signed off');
     riRender(); var d = document.getElementById('ri-drw'); if(d && d.open) d.close(); return;
   }
-  var L = {seen:'Seen ' + riNow() + ' · the ordering doctor follows it up', ack:'Acknowledged ' + riNow(), approve:'Approved · signed fax sent to the pharmacy', decline:'Declined · signed fax sent to the pharmacy', referral:'Referral started for colonoscopy',
+  if(k === 'confirm') return riConfirm(id);
+  if(k === 'merge1'){ var T1 = riMergeTargets(r).filter(function(x){ return riPending(x); })[0]; if(T1) return riMerge(id, T1.id); }
+  var L = {ack:'Acknowledged ' + riNow(), approve:'Approved · signed fax sent to the pharmacy', decline:'Declined · signed fax sent to the pharmacy', referral:'Referral started for colonoscopy',
     summary:'Summary sent to Royal Jubilee', notforme:'Returned to sender with the standard note', unread:'Resend requested from 604 555 0199'}[k];
   if(L) return riDone(id, L);
   if(k === 'unmatched'){ RI.fix[id] = 1; r.pt = r.ex.sug; r.nameAs = r.ex.name; toast('Filed to ' + RI_PT[r.pt].n + ' · the lab is told the personal health number was unreadable'); riRender(); return; }
@@ -14909,13 +15066,11 @@ function riPtActs(pt, rows){
   var P = RI_PT[pt]; if(!P || (P.protected && !RI.unmask[pt])) return '';
   var f = P.n.split(' ')[0], out = '';
   if(RI.book[pt]) out += riB('link', 'Undo visit', 'riUnbook(\'' + pt + '\')', 'Take back the visit request', '');
-  else if(P.urgent || rows.some(function(x){ return riFlag(x) === 'critical'; })) out += riB('secondary-main', 'Book urgent visit', 'riBook(\'' + pt + '\',1)', 'Ask Dolly to book ' + f + ' today', 'calendar') + riB('link', 'No visit needed', 'riBook(\'' + pt + '\',\'none\')', 'Record that ' + f + ' does not need a visit for these results', '');
+  else if(P.urgent || rows.some(function(x){ return riFlag(x) === 'critical' && !x.copy; })) out += riB('secondary-main', 'Book urgent visit', 'riBook(\'' + pt + '\',1)', 'Ask Dolly to book ' + f + ' today', 'calendar') + riB('link', 'No visit needed', 'riBook(\'' + pt + '\',\'none\')', 'Record that ' + f + ' does not need a visit for these results', '');
   else out += riB('link', 'Book visit', 'riBook(\'' + pt + '\',0)', 'Ask Dolly to book a visit with ' + f, '');
   out += riWatchedBy(pt).length ? riB('link', 'Stop watching', 'riUnwatch(\'' + riWatchedBy(pt)[0].id + '\',\'' + pt + '\')', 'Take ' + f + ' off your watch list', '') : riB('link', 'Watch patient', 'riWatchAsk(\'' + pt + '\')', 'Add ' + f + ' to a watch list: everything about them in one place', '');
   if(P.rerefer) out += riB('link', 'Re-refer', 'riRerefer(\'' + pt + '\')', 'Start a new ' + P.rerefer.toLowerCase() + ' referral to another specialist', '');
-  var signable = rows.filter(function(x){ return riAct(x) === 'signoff' && riSt(x) === 'review'; });
-  if(signable.length > 1){ var op = signable.filter(function(x){ return RI.opened[x.id]; }).length, all = op === signable.length;
-    out += SC.html('Button', {variant:'link', size:'medium', disabled:!all || undefined, title:all ? 'Sign off the ' + signable.length + ' lab reports for ' + f : 'Open each lab report first: ' + op + ' of ' + signable.length + ' opened'}, 'Sign off ' + signable.length + ' reports').replace('<button ', '<button onclick="riSignAll(\'' + pt + '\')" '); }
+  /* Daniel, 28 Nov (3): no "Sign off N reports": each report is signed off on its own (PLIS5.1) */
   return out;
 }
 function riUnbook(pt){ delete RI.book[pt]; riRender(); }
@@ -14926,7 +15081,7 @@ function riBookHtml(pt, rows){
   var P = RI_PT[pt], f = P.n.split(' ')[0], B = RI.book[pt];
   if(B) return '<span class="ri-bk">' + SC.html('Tag', {color:'neutral', startIcon:B.none ? 'check' : 'calendar'}, B.none ? 'No visit needed · ' + B.at : (B.urgent ? 'Urgent visit' : 'Visit') + ' requested · Dolly · ' + B.at) +
     riB('link', 'Undo', 'riUnbook(\'' + pt + '\')', 'Take this back', '') + '</span>';
-  var urgent = P.urgent || (rows || []).some(function(x){ return riFlag(x) === 'critical'; });
+  var urgent = P.urgent || (rows || []).some(function(x){ return riFlag(x) === 'critical' && !x.copy; });
   if(urgent) return '<span class="ri-bk">' + riB('secondary-main', 'Book urgent visit', 'riBook(\'' + pt + '\',1)', 'Ask Dolly to book ' + f + ' today', 'calendar') +
     riB('link', 'No visit needed', 'riBook(\'' + pt + '\',\'none\')', 'Record that ' + f + ' does not need a visit for these results', '') + '</span>';
   return riB('link', 'Book visit', 'riBook(\'' + pt + '\',0)', 'Ask Dolly to book a visit with ' + f, '');
@@ -14955,7 +15110,7 @@ function riOpen(id){
   var r = riRow(id); if(!r) return;
   if(r.order && r.recollOf) return riOpen(r.recollOf);   /* the recollection opens the report it replaces */
   if(r.pt && RI_PT[r.pt].protected && !RI.unmask[r.pt]) return riAccess(r.pt);   /* EX-7: nothing of a protected record without the access word */
-  RI.opened[id] = 1;
+  if(!RI.opened[id]) RI.opened[id] = riNow();
   var P = r.pt && RI_PT[r.pt], st = riSt(r), k = riAct(r), A = RI_ACT[k];
   var who = P ? P.n : (r.ex && r.ex.name) || 'Not for me';
   var facts = [['Label', riLabel(r).text], ['Patient', P ? P.n + ' · ' + P.dob + ' · PHN ' + P.phn : (r.ex && r.ex.k === 'unmatched' ? r.ex.name + ' · ' + r.ex.dob + ' · PHN unreadable' : '—')],
@@ -15085,7 +15240,22 @@ function brkToggle(){
   BRK.taken.unshift(brkHM(a) + ' to ' + brkHM(b) + ' · ' + mins + (mins === 1 ? ' minute' : ' minutes')); brkPaint();
   toast('Break recorded: ' + BRK.taken[0] + ', not counted.');
 }
+/* Daniel, 28 Nov (19, 21, 22): critical result alerts. The alert says only that a critical result is waiting: no name, test or value. */
+var ALRT = {how:'text', mins:30, cover:[['Dec 24, 2026', 'Dr. L. Moreau'], ['Dec 25, 2026', 'Dr. L. Moreau'], ['Dec 31, 2026', 'Dr. K. Singh']]};
+function alrtCard(){
+  var c = document.getElementById('alrt-card'); if(!c || !(window.SC && SC.html)) return;
+  c.innerHTML = '<div class="ad-hd"><h2 class="ad-h">Critical result alerts' + scInfoHtml('When a critical result you ordered arrives, you get an alert outside the portal. It says only that a critical result is waiting: no patient name, test or value; you see the details after signing in. If it is not opened in time, Dolly phones you; if you do not answer, she phones the covering doctor, and gives the patient\'s name only after confirming who she is speaking to.') + '</h2></div>' +
+    '<div class="alrt-f"><sc-toggle id="alrt-how" label="Alert by" value="' + ALRT.how + '" items=\'[{"value":"app","label":"SimpleCare app"},{"value":"text","label":"Text message"}]\'></sc-toggle>' +
+    SC.html('Input', {label:'Minutes before Dolly phones you', id:'alrt-mins', type:'number', value:String(ALRT.mins)}) + '</div>' +
+    '<h3 class="ad-h3">Covering doctor on your days off</h3>' +
+    adTable('Covering doctor on your days off', ['Day off', 'Covering doctor', ''], ALRT.cover.map(function(x, i){ return [x[0], x[1], adB('link', 'Change', 'alrtCover(' + i + ')', 'Choose another covering doctor for ' + x[0], '')]; })) +
+    '<div class="ad-acts">' + adB('secondary-main', 'Save', 'alrtSave()', 'Save how you are alerted and when Dolly escalates', 'check') + '</div>';
+}
+function alrtSave(){ var h = document.getElementById('alrt-how'), m = document.getElementById('alrt-mins'); if(h && h.value) ALRT.how = h.value; if(m && +m.value) ALRT.mins = +m.value;
+  toast('Saved · alerts by ' + (ALRT.how === 'app' ? 'the SimpleCare app' : 'text message') + ' · Dolly phones you after ' + ALRT.mins + ' minutes'); }
+function alrtCover(i){ var L = ['Dr. L. Moreau', 'Dr. K. Singh', 'Dr. A. Chen'], x = ALRT.cover[i]; x[1] = L[(L.indexOf(x[1]) + 1) % L.length]; alrtCard(); toast('Covering doctor on ' + x[0] + ': ' + x[1]); }
 function brkCard(){
+  alrtCard();
   var c = document.getElementById('brk-card'); if(!c || !(window.SC && SC.html)) return;
   var rows = BRK.sched.map(function(x, i){
     return '<div class="brk-row">' + SC.html('Input', {label:'Break', id:'brk-n' + i, value:x.label}) + SC.html('Input', {label:'From', id:'brk-a' + i, type:'time', value:x.a}) + SC.html('Input', {label:'To', id:'brk-b' + i, type:'time', value:x.b}) +
@@ -15592,8 +15762,8 @@ function adResults(){
 /* ============================================================================
    Results inbox: Daniel's design fixes, 26 Nov 2026 ("Results inbox – design fixes", for Ani).
    ========================================================================= */
-var RI_TODAY = new Date(2026, 10, 22);   /* the demo's today */
-function riDaysTo(y, m, d){ return Math.round((new Date(y, m - 1, d) - RI_TODAY) / 864e5); }
+var RI_TODAYD = new Date(2026, 10, 22 + (typeof RI_SHIFT === 'number' ? RI_SHIFT : 0));   /* the demo's today: today's date (16) */
+function riDaysTo(y, m, d){ return Math.round((new Date(y, m - 1, d) - RI_TODAYD) / 864e5); }
 
 /* 3. Appointment notices are admin, not results: their own "Notices" group at the bottom of To review; no sign-off.
    Seen files the notice and marks the referral booked; Expedite, Message patient and Cancel / redirect send the office a task.
