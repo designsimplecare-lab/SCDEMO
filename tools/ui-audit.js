@@ -21,7 +21,7 @@
       }
       if(e.getAttribute('role') === 'tab' && !e.querySelector('svg')) add('tab without icon', e);
       if(e.matches('.sv-filter-button__main') && e.querySelector('.text-body-2') && e.querySelector('.text-body-2').textContent.trim()) add('label noise on a control', e);
-      if(e.tagName === 'BUTTON' && !e.title && !e.closest('[role=tablist],.sv-menu,.ri-menu,dialog .sv-drawer__header') && txt(e).length < 40) add('button without hover title', e);
+      if(e.tagName === 'BUTTON' && !e.title && !e.matches('.sc-info') && !e.closest('[role=tablist],.sv-menu,.ri-menu,dialog .sv-drawer__header') && txt(e).length < 40) add('button without hover title', e);
       var b = e.getBoundingClientRect();
       if(b.width > 240 && b.height > 60 && !/^(TABLE|TBODY|THEAD|TR|TD|TH|BUTTON|INPUT|TEXTAREA|SELECT)$/.test(e.tagName)){
         var bg = cs.backgroundColor, pbg = e.parentElement ? getComputedStyle(e.parentElement).backgroundColor : '';

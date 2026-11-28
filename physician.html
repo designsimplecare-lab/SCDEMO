@@ -8435,13 +8435,28 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
 #ri-root .ri-gnew{font-size:14px;line-height:20px;color:var(--accent);}
 #ri-root .ri-ty .ri-tyw{white-space:nowrap;}
 #ri-root .ri-acts .sv-button{white-space:normal;height:auto;min-height:36px;padding-top:6px;padding-bottom:6px;text-align:center;}
-#screen-inbox #ri-root .ri-pt{width:194px;}
+#screen-inbox #ri-root .ri-pt{width:182px;}
 #screen-inbox #ri-root .ri-when{width:116px;}
 #screen-inbox #ri-root .ri-ty{width:100px;}
-#screen-inbox #ri-root .ri-src{width:128px;}
-#screen-inbox #ri-root .ri-acts{width:128px;}
+#screen-inbox #ri-root .ri-src{width:118px;}
+#screen-inbox #ri-root .ri-acts{width:150px;}
 /* 17. no empty space held for hidden actions: the other actions open below the main one on hover or focus */
-#screen-inbox #ri-root .ri-acts{position:relative;}
+#screen-inbox #ri-root .ri-acts{position:relative;flex-direction:row;flex-wrap:wrap;align-items:flex-start;justify-content:flex-end;gap:6px;}
+#screen-inbox #ri-root .ri-acts{flex-wrap:nowrap;}
+#screen-inbox #ri-root .ri-acts > .sv-button{flex:0 1 auto;min-width:0;max-width:100%;}
+#screen-inbox #ri-root .ri-moresp{flex:none;width:36px;}
+#screen-inbox #ri-root .ri-acts > .sv-action-button{flex:none;}
+#screen-inbox #ri-root .ri-acts > .ri-acts-st{flex:1 1 auto;min-width:0;display:flex;}
+#screen-inbox #ri-root .ri-acts-st{flex-wrap:wrap;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;}
+#ri-root .ri-stx{display:inline-flex;align-items:flex-start;gap:6px;font-size:14px;line-height:20px;color:var(--ink);}
+#ri-root .ri-stx .sv-icon{flex:none;margin-top:2px;color:var(--ink-soft);}
+#ri-root .ri-acts-st .ri-g{padding-left:22px;}
+#ri-pop{position:fixed;z-index:3500;display:grid;gap:2px;min-width:200px;max-width:280px;padding:6px;border-radius:var(--radius-sm);background:var(--panel);box-shadow:var(--shadow-elevation-2);}
+#ri-pop .sv-button{width:100%;justify-content:flex-start;text-align:left;white-space:normal;height:auto;min-height:36px;padding:6px 10px;border:0;background:none;color:var(--ink);text-decoration:none;}
+#ri-pop .sv-button:hover,#ri-pop .sv-button:focus-visible{background:var(--wash);}
+#ri-pop .sv-button,#ri-pop .sv-button *{font-size:15px;font-weight:400;text-decoration:none !important;}
+#ri-pop .sv-button .sv-icon{display:none;}
+#ri-pop .sv-button__underline{display:none;}
 #screen-inbox #ri-root tr.ri-row .ri-hv{display:none;position:absolute;top:calc(100% + 4px);right:0;z-index:20;min-width:190px;padding:8px;border-radius:var(--radius-sm);background:var(--panel);box-shadow:var(--shadow-elevation-2);align-items:stretch;}
 #screen-inbox #ri-root tr.ri-row:is(:hover,:focus-within) .ri-hv{display:flex;visibility:visible;}
 #screen-inbox #ri-root .ri-acts > .ri-hv:first-child{position:static;display:flex;visibility:visible;box-shadow:none;padding:0;min-width:0;background:none;}
@@ -14914,22 +14929,48 @@ function riWhen(r){
   if(r.pt && RI_PT[r.pt] && RI_PT[r.pt].protected && !RI.unmask[r.pt]) return '<div class="ri-when"><span class="ri-g">Collected</span><span>' + csEsc(r.col) + '</span></div>';
   return '<div class="ri-when">' + (r.bat ? '<span class="ri-g">Collected</span><span>' + (r.col ? csEsc(r.col) : '<b>Not found</b>') + '</span>' : '') + '<span class="ri-g">Received</span><span>' + csEsc(r.rec) + '</span></div>';
 }
+/* Ani, 28 Nov ("I do not like these action button components"): the action cell is the main action, then one quiet More button (•••)
+   whose menu floats above the page, so it is never clipped; states read as plain text with an icon, never a cut-off tag */
 function riActCell(r, first, rows){
   var pa = first && r.pt && r.type !== 'Appointment notice' ? riPtActs(r.pt, rows || [r]) : '';
-  var out = riActCell0(r);
-  return pa ? out.replace(/<\/div>$/, '') + '<div class="ri-hv">' + pa + '</div></div>' : out;
+  var out = riActCell0(r), more = [];
+  out = out.replace(/\u0003([\s\S]*?)\u0004/g, function(m, x){ if(x) more.push(x); return ''; });
+  if(pa) more.push(pa);
+  if(!more.length && /^<div class="ri-acts">/.test(out)) return out.replace(/<\/div>$/, '') + '<span class="ri-moresp" aria-hidden="true"></span></div>';   /* keeps the main buttons in one column */
+  if(more.length && /^<div class="ri-acts ri-acts-st">/.test(out)) return '<div class="ri-acts">' + out.replace(/^<div class="ri-acts ri-acts-st">/, '<div class="ri-acts-st">') + riMore(more.join('')) + '</div>';   /* the ••• sits to the right of a status too */
+  return more.length ? out.replace(/<\/div>$/, '') + riMore(more.join('')) + '</div>' : out;
 }
+var RI_MORE = [];
+function RI_HOME(r){ return r.copy ? 'copies' : 'review'; }
+function riMore(html){ RI_MORE.push(html); var i = RI_MORE.length - 1;
+  return SC.html('ActionButton', {icon:'menu-dots-horizontal', label:'More actions', variant:'tertiary-main', size:'medium'})
+    .replace('<button ', '<button title="More actions" aria-haspopup="menu" aria-expanded="false" data-ri-more="' + i + '" onclick="riMoreOpen(this,event)" '); }
+function riMoreClose(){ var p = document.getElementById('ri-pop'); if(p){ var b = document.querySelector('[data-ri-more][aria-expanded="true"]'); if(b) b.setAttribute('aria-expanded', 'false'); p.remove(); } }
+function riMoreOpen(btn, e){
+  e.stopPropagation(); var was = btn.getAttribute('aria-expanded') === 'true'; riMoreClose(); if(was) return;
+  var pop = document.createElement('div'); pop.id = 'ri-pop'; pop.setAttribute('role', 'menu'); pop.innerHTML = RI_MORE[+btn.getAttribute('data-ri-more')] || '';
+  document.body.appendChild(pop); btn.setAttribute('aria-expanded', 'true');
+  var b = btn.getBoundingClientRect(), h = pop.offsetHeight, w = pop.offsetWidth;
+  pop.style.left = Math.max(8, Math.round(b.right - w)) + 'px';
+  pop.style.top = Math.round(b.bottom + 6 + h > innerHeight - 8 ? b.top - 6 - h : b.bottom + 6) + 'px';
+  pop.addEventListener('click', function(ev){ if(ev.target.closest('button')) setTimeout(riMoreClose, 0); });
+  var f = pop.querySelector('button'); if(f) f.focus({preventScroll:true});
+}
+document.addEventListener('click', function(e){ if(!e.target.closest('#ri-pop')) riMoreClose(); });
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') riMoreClose(); });
+window.addEventListener('scroll', riMoreClose, true);
+function riStx(icon, a, b){ return '<span class="ri-stx">' + SC.icon(icon, {size:16}) + '<span>' + a + '</span></span>' + (b ? '<span class="ri-g">' + b + '</span>' : ''); }
 function riActCell0(r){
   var st = riSt(r);
-  if(RI.tab === 'review' && RI.recent[r.id]) return '<div class="ri-acts">' + SC.html('Tag', {color:'neutral', startIcon:'check'}, RI.done[r.id] || ('Signed off ' + (RI.signs[r.id] || '') + (st === 'waiting' ? ' · awaiting results' : ''))) +
+  if(RI.tab === RI_HOME(r) && RI.recent[r.id]) return '<div class="ri-acts ri-acts-st">' + (RI.done[r.id] ? riStx('check', csEsc(RI.done[r.id])) : riStx('check', 'Signed off', csEsc(RI.signs[r.id] || '') + (st === 'waiting' ? ' · rest pending' : ''))) +
     riB('link', 'Undo', 'riUndo(\'' + r.id + '\')', 'Take this back; the report returns to To review', '') + '</div>';
-  if(RI.done[r.id]) return '<div class="ri-acts">' + SC.html('Tag', {color:'neutral', startIcon:'check'}, RI.done[r.id]) + '</div>';
-  if(st === 'signed') return '<div class="ri-acts">' + SC.html('Tag', {color:'neutral', startIcon:'check'}, (RI.signs[r.id] ? 'Signed off ' + RI.signs[r.id] : 'Signed off')) + '</div>';
-  if(r.order) return '<div class="ri-acts">' + SC.html('Tag', {color:'neutral', startIcon:'clock-time'}, 'Awaiting results') + '<span class="ri-g">Not yet collected</span></div>';
-  if(st === 'waiting') return '<div class="ri-acts">' + SC.html('Tag', {color:'neutral', startIcon:'clock-time'}, 'Awaiting results') + '<span class="ri-g">' + csEsc((r.bat || []).reduce(function(a, b){ return a.concat(b.pend || []); }, []).join(', ')) + ' pending since ' + csEsc((r.col || '').split(',')[0]) + '</span>' + '</div>';
+  if(RI.done[r.id]) return '<div class="ri-acts ri-acts-st">' + riStx('check', csEsc(RI.done[r.id])) + '</div>';
+  if(st === 'signed') return '<div class="ri-acts ri-acts-st">' + riStx('check', 'Signed off', csEsc(RI.signs[r.id] || ((r.signs || []).slice(-1)[0] || {}).at || '')) + '</div>';
+  if(r.order) return '<div class="ri-acts ri-acts-st">' + riStx('clock-time', 'Not yet collected') + '</div>';
+  if(st === 'waiting') return '<div class="ri-acts ri-acts-st">' + riStx('clock-time', 'Waiting for ' + csEsc((r.bat || []).reduce(function(a, b){ return a.concat(b.pend || []); }, []).join(', ').toLowerCase()), 'since ' + csEsc((r.col || '').split(',')[0])) + '</div>';
   var P = r.pt && RI_PT[r.pt], k = P && P.protected && !RI.unmask[r.pt] ? 'access' : riAct(r), A = RI_ACT[k];
-  if(RI.err[r.id]) return '<div class="ri-acts">' + SC.html('Tag', {color:'neutral', startIcon:'warning'}, 'Sign-off not saved') + riB('secondary-main', 'Try again', 'riDo(\'' + r.id + '\',\'signoff\')', 'Sign off this report again', 'check') + '</div>';
-  if(k === 'notice'){ var nb = riNoticeBtns(r), ni = nb.indexOf('</button>') + 9; return '<div class="ri-acts">' + nb.slice(0, ni) + '<div class="ri-hv">' + nb.slice(ni) + '</div></div>'; }
+  if(RI.err[r.id]) return '<div class="ri-acts">' + riStx('warning', 'Sign-off not saved') + riB('secondary-main', 'Try again', 'riDo(\'' + r.id + '\',\'signoff\')', 'Sign off this report again', 'check') + '</div>';
+  if(k === 'notice'){ var nb = riNoticeBtns(r), ni = nb.indexOf('</button>') + 9; return '<div class="ri-acts">' + nb.slice(0, ni) + '\u0003' + nb.slice(ni) + '\u0004</div>'; }
   /* Daniel, 28 Nov (15): the main action always shows; the others on hover. (9) when part is signed off, the button signs off the new results */
   var part = k === 'signoff' && (r.bat || []).some(function(b){ return b.seen; }), vis, more = '';
   if(part) vis = riB('secondary-main', 'Sign off new results', 'riDo(\'' + r.id + '\',\'signoff\')', 'Sign off the new results only; the report stays open until the pending results arrive', 'check');
@@ -14942,7 +14983,7 @@ function riActCell0(r){
       more = vis; vis = riB('secondary-main', 'Merge into ' + (T.col || '').split(',')[0] + ' report', 'riDo(\'' + r.id + '\',\'merge1\')', 'Add to the ' + (T.col || '').split(',')[0] + ' ' + riBn(T.bat[0].n).toLowerCase() + ' report (waiting for ' + tp + ')', ''); }
     else if(riMergeTargets(r).length) more = riB('secondary-main', 'Merge', 'riMergePick(\'' + r.id + '\')', 'Add these results to an existing report for this patient', ''); }
   if(k === 'unmatched') more += riB('link', 'Choose another', 'riChoose(\'' + r.id + '\')', 'Search for the right patient', '') + riB('link', 'Not my patient', 'riDone(\'' + r.id + '\',\'Returned as misdirected\')', 'Send it back to the lab as misdirected', '');
-  return '<div class="ri-acts">' + vis + (more ? '<div class="ri-hv">' + more + '</div>' : '') + '</div>';
+  return '<div class="ri-acts">' + vis + (more ? '\u0003' + more + '\u0004' : '') + '</div>';
 }
 function riTypeCell(r){
   if(r.order) return '<div class="ri-ty"><b>Ordered</b><span>Recollection</span></div>';
@@ -14952,6 +14993,7 @@ function riTypeCell(r){
   return '<div class="ri-ty"><b>' + (tw.length ? tw.join(' ') + ' ' : '') + '<span class="ri-tyw">' + tl + (L ? scInfoHtml('Document label: ' + L.text + (L.flag ? '. ' + L.flag + ', flagged for directory review.' : '')) : '') + '</span></b>' + (s ? '<span>' + s + (r.upd === 'corrected' ? ' · corrected' : '') + '</span>' : '') + '</div>';
 }
 function riRender(){
+  RI_MORE = []; riMoreClose();
   var root = document.getElementById('ri-root'); if(!root || !(window.SC && SC.html)) return;
   /* Daniel, 28 Nov video: another doctor's results copied to you "don't belong" in To review; they wait in their own tab (his decision on them is open) */
   var home = function(r){ return r.copy ? 'copies' : 'review'; }, tabOf = function(r){ var t = riSt(r); return t === 'review' ? home(r) : t; };
@@ -15003,7 +15045,7 @@ function riRender(){
       if(!L.length){   /* every report signed off, the urgent visit not yet arranged */
         var pk = k.slice(1);
         body += SC.html('TableRow', {className:'ri-row'}, ['TableCell', {}, SC.raw(riPtCell({pt:pk}, true, []))], ['TableCell', {}, ''],
-          ['TableCell', {}, SC.raw('<div class="ri-l"><span class="ri-g" style="color:var(--ink)">Reports signed off · urgent visit not yet arranged</span></div>')], ['TableCell', {}, ''], ['TableCell', {}, ''], ['TableCell', {}, ''], ['TableCell', {}, SC.raw('<div class="ri-acts"><div class="ri-hv">' + riPtActs(pk, []) + '</div></div>')]);
+          ['TableCell', {}, SC.raw('<div class="ri-l"><span class="ri-g" style="color:var(--ink)">Reports signed off · urgent visit not yet arranged</span></div>')], ['TableCell', {}, ''], ['TableCell', {}, ''], ['TableCell', {}, ''], ['TableCell', {}, SC.raw('<div class="ri-acts">' + riMore(riPtActs(pk, [])) + '</div>')]);
         return;
       }
       var r = L[0], sec = riSec(r), prot = sec === 'protected', firstPt = !!r.pt && !seenPt[r.pt]; if(r.pt) seenPt[r.pt] = 1;
