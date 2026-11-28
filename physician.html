@@ -8361,6 +8361,9 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
 .ad-hd .ad-h{margin:0;}
 .ad-tw{border-radius:var(--radius-xs);overflow:hidden;}
 .ad-c{font-size:14px;line-height:20px;color:var(--ink);display:grid;gap:2px;justify-items:start;}
+.ad-tr{white-space:nowrap;}
+:is(#lfp-root,#pnl-root,#ad-root) .lfp-row .when > span{display:block;white-space:nowrap;}
+:is(#lfp-root,#pnl-root,#ad-root) .lfp-row .when > span + span{color:var(--ink-soft);}
 .ad-c .sv-tag,.ad-c .sv-tag .truncate,#ad-root .sv-tag,#ad-root .sv-tag .truncate,#ad-root .sv-stat__label,#ad-root .sv-stat__detail{font-size:14px;}
 .ad-t{font-size:15px;line-height:22px;font-weight:600;color:var(--ink);}
 .ad-t2{color:var(--ink);}
@@ -15382,6 +15385,8 @@ function adPaint(){
   adFlag();
 }
 function adDateNow(){ try { return new Intl.DateTimeFormat('en-CA', {timeZone:'America/Vancouver', weekday:'long', year:'numeric', month:'short', day:'2-digit'}).format(new Date()).replace(/^(\w+), (\w+)\.? (\d+), (\d+)$/, '$1 $4/$2/$3'); } catch(e){ return 'Today'; } }
+/* Ani, 28 Nov: a time range is always two lines, the start, then "to" and the end on the second line; never broken mid-time */
+function adRange(a, b){ return '<span class="ad-tr">' + a + '</span><span class="ad-tr ad-s">to ' + b + '</span>'; }
 function adClock(){ if(!AD.t0) return '0 min'; var s = Math.floor((Date.now() - AD.t0) / 1000); return Math.floor(s / 60) + ' min ' + (s % 60 < 10 ? '0' : '') + (s % 60) + ' s'; }
 setInterval(function(){ var t = document.getElementById('ad-timer'); if(t && adTab(AD.k).timed){ var tg = t.querySelector('.sv-tag'); if(tg){ var x = tg.querySelector('.truncate') || tg.lastChild; if(x) x.textContent = 'Timer · ' + adTab(AD.k).timed + ' · ' + adClock(); } } }, 1000);
 function adFlag(){
@@ -15435,7 +15440,7 @@ function adToday(){
     else if(r.ask === 'chart') dec = d ? adTag({keep:'Kept', shorten:'Shortened to 10 minutes', remove:'Removed'}[d]) + adB('link', 'Undo', 'adDec(\'' + r.id + '\',null)', 'Decide again', '') :
       adB('secondary-main', 'Keep', 'adDec(\'b9\',\'keep\',\'Kept as indirect care for Gloria McDonald\')', 'Keep the 18 minutes as indirect care', 'check') + adB('link', 'Shorten', 'adDec(\'b9\',\'shorten\',\'Shortened to 10 minutes\')', 'Count fewer minutes; you can shorten a block, never lengthen it', '') + adB('link', 'Remove', 'adDec(\'b9\',\'remove\',\'Removed from today\\\'s time\')', 'Leave this block out', '');
     else dec = adTag(r.kind === 'break' ? 'Not counted' : 'Keep');
-    return [r.a + ' to ' + r.b, adTag(AD_KIND[r.kind]) + (r.sub ? '<span class="ad-s">' + csEsc(r.sub) + '</span>' : ''), adM(csEsc(r.what), ''), '<span class="ad-s">' + csEsc(r.ev) + '</span>', String(r.min), dec];
+    return [adRange(r.a, r.b), adTag(AD_KIND[r.kind]) + (r.sub ? '<span class="ad-s">' + csEsc(r.sub) + '</span>' : ''), adM(csEsc(r.what), ''), '<span class="ad-s">' + csEsc(r.ev) + '</span>', String(r.min), dec];
   }).concat(brk);
   var blocks = adCard('Blocks', 'Units are counted per kind of time per day, in full 15 minutes. Breaks are never counted. You can shorten any block, never lengthen it.',
     adTable('Today\'s blocks', ['Start to end', 'Kind', 'What', 'Evidence', 'Minutes', 'Your decision'], rows) +
@@ -16068,10 +16073,10 @@ function lfpRender(){
   var rows = D.e.map(function(x, i){ return [x, i]; }).sort(function(a, b){ return lfpMin(a[0][0]) - lfpMin(b[0][0]); }).map(function(p){
     var x = p[0], i = p[1], t = lfpType(di, i), m = x[5] != null ? x[5] : lfpMin(x[1]) - lfpMin(x[0]), changed = LFP.ch[di + ':' + i];
     /* Daniel's v4: a break is never counted; a block that needs a decision is decided on Today's time */
-    if(t === 'break') return '<div class="lfp-row off"><span class="when">' + x[0] + '–' + x[1] + '</span><span class="sw t-none"></span><span class="m"><b>' + csEsc(x[3]) + '</b><span>' + csEsc(x[4]) + '</span></span><span class="u">—</span><span class="dd">' + SC.html('Tag', {color:'neutral'}, 'Break · not counted') + '</span></div>';
-    if(t === 'decide') return '<div class="lfp-row"><span class="when">' + x[0] + '–' + x[1] + '</span><span class="sw t-decide"></span><span class="m"><b>' + csEsc(x[3]) + '</b><span>' + csEsc(x[4]) + '</span></span><span class="u">' + lfpHM(m) + '</span><span class="dd">' + caBtn('secondary-main', 'Decide', 'adOpen(\'today\')', 'Decide this block on Today\'s time', '') + '</span></div>';
-    if(t === 'none') return '<div class="lfp-row off"><span class="when">' + x[0] + '–' + x[1] + '</span><span class="sw t-none"></span><span class="m"><b>' + csEsc(x[3]) + '</b><span>' + csEsc(x[4]) + '</span></span><span class="u">—</span><span class="dd">' + SC.html('Tag', {color:'neutral', title:'Only your own time counts; this is never billed as yours'}, 'Not billed') + '</span></div>';
-    return '<div class="lfp-row"><span class="when">' + x[0] + '–' + x[1] + '</span><span class="sw t-' + t + '"></span><span class="m"><b>' + csEsc(x[3]) + '</b><span>' + csEsc(x[4]) + (changed ? ' · changed by you' : '') + '</span></span><span class="u">' + lfpHM(m) + '<br>' + Math.floor(m / 15) + ' units</span>' +
+    if(t === 'break') return '<div class="lfp-row off"><span class="when"><span>' + x[0] + '</span><span>to ' + x[1] + '</span></span><span class="sw t-none"></span><span class="m"><b>' + csEsc(x[3]) + '</b><span>' + csEsc(x[4]) + '</span></span><span class="u">—</span><span class="dd">' + SC.html('Tag', {color:'neutral'}, 'Break · not counted') + '</span></div>';
+    if(t === 'decide') return '<div class="lfp-row"><span class="when"><span>' + x[0] + '</span><span>to ' + x[1] + '</span></span><span class="sw t-decide"></span><span class="m"><b>' + csEsc(x[3]) + '</b><span>' + csEsc(x[4]) + '</span></span><span class="u">' + lfpHM(m) + '</span><span class="dd">' + caBtn('secondary-main', 'Decide', 'adOpen(\'today\')', 'Decide this block on Today\'s time', '') + '</span></div>';
+    if(t === 'none') return '<div class="lfp-row off"><span class="when"><span>' + x[0] + '</span><span>to ' + x[1] + '</span></span><span class="sw t-none"></span><span class="m"><b>' + csEsc(x[3]) + '</b><span>' + csEsc(x[4]) + '</span></span><span class="u">—</span><span class="dd">' + SC.html('Tag', {color:'neutral', title:'Only your own time counts; this is never billed as yours'}, 'Not billed') + '</span></div>';
+    return '<div class="lfp-row"><span class="when"><span>' + x[0] + '</span><span>to ' + x[1] + '</span></span><span class="sw t-' + t + '"></span><span class="m"><b>' + csEsc(x[3]) + '</b><span>' + csEsc(x[4]) + (changed ? ' · changed by you' : '') + '</span></span><span class="u">' + lfpHM(m) + '<br>' + Math.floor(m / 15) + ' units</span>' +
       '<span class="dd">' + (D.appr ? SC.html('Tag', {color:'neutral'}, LFP_T[t][0]) : scDdHtml('lfp-dd-' + di + '-' + i, 'Type', opts, t, 'LFP.ch[\'' + di + ':' + i + '\']=v;lfpRender()')) + '</span></div>';
   }).join('');
   var sum = '<div class="lfp-sum">' + ['direct', 'indirect', 'admin', 'travel'].filter(function(k){ return S.by[k]; }).map(function(k){
@@ -16248,7 +16253,7 @@ function lfpcHtml(){
     var L = A.filter(function(c){ return c.day === dy && c.st !== 'withdrawn'; }).sort(function(a, b){ return lfpMin(a.a) - lfpMin(b.a); }); if(!L.length) return;
     rows.push(['TableGroupRow', {colSpan:6, label:dy, meta:L.length + ' claim' + (L.length > 1 ? 's' : '') + ' · ' + lfpMoney(L.reduce(function(t, c){ return t + lfpcUnits(c) * LFP_RATE; }, 0))}]);
     L.forEach(function(c){ var tg = LFPC_TAG[c.st] || ['neutral', c.st], left = lfpcLeft(c);
-      rows.push(['TableRow', {}, ['TableCell', {}, ['TableCellContent', {label:c.a + '–' + c.b, secondary:lfpcUnits(c) + ' units'}]],
+      rows.push(['TableRow', {}, ['TableCell', {}, ['TableCellContent', {label:c.a, secondary:'to ' + c.b + ' · ' + lfpcUnits(c) + ' units'}]],
         ['TableCell', {}, ['TableCellContent', {label:LFP_T[c.t][1] + ' · ' + LFP_T[c.t][0], secondary:c.what || ''}]],
         ['TableCell', {}, ['TableCellContent', {label:'LFP Time', secondary:'L23'}]],
         ['TableCell', {}, ['TableCellContent', {type:'number', label:lfpMoney(lfpcUnits(c) * LFP_RATE)}]],
