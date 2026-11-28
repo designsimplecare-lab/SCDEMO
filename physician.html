@@ -8346,7 +8346,8 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
 #ad-root .ad-nav .sv-list__item.ad-on{background:var(--accent-wash);color:var(--accent-ink);font-weight:600;}
 #ad-root .ad-nav .sv-list__item:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
 #ad-root .ad-main{display:grid;gap:16px;min-width:0;}
-#ad-root .ad-ph{display:flex;align-items:flex-end;flex-wrap:wrap;gap:8px 16px;}
+#ad-root .ad-ph{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;min-height:44px;}
+#ad-root .ad-meta{display:inline-flex;align-items:center;gap:10px;font-size:15px;line-height:22px;color:var(--ink-soft);}
 #ad-root .ad-eye{margin:0;font-size:14px;line-height:20px;color:var(--ink-soft);}
 #ad-root .ad-pt{margin:0;font-size:22px;line-height:30px;font-weight:700;color:var(--ink);}
 #ad-root .sv-stat-group{border:0;border-radius:var(--radius-sm);background:var(--panel);}
@@ -15390,9 +15391,9 @@ try { var adSv = JSON.parse(localStorage.getItem('sc.ad') || 'null'); if(adSv){ 
 /* Ani, 28 Nov ("add icons for each tab like Slack does"): an icon for every Admin page */
 var AD_ICON = {today:'clock-time', week:'calendar', overview:'dashboard', review:'user-check', quality:'chart-2', record:'folder-open', md:'doctor', po:'shield-check', how:'book',
   pnl:'user-group', attach:'user-add', limits:'dashboard-bar', month:'chart-1', claims:'nav-claims', pay:'dollar', setup:'settings', states:'question'};
-var AD_GROUPS = [['today', 'Today'], ['ca', 'Clinical administration'], ['panel', 'Panel and attachment'], ['money', 'Claims and payments'], ['setup', 'Set-up']];
+var AD_GROUPS = [['today', 'Your time'], ['ca', 'Clinical administration'], ['panel', 'Panel and attachment'], ['money', 'Claims and payments'], ['setup', 'Set-up']];
 var AD_TABS = [
-  {k:'today', g:'today', label:'Today\'s time'}, {k:'week', g:'today', label:'This week', host:'lfp-root'},
+  {k:'today', g:'today', label:'Today'}, {k:'week', g:'today', label:'This week', host:'lfp-root'},
   {k:'overview', g:'ca', label:'Overview'}, {k:'review', g:'ca', label:'Panel review', timed:'1 · Panel review'}, {k:'quality', g:'ca', label:'Quality report', timed:'1 · Panel review'},
   {k:'record', g:'ca', label:'Record management', timed:'2 · Record management'}, {k:'md', g:'ca', label:'Medical director', timed:'4 · Medical director', role:'md'},
   {k:'po', g:'ca', label:'Privacy officer', timed:'5 · Privacy officer', role:'po'}, {k:'how', g:'ca', label:'How time is classed'},
@@ -15444,9 +15445,12 @@ function adPaint(){
       var t = AD_TABS.filter(function(x){ return x.label.replace(/'/g, '&#x27;') === lab && adShown(x); })[0]; if(!t) return m; var on = t.k === cur.k;
       return '<button type="button" class="sv-list__item' + cls + (on ? ' ad-on' : '') + '" onclick="adOpen(\'' + t.k + '\')" title="Open ' + t.label.toLowerCase().replace(/"/g, '') + '"' + (on ? ' aria-current="page"' : '') + '>' + (ic || '') + '<span class="flex min-w-0 flex-1 flex-col gap-2xs"><span class="flex min-w-0 items-baseline gap-sm"><span class="sv-list__label min-w-0 flex-1 text-body-2">' + lab + '</span>'; }) + '</nav>';
   var grp = (AD_GROUPS.filter(function(g){ return g[0] === cur.g; })[0] || ['', ''])[1];
-  var timer = cur.timed ? '<span class="ad-timer" id="ad-timer">' + adTag('Timer · ' + cur.timed + ' · ' + adClock(), 'clock-time') + adB('link', 'Show the idle question', 'adIdle()', 'See what Simple asks after 5 minutes with no activity', '') + '</span>' : '';
+  var timer = cur.timed ? '<span class="ad-timer" id="ad-timer">' + adTag('Timer · ' + adClock(), 'clock-time') + adB('link', 'Show the idle question', 'adIdle()', 'See what Simple asks after 5 minutes with no activity', '') + '</span>' : '';
   var body = (AD_RENDER[cur.k] || function(){ return ''; })();
-  root.innerHTML = '<div class="ad-shell">' + nav + '<div class="ad-main"><div class="ad-ph"><div class="ad-pht"><p class="ad-eye">' + grp + '</p><h2 class="ad-pt">' + cur.label + '</h2></div><span class="ad-sp"></span>' + timer + '</div><div class="ad-pane" id="ad-pane">' + body + '</div></div></div>';
+  /* Ani, 28 Nov ("how many times do you say Today... just have one line"): one header line: the page title, and a page's own date and
+     status beside it; no group label above (the list on the left shows the group) */
+  var meta = ''; body = body.replace(/^<p class="ad-day">([\s\S]*?)<\/p>/, function(m, inner){ meta = inner; return ''; });
+  root.innerHTML = '<div class="ad-shell">' + nav + '<div class="ad-main"><div class="ad-ph"><h2 class="ad-pt">' + cur.label + '</h2>' + (meta ? '<span class="ad-meta">' + meta + '</span>' : '') + '<span class="ad-sp"></span>' + timer + '</div><div class="ad-pane" id="ad-pane">' + body + '</div></div></div>';
   if(cur.host){ var n = document.getElementById(cur.host); if(n) document.getElementById('ad-pane').appendChild(n); if(cur.host === 'lfp-root' && typeof lfpRender === 'function') lfpRender(); if(cur.host === 'pnl-root' && typeof pnlRender === 'function') pnlRender(); }
   adFlag();
 }
@@ -15454,7 +15458,7 @@ function adDateNow(){ try { return new Intl.DateTimeFormat('en-CA', {timeZone:'A
 /* Ani, 28 Nov: a time range is always two lines, the start, then "to" and the end on the second line; never broken mid-time */
 function adRange(a, b){ return '<span class="ad-tr">' + a + '</span><span class="ad-tr ad-s">to ' + b + '</span>'; }
 function adClock(){ if(!AD.t0) return '0 min'; var s = Math.floor((Date.now() - AD.t0) / 1000); return Math.floor(s / 60) + ' min ' + (s % 60 < 10 ? '0' : '') + (s % 60) + ' s'; }
-setInterval(function(){ var t = document.getElementById('ad-timer'); if(t && adTab(AD.k).timed){ var tg = t.querySelector('.sv-tag'); if(tg){ var x = tg.querySelector('.truncate') || tg.lastChild; if(x) x.textContent = 'Timer · ' + adTab(AD.k).timed + ' · ' + adClock(); } } }, 1000);
+setInterval(function(){ var t = document.getElementById('ad-timer'); if(t && adTab(AD.k).timed){ var tg = t.querySelector('.sv-tag'); if(tg){ var x = tg.querySelector('.truncate') || tg.lastChild; if(x) x.textContent = 'Timer · ' + adClock(); } } }, 1000);
 function adFlag(){
   var n = (typeof LFP_DAYS !== 'undefined' ? LFP_DAYS.filter(function(x){ return !x.appr; }).length : 0) + (typeof pnlNow === 'function' ? pnlNow().left : 0);
   var f = document.getElementById('ad-nav-flag'); if(f){ f.style.display = n ? '' : 'none'; f.textContent = n; }
@@ -16123,7 +16127,7 @@ function lfpRender(){
   var adminYear = 7.6;   /* % of this year's time, from approved days */
   var open = LFP_DAYS.filter(function(x){ return !x.appr; }).length;
   var fl = document.getElementById('lfp-nav-flag'); if(fl){ fl.style.display = open ? '' : 'none'; fl.textContent = open; }
-  var stats = SC.html('StatGroup', {}, ['Stat', {label:'This week', value:lfpHM(week), detail:'Your own time, 5 days'}], ['Stat', {label:'To approve', value:String(open), detail:open ? 'Days waiting for you' : 'All approved', tone:open ? 'warning' : undefined}],
+  var stats = SC.html('StatGroup', {}, ['Stat', {label:'Your time', value:lfpHM(week), detail:'5 days'}], ['Stat', {label:'To approve', value:String(open), detail:open ? 'Days waiting for you' : 'All approved', tone:open ? 'warning' : undefined}],
     ['Stat', {label:'Time payment this week', value:lfpMoney(LFP_DAYS.reduce(function(a, x, i){ return a + lfpDay(i).pay; }, 0)), detail:'15-minute units at $33.39'}], ['Stat', {label:'Clinical administration this year', value:adminYear + '%', detail:'Limit 10% of your time'}]);
   var days = '<div class="lfp-days" role="group" aria-label="Day">' + LFP_DAYS.map(function(x, i){ var t = lfpDay(i);
     return SC.html('Chip', {selected:i === di, title:'Show ' + x.d}, SC.raw(x.s + '<small>' + lfpHM(t.mins) + ' · ' + (x.appr ? 'approved' : 'to approve') + '</small>')).replace('<button ', '<button onclick="LFP.sel=' + i + ';lfpRender()" '); }).join('') + '</div>';
