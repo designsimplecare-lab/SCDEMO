@@ -8448,6 +8448,10 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
 #screen-inbox #ri-root .ri-wrap td,#screen-inbox #ri-root .ri-wrap th{padding-left:12px;padding-right:12px;}
 #ri-root abbr[title]{text-decoration:underline dotted;text-underline-offset:3px;cursor:help;}
 #screen-inbox{padding-bottom:96px;}
+/* Ani, 28 Nov ("non-symmetric UI elements"): every line of a report starts at the same left edge */
+#screen-inbox #ri-root .ri-sub{padding-left:0;margin-left:0;}
+/* Ani, 28 Nov: under pinned tabs and headers the top bar is solid; its soft fade let rows show through */
+body:has(:is(#screen-inbox,#screen-admin,#screen-tasks,#screen-claims).active) .topbar{-webkit-mask-image:none;mask-image:none;}
 #ri-root .ri-acts > .sv-button{align-self:flex-start;}
 #ri-cedar{position:fixed;z-index:3000;max-width:400px;padding:16px 14px 12px;border-radius:var(--radius-xs);overflow:hidden;background:color-mix(in srgb, var(--color-brand-ai-start) 22%, var(--color-surface-card-white));box-shadow:var(--shadow-elevation-2);font-size:14px;line-height:20px;color:var(--ink);pointer-events:none;}
 #ri-cedar p{margin:0;}
@@ -11323,8 +11327,8 @@ function qfBillOptions(){
    got me on that one." Three, in the order the columns now read. */
 /* Daniel, 13 Nov video: the billing filter goes again. The day sheet is clinical; billing is worked in Claims. */
 var QF_DEFS = [
-  {key:'visit', label:'Visit status',   opts:qfVisitOptions},
-  {key:'card',  label:'Health card',    opts:qfCardOptions}
+  {key:'visit', label:'Visit status',   all:'All visit statuses', many:'visit statuses', opts:qfVisitOptions},
+  {key:'card',  label:'Health card',    all:'All health cards', many:'health card states', opts:qfCardOptions}
 ];
 
 /* Daniel, Part 1 (16 Nov), section 4: All · Verified · Not yet checked · Review required · Private claims */
@@ -11332,20 +11336,23 @@ function qfCardOptions(){
   return [{v:'all', l:'All'}, {v:'verified', l:'Verified'}, {v:'pending', l:'Not yet checked'}, {v:'review', l:'Review required'}, {v:'private', l:'Private claims'}];
 }
 
+/* Ani, 28 Nov ("do not say Type, why add unnecessary noise"): a filter button shows only its value, worded to stand alone; the name is for
+   screen readers and the hover title only */
+function scFilterNoLabel(h, name){ return h.replace(/<span class="text-body-2 whitespace-nowrap"><\/span>/g, '').replace(/aria-label="undefined: /g, 'aria-label="' + name + ': '); }
 function qfCurrentLabel(def){
   var sel = QF[def.key];
-  if(!sel.length) return 'All';
+  if(!sel.length) return def.all || 'All';
   if(sel.length === 1){
     var o = def.opts().filter(function(x){ return x.v === sel[0]; })[0];
     return o ? o.l : sel[0];
   }
-  return sel.length + ' selected';
+  return sel.length + ' ' + (def.many || 'selected');
 }
 function renderFilters(){
   var host = document.getElementById('qf-row'); if(!host || typeof SC === 'undefined' || !SC.html) return;
   var open = QF_OPEN;
-  var btns = QF_DEFS.map(function(d){ return ['FilterButton', {label:d.label, selection:qfCurrentLabel(d), 'data-qf':d.key, 'aria-expanded':String(open === d.key), 'aria-haspopup':'menu'}]; });
-  host.innerHTML = '<div class="qf-wrap">' + SC.html.apply(SC, ['Filter', {'aria-label':'Filter the day sheet', size:'medium'}].concat(btns)) +
+  var btns = QF_DEFS.map(function(d){ return ['FilterButton', {selection:qfCurrentLabel(d), title:'Filter by ' + d.label.toLowerCase(), 'data-qf':d.key, 'aria-expanded':String(open === d.key), 'aria-haspopup':'menu'}]; });
+  host.innerHTML = '<div class="qf-wrap">' + scFilterNoLabel(SC.html.apply(SC, ['Filter', {'aria-label':'Filter the day sheet', size:'medium'}].concat(btns)), 'Filter') +
     (open ? '<div class="qf-pop" id="qf-pop">' + SC.html('MenuList', {'aria-label':(QF_DEFS.filter(function(d){ return d.key === open; })[0] || {}).label},
       ['MenuSection', {}].concat((QF_DEFS.filter(function(d){ return d.key === open; })[0]).opts().map(function(o){
         return ['MenuItem', {selection:'checkbox', checked:o.v === 'all' ? !qfAny(open) : qfHas(open, o.v), 'data-qfv':String(o.v)}, o.l]; }))) + '</div>' : '') + '</div>' +
@@ -14917,8 +14924,8 @@ function riRender(){
   };
   var typeItems = [{v:'', label:'All types', n:inTab.length, on:!RI.type}].concat(RI_TYPES.filter(function(t){ return byType[t]; }).map(function(t){ return {v:t, label:t, n:byType[t], on:RI.type === t}; }));
   var orderItems = [{v:'old', label:'Oldest first', on:RI.order !== 'new'}, {v:'new', label:'Newest first', on:RI.order === 'new'}];
-  var chips = '<span class="ri-fwrap" data-ri-f="type">' + SC.html('Filter', {}, ['FilterButton', {label:'Type', selection:RI.type ? RI.type + ' · ' + (byType[RI.type] || 0) : 'All · ' + inTab.length, title:'Show one type of report'}]) + (RI.menu === 'type' ? menu('type', 'Type', typeItems) : '') + '</span>';
-  var sortCtl = '<span class="ri-fwrap" data-ri-f="order">' + SC.html('Filter', {}, ['FilterButton', {label:'Order', selection:RI.order === 'new' ? 'Newest first' : 'Oldest first', title:'Change the order of reports after the critical ones'}]) + (RI.menu === 'order' ? menu('order', 'Order', orderItems) : '') + '</span>';
+  var chips = '<span class="ri-fwrap" data-ri-f="type">' + scFilterNoLabel(SC.html('Filter', {}, ['FilterButton', {selection:RI.type ? RI.type + ' · ' + (byType[RI.type] || 0) : 'All types · ' + inTab.length, title:'Show one type of report'}]), 'Type') + (RI.menu === 'type' ? menu('type', 'Type', typeItems) : '') + '</span>';
+  var sortCtl = '<span class="ri-fwrap" data-ri-f="order">' + scFilterNoLabel(SC.html('Filter', {}, ['FilterButton', {selection:RI.order === 'new' ? 'Newest first' : 'Oldest first', title:'Change the order of reports after the critical ones'}]), 'Order') + (RI.menu === 'order' ? menu('order', 'Order', orderItems) : '') + '</span>';
   /* Daniel, 28 Nov (8): every report is its own row with the full patient identity; (11, 12) each item in its own section */
   RI.more = RI.more || {};
   var groups = {}, order = [];
