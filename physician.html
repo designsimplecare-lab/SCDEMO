@@ -14936,14 +14936,15 @@ function riActCell(r, first, rows){
   var out = riActCell0(r), more = [];
   out = out.replace(/\u0003([\s\S]*?)\u0004/g, function(m, x){ if(x) more.push(x); return ''; });
   if(pa) more.push(pa);
-  if(!more.length && /^<div class="ri-acts">/.test(out)) return out.replace(/<\/div>$/, '') + '<span class="ri-moresp" aria-hidden="true"></span></div>';   /* keeps the main buttons in one column */
+  if(!more.length && /^<div class="ri-acts">/.test(out)) return out.replace(/^<div class="ri-acts">/, '<div class="ri-acts"><span class="ri-moresp" aria-hidden="true"></span>');   /* keeps the main buttons in one column */
   if(more.length && /^<div class="ri-acts ri-acts-st">/.test(out)) return '<div class="ri-acts">' + out.replace(/^<div class="ri-acts ri-acts-st">/, '<div class="ri-acts-st">') + riMore(more.join('')) + '</div>';   /* the ••• sits to the right of a status too */
-  return more.length ? out.replace(/<\/div>$/, '') + riMore(more.join('')) + '</div>' : out;
+  /* Ani, 28 Nov ("like the Tasks buttons"): an outlined icon button before the main action, the main action on the right edge */
+  return more.length ? out.replace(/^<div class="ri-acts">/, '<div class="ri-acts">' + riMore(more.join(''))) : out;
 }
 var RI_MORE = [];
 function RI_HOME(r){ return r.copy ? 'copies' : 'review'; }
 function riMore(html){ RI_MORE.push(html); var i = RI_MORE.length - 1;
-  return SC.html('ActionButton', {icon:'menu-dots-horizontal', label:'More actions', variant:'tertiary-main', size:'medium'})
+  return SC.html('ActionButton', {icon:'menu-dots-horizontal', label:'More actions', variant:'secondary-main', size:'medium'})
     .replace('<button ', '<button title="More actions" aria-haspopup="menu" aria-expanded="false" data-ri-more="' + i + '" onclick="riMoreOpen(this,event)" '); }
 function riMoreClose(){ var p = document.getElementById('ri-pop'); if(p){ var b = document.querySelector('[data-ri-more][aria-expanded="true"]'); if(b) b.setAttribute('aria-expanded', 'false'); p.remove(); } }
 function riMoreOpen(btn, e){
