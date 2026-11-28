@@ -8336,7 +8336,9 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
 /* Admin and breaks (Daniel's v4, rebuilt with the design system, 24 Nov) */
 #ad-root{display:grid;gap:16px;}
 #ad-root .ad-shell{display:grid;grid-template-columns:212px minmax(0,1fr);gap:20px;align-items:start;}
-#ad-root .ad-nav .sv-list__item > svg,#ad-root .ad-nav .sv-list__item .sv-icon{display:none;}
+#ad-root .ad-nav .sv-list__chevron{display:none;}
+#ad-root .ad-nav .sv-list__icon{color:var(--ink-soft);margin-top:1px;}
+#ad-root .ad-nav .sv-list__item.ad-on .sv-list__icon{color:var(--accent-ink);}
 #ad-root .ad-nav{position:sticky;top:76px;padding:8px 4px;border-radius:var(--radius-sm);background:var(--panel);max-height:calc(100vh - 96px);overflow:auto;}
 #ad-root .ad-nav .sv-list__title{font-size:14px;line-height:20px;color:var(--ink-soft);font-weight:600;}
 #ad-root .ad-nav .sv-list__item{width:calc(100% - 8px);border:0;background:none;cursor:pointer;font-size:15px;color:var(--ink);}
@@ -12513,7 +12515,7 @@ function renderTasks(){
     'Completed': DOC_TASKS.filter(function(t){ return t.status==='complete'; }).length
   };
   fw.innerHTML = SC.html('Tabs', {defaultValue:TK_KEY[TK_ON]}, ['TabList', {'aria-label':'Tasks'}].concat(TK_FILTERS.map(function(f){
-    return ['Tab', {value:TK_KEY[f], 'data-tk':f}, f + ' ' + counts[f]]; })));
+    return ['Tab', {value:TK_KEY[f], 'data-tk':f, startIcon:{all:'checklist', team:'user-group', doc:'doctor', done:'check-circle'}[TK_KEY[f]]}, f + ' ' + counts[f]]; })));
 
   var rows;
   if(TK_ON==='Completed') rows = DOC_TASKS.filter(function(t){ return t.status==='complete'; });
@@ -14894,7 +14896,7 @@ function riRender(){
   var tab = function(v, label, ic){ return ['Tab', {value:v, startIcon:ic}, label + ' ' + counts[v] + (v === 'review' && nNew ? ' · ' + nNew + ' new' : '')]; };
   /* 8. watch lists sit after the core tabs, behind a divider */
   var wtabs = (RI.wl || []).map(function(w){ var n = riWlNew(w); return ['Tab', {value:'wl-' + w.id, startIcon:'eye-on'}, w.name + (n ? ' ' + n : '')]; });
-  var tabs = '<div class="ri-tabs" onclick="riTabClick(event)">' + SC.html('Tabs', {defaultValue:RI.tab}, ['TabList', {'aria-label':'Results inbox'}, tab('review', 'To review', 'eye-on'), tab('waiting', 'Awaiting results', 'clock-time'), tab('signed', 'Signed off', 'check-circle'), tab('copies', 'Copies to you', 'file')].concat(wtabs))
+  var tabs = '<div class="ri-tabs" onclick="riTabClick(event)">' + SC.html('Tabs', {defaultValue:RI.tab}, ['TabList', {'aria-label':'Results inbox'}, tab('review', 'To review', 'eye-on'), tab('waiting', 'Awaiting results', 'clock-time'), tab('signed', 'Signed off', 'check-circle'), tab('copies', 'Copies to you', 'copy')].concat(wtabs))
     .replace(/(<button[^>]*id="[^"]*-tab-wl-)/, '<span class="ri-tdiv" aria-hidden="true"></span>$1') + riB('link', 'New watch list', 'riWlNew2()', 'Make a tab of your own for patients to keep a close eye on', 'add') + '</div>';
   if(/^wl-/.test(RI.tab)){ var W = RI.wl.filter(function(x){ return 'wl-' + x.id === RI.tab; })[0];
     if(W){ root.innerHTML = riDates('<div class="ri-head">' + tabs + '</div>' + riWlView(W)); riStick(); return; } RI.tab = 'review'; }
@@ -15316,6 +15318,9 @@ window.addEventListener('load', brkPaint);
    ========================================================================= */
 var AD = {k:'today', model:'lfp', roles:{md:true, po:true}, dec:{}, conf:false, t0:0, sit:0, idle:false, st:'first', focus:{'Colon screening':1, 'Diabetes: A1c in 6 months':1, 'Heart risk score':1}};
 try { var adSv = JSON.parse(localStorage.getItem('sc.ad') || 'null'); if(adSv){ if(adSv.model) AD.model = adSv.model; if(adSv.roles) AD.roles = adSv.roles; } } catch(e){}
+/* Ani, 28 Nov ("add icons for each tab like Slack does"): an icon for every Admin page */
+var AD_ICON = {today:'clock-time', week:'calendar', overview:'dashboard', review:'user-check', quality:'chart-2', record:'folder-open', md:'doctor', po:'shield-check', how:'book',
+  pnl:'user-group', attach:'user-add', limits:'dashboard-bar', month:'chart-1', claims:'nav-claims', pay:'dollar', setup:'settings', states:'question'};
 var AD_GROUPS = [['today', 'Today'], ['ca', 'Clinical administration'], ['panel', 'Panel and attachment'], ['money', 'Claims and payments'], ['setup', 'Set-up']];
 var AD_TABS = [
   {k:'today', g:'today', label:'Today\'s time'}, {k:'week', g:'today', label:'This week', host:'lfp-root'},
@@ -15365,10 +15370,10 @@ function adPaint(){
   /* Ani, 28 Nov ("Admin panel UI I do not like"): one settings-style list of pages on the left, grouped, instead of tabs plus a row of pills;
      the page on the right with its own title */
   var nav = '<nav class="ad-nav" aria-label="Admin pages">' + SC.html.apply(SC, ['List', {'aria-label':'Admin pages'}].concat(groups.map(function(g){
-    return ['ListSection', {title:g[1]}].concat(AD_TABS.filter(function(t){ return t.g === g[0] && adShown(t); }).map(function(t){ return ['ListItem', {label:t.label, onClick:'x'}]; })); })))
-    .replace(/<button type="button" class="sv-list__item([^"]*)"><span class="flex min-w-0 flex-1 flex-col gap-2xs"><span class="flex min-w-0 items-baseline gap-sm"><span class="sv-list__label min-w-0 flex-1 text-body-2">([^<]*)<\/span>/g, function(m, cls, lab){
+    return ['ListSection', {title:g[1]}].concat(AD_TABS.filter(function(t){ return t.g === g[0] && adShown(t); }).map(function(t){ return ['ListItem', {label:t.label, icon:AD_ICON[t.k] || 'file', onClick:'x'}]; })); })))
+    .replace(/<button type="button" class="sv-list__item([^"]*)">(<svg[\s\S]*?<\/svg>)?<span class="flex min-w-0 flex-1 flex-col gap-2xs"><span class="flex min-w-0 items-baseline gap-sm"><span class="sv-list__label min-w-0 flex-1 text-body-2">([^<]*)<\/span>/g, function(m, cls, ic, lab){
       var t = AD_TABS.filter(function(x){ return x.label.replace(/'/g, '&#x27;') === lab && adShown(x); })[0]; if(!t) return m; var on = t.k === cur.k;
-      return '<button type="button" class="sv-list__item' + cls + (on ? ' ad-on' : '') + '" onclick="adOpen(\'' + t.k + '\')" title="Open ' + t.label.toLowerCase().replace(/"/g, '') + '"' + (on ? ' aria-current="page"' : '') + '><span class="flex min-w-0 flex-1 flex-col gap-2xs"><span class="flex min-w-0 items-baseline gap-sm"><span class="sv-list__label min-w-0 flex-1 text-body-2">' + lab + '</span>'; }) + '</nav>';
+      return '<button type="button" class="sv-list__item' + cls + (on ? ' ad-on' : '') + '" onclick="adOpen(\'' + t.k + '\')" title="Open ' + t.label.toLowerCase().replace(/"/g, '') + '"' + (on ? ' aria-current="page"' : '') + '>' + (ic || '') + '<span class="flex min-w-0 flex-1 flex-col gap-2xs"><span class="flex min-w-0 items-baseline gap-sm"><span class="sv-list__label min-w-0 flex-1 text-body-2">' + lab + '</span>'; }) + '</nav>';
   var grp = (AD_GROUPS.filter(function(g){ return g[0] === cur.g; })[0] || ['', ''])[1];
   var timer = cur.timed ? '<span class="ad-timer" id="ad-timer">' + adTag('Timer · ' + cur.timed + ' · ' + adClock(), 'clock-time') + adB('link', 'Show the idle question', 'adIdle()', 'See what Simple asks after 5 minutes with no activity', '') + '</span>' : '';
   var body = (AD_RENDER[cur.k] || function(){ return ''; })();
@@ -19530,7 +19535,7 @@ function rxRecHtml(st){
   var srcCol = src === 'upload' ? 'Uploaded file' : 'PharmaNet';
   /* Ani, 6 Nov ("tabs are inside the frame, it should be outside, as we do in the chart"): one tab pattern, the design system's Tabs, flush above the card */
   var tabs = SC.html('Tabs', {defaultValue:src}, ['TabList', {'aria-label':'Compare with'}].concat(RX_SRC2.map(function(s){
-    return ['Tab', {value:s[0]}, s[1] + (s[0] === 'pharmanet' && src === s[0] ? ' · live ' + (st.pnAt || (st.pnAt = rxNow())) : '')]; })))
+    return ['Tab', {value:s[0], startIcon:{pharmanet:'drug-medicine', upload:'file-upload', patient:'user'}[s[0]]}, s[1] + (s[0] === 'pharmanet' && src === s[0] ? ' · live ' + (st.pnAt || (st.pnAt = rxNow())) : '')]; })))
     .replace(/ aria-controls="[^"]*"/g, '').replace(/id="([^"]*)-tab-(\w+)"/g, 'id="$1-tab-$2" data-fk="src$2"');
   var h = '<div class="rp-rh"><h3>Medications</h3><span class="rp-grow"></span>' +
     /* Ani, 17 Nov ("remove this"): no "Ask the pharmacy to verify" in the Medications header */
@@ -21723,7 +21728,7 @@ function csTab(tab, noFocus, keepQ){
   var tabs = document.getElementById('cs-tabs');
   /* Ani, 16 Nov ("even the tab component is not accurate"): the design system's Tabs; each tab still controls its own panel */
   tabs.innerHTML = SC.html('Tabs', {defaultValue:srch ? '' : tab}, ['TabList', {'aria-label':'Chart sections'}].concat(CS_TABS.map(function(t){
-    return ['Tab', {value:t[0], id:'cst-' + t[0], 'data-cst':t[0], title:'Show ' + t[1].toLowerCase() + ' for this patient'}, t[1]]; })));
+    return ['Tab', {value:t[0], id:'cst-' + t[0], 'data-cst':t[0], title:'Show ' + t[1].toLowerCase() + ' for this patient', startIcon:{history:'clock-time', timeline:'calendar', results:'measure-beaker', medications:'medication', problems:'checklist', careplan:'clipboard', consults:'doctor', documents:'file', messages:'chat-message'}[t[0]]}, t[1]]; })));
   tabs.querySelectorAll('[role=tab][data-cst]').forEach(function(b){ var k = b.getAttribute('data-cst'); b.setAttribute('aria-controls', 'csp-' + k); b.tabIndex = k === tab ? 0 : -1; });
   CS_TABS.forEach(function(t){ var p = document.getElementById('csp-' + t[0]); if(p) p.hidden = srch || t[0] !== tab; });
   var sp = document.getElementById('csp-search'); if(sp) sp.hidden = !srch;
@@ -22699,7 +22704,7 @@ function renderClaims(){
     if(!CL_TABS.some(function(t){ return t[0] === at; })) at = CL_ON = 'rej';
     /* Ani, 6 Oct: one row of tabs; 6 Nov: the design system's Tabs, on the page above the list */
     h += '<div class="t23-tabsrow" onclick="t23TabClick(event)" onkeydown="t23AttnKey(event)">' + SC.html('Tabs', {defaultValue:at}, ['TabList', {'aria-label':'Claims'}].concat(CL_TABS.map(function(t){
-      var n = clRows(t[0]).length; return ['Tab', {value:t[0]}, t[1] + ' ' + n]; })))
+      var n = clRows(t[0]).length; return ['Tab', {value:t[0], startIcon:{rej:'warning', ns:'draft', sub:'send', paid:'dollar', all:'table-view'}[t[0]]}, t[1] + ' ' + n]; })))
       .replace(/aria-controls="[^"]*-panel-(\w+)"/g, 'aria-controls="t23-panel-$1"') + '</div>';
     var rows = clRows(at), list = '';
     if(at === 'rej') list = rows.length ? t23Table('Refused or rejected', ['Patient', 'Reason', 'Deadline', ''], [].concat.apply([], rows.map(t23RejHtml))) : '<p class="pc-empty">Nothing rejected that needs you.</p>';
