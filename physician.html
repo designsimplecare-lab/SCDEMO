@@ -8449,10 +8449,15 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
 #ri-root abbr[title]{text-decoration:underline dotted;text-underline-offset:3px;cursor:help;}
 #screen-inbox{padding-bottom:96px;}
 #ri-root .ri-acts > .sv-button{align-self:flex-start;}
-#ri-cedar{position:fixed;z-index:3000;max-width:400px;padding:12px 14px;border-radius:var(--radius-xs);background:var(--panel);box-shadow:var(--shadow-elevation-2);font-size:14px;line-height:20px;color:var(--ink);pointer-events:none;}
+#ri-cedar{position:fixed;z-index:3000;max-width:400px;padding:16px 14px 12px;border-radius:var(--radius-xs);overflow:hidden;background:color-mix(in srgb, var(--color-brand-ai-start) 22%, var(--color-surface-card-white));box-shadow:var(--shadow-elevation-2);font-size:14px;line-height:20px;color:var(--ink);pointer-events:none;}
 #ri-cedar p{margin:0;}
 #ri-cedar .ri-ced-h{display:flex;align-items:center;gap:6px;margin-bottom:6px;}
-#ri-cedar .ri-ced-mark{color:var(--accent);}
+/* Ani, 28 Nov: AI content looks like AI everywhere: the AI tint, the gradient band along the top, the AI mark and the gradient chip */
+#ri-cedar::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--gradient-ai-mark);}
+#ri-cedar .ri-ced-mark{display:inline-flex;width:20px;height:20px;color:var(--color-brand-ai-mark-start);}
+#ri-cedar .ri-ced-mark svg{width:20px;height:20px;}
+#ri-cedar .ri-ced-chip{height:26px;padding:0 8px;font-size:14px;}
+#ri-cedar .ri-ced-s{border-bottom-color:color-mix(in srgb, var(--color-brand-ai-mark-start) 25%, transparent);}
 #ri-cedar .ri-ced-n{margin-top:6px;color:var(--ink-soft);}
 #ri-cedar .ri-ced-s{margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--line);display:grid;gap:4px;}
 #ri-cedar .ri-ced-s div{display:grid;grid-template-columns:88px 1fr;gap:8px;}
@@ -15895,7 +15900,7 @@ var RI_SUM = {
     clearTimeout(timer);
     if(!tip){ tip = document.createElement('div'); tip.id = 'ri-cedar'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); }
     var sum = S ? '<dl class="ri-ced-s">' + [['On', S.on], ['Last time', S.last], ['Working on', S.work], S.hosp ? ['Hospital', S.hosp + ' (CareConnect)'] : null].filter(Boolean).map(function(x){ return '<div><dt>' + x[0] + '</dt><dd>' + csEsc(x[1]) + '</dd></div>'; }).join('') + '</dl>' : '';
-    tip.innerHTML = '<p class="ri-ced-h"><span class="ri-ced-mark" aria-hidden="true">✦</span><b>Cedar</b>' + SC.html('Tag', {color:'neutral'}, 'AI-generated') + '</p>' + sum + (adv ? '<p class="ri-ced-t">' + csEsc(adv) + '</p>' : '') + '<p class="ri-ced-n">Cedar\'s summary, not part of the lab report.</p>';
+    tip.innerHTML = '<p class="ri-ced-h"><span class="ri-ced-mark" aria-hidden="true">' + (typeof AI_MARK !== 'undefined' ? AI_MARK : '') + '</span><b>Cedar</b><span class="ai-chip ri-ced-chip">' + (typeof AI_SPARKLE_FILL !== 'undefined' ? AI_SPARKLE_FILL : '') + 'AI-generated</span></p>' + sum + (adv ? '<p class="ri-ced-t">' + csEsc(adv) + '</p>' : '') + '<p class="ri-ced-n">Cedar\'s summary, not part of the lab report.</p>';
     var b = cell.getBoundingClientRect(); tip.style.left = Math.round(b.left) + 'px'; tip.style.top = Math.round(b.bottom + 6) + 'px'; tip.hidden = false;
   });
   document.addEventListener('mouseout', function(e){ var cell = e.target.closest && e.target.closest('#ri-root .ri-pt'); if(!cell || !tip) return; if(e.relatedTarget && cell.contains(e.relatedTarget)) return; timer = setTimeout(function(){ tip.hidden = true; }, 80); });
@@ -23903,7 +23908,7 @@ function smGroup(title, items, k, tail, empty){
   return [['ListLabel', items.length ? {count:items.length} : {}, title]].concat(items, tail ? [['ListItem', {label:smText(tail)}]] : [], !items.length && empty ? [['ListItem', {label:empty}]] : []);
 }
 /* Cedar's words stay apart from the records: a row with the AI icon and a Cedar tag */
-function smAI(t){ return ['ListItem', {icon:'ai', label:smText(t), trailing:['Tag', {color:'purple'}, 'Cedar']}]; }
+function smAI(t){ return ['ListItem', {icon:'ai', label:smText(t), trailing:SC.raw('<span class="ai-chip ai-chip-sm">' + (typeof AI_SPARKLE_FILL !== 'undefined' ? AI_SPARKLE_FILL : '') + 'Cedar</span>')}]; }   /* AI looks like AI (Ani, 28 Nov) */
 function v2SetSec(k, count, chip, body, show){
   var o = SM.sec[k] = SM.sec[k] || {};
   o.count = count; o.chip = chip || null; o.show = !!show;
