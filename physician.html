@@ -172,7 +172,8 @@
 
   /* main */
   .main{flex:1;padding:0 0 34px;max-width:none;min-width:0;}
-  .main-inner{padding:22px 34px 0;}
+  :root{--page-gutter:34px;}
+  .main-inner{padding:22px var(--page-gutter) 0;}
   .topbar{
     display:flex;justify-content:space-between;align-items:center;gap:10px;
     padding:14px 34px;border-bottom:1px dashed var(--line);margin-bottom:6px;background:var(--panel);
@@ -3898,6 +3899,10 @@
   :is(#pcv-c,#screen-inbox,#screen-claims) .so-stamp .ic,:is(#pcv-c,#screen-inbox,#screen-claims) .so-stamp svg{flex:none;width:16px;height:16px;color:var(--good);}
   #screen-inbox .ix-disp .so-stamp{display:inline-flex;margin-top:0;}
   #screen-claims .cl-who{width:270px;}
+  /* UI review, 29 Nov: the same columns keep the same width on every Claims tab; Status takes what is left */
+  #screen-claims [id^="t23-panel-"] th[aria-label="Patient"]{width:226px;}
+  #screen-claims [id^="t23-panel-"] th[aria-label="Fee and diagnosis"]{width:260px;}
+  #screen-claims [id^="t23-panel-"] th[aria-label="Amount"]{width:120px;}
   #screen-claims .cl-who .so-stamp{font-size:14px;color:var(--ink);white-space:nowrap;}
   #screen-claims .cl-who .so-stamp span.ic{display:inline-flex;font-size:inherit;}
   #pcv-c #vc-signed b{font-weight:600;}
@@ -5555,6 +5560,8 @@
   /* ===== Batch C (1), lead brief 6 Oct: Earnings follow-ups. Light only; text 14 px and up. ===== */
   /* (1a) the strip's third section: a small Today | This week | This month switch, a little wider than the others */
   html body #screen-earnings .cl-stats .cl-stat.ern-span{flex:1.3 1 0;}
+  /* UI review, 29 Nov: every figure starts at the same height; the third cell's toggle (14px labels, 44px) takes the label's place */
+  html body #screen-earnings .cl-stats .cl-stat > .k,html body #screen-earnings .cl-stats .cl-stat > .ern-mseg{min-height:44px;display:flex;align-items:center;margin-top:0;margin-bottom:0;}
   /* Ani, 14 Nov: in a narrow window the Today / This week / This month switch (about 234px, its buttons can't wrap) ran into the next box.
      Below 900px of strip the four boxes go two by two, so each has room. */
   #ern-stats{container-type:inline-size;}
@@ -7695,6 +7702,9 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
     border:var(--border-width-md) solid var(--color-border-and-line-card-medium);background:var(--color-surface-card-white);
     box-shadow:var(--shadow-elevation-2);color:var(--color-text-default-body);}
   #chat-fab.chat-launcher:hover{box-shadow:var(--shadow-elevation-3);}
+  /* UI review, 29 Nov: the launcher ends on the content's right edge, and every page leaves room below its last row so it never covers a button */
+  #chat-fab.chat-launcher:not(.pd-moved){right:var(--page-gutter);}
+  .main-inner{padding-bottom:96px;}
   #chat-fab.chat-launcher:focus-visible{outline:var(--border-width-md) solid var(--color-border-default-darkest);outline-offset:2px;}
   #chat-fab .chat-badge{position:static;display:inline-flex;min-width:0;height:auto;padding:0;background:none;box-shadow:none;}
   #chat-fab .chat-badge[hidden]{display:none;}
@@ -8175,6 +8185,16 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
   #screen-tasks .cpt-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;}
   #tk-list th:nth-child(2){width:30%;min-width:180px;}   /* room for the assignee avatars without a sideways scroll at 1440 */
   #tk-list td:last-child{white-space:nowrap;}
+  /* UI review, 29 Nov: the due date and its Overdue tag stack, so the table fits its card at 1440 (it ran 40px past and cut off Complete) */
+  #tk-list td:nth-child(5) > .sv-table-cell-content{flex-direction:column;align-items:flex-start;gap:4px;}
+  /* UI review, 29 Nov: the columns keep their place on every Tasks tab; Task takes what is left */
+  #tk-list table{table-layout:fixed;width:100%;}
+  #tk-list th:nth-child(1){width:258px;}
+  #tk-list th:nth-child(2){width:auto;min-width:0;}
+  #tk-list th:nth-child(3){width:166px;}
+  #tk-list th:nth-child(4){width:168px;}
+  #tk-list th:nth-child(5){width:122px;}
+  #tk-list th:nth-child(6){width:232px;}
   /* lab panels (lrTable): value and unit, then the flag tag; previous values one per line, dates grey */
   .lr-dst .lr-res{margin-right:8px;white-space:nowrap;font-variant-numeric:tabular-nums;}
   .lr-dst .lr-res .lr-v{font-weight:700;}
@@ -8227,7 +8247,7 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
 #screen-today .day-nav #day-today-btn{color:var(--brand);}
 #screen-today .q-toolbar .qwin{order:1;}
 #screen-today .q-toolbar .qf-row{order:2;}
-#screen-today .box:has(> #work-queue){padding-top:16px;}   /* Ani, 13 Nov ('too much gap here'): less air above the day sheet's toolbar */
+#screen-today .box:has(> #work-queue){padding-top:0;overflow:clip;}   /* UI review, 29 Nov: the day sheet's table starts at the card top, like Needs your attention above it (was 16px; Ani, 13 Nov, wanted less air) */   /* Ani, 13 Nov ('too much gap here'): less air above the day sheet's toolbar */
 #screen-today .q-toolbar{margin-bottom:8px;column-gap:10px;}   /* 10px so the widest date ("Wed, Nov 18") still fits on the row */
 #screen-today .q-toolbar .q-tools:empty,#screen-today .q-toolbar .q-tools:not(:has(*)){display:none;}
 #screen-today .q-toolbar.q-toolbar-top{margin:4px 0 12px;justify-content:space-between;}
@@ -8399,6 +8419,14 @@ td .sc-dd .sv-dropdown__label{position:absolute;width:1px;height:1px;overflow:hi
 @media (max-width:1100px){ .ad-cols,.ad-cols-2{grid-template-columns:1fr;} .ad-form{grid-template-columns:1fr 1fr;} }
 
 .ad-card{background:var(--panel);border-radius:var(--radius-sm);padding:18px 20px;}
+/* UI review, 29 Nov: a table in a card shares the card's edges: first column text under the card title, last column ending where the
+   card's header buttons end; a last column of buttons, tags or choices sits on the right, and so does its header */
+.ad-card .ad-tw :is(td,th):first-child{padding-left:0;}
+.ad-card .ad-tw th:first-child .sv-table-head__inner{padding-left:0;}
+.ad-card .ad-tw :is(td,th):last-child{padding-right:0;}
+.ad-card .ad-tw th:last-child .sv-table-head__inner{padding-right:0;}
+.ad-card .ad-tw-r td:last-child .ad-c{display:flex;justify-content:flex-end;text-align:right;}
+.ad-card .ad-tw-r th:last-child .sv-table-head__inner > div > .grow{order:-1;}
 #screen-calendar #brk-card,#screen-calendar #alrt-card{margin-bottom:16px;}
 #alrt-card .alrt-f{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;margin:0 0 16px;}
 #alrt-card .alrt-f > :not(sc-toggle){flex:0 0 260px;max-width:260px;}
@@ -8411,6 +8439,7 @@ td .sc-dd .sv-dropdown__label{position:absolute;width:1px;height:1px;overflow:hi
 .brk-rows{display:grid;gap:10px;}
 .brk-row{display:grid;grid-template-columns:minmax(0,1.4fr) 150px 150px auto;gap:12px;align-items:end;}
 #brk-slot{display:inline-flex;align-items:center;}
+#brk-slot .sv-button{height:44px;min-height:44px;}   /* UI review, 29 Nov: as tall as the search and icon buttons beside it */
 /* Results inbox fixes (Daniel, 26 Nov) */
 #ri-root .ri-seen,#ri-root .ri-seen .ri-bn,#ri-root .ri-seen .ri-g,#ri-root .ri-seen .sv-tag{opacity:1;}
 #ri-root .ri-tabs{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
@@ -8442,7 +8471,7 @@ td .sc-dd .sv-dropdown__label{position:absolute;width:1px;height:1px;overflow:hi
 #screen-inbox #ri-root .ri-ty{width:100px;}
 #screen-inbox #ri-root .ri-acts{width:262px;}   /* room for "Acknowledge + save plan" on one line, now the Source column is gone */
 /* 17. no empty space held for hidden actions: the other actions open below the main one on hover or focus */
-#screen-inbox #ri-root .ri-acts{position:relative;flex-direction:row;flex-wrap:wrap;align-items:flex-start;justify-content:flex-end;gap:6px;}
+#screen-inbox #ri-root .ri-acts{position:relative;flex-direction:row;flex-wrap:wrap;align-items:flex-start;justify-content:flex-end;gap:8px;}   /* the same 8px as .sc-acts, so nested rows line up */
 #screen-inbox #ri-root .ri-acts{flex-wrap:nowrap;}
 #screen-inbox #ri-root .ri-acts > .sv-button{flex:0 1 auto;min-width:0;max-width:100%;}
 #screen-inbox #ri-root .ri-moresp{flex:none;width:36px;}
@@ -8454,7 +8483,7 @@ td .sc-dd .sv-dropdown__label{position:absolute;width:1px;height:1px;overflow:hi
 #ri-root .ri-acts-st .ri-g{padding-left:22px;}
 /* the shared row pattern (scRowActs) */
 .sc-acts{display:flex;align-items:center;justify-content:flex-end;flex-wrap:nowrap;gap:8px;min-width:0;}
-.sc-acts > .sv-button{flex:0 1 auto;min-width:0;white-space:normal;height:auto;min-height:36px;text-align:center;}
+.sc-acts > .sv-button{flex:none;white-space:nowrap;height:36px;text-align:center;}   /* UI review, 29 Nov: a row button never wraps to two lines */
 .sc-acts > .sv-action-button{flex:none;}
 .sc-acts .sv-button,.sc-acts .sv-button *{font-size:14px;}
 .sc-acts-note{margin-bottom:6px;}
@@ -8542,6 +8571,13 @@ body:has(:is(#screen-inbox,#screen-admin,#screen-tasks,#screen-claims).active) .
 #ri-root .ri-wrap :is(td,th){padding-left:10px;padding-right:10px;}
 /* Ani, 29 Nov: a header starts where its column starts: the cells' padding is overridden above, so the design system's header inner padding goes */
 #ri-root .ri-wrap th .sv-table-head__inner{padding-left:0;padding-right:0;}
+/* UI review, 29 Nov: the columns keep their place when you switch tabs; Report takes what is left */
+#ri-root .ri-wrap table{table-layout:fixed;width:100%;}
+#ri-root .ri-wrap th:nth-child(1){width:212px;}
+#ri-root .ri-wrap th:nth-child(2){width:124px;}
+#ri-root .ri-wrap th:nth-child(4){width:124px;}
+#ri-root .ri-wrap th:nth-child(5){width:150px;}
+#ri-root .ri-wrap th:nth-child(6){width:286px;}
 #ri-root .ri-wrap th:last-child .sv-table-head__inner > div > .grow{order:-1;}   /* the Action header ends where the main buttons end */
 #ri-root .ri-wrap thead th,#ri-root .ri-wrap thead th *{white-space:normal;}
 #ri-root tr.ri-row > td{vertical-align:top;padding-top:14px;padding-bottom:14px;}
@@ -14124,6 +14160,20 @@ function scMore(items){
     .replace('<button ', '<button title="More actions" aria-haspopup="menu" aria-expanded="false" data-sc-more="' + (SC_MORE.length - 1) + '" onclick="scMoreOpen(this,event)" ');
 }
 function scIconBtn(o){ return SC.html('ActionButton', {icon:o.icon, label:o.title, variant:'secondary-main', size:'medium'}).replace('<button ', '<button title="' + scEsc(o.title) + '" onclick="' + scEsc(o.js) + '" '); }
+/* UI review, 29 Nov: in one table every row's main button takes the width of the widest, so the ••• and icon buttons
+   before it line up down the column (scRowActs, inbox and admin cells alike); runs after any render */
+function scAlignActs(){
+  document.querySelectorAll('table').forEach(function(t){
+    var mains = [].slice.call(t.querySelectorAll('tbody td:last-child :is(.sc-acts,.ri-acts) > .sv-button:last-child')).filter(function(b){ return b.offsetParent; });
+    if(mains.length < 2) return;
+    mains.forEach(function(b){ b.style.minWidth = ''; });
+    var w = Math.ceil(Math.max.apply(null, mains.map(function(b){ return b.getBoundingClientRect().width; })));
+    mains.forEach(function(b){ b.style.minWidth = w + 'px'; });
+  });
+}
+var scAlignQ = 0;
+if(window.MutationObserver) new MutationObserver(function(){ if(!scAlignQ) scAlignQ = setTimeout(function(){ scAlignQ = 0; scAlignActs(); }, 0); }).observe(document.documentElement, {childList:true, subtree:true});
+window.addEventListener('resize', function(){ scAlignActs(); });
 function scRowActs(o){
   o = o || {};
   return '<div class="sc-acts">' + (o.more && o.more.length ? scMore(o.more) : '') + (o.icons || []).map(scIconBtn).join('') +
@@ -15078,18 +15128,18 @@ function riPtCell(r, first, rows){
   if(r.ex && r.ex.k === 'unread') return '<div class="ri-pt"><span class="ri-unm"><i></i>Could not be read</span><b class="ri-nm">No patient found</b><span class="ri-id">' + csEsc(r.from) + '</span></div>';
   if(r.ex && r.ex.k === 'unmatched' && !RI.fix[r.id]){
     var E = r.ex, S = RI_PT[E.sug];
-    return '<div class="ri-pt"><span class="ri-unm"><i></i>Unmatched</span><div class="ri-who">' + SC.html('AvatarCircle', {name:E.name, size:'small'}).replace('sv-avatar-circle', 'sv-avatar-circle ri-dash') + '<b>' + csEsc(E.name) + '</b></div>' +
+    return '<div class="ri-pt"><span class="ri-unm"><i></i>Unmatched</span><div class="ri-who">' + SC.html('AvatarCircle', {name:E.name, size:'medium'}).replace('sv-avatar-circle', 'sv-avatar-circle ri-dash') + '<b>' + csEsc(E.name) + '</b></div>' +
       '<span class="ri-id">As written: ' + csEsc(E.dob) + ' · <abbr title="Personal Health Number">PHN</abbr> ' + csEsc(E.phn) + '</span><span class="ri-id">Suggested: ' + csEsc(S.n) + ', ' + csEsc(S.dob) + ' · <abbr title="Personal Health Number">PHN</abbr> ' + csEsc(S.phn) + '</span>' +
       '<span class="ri-id">' + [E.dob === S.dob ? 'Date of birth matches' : '<b>Date of birth differs</b>', E.name.toLowerCase() === S.n.toLowerCase() ? 'name matches' : '<b>name differs</b>: ' + csEsc(E.name.split(' ').pop()) + ' on the report', 'PHN unreadable'].join(' · ') + '</span>' +
       '</div>';
   }
-  if(r.ex && r.ex.k === 'critunm' && !RI.fix[r.id]) return '<div class="ri-pt"><span class="ri-unm"><i></i>Not yet matched</span><div class="ri-who">' + SC.html('AvatarCircle', {name:r.ex.name, size:'small'}).replace('sv-avatar-circle', 'sv-avatar-circle ri-dash') + '<b>' + csEsc(r.ex.name) + '</b></div>' +
+  if(r.ex && r.ex.k === 'critunm' && !RI.fix[r.id]) return '<div class="ri-pt"><span class="ri-unm"><i></i>Not yet matched</span><div class="ri-who">' + SC.html('AvatarCircle', {name:r.ex.name, size:'medium'}).replace('sv-avatar-circle', 'sv-avatar-circle ri-dash') + '<b>' + csEsc(r.ex.name) + '</b></div>' +
     '<span class="ri-id">' + csEsc(r.ex.dob) + ' · as written</span><span class="ri-id">' + (RI.called[r.id] ? 'Lab called ' + riHM(RI.called[r.id]) + ' · ' : '') + 'Dolly is matching it</span></div>';
   if(!r.pt) return '<div class="ri-pt"><span class="ri-unm"><i></i>Not for me</span><b class="ri-nm">Addressed to ' + csEsc(r.ex.to) + '</b><span class="ri-id">' + csEsc(r.from) + '</span></div>';
   var P = RI_PT[r.pt];
-  if(P.protected && !RI.unmask[r.pt]) return '<div class="ri-pt"><div class="ri-who">' + SC.html('AvatarCircle', {name:'Protected', size:'small'}) + '<b>Protected patient</b></div><span class="ri-id">Access word required</span></div>';
+  if(P.protected && !RI.unmask[r.pt]) return '<div class="ri-pt"><div class="ri-who">' + SC.html('AvatarCircle', {name:'Protected', size:'medium'}) + '<b>Protected patient</b></div><span class="ri-id">Access word required</span></div>';
   var nm = P.chart ? '<button type="button" class="ri-nmb" onclick="openChart(\'' + P.chart.replace(/'/g, '\\\'') + '\')" title="Open ' + csEsc(P.n.split(' ')[0]) + '\'s chart">' + csEsc(P.n) + '</button>' : '<b class="ri-nm">' + csEsc(P.n) + '</b>';
-  return '<div class="ri-pt"><div class="ri-who">' + SC.html('AvatarCircle', {name:P.n, size:'small'}) + nm + '</div><span class="ri-id"><span class="ri-nw">' + csEsc(P.dob) + '</span> · <abbr title="' + P.sex + '">' + P.sex.charAt(0) + '</abbr> · <span class="ri-nw"><abbr title="Personal Health Number">PHN</abbr> <b>' + csEsc(P.phn) + '</b></span></span>' +
+  return '<div class="ri-pt"><div class="ri-who">' + SC.html('AvatarCircle', {name:P.n, size:'medium'}) + nm + '</div><span class="ri-id"><span class="ri-nw">' + csEsc(P.dob) + '</span> · <abbr title="' + P.sex + '">' + P.sex.charAt(0) + '</abbr> · <span class="ri-nw"><abbr title="Personal Health Number">PHN</abbr> <b>' + csEsc(P.phn) + '</b></span></span>' +
     (r.nameAs ? '<span class="ri-id">Name on the report: ' + csEsc(r.nameAs) + ' · filed by PHN and date of birth</span>' : '') + (RI.book[r.pt] ? '<span class="ri-bkst">' + riBookTag(r.pt) + '</span>' : '') +
     (riWatchedBy(r.pt).length ? '<span class="ri-bkst">' + SC.html('Tag', {color:'neutral', startIcon:'eye-on', title:'In your watch list ' + riWatchedBy(r.pt)[0].name}, 'Watching') + '</span>' : '') + '</div>';
 }
@@ -15628,7 +15678,10 @@ function adTable(label, heads, rows){
   var body = rows.map(function(r){ if(r.group) return SC.html('TableGroupRow', {colSpan:heads.length, label:r.group, count:r.count, expanded:true});
     return SC.html.apply(SC, ['TableRow', {}].concat(r.map(function(c, i){ var m = /^(\d{1,2}:\d{2}(?: [AP]M)?) to (\d{1,2}:\d{2} [AP]M)$/.exec(c);   /* a range alone in a cell: start, then "to end" below */
       return ['TableCell', {}, SC.raw('<div class="ad-c">' + (m ? adRange(m[1], m[2]) : i === r.length - 1 && /<button/.test(c) ? scActsFromHtml(c) : c) + '</div>')]; }))); }).join('');
-  return '<div class="ad-tw">' + SC.html('Table', {'aria-label':label, framed:false}, head, ['TableBody', {}, SC.raw(body)]) + '</div>';
+  /* the last column sits on the right when every cell in it is short (buttons, tags, a choice, a word or two) */
+  var lastCells = rows.filter(function(r){ return !r.group; }).map(function(r){ return String(r[r.length - 1] || ''); });
+  var right = lastCells.length && lastCells.every(function(c){ return /<button|sv-tag|sc-dd/.test(c) || c.replace(/<[^>]*>/g, '').trim().length <= 24; });
+  return '<div class="ad-tw' + (right ? ' ad-tw-r' : '') + '">' + SC.html('Table', {'aria-label':label, framed:false}, head, ['TableBody', {}, SC.raw(body)]) + '</div>';
 }
 function adStats(L){ return SC.html.apply(SC, ['StatGroup', {}].concat(L.map(function(x){ var p = {label:x[0], value:x[1]}; if(x[2]) p.detail = x[2]; if(x[3]) p.tone = x[3]; return ['Stat', p]; }))); }
 function adBar(label, right, pct){ return '<div class="ad-bar"><p class="l">' + label + '<span>' + right + '</span></p>' + SC.html('Progress', {value:Math.max(0, Math.min(100, Math.round(pct))), label:label}) + '</div>'; }
@@ -25837,7 +25890,7 @@ function ernStats(){
   /* every figure is a button that opens the claims or visits behind it (Batch C 1d) */
   var num = function(v, kind, label){ return '<button type="button" class="v ern-num" onclick="ernDrill(\'' + kind + '\')" aria-label="' + t23E(label) + '">' + v + '</button>'; };
   var st = function(k, v, s){ return '<div class="cl-stat"><p class="k">' + k + '</p><p class="vs">' + v + '<span class="s">' + s + '</span></p></div>'; };
-  var seg = '<div class="ern-mseg" id="ern-mseg"><sc-toggle size="small" variant="inverse" label="Billed so far, by visit date" onchange="ernSpanSet(this.value)" items=\'' +
+  var seg = '<div class="ern-mseg" id="ern-mseg"><sc-toggle variant="inverse" label="Billed so far, by visit date" onchange="ernSpanSet(this.value)" items=\'' +
     JSON.stringify([{value:'today', label:'Today'}, {value:'week', label:'This week'}, {value:'month', label:'This month'}]) + '\' value="' + ERN_SPAN + '"></sc-toggle></div>';
   var cmp = pct == null
     ? 'no visits on ' + sp.word.replace('the ', 'the ')

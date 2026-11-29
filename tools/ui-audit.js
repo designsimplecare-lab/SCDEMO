@@ -66,7 +66,14 @@
       while((n = w.nextNode())){ if(!n.textContent.trim() || !vis(n.parentElement)) continue; var rg = document.createRange(); rg.selectNodeContents(n); var r = rg.getBoundingClientRect(); if(r.width > 0) best = Math.max(best, r.right); }
       return best < 0 ? null : Math.round(best); };
     /* right-aligned columns (numbers, money) line up on their right edge */
-    var rightCol = function(td){ var c = td && (td.querySelector('[data-type=number],.text-right') || td); var cs = getComputedStyle(c); return cs.textAlign === 'right' || cs.textAlign === 'end' || cs.justifyContent === 'flex-end' && !td.querySelector('button'); };
+    /* right edge of a cell's content: its text, or the box of a tag, button or choice */
+    var rightX = function(el){ var z = lastX(el), E = [].slice.call(el.querySelectorAll('button,.sv-tag,.sv-dropdown__field')).filter(vis).map(function(e){ return Math.round(e.getBoundingClientRect().right); });
+      return E.length ? Math.max.apply(null, E.concat(z == null ? [] : [z])) : z; };
+    /* a right-aligned column: its content hugs the cell's right edge and starts well inside it */
+    var rightCol = function(td){ var b = td.getBoundingClientRect(), cs = getComputedStyle(td), L = b.left + parseFloat(cs.paddingLeft), R = b.right - parseFloat(cs.paddingRight), a = firstX(td), z = lastX(td) || (a != null ? null : null);
+      var els = [].slice.call(td.querySelectorAll('button,.sv-tag,.sv-dropdown__field')).filter(vis), zr = Math.max.apply(null, [z || 0].concat(els.map(function(e){ return e.getBoundingClientRect().right; })));
+      var c = td.querySelector('[data-type=number],.text-right'), st = c && getComputedStyle(c);
+      return !!(st && (st.textAlign === 'right' || st.textAlign === 'end' || st.justifyContent === 'flex-end')) || (a != null && zr >= R - 4 && a > L + 8); };
     [].slice.call(root.querySelectorAll('table')).filter(function(t){ return vis(t) && t.getBoundingClientRect().width > 120 && !t.closest('.ern-vh,.sr-only,.visually-hidden'); }).forEach(function(t){   /* not the screen-reader copies of charts */
       var hr = t.querySelector('thead tr'); if(!hr) return;
       var rows = [].slice.call(t.querySelectorAll('tbody tr')).filter(function(tr){ return vis(tr) && !tr.querySelector('td[colspan]') && tr.children.length === hr.children.length; });
@@ -78,7 +85,7 @@
           return; }
         var cells = rows.map(function(tr){ return tr.children[i]; }).filter(function(td){ return td && !td.querySelector('.ri-acts,.sc-acts,.ad-acts'); });
         if(!cells.length) return;
-        var right = cells.filter(rightCol).length > cells.length / 2, X = right ? lastX : firstX;
+        var right = cells.filter(rightCol).length >= cells.length / 2,   /* a tag that fills its cell counts either way */ X = right ? rightX : firstX;
         var hx = X(th); if(hx == null) return;
         var xs = cells.map(function(td){ return X(td); }).filter(function(x){ return x != null; });
         if(!xs.length) return;
@@ -89,6 +96,29 @@
         if(off.length && off.length < xs.length / 2) add('column content not aligned across rows', th, txt(th) + ' · ' + off.length + ' rows at ' + off.slice(0, 3).join('/') + ' vs ' + mode);
       });
     });
+    /* UI review, 29 Nov (Ani: "you must catch these"): checks the UI agent asked for */
+    /* a table never runs past its card: no sideways scroll inside a table container */
+    [].slice.call(root.querySelectorAll('.sv-scroll,.sv-table-container')).filter(vis).forEach(function(c){
+      if(c.scrollWidth > c.clientWidth + 2) add('table wider than its card (sideways scroll)', c, c.scrollWidth + ' > ' + c.clientWidth); });
+    /* a button's label never wraps to a second line */
+    [].slice.call(root.querySelectorAll('button.sv-button')).filter(vis).forEach(function(b){
+      var tn = [].slice.call(b.querySelectorAll('*')).concat([b]).reduce(function(a, el){ return a.concat([].slice.call(el.childNodes).filter(function(n){ return n.nodeType === 3 && n.textContent.trim(); })); }, []);
+      tn.forEach(function(n){ var rg = document.createRange(); rg.selectNodeContents(n); var tops = {}; [].slice.call(rg.getClientRects()).forEach(function(q){ if(q.width) tops[Math.round(q.top)] = 1; });
+        if(Object.keys(tops).length > 1) add('button label wraps to two lines', b); }); });
+    /* controls side by side share one height */
+    [].slice.call(root.querySelectorAll('*')).filter(function(p){ var d = getComputedStyle(p).display; return /flex/.test(d) && getComputedStyle(p).flexDirection.indexOf('row') === 0 && vis(p); }).forEach(function(p){
+      var C = [].slice.call(p.children).map(function(k){ return k.matches('button,input,.sv-search,.sv-filter') ? k : k.querySelector(':scope > button,:scope > input'); }).filter(function(k){ return k && vis(k) && k.type !== 'hidden' && !k.matches('.sc-info,[data-variant=link]'); });   /* (i) and text links are not controls of a size */
+      if(C.length < 2) return;
+      var H = C.map(function(k){ return Math.round(k.getBoundingClientRect().height); });
+      if(Math.max.apply(null, H) - Math.min.apply(null, H) > 2) add('controls side by side differ in height', p, H.join('/') + ' · ' + txt(p).slice(0, 40)); });
+    /* in a table's action column, the ••• and icon buttons line up down the column */
+    [].slice.call(root.querySelectorAll('table')).filter(vis).forEach(function(t){
+      var M = [].slice.call(t.querySelectorAll('tbody td:last-child [data-sc-more]')).filter(vis).map(function(b){ return Math.round(b.getBoundingClientRect().left); });
+      if(M.length > 1 && Math.max.apply(null, M) - Math.min.apply(null, M) > 2) add('row buttons not lined up down the column', t, 'More at ' + M.slice(0, 5).join('/')); });
+    /* a table inside a card starts under the card's title */
+    [].slice.call(root.querySelectorAll('.ad-card')).filter(vis).forEach(function(c){
+      var h = c.querySelector('.ad-h'), td = c.querySelector('tbody tr:not(.sv-table-group-row) td'); if(!h || !td || !vis(td)) return;
+      var hx = firstX(h), tx = firstX(td); if(hx != null && tx != null && Math.abs(hx - tx) > 2) add('table not on the card\'s edge', c, txt(h).slice(0, 40) + ' · title ' + hx + ' / table ' + tx); });
     var sc = root.closest ? root : document.body; if(sc.scrollWidth > sc.clientWidth + 2) out.push({rule:'sideways scroll', what:sc.scrollWidth + ' > ' + sc.clientWidth, where:path(sc)});
     return out;
   };
@@ -108,6 +138,8 @@
       for(var v = 0; v < views.length; v++){
         try { views[v].go(); } catch(e){ continue; }
         await wait(300); window.scrollTo(0, 0);
+        var T0 = document.querySelector('#screen-' + id + ' table'); if(T0 && vis(T0)){ var hk = [].slice.call(T0.querySelectorAll('thead th')).map(function(h){ return txt(h); }).join('|'), hl = [].slice.call(T0.querySelectorAll('thead th')).map(function(h){ return txt(h) ? Math.round(h.getBoundingClientRect().left) : 0; });   /* an unnamed action column may follow its buttons */
+          var seen = (window.__scCols = window.__scCols || {})[id + hk]; if(seen && seen.some(function(x, q){ return Math.abs(x - hl[q]) > 2; })) res[id].push({rule:'columns move when the tab changes', what:views[v].name + ': ' + hl.join(',') + ' vs ' + seen.join(','), where:'#screen-' + id, view:views[v].name}); else if(!seen) window.__scCols[id + hk] = hl; }
         scAudit(document.getElementById('screen-' + id)).forEach(function(x){ x.view = views[v].name; if(!res[id].some(function(y){ return y.rule === x.rule && y.what === x.what; })) res[id].push(x); });
       }
       /* every section toggle must open and close its section (Ani, 28 Nov: "why do the drop-downs not work") */
