@@ -8831,6 +8831,48 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
 #ai-panel .ai-foot{display:block;padding:10px 12px 8px;}
 #ai-panel .ai-foot .ca-note{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:6px;font-size:14px;line-height:18px;color:var(--ink-soft);text-align:center;}
 #ai-panel .ai-foot .ca-note svg{width:14px;height:14px;flex:none;}
+
+  /* ===== Rail menu (Ani, 29 Nov): icon over name, the current item's icon in a pill, a round New patient button on top ===== */
+  #sidebar.rail{width:96px !important;padding:16px 0 !important;align-items:center;}
+  #sidebar.rail .sidebar-collapse-wrap{display:none !important;}
+  #sidebar.rail .brand{margin:0 0 16px !important;}
+  #sidebar.rail .rail-create{display:flex;justify-content:center;width:100%;margin:0 0 20px;}
+  #sidebar.rail #rail-create{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0;cursor:pointer;color:#fff;font:inherit;}
+  #sidebar.rail .rail-fab{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:#fff;color:var(--color-navy-900);
+    box-shadow:0 2px 6px rgba(0,0,0,.25),0 6px 16px rgba(0,0,0,.18);transition:box-shadow .15s ease, transform .15s ease;}
+  #sidebar.rail #rail-create:hover .rail-fab{box-shadow:0 4px 10px rgba(0,0,0,.3),0 10px 24px rgba(0,0,0,.22);}
+  #sidebar.rail #rail-create:focus-visible{outline:none;}
+  #sidebar.rail #rail-create:focus-visible .rail-fab{outline:2px solid #fff;outline-offset:3px;}
+  #sidebar.rail .rail-fab-l{font-size:12px;line-height:16px;font-weight:600;color:var(--color-navy-50);}
+  #sidebar.rail .nav-group{margin:0 !important;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;}
+  #sidebar.rail .nav-btn{flex-direction:column !important;align-items:center !important;justify-content:flex-start !important;gap:4px;width:88px;padding:0 !important;
+    background:transparent !important;box-shadow:none !important;border:0 !important;color:var(--color-navy-200) !important;}
+  #sidebar.rail .nav-btn .nav-icon{display:flex !important;align-items:center;justify-content:center;width:56px !important;height:32px;border-radius:16px;
+    position:relative;color:inherit !important;transition:background-color .15s ease;}
+  #sidebar.rail .nav-btn .nav-icon svg{width:22px;height:22px;}
+  #sidebar.rail .nav-btn:hover .nav-icon{background:var(--color-navy-800);}
+  #sidebar.rail .nav-btn.active .nav-icon{background:var(--color-surface-logo-teal-inverse);color:var(--color-navy-900) !important;}
+  #sidebar.rail .nav-btn .nav-label{display:block !important;position:static !important;max-width:84px;padding:0;margin:0;background:none !important;box-shadow:none !important;
+    color:inherit !important;font-size:12px !important;line-height:16px;font-weight:500;text-align:center;white-space:normal;opacity:1 !important;transform:none !important;}
+  #sidebar.rail .nav-btn.active{color:#fff !important;}
+  #sidebar.rail .nav-btn.active .nav-label{font-weight:700;}
+  #sidebar.rail .nav-btn .nav-label .nav-flag{display:none !important;}
+  #sidebar.rail .nav-rb:not([hidden]){top:-6px;right:2px;}
+  #sidebar.rail .nav-btn:focus-visible{outline:none !important;}
+  #sidebar.rail .nav-btn:focus-visible .nav-icon{outline:2px solid #fff;outline-offset:2px;}
+  #sidebar.rail .nav-sep{width:40px;margin:2px 0 !important;}
+  body:has(#sidebar.rail) #nav-tip{display:none !important;}   /* the names are on screen, so no hover tooltip */
+  /* beat the navy sidebar's own selected and hover fills (which colour the whole button) and its fixed row height */
+  :root:not([data-theme="dark"]) #sidebar.rail .nav-btn,
+  :root:not([data-theme="dark"]) #sidebar.rail .nav-btn:hover,
+  :root:not([data-theme="dark"]) #sidebar.rail .nav-btn.active,
+  :root:not([data-theme="dark"]) #sidebar.rail .nav-btn.active:hover{background:transparent !important;height:auto !important;min-height:0 !important;}
+  :root:not([data-theme="dark"]) #sidebar.rail .nav-btn{color:var(--color-navy-200) !important;}
+  :root:not([data-theme="dark"]) #sidebar.rail .nav-btn:hover{color:#fff !important;}
+  :root:not([data-theme="dark"]) #sidebar.rail .nav-btn.active{color:#fff !important;}
+  :root:not([data-theme="dark"]) #sidebar.rail .nav-btn .nav-icon :is(svg,.ic){color:inherit !important;}
+  :root:not([data-theme="dark"]) #sidebar.rail .nav-btn.active .nav-icon{background:var(--color-surface-logo-teal-inverse) !important;color:var(--color-navy-900) !important;}
+  :root:not([data-theme="dark"]) #sidebar.rail .nav-btn:not(.active):hover .nav-icon{background:var(--color-navy-800) !important;}
 </style>
 <!-- SimpleCare design system: tokens + Lato, then the bridge that maps this page onto them (assets/design-system/). Keep these two links last in <head>. -->
 <link rel="stylesheet" href="assets/design-system/simplecare-tokens.css?v=2026-11-14j">
@@ -13782,6 +13824,15 @@ function initSidebarCollapse(){
   try { saved = localStorage.getItem('sc-nav'); } catch(e){}
   /* Ani, 30 Sep: open by default (this replaces Daniel's 21 Sep collapsed default); a doctor's own choice is still remembered */
   sb.classList.toggle('collapsed', saved === 'closed');
+  /* Ani, 29 Nov ("can we try something like this for our menu", then "yes, use the rail"): a rail with each icon over its name,
+     the current one in a pill, and a round New patient button on top. It is the collapsed sidebar plus the names; it doesn't collapse. */
+  sb.classList.add('collapsed', 'rail');
+  if(!document.getElementById('rail-create')){
+    var c = document.createElement('div'); c.className = 'rail-create';
+    c.innerHTML = '<button type="button" id="rail-create" onclick="npOpen()" aria-label="New patient"><span class="rail-fab" aria-hidden="true">' +
+      (window.SC && SC.icon ? SC.icon('add', {size:28}) : '+') + '</span><span class="rail-fab-l">New patient</span></button>';
+    var g = sb.querySelector('.nav-group'); if(g) sb.insertBefore(c, g);
+  }
   syncCollapseBtn(sb.classList.contains('collapsed'));
 }
 function syncCollapseBtn(collapsed){
@@ -13798,6 +13849,7 @@ function syncCollapseBtn(collapsed){
 }
 function toggleSidebarCollapse(){
   var sb = document.getElementById('sidebar');
+  if(sb && sb.classList.contains('rail')) return;   /* the rail has one width */
   var collapsed = sb.classList.toggle('collapsed');
   try { localStorage.setItem('sc-nav', collapsed ? 'closed' : 'open'); } catch(e){}
   syncCollapseBtn(collapsed);
