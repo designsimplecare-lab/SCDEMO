@@ -139,7 +139,7 @@
         else if(n.matches('button,.sv-tag,.sv-dropdown__field') && !n.closest('.sv-avatar-circle') && vis(n) && getComputedStyle(n).position !== 'absolute') best = Math.min(best, n.getBoundingClientRect().top); }
       return best === 1e9 ? null : Math.round(best); };   /* an avatar's box is not a line of text: the name beside it is measured (Ani, 29 Nov) */
     [].slice.call(root.querySelectorAll('tbody tr')).filter(function(tr){ return vis(tr) && !tr.classList.contains('sv-table-group-row') && !tr.querySelector('td[colspan]'); }).forEach(function(tr){
-      var T = [].slice.call(tr.children).filter(function(td){ return td.getBoundingClientRect().width > 4; }).map(topOf).filter(function(x){ return x != null; });
+      var T = [].slice.call(tr.children).filter(function(td){ return td.getBoundingClientRect().width > 4 && !td.matches(':has(> [data-type="actions"])'); }).map(topOf)   /* Ani, 29 Nov: row buttons sit in the middle of a tall row; text reads from the top */.filter(function(x){ return x != null; });
       if(T.length > 1 && Math.max.apply(null, T) - Math.min.apply(null, T) > 3) add('row cells do not start on one line', tr, T.join('/') + ' · ' + txt(tr).slice(0, 40)); });
     /* Ani, 29 Nov ("align this"): in a cell with an avatar, every line under the name starts where the name starts, not under the avatar */
     [].slice.call(root.querySelectorAll('td')).filter(vis).forEach(function(td){
