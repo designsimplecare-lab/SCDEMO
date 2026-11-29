@@ -8885,7 +8885,7 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
 #ai-panel .ai-foot .ca-note svg{width:14px;height:14px;flex:none;}
 
   /* ===== Rail menu (Ani, 29 Nov): icon over name, the current item's icon in a pill ===== */
-  #sidebar.rail{width:96px !important;padding:16px 0 !important;align-items:center;}
+  #sidebar.rail{width:96px !important;padding:20px 0 16px !important;align-items:center;}   /* 20 on top: the 32px logo centres on the page title (Ani, 29 Nov: "alignment") */
   #sidebar.rail .sidebar-collapse-wrap{display:none !important;}
   #sidebar.rail .brand{margin:0 0 16px !important;}
   #sidebar.rail .nav-group{margin:auto 0 !important;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;}
@@ -8942,11 +8942,11 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
   :root:not([data-theme="dark"]) #sidebar.sidebar.rail .nav-btn.active .nav-icon{background:var(--color-navy-900) !important;color:#fff !important;}
 </style>
 <!-- SimpleCare design system: tokens + Lato, then the bridge that maps this page onto them (assets/design-system/). Keep these two links last in <head>. -->
-<link rel="stylesheet" href="assets/design-system/simplecare-tokens.css?v=2026-11-29b">
-<link rel="stylesheet" href="assets/design-system/portal-bridge.css?v=2026-11-29b">
-<link rel="stylesheet" href="assets/design-system/simplecare-ui.css?v=2026-11-29b">
-<script src="assets/design-system/simplecare-icons.js?v=2026-11-29b"></script>
-<script src="assets/design-system/simplecare-ui.js?v=2026-11-29b" defer></script>
+<link rel="stylesheet" href="assets/design-system/simplecare-tokens.css?v=2026-11-29c">
+<link rel="stylesheet" href="assets/design-system/portal-bridge.css?v=2026-11-29c">
+<link rel="stylesheet" href="assets/design-system/simplecare-ui.css?v=2026-11-29c">
+<script src="assets/design-system/simplecare-icons.js?v=2026-11-29c"></script>
+<script src="assets/design-system/simplecare-ui.js?v=2026-11-29c" defer></script>
 
 <style id="ui-audit-28nov">
 /* Portal-wide audit (Ani, 28 Nov: "audit everywhere and find similar issues"). Text at least 14px everywhere */
@@ -29480,7 +29480,14 @@ function cv2Tip(btn){
     if(!btn.isConnected) return;
     var r = btn.getBoundingClientRect(), lbl = t.querySelector('span'), tt = btn.hasAttribute('data-tt'), info = btn.classList.contains('sc-info') || tt;
     if(lbl){ if(tt) lbl.textContent = btn.getAttribute('data-tt'); else if(info) lbl.innerHTML = btn.getAttribute('data-tip') || ''; else lbl.textContent = btn.getAttribute('aria-label') || ''; }
-    if(info){   /* info: under the icon, centred, kept inside the window */
+    /* Ani, 29 Nov: a menu item's tooltip opened under the item, behind the rest of its menu. It opens beside the menu instead, on the
+       side with room. */
+    var menu = btn.closest('[role="menu"], .sv-menu, .sv-menu-list, .ri-menu');
+    if(menu && !btn.contains(menu)){
+      var m = menu.getBoundingClientRect(), right = m.right + 8 + 240 <= window.innerWidth - 8;
+      t.setAttribute('data-placement', right ? 'right' : 'left');
+      t.style.left = Math.round(right ? m.right + 8 : m.left - 8) + 'px'; t.style.top = Math.round(r.top + r.height / 2) + 'px'; t.style.translate = right ? '0 -50%' : '-100% -50%';
+    } else if(info){   /* info: under the icon, centred, kept inside the window */
       t.setAttribute('data-placement', 'bottom');
       var w = Math.min(240, t.offsetWidth || 240), x = Math.max(8 + w / 2, Math.min(window.innerWidth - 8 - w / 2, r.left + r.width / 2));
       t.style.left = Math.round(x) + 'px'; t.style.top = Math.round(r.bottom + 8) + 'px'; t.style.translate = '-50% 0';
