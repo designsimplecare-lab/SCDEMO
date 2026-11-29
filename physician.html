@@ -5506,7 +5506,11 @@
      It is the visit's 4th tab: "Search the chart" on top, the sections as a compact pill row (smaller than the main
      tabs), then the section. The rest of the visit (patient card, This visit, Patient summary, the critical bar, Save
      draft, Sign off, the call widget) stays where it is. ===== */
-  #screen-patientchart #pcv-c.cs-v2 #v2p-chart .cs-fc{display:grid;gap:12px;margin:0;min-width:0;}
+  #screen-patientchart #pcv-c.cs-v2 #v2p-chart .cs-fc{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0;min-width:0;}
+  /* nine tabs: closer together, and they scroll sideways when the window is too narrow, instead of pushing every card past its right edge */
+  #screen-patientchart #pcv-c.cs-v2 #v2p-chart :is(.cs-fc-hd,#cs-tabs,#cs-tabs .sv-tabs){min-width:0;max-width:100%;}
+  #screen-patientchart #pcv-c.cs-v2 #v2p-chart #cs-tabs .sv-tablist{width:100%;overflow-x:auto;scrollbar-width:none;}
+  #screen-patientchart #pcv-c.cs-v2 #v2p-chart #cs-tabs .sv-tab{padding-left:10px;padding-right:10px;}
   #screen-patientchart #pcv-c.cs-v2 #v2p-chart .cs-fc-hd{display:block;}
   #screen-patientchart #pcv-c.cs-v2 #v2p-chart .cs-search{margin:0;width:auto;max-width:none;box-sizing:border-box;border-color:transparent;background:var(--panel);box-shadow:var(--shadow-card);}
   #screen-patientchart #pcv-c.cs-v2 #v2p-chart .cs-search input{flex:1 1 auto;width:auto;min-width:0;height:42px;font-size:16px;}
@@ -6913,6 +6917,13 @@ body:has(#op-panel.show) #callw{z-index:360;}
 .lr-t .lr-o .lr-v{font-weight:700;}
 .lr-t .lr-i .lr-v{font-weight:400;}
 .lr-v.crit{color:var(--crit-text) !important;}
+/* the one amber of the Alert level, light and dark: the inbox, the chart and Home */
+:root{--sc-alert:color-mix(in srgb, var(--color-warning-700) 40%, var(--color-warning-800));}
+:root[data-theme="dark"]{--sc-alert:var(--color-warning-400);}
+.lr-v.alert{color:var(--sc-alert) !important;}
+#screen-patientchart #pcv-c #vc-alerts .vca-row.cs-crit.cs-alert :is(.vca-ic,.vca-v,.vca-dir,.cv2-na-sev),#screen-patientchart #pcv-c.cs-v2.chart-v2 #v2-na #vc-alerts .vca-row.cs-crit.cs-alert :is(.vca-ic,.vca-ic svg,.vca-v,.cv2-na-sev){color:var(--sc-alert) !important;}
+#pcv-c :is(#vcp-results,#vc-resrail) .rs-v b.alert{color:var(--sc-alert);}
+:is(#screen-review,#na-drw) .rv-tier.warn .ic{color:var(--sc-alert);}
 .lr-w{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--ink);white-space:nowrap;}
 .lr-w.in{font-weight:400;color:var(--ink-soft);}
 .lr-w.lr-lc{text-transform:lowercase;font-weight:400;}
@@ -7956,6 +7967,7 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
   #cv2-chk .cv2-so-note{margin:8px 0 0;font-size:14px;color:var(--ink-soft);}
   /* Emergency pathway (Daniel, 17 Nov): red = needs you; done reads as done */
   #v2-er{border:1px solid var(--color-red-200, var(--line)) !important;background:var(--color-red-25, var(--panel)) !important;}
+  :root[data-theme="dark"] #v2-er:not(.done){background:var(--panel) !important;border-color:var(--line) !important;}
   #v2-er.done{border-color:var(--line) !important;background:var(--panel) !important;}
   #v2-er .er-hd{display:flex;align-items:center;gap:12px;}
   #v2-er .er-hd h3{margin:0;}
@@ -7965,7 +7977,7 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
   #v2-er .er-steps li > div{flex:1;min-width:0;}
   #v2-er .er-steps b{font-size:15px;font-weight:600;color:var(--ink);}
   #v2-er .er-steps p{margin:2px 0 0;font-size:14px;color:var(--ink-soft);max-width:66ch;}
-  #v2-er .er-n{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--color-red-600, var(--bad));color:var(--color-surface-card-white);font-size:14px;font-weight:600;}
+  #v2-er .er-n{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--color-red-600, var(--bad));color:#fff;font-size:14px;font-weight:600;}
   #v2-er .er-ok{flex:none;color:var(--color-icon-success-default, var(--ok));display:inline-flex;}
   #v2-er .er-go{display:flex;justify-content:flex-end;margin-top:12px;}
   #er-drw .er-ai{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;color:var(--ink-soft);}
@@ -8203,6 +8215,7 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
   #tk-list th:nth-child(5){width:12%;}
   #tk-list th:nth-child(6){width:232px;}
   /* lab panels (lrTable): value and unit, then the flag tag; previous values one per line, dates grey */
+  .lr-dst [data-type="tags"]:has(> .lr-res){align-items:center;margin-top:-4px;}
   .lr-dst .lr-res{margin-right:8px;white-space:nowrap;font-variant-numeric:tabular-nums;}
   .lr-dst .lr-res .lr-v{font-weight:700;}
   .lr-dst .lr-res .lr-u{color:var(--color-text-default-caption);}
@@ -8627,8 +8640,7 @@ body:has(:is(#screen-inbox,#screen-admin,#screen-tasks,#screen-claims).active) .
 #ri-root .ri-v:not(.ri-vw){white-space:nowrap;}
 #ri-root .ri-bat{margin-right:4px;}
 #ri-root .ri-rem b{color:var(--ink);font-weight:400;}   /* Daniel's Alert rule 2: amber is for Alert and nothing else (his blood work note had this amber) */
-#ri-root .ri-o.ri-fw, #ri-trend b.ri-fw{color:color-mix(in srgb, var(--color-warning-700) 40%, var(--color-warning-800));}
-[data-theme="dark"] #ri-root .ri-o.ri-fw, [data-theme="dark"] #ri-trend b.ri-fw{color:var(--color-warning-400);}
+#ri-root .ri-o.ri-fw, #ri-trend b.ri-fw{color:var(--sc-alert);}
 #ri-root tr.ri-seen :is(.ri-o.ri-fa,.ri-ab){color:var(--ink-soft);}   /* an abnormal result, once opened: bold, a shade lighter */
 #ri-root .ri-rem{color:var(--ink-soft);}
 #ri-root .ri-nw{position:relative;margin-left:-10px;padding-left:8px;border-left:2px solid var(--color-navy-700);}
@@ -11430,12 +11442,8 @@ function renderAttnTasks(){
 
 /* 21 Oct (Daniel, 18 Oct video 6: "if I'm grabbing your attention for lab work, it should all be critical. There shouldn't be any soft [stuff] in there ...
    Critical result means you got to move on it."): every lab result that reaches Needs attention is shown as Critical, on Home and on the chart.
-   The LifeLabs BC tiers in LAB_RULES are not changed (the Inbox bands still use them; Daniel will send an updated lab list). The one thing dropped
-   from the display is the source line "LifeLabs BC alert limit", which would say "alert" under a Critical heading. */
-function attnBasis(t){
-  var b = t && t.basis ? t.basis : '';
-  return (t && t.f && t.f.indexOf('alert') === 0) ? b.replace(/\s*·\s*LifeLabs BC alert limit$/, '') : b;
-}
+   29 Nov (Daniel, Alert level): Alert is its own level again, the same word and amber as the inbox; Critical keeps the only red. */
+function attnBasis(t){ return t && t.basis ? t.basis : ''; }   /* 29 Nov: an Alert is called Alert again, so its source line shows */
 /* the intake flags that reach Home (doctor review ask 5: a patient with a result and a flag is one row, one decision) */
 var ATTN_INTAKE = [{patient:'Gloria Mcdonald', age:'74F', flag:'Chest pressure'}];
 function attnAgeSex(a){ var m = String(a || '').match(/^(\d+)\s*([MF])?/); return m ? m[1] + (m[2] ? ', ' + (m[2] === 'F' ? 'Female' : 'Male') : '') : String(a || ''); }
@@ -11451,8 +11459,8 @@ function renderCriticals(){
     var tier = labTier(c), cx = c.tests.filter(function(t){ return t.f && t.f.indexOf(tier === 'critical' ? 'crit' : 'alert') === 0; })[0];
     var fl = ATTN_INTAKE.filter(function(x){ return x.patient === c.patient; })[0];
     rows.push({rank:tier === 'critical' ? 0 : 1, act:'result', idx:INBOX_ITEMS.indexOf(c), who:c.patient, sub:attnAgeSex(c.age),
-      what:cx.n, whatSub:[fl ? 'Intake flag: ' + fl.flag.toLowerCase() : '', typeof riClockFor === 'function' ? riClockFor(c.patient) : ''].filter(Boolean).join(' · '), val:cx.v + ' ' + cx.u, ref:cx.ref ? 'Reference ' + cx.ref : '',
-      sev:['StatusTag', tier === 'critical' ? {status:'critical', label:lrFlag(cx.f, cx.v).word} : {status:'high', label:lrFlag(cx.f, cx.v).word}]});
+      what:cx.n, dir:/high/.test(cx.f) ? ' ↑' : ' ↓', whatSub:[fl ? 'Intake flag: ' + fl.flag.toLowerCase() : '', typeof riClockFor === 'function' ? riClockFor(c.patient) : ''].filter(Boolean).join(' · '), val:cx.v + ' ' + cx.u, ref:cx.ref ? '(' + cx.ref + ')' : '',
+      sev:['Tag', {color:tier === 'critical' ? 'error' : 'warning', contrast:true}, tier === 'critical' ? 'Critical' : 'Alert'], why:cx.basis});   /* the inbox's own tags, one word */
   });
   ATTN_INTAKE.forEach(function(x){
     if(open.some(function(c){ return c.patient === x.patient; })) return;
@@ -11472,8 +11480,8 @@ function renderCriticals(){
       return ['TableRow', {tabIndex:0, 'data-attn':r.act, 'data-idx':r.idx != null ? String(r.idx) : '', 'data-who':r.who, 'data-claim':r.claim || '', 'aria-label':BTN[r.act][1] + ': ' + r.who},
         ['TableCell', {}, ptCell(r.who, r.sub)],
         ['TableCell', {}, ['TableCellContent', {label:r.what, secondary:r.whatSub || undefined}]],
-        ['TableCell', {}, r.val ? ['TableCellContent', {strong:true, label:r.val, secondary:r.ref || undefined}] : ['TableCellContent', {label:'—'}]],
-        ['TableCell', {}, ['TableCellContent', {type:'tags'}, r.sev]],
+        ['TableCell', {}, r.val ? ['TableCellContent', {strong:true, label:r.val + (r.dir || ''), secondary:r.ref || undefined}] : ['TableCellContent', {label:'—'}]],
+        ['TableCell', r.why ? {title:r.why} : {}, ['TableCellContent', {type:'tags'}, r.sev]],
         ['TableCell', {}, ['TableCellContent', {type:'actions', revealOnHover:true}, ['Button', {variant:'secondary-main', size:'medium', startIcon:BTN[r.act][0], 'data-go':'1'}, BTN[r.act][1]]]]];   /* Ani, 14 Nov: shows on hover and keyboard focus, like the day sheet's row actions */
     }))) : '';
   var bx = document.getElementById('alerts-box'); if(bx) bx.hidden = !rows.length;
@@ -12420,7 +12428,7 @@ var CONDITIONS = {
          why:'148/92 on Aug 3 against a target of under 135/85 set by you in June.'},
         {id:'g2', label:'Valid home BP series needed', sev:'med',
          why:'No home readings logged since Jul 21. Hypertension Canada asks for a series before changing treatment.'},
-        {id:'g3', label:'Creatinine and electrolytes due', sev:'med',
+        {id:'g3', label:'Creatinine, eGFR and electrolytes due', sev:'med',
          why:'Bisoprolol started today. Bloods due 1–2 weeks after a change.'}
       ]},
     { id:'c2', name:'Type 2 diabetes', short:'T2DM', status:'active', since:'2021',
@@ -12438,7 +12446,7 @@ var CONDITIONS = {
       aka:'Under workup — not yet a confirmed chronic diagnosis',
       last:{k:'Last ferritin', v:'18 µg/L', on:'Jun 25', target:'30–400', ok:false},
       gaps:[
-        {id:'g7', label:'Repeat iron studies', sev:'med',
+        {id:'g7', label:'Repeat ferritin', sev:'med',
          why:'Three months of supplementation completed. Repeat to confirm response before escalating.'}
       ]},
     { id:'c0', name:'Preventive care', short:'Prevention', status:'active', since:'ongoing',
@@ -13105,12 +13113,15 @@ function scSound(){ SC_AUDIO.on = !SC_AUDIO.on; if(SC_AUDIO.el) SC_AUDIO.el.mute
    critical troponin existed. With an unsigned critical result on the chart, the scribe keeps
    what the patient said and holds back the assessment, the plan and the two proposals that
    contradict the result, and says so. */
-function scHeld(x){ return !!(x && x.holdOnCrit && PC_CURRENT && chartCritical(PC_CURRENT)); }
+/* the most serious unsigned result: critical first, then alert */
+function chartUrgent(name){ return chartCritical(name) || chartAlertsFor(name)[0] || null; }
+function chartUrgentTest(it){ return it ? (it.tests || []).filter(function(x){ return x.f && x.f.indexOf(labTier(it) === 'critical' ? 'crit' : 'alert') === 0; })[0] : null; }
+function scHeld(x){ return !!(x && x.holdOnCrit && PC_CURRENT && chartUrgent(PC_CURRENT)); }
 function scCritLine(){
-  var it = chartCritical(PC_CURRENT); if(!it) return '';
-  var t = (it.tests||[]).filter(function(x){ return x.f && x.f.indexOf('crit')===0; })[0];
+  var it = chartUrgent(PC_CURRENT); if(!it) return '';
+  var t = chartUrgentTest(it);
   return '\n\nASSESSMENT AND PLAN\nNot drafted. ' + (t ? t.n + ' ' + t.v + ' ' + t.u : it.panel) +
-    ' (critical, received ' + it.received.replace(/^Today, /,'today ') + ') is not part of this conversation. Assess with the result before writing the plan.';
+    ' (' + labTier(it) + ', received ' + it.received.replace(/^Today, /,'today ') + ') is not part of this conversation. Assess with the result before writing the plan.';
 }
 function scStep(){
   SC_PROPOSALS.forEach(function(p){
@@ -13303,21 +13314,21 @@ function sendTaskMoa(){
 var INBOX_ITEMS = [
   { patient:'Behdis Maleki', age:'35F', phn:'9650 333 502', dob:'20-02-1991', type:'Lab', panel:'Renal function panel', received:'Today, 7:22 AM', ago:'2h',
     status:'received', lab:'LifeLabs',
-    tests:[ {n:'Potassium',v:'6.3',u:'mmol/L',ref:'3.5–5.1',f:'crit-high',prior:'5.1'},
+    tests:[ {n:'Potassium',v:'6.3',u:'mmol/L',ref:'3.5–5.1',f:'high',prior:'5.1'},
             {n:'Creatinine',v:'104',u:'µmol/L',ref:'45–90',f:'high',prior:'96'},
             {n:'eGFR',v:'54',u:'mL/min',ref:'>60',f:'low',prior:'60'},
             {n:'Urea',v:'9.1',u:'mmol/L',ref:'2.5–7.1',f:'high'} ] },
 
   { patient:'Manjit Dhaliwal', age:'58M', phn:'9650 293 478', dob:'20-05-1968', type:'Lab', panel:'Complete blood count', received:'Today, 6:05 AM', ago:'3h',
     status:'received', lab:'LifeLabs',
-    tests:[ {n:'Haemoglobin',v:'71',u:'g/L',ref:'130–175',f:'crit-low',prior:'118'},
+    tests:[ {n:'Haemoglobin',v:'71',u:'g/L',ref:'130–175',f:'low',prior:'96'},
             {n:'MCV',v:'72',u:'fL',ref:'80–100',f:'low'},
             {n:'Platelets',v:'244',u:'×10⁹/L',ref:'150–400',f:''},
             {n:'White cells',v:'6.1',u:'×10⁹/L',ref:'4.0–11.0',f:''} ] },
 
   { patient:'Gloria Mcdonald', age:'74F', phn:'9650 115 886', dob:'28-10-1951', type:'Lab', panel:'Cardiac markers', received:'Today, 7:50 AM', ago:'2h',
     status:'received', lab:'Eagle Ridge',
-    tests:[ {n:'Troponin I',v:'0.42',u:'µg/L',ref:'<0.04',f:'crit-high'},
+    tests:[ {n:'Troponin I',v:'0.42',u:'µg/L',ref:'<0.04',f:'high',hh:'HH'},
             {n:'CK',v:'210',u:'U/L',ref:'30–200',f:'high'} ] },
 
   { patient:'Grace Lin', age:'52F', phn:'9650 654 746', dob:'17-07-1974', type:'Lab', panel:'Coagulation studies', received:'Today, 8:40 AM', ago:'1h',
@@ -13440,8 +13451,8 @@ var INBOX_ITEMS = [
    is the existing critical red on a critical value (and its icon). The critical / high / routine bands are unchanged.
    DEMO DATA: earlier values for results with no chart (invented). */
 var LR_HIST = {
-  'Manjit Dhaliwal|Haemoglobin': [['Feb 3', '124'], ['Jul 8', '118']],
-  'Manjit Dhaliwal|MCV': [['Jul 8', '78']],
+  'Manjit Dhaliwal|Haemoglobin': [['Aug 2', '118'], ['Oct 15', '96']],
+  'Manjit Dhaliwal|MCV': [['Aug 2', '79'], ['Oct 15', '75']],
   'Grace Lin|INR': [['Aug 12', '2.4'], ['Sep 9', '2.6']],
   'Grace Lin|PT': [['Sep 9', '29']],
   'Priya Raman|TSH': [['Feb 20', '3.1'], ['Jun 2', '5.2']],
@@ -13451,16 +13462,17 @@ var LR_HIST = {
   'Greg Whitmore|Total cholesterol': [['Apr 14', '6.0']]
 };
 function lrFlag(f, v){
-  f = f || ''; if(!f) return {out:false, crit:false, word:'Within range'};
-  var crit = f.indexOf('crit') === 0, up = /high/.test(f), num = !isNaN(parseFloat(v));
+  f = f || ''; if(!f) return {out:false, crit:false, alert:false, word:'Within range'};
+  var crit = f.indexOf('crit') === 0, alert = f.indexOf('alert') === 0, up = /high/.test(f), num = !isNaN(parseFloat(v));
   var w = num ? (up ? 'high' : 'low') : 'abnormal';
-  return {out:true, crit:crit, up:up, word:crit ? 'Critical ' + w : w.charAt(0).toUpperCase() + w.slice(1)};
+  return {out:true, crit:crit, alert:alert, up:up, word:crit ? 'Critical ' + w : alert ? 'Alert ' + w : w.charAt(0).toUpperCase() + w.slice(1)};
 }
-/* Ani, 14 Nov: High and Low share the warning colour (colour says how serious, not which way); an up or down arrow says the direction.
+/* Ani, 14 Nov: High and Low share one colour (colour says how serious, not which way); an up or down arrow says the direction.
+   29 Nov: that colour is now neutral, because amber means Alert, as in the inbox (Daniel's Alert rule 2).
    Critical keeps its red tag and alert icon; a non-numeric "Abnormal" has no direction, so no arrow. */
 function lrFlagTag(fl){
   var num = /high|low/i.test(fl.word);
-  return SC.html('Tag', {color:fl.crit ? 'error' : 'warning', startIcon:fl.crit ? 'warning' : num ? (fl.up ? 'arrow-direction-up' : 'arrow-direction-down') : undefined}, fl.word);
+  return SC.html('Tag', {color:fl.crit ? 'error' : fl.alert ? 'warning' : 'neutral', startIcon:fl.crit ? 'warning' : num ? (fl.up ? 'arrow-direction-up' : 'arrow-direction-down') : undefined}, fl.word);
 }
 function lrWord(f, v){
   var fl = lrFlag(f, v); if(!fl.out) return '';
@@ -13489,7 +13501,7 @@ function lrPrevList(pr){
    earlier values, one per line, each with its date in grey). Same content as the LifeLabs layout (T-037), laid out so nothing runs together. */
 function lrResultCell(r){
   var fl = lrFlag(r.f, r.v);
-  var val = '<b class="lr-v' + (fl.crit ? ' crit' : '') + '">' + r.v + '</b>' + (r.u ? ' <span class="lr-u">' + r.u + '</span>' : '');
+  var val = '<b class="lr-v' + (fl.crit ? ' crit' : fl.alert ? ' alert' : '') + '">' + r.v + '</b>' + (r.u ? ' <span class="lr-u">' + r.u + '</span>' : '');
   var tag = fl.out ? lrFlagTag(fl) : '';
   return ['TableCellContent', {type:'tags'}, SC.raw('<span class="lr-res">' + val + '</span>' + tag)];
 }
@@ -13501,7 +13513,7 @@ function lrPrevCell(pv){
 function lrItem(t, pr){
   var r = {n:t.n, v:t.v, u:t.u, f:t.f}, fl = lrFlag(t.f, t.v), p = pr && pr[0];
   var detail = [t.ref ? 'Reference ' + t.ref : '', p ? 'Previous ' + p.v + (p.d ? ' on ' + p.d : '') : 'No previous result'].filter(Boolean).join(' · ');
-  return '<div class="lr-it"><div class="lr-it1"><span class="lr-itn">' + t.n + '</span><span class="lr-res"><b class="lr-v' + (fl.crit ? ' crit' : '') + '">' + t.v + '</b>' +
+  return '<div class="lr-it"><div class="lr-it1"><span class="lr-itn">' + t.n + '</span><span class="lr-res"><b class="lr-v' + (fl.crit ? ' crit' : fl.alert ? ' alert' : '') + '">' + t.v + '</b>' +
     (t.u ? ' <span class="lr-u">' + t.u + '</span>' : '') + '</span>' + (fl.out ? lrFlagTag(fl) : '') + '</div>' +
     '<div class="lr-it2">' + detail + '</div></div>';
 }
@@ -13530,7 +13542,7 @@ function lrTable(rows, o){
 function lrInline(t, pr){
   var fl = lrFlag(t.f, t.v);
   return '<span class="lr-l"><span class="lr-n">' + t.n + '</span>' +
-    '<span class="lr-vv"><b class="lr-v' + (fl.crit ? ' crit' : '') + '">' + t.v + '</b>' + (t.u ? ' ' + t.u : '') + ' ' + (fl.out ? lrWord(t.f, t.v) : '<span class="lr-w in">Within range</span>') + '</span>' +
+    '<span class="lr-vv"><b class="lr-v' + (fl.crit ? ' crit' : fl.alert ? ' alert' : '') + '">' + t.v + '</b>' + (t.u ? ' ' + t.u : '') + ' ' + (fl.out ? lrWord(t.f, t.v) : '<span class="lr-w in">Within range</span>') + '</span>' +
     (t.ref ? '<span class="lr-r">Reference ' + t.ref + '</span>' : '') +
     '<span class="lr-p">' + (pr.length ? 'Previous ' + lrPrevList(pr) : 'No previous result') + '</span></span>';
 }
@@ -13540,7 +13552,7 @@ function inboxAbnormal(item){ return (item.tests||[]).filter(function(t){ return
 
 /* ===== Deterministic safety layer =====
    Source of truth: LifeLabs, "British Columbia Critical and Alert Laboratory
-   Test Results", Doc#56548 Ver 3.0 — saved at
+   Test Results", Doc#56548. The list below is Ver 4.0 (Daniel, 29 Nov; his sheet says to check each value before production); the saved PDF is Ver 3.0 — saved at
    reference/lifelabs-critical-results-bc.pdf and linked from Daniel's Notion.
 
    Two tiers, and LifeLabs defines them by how fast they must be phoned:
@@ -13592,36 +13604,36 @@ function scEscalate(name, hit){
   if(TIER_RANK[e.to] > TIER_RANK[hit.tier]){
     hit.escalated = hit.tier;
     hit.tier = e.to;
-    hit.basis = hit.basis + ' · SimpleCare raises this to critical';
+    hit.basis = hit.basis.split('. ')[0] + '. An alert limit; Simple raises it to critical' + (e.concern ? ': ' + e.concern.toLowerCase() : '') + '.';
   }
   return hit;
 }
 
+/* one list for the inbox, the chart and Home (29 Nov): they used to have one each, and could disagree on the same result */
 var LAB_RULES = {
   'Potassium':      {u:'mmol/L', crit:{lo:2.5,  hi:6.5},   alert:{lo:2.8, hi:6.2}},
   'Sodium':         {u:'mmol/L', crit:{lo:120,  hi:160}},
-  'Calcium, Total': {u:'mmol/L', crit:{lo:1.50, hi:3.25}},
   'Calcium':        {u:'mmol/L', crit:{lo:1.50, hi:3.25}},
   'Calcium, Ionized':{u:'mmol/L',crit:{lo:0.80, hi:1.60}},
   'CO2':            {u:'mmol/L', crit:{lo:10,   hi:40}},
   'Magnesium':      {u:'mmol/L', crit:{lo:0.3,  hi:3.0}},
   'Phosphate':      {u:'mmol/L', crit:{lo:0.32}},
-  'Lactate':        {u:'mmol/L', crit:{hi:4.00}},
+  'Lactate':        {u:'mmol/L', alert:{hi:4.00}},   /* Alert in Daniel's note; not in his sheet. SC_ESCALATE below raises it to Critical (Notion) */
   'Glucose':        {u:'mmol/L', crit:{lo:2.5,  hi:30.0}, peds:{maxAge:16, crit:{lo:2.5, hi:11.1}}},
-  'TSH':            {u:'mU/L',   crit:{hi:10.00}},
+  'TSH':            {u:'mU/L',   alert:{hi:10.00}},
   'Troponin':       {u:'ng/L',   crit:{hi:50.0}},
   'Troponin I':     {u:'ng/L',   crit:{hi:50.0}},
-  'Hemoglobin':     {u:'g/L',    crit:{lo:60}},
-  'Haemoglobin':    {u:'g/L',    crit:{lo:60}},
-  'Platelet count': {u:'x10^9/L',crit:{lo:20}},
-  'Platelets':      {u:'x10^9/L',crit:{lo:20}},
-  'Absolute Neutrophil Count':{u:'x10^9/L', crit:{lo:0.5, hi:100.0}},
-  'Absolute Lymphocyte Count':{u:'x10^9/L', crit:{hi:250.0}},
+  'Haemoglobin':    {u:'g/L',    crit:{lo:60},  alert:{lo:80, hi:200}},
+  'Platelets':      {u:'x10^9/L',crit:{lo:20},  alert:{lo:50}},
+  'Neutrophils':    {u:'x10^9/L',crit:{lo:0.5, hi:100.0}, alert:{lo:1.0, hi:50.0}},
+  'Lymphocytes':    {u:'x10^9/L',crit:{hi:250.0}},
   'Fibrinogen':     {u:'g/L',    crit:{lo:1.00}},
-  'INR':            {u:'',       crit:{hi:6.0}},
-  'PT (INR)':       {u:'',       crit:{hi:6.0}},
-  'PTT':            {u:'sec',    crit:{hi:100}},
-  'APTT':           {u:'sec',    crit:{hi:100}},
+  'INR':            {u:'',       crit:{hi:6.0}, alert:{hi:4.5}},
+  'aPTT':           {u:'sec',    crit:{hi:100}, alert:{hi:80}},
+  'D-dimer':        {u:'µg/L FEU', alert:{hi:499}},
+  'Clozapine':      {u:'nmol/L', alert:{hi:3000}},
+  'Olanzapine':     {u:'nmol/L', alert:{hi:480}},
+  'Tacrolimus':     {u:'µg/L',   alert:{hi:16}},
   'Lithium':        {u:'mmol/L', crit:{hi:2.0}, senior:{minAge:66, crit:{hi:1.5}}},
   'Theophylline':   {u:'µmol/L', crit:{hi:165}},
   'Valproic Acid':  {u:'',       crit:{hi:1000}},
@@ -13629,6 +13641,13 @@ var LAB_RULES = {
   'Phenobarbital':  {u:'',       crit:{hi:260}},
   'Carbamazepine':  {u:'',       crit:{hi:65}}
 };
+/* the same test under the names our screens and the labs use */
+var LAB_ALIAS = {'Hemoglobin':'Haemoglobin', 'Calcium, Total':'Calcium', 'Platelet count':'Platelets', 'Absolute Neutrophil Count':'Neutrophils', 'Absolute Lymphocyte Count':'Lymphocytes',
+  'PT (INR)':'INR', 'International normalised ratio':'INR', 'PTT':'aPTT', 'APTT':'aPTT', 'Activated partial thromboplastin time':'aPTT', 'Thyroid-stimulating hormone':'TSH',
+  'Glucose, fasting':'Glucose', 'Fasting glucose':'Glucose', 'Bicarbonate':'CO2', 'Phosphorus':'Phosphate'};
+function labName(n){ return LAB_ALIAS[n] || n; }
+/* units compare by meaning: × and x, ⁹ and 9, mIU and mU, seconds and sec; a different unit is never compared */
+function labU(u){ return String(u || '').toLowerCase().replace(/×/g, 'x').replace(/⁹/g, '9').replace(/[\^\s]/g, '').replace('miu/', 'mu/').replace(/^seconds$/, 'sec').replace(/μ/g, 'µ'); }
 
 /* the few unit mismatches between how a result is reported and how the
    standard states its limit */
@@ -13639,35 +13658,34 @@ function labToRuleUnits(name, v, u){
 function ageYears(s){ var m = String(s||'').match(/(\d+)/); return m ? +m[1] : null; }
 
 /* Returns {tier:'critical'|'alert', basis:'...'} or null. */
-function labCheck(name, value, unit, age){
-  return scEscalate(name, labFloor(name, value, unit, age));
+function labCheck(name, value, unit, age, lab, flag){
+  return scEscalate(labName(name), labFloor(name, value, unit, age, lab, flag));
 }
-function labFloor(name, value, unit, age){
-  var r = LAB_RULES[name]; if(!r) return null;
-  var v = labToRuleUnits(name, parseFloat(value), unit);
+function labFloor(name, value, unit, age, lab, flag){
+  var r = LAB_RULES[labName(name)]; if(!r) return null;
+  var v = labToRuleUnits(name, parseFloat(String(value).replace(/^[<>]\s*/, '')), unit);
   if(isNaN(v)) return null;
+  var k = labToRuleUnits(name, 1, unit), conv = (k && k !== 1);
+  if(!conv && r.u && labU(unit) !== labU(r.u)) return null;
   var crit = r.crit, alert = r.alert;
   if(r.peds   && age !== null && age <= r.peds.maxAge)   crit = r.peds.crit;
   if(r.senior && age !== null && age >= r.senior.minAge) crit = r.senior.crit;
-  /* The limit is stated in the result's own unit (a troponin in µg/L gets
-     0.05 µg/L, not 50 ng/L), and the credit goes to the LifeLabs BC standard
-     the rule comes from, not to whichever lab ran the test. */
-  var k = labToRuleUnits(name, 1, unit), conv = (k && k !== 1);
-  var unitTxt = conv ? (unit ? ' ' + unit : '') : (r.u ? ' ' + r.u : '');
-  var lim = function(x){ return conv ? +(x / k).toPrecision(3) : x; };
-  if(crit){
-    if(crit.lo !== undefined && v < crit.lo)
-      return {tier:'critical', dir:'low',  basis:name + ' below ' + lim(crit.lo) + unitTxt + ' · LifeLabs BC critical limit'};
-    if(crit.hi !== undefined && v > crit.hi)
-      return {tier:'critical', dir:'high', basis:name + ' above ' + lim(crit.hi) + unitTxt + ' · LifeLabs BC critical limit'};
-  }
-  if(alert){
-    if(alert.lo !== undefined && v < alert.lo)
-      return {tier:'alert', dir:'low',  basis:name + ' below ' + lim(alert.lo) + unitTxt + ' · LifeLabs BC alert limit'};
-    if(alert.hi !== undefined && v > alert.hi)
-      return {tier:'alert', dir:'high', basis:name + ' above ' + lim(alert.hi) + unitTxt + ' · LifeLabs BC alert limit'};
-  }
-  return null;
+  /* The limit is stated in the result's own unit (a troponin in µg/L gets 0.05 µg/L, not 50 ng/L) */
+  var unitTxt = unit ? ' ' + unit : r.u ? ' ' + r.u : '', lim = function(x){ return conv ? +(x / k).toPrecision(3) : x; };
+  var out = null;
+  [['critical', crit], ['alert', alert]].forEach(function(L){ if(out || !L[1]) return;
+    if(L[1].lo !== undefined && v < L[1].lo) out = {tier:L[0], dir:'low', at:'below ' + lim(L[1].lo) + unitTxt};
+    else if(L[1].hi !== undefined && v > L[1].hi) out = {tier:L[0], dir:'high', at:'above ' + lim(L[1].hi) + unitTxt};
+  });
+  if(out) out.basis = labWhy(out, name, lab, flag);
+  return out;
+}
+/* Daniel, 29 Nov (Alert level, rule 5): the doctor can always see which list set the level, and that Simple, not the lab, assigned it */
+function labWhy(hit, shown, lab, flag){
+  var own = /^LifeLabs/.test(lab || '');
+  return (own ? 'LifeLabs phone limit: ' : 'Simple default list, version 1: ') + shown + ' ' + hit.at + '. ' +
+    (hit.tier === 'alert' ? 'Worked out by Simple' + (own ? ' from LifeLabs BC document 56548, version 4.0' : '') + '; the lab sends no Alert flag.'
+      : (flag ? 'The lab flagged it ' + flag : 'The lab sent no critical flag') + '; raised by Simple' + (own ? ' from LifeLabs BC document 56548, version 4.0' : '') + '.');
 }
 
 /* Re-derive every flag from the standard, once, at load. Whatever severity
@@ -13678,7 +13696,8 @@ function applyLabRules(){
   INBOX_ITEMS.forEach(function(it){
     var age = ageYears(it.age);
     (it.tests||[]).forEach(function(t){
-      var hit = labCheck(t.n, t.v, t.u, age);
+      var hit = labCheck(t.n, t.v, t.u, age, it.lab, t.f ? (/high/.test(t.f) ? 'H' : 'L') : '');
+      if(t.hh) hit = {tier:'critical', dir:t.hh === 'LL' ? 'low' : 'high', basis:'The lab flagged it critical (' + t.hh + ').', concern:(SC_ESCALATE[labName(t.n)] || {}).concern};   /* the lab's own critical flag decides first */
       if(hit){
         t.f = (hit.tier === 'critical' ? 'crit-' : 'alert-') + hit.dir;
         t.basis = hit.basis;
@@ -14394,8 +14413,9 @@ function scSyncCols(){
     T.style.tableLayout = ''; th.forEach(function(h){ h.style.width = ''; });
     var nat = th.map(function(h){ return h.getBoundingClientRect().width; }), bl = B.getBoundingClientRect().left;
     var edges = [0].concat(c.map.map(function(m){ return bh[m] ? bh[m].getBoundingClientRect().left - bl : 0; }));
+    var tagW = Math.max.apply(null, [0].concat([].slice.call(T.querySelectorAll('tbody .sv-tag')).map(function(g){ return g.scrollWidth; })));
     T.style.tableLayout = 'fixed'; T.style.width = '100%';
-    th.forEach(function(h, i){ if(i < c.map.length) h.style.width = Math.round(edges[i + 1] - edges[i]) + 'px'; else if(i > c.map.length) h.style.width = Math.ceil(nat[i]) + 'px'; });
+    th.forEach(function(h, i){ if(i < c.map.length) h.style.width = Math.round(edges[i + 1] - edges[i]) + 'px'; else if(i > c.map.length){ var room = T.getBoundingClientRect().width - edges[c.map.length]; h.style.width = Math.ceil(Math.min(nat[i], Math.max(120, room - tagW - 40))) + 'px'; } });   /* the column in between always fits its widest tag */
   });
 }
 var scAlignQ = 0;
@@ -14537,7 +14557,7 @@ CA_F.abnormal = function(n){
   var L = csNAItems(n).filter(function(x){ return /^Not /.test(x.stage || ''); });
   var nm = function(x){ return smText(x.label || (x.it && (x.it.panel || x.it.test || x.it.title)) || x.test || 'Result'); };
   return {h:'<p class="ca-lead">' + (L.length ? L.length + ' result' + (L.length > 1 ? 's are' : ' is') + ' waiting for your review.' : 'Nothing abnormal is waiting for your review.') + '</p>' + (L.length ? '<div class="ca-card">' + L.map(function(x){
-      return caRow(csEsc(nm(x)), csEsc(x.stage || ''), caTag(x.tier === 'crit' ? 'error' : 'warning', x.tier === 'crit' ? 'Critical' : 'To review')); }).join('') + '</div><div class="ca-acts">' + caBtn('primary', 'Review in the chart', 'v2Tab(\'review\')', 'Go to Needs attention, where you review and clear each result', 'eye-on') + '</div>' : ''),
+      return caRow(csEsc(nm(x)), csEsc(x.stage || ''), caTag(x.tier !== 'crit' ? 'neutral' : x.lv === 'alert' ? 'warning' : 'error', x.tier === 'crit' ? csLv(x) : 'To review')); }).join('') + '</div><div class="ca-acts">' + caBtn('primary', 'Review in the chart', 'v2Tab(\'review\')', 'Go to Needs attention, where you review and clear each result', 'eye-on') + '</div>' : ''),
     src:L.map(function(x){ return ['Lab results', nm(x), x.today ? 'Today' : '', x.stage || '']; })};
 };
 CA_F.overdue = function(n){
@@ -14819,7 +14839,7 @@ function caSmart(raw, n){
   /* red flags, anything urgent */
   if(/red flag|urgent|critical|worried|danger|anything (bad|serious|wrong)|alarm/.test(t)) return caAnswerX(n, raw, function(){
     var C = csNAItems(n).filter(function(x){ return x.tier === 'crit' || /^Not /.test(x.stage || ''); }), nm = function(x){ return smText(x.label || (x.it && (x.it.panel || x.it.test)) || x.test || 'Result'); };
-    return {read:'results, intake flags and Needs attention', h:'<p class="ca-lead">' + (C.length ? 'Yes. ' + C.length + ' item' + (C.length > 1 ? 's need' : ' needs') + ' you now.' : 'No red flags in ' + her + ' record today.') + '</p>' + (C.length ? '<div class="ca-card">' + C.map(function(x){ return caRow(csEsc(nm(x)), csEsc(x.stage || ''), caTag(x.tier === 'crit' ? 'error' : 'warning', x.tier === 'crit' ? 'Critical' : 'To review')); }).join('') + '</div>' : '') +
+    return {read:'results, intake flags and Needs attention', h:'<p class="ca-lead">' + (C.length ? 'Yes. ' + C.length + ' item' + (C.length > 1 ? 's need' : ' needs') + ' you now.' : 'No red flags in ' + her + ' record today.') + '</p>' + (C.length ? '<div class="ca-card">' + C.map(function(x){ return caRow(csEsc(nm(x)), csEsc(x.stage || ''), caTag(x.tier !== 'crit' ? 'neutral' : x.lv === 'alert' ? 'warning' : 'error', x.tier === 'crit' ? csLv(x) : 'To review')); }).join('') + '</div>' : '') +
       (n === GLORIA ? '<div class="ca-acts">' + caBtn('primary', 'Direct to Emergency', 'caGoChart(\'' + n + '\',\'review\')', 'Open the Emergency pathway in her chart; one step does all of it', 'warning') + '</div>' : ''), src:C.map(function(x){ return ['Lab results', nm(x), x.today ? 'Today' : '', x.stage || '']; })};
   });
   /* send her to emergency */
@@ -15166,28 +15186,14 @@ function riStatus(r){ return !r.bat ? '' : riPending(r) ? 'Partial' : 'Final'; }
    1. the lab flagged it HH, LL or AA: Critical (the lab decides)      2. past a Critical limit: Critical (Simple)
    3. past an Alert limit: Alert (Simple)      4. any other lab flag: Abnormal      5. otherwise: within range, no label (LabTx9.3)
    Simple's lists only raise a level, never lower what the lab sent, and never add a flag: the lab's own arrow shows as sent.
-   Limits: LifeLabs BC, Critical and Alert Laboratory Test Results, document 56548, version 4.0, adults. Daniel's sheet was read from the PDF
-   by script ("check any value before building it into Simple"): these are for the demo until someone checks them against the document.
-   A test is compared only in the list's own unit (troponin here is µg/L, the list is ng/L for another assay: only the lab decides it), and only
-   for adults. Left out until confirmed: lactate (in Daniel's note, not in the sheet) and D-dimer (its Alert limit, 499, is under its
-   abnormal limit, 500). Other labs: Simple's default list, version 1, the same limits until those labs' lists are collected.
-   [unit, critical below, critical above, alert below, alert above] */
-var RI_LIM = {
-  'Potassium':['mmol/L', 2.5, 6.5, 2.8, 6.2], 'Haemoglobin':['g/L', 60, null, 80, 200], 'Platelets':['×10⁹/L', 20, null, 50, null], 'Neutrophils':['×10⁹/L', 0.5, 100, 1.0, 50],
-  'International normalised ratio':['', null, 6.0, null, 4.5], 'Activated partial thromboplastin time':['seconds', null, 100, null, 80], 'Thyroid-stimulating hormone':['mU/L', null, null, null, 10],
-  'Sodium':['mmol/L', 120, 160, null, null], 'Calcium':['mmol/L', 1.5, 3.25, null, null], 'Magnesium':['mmol/L', 0.3, 3.0, null, null], 'Phosphate':['mmol/L', 0.32, null, null, null],
-  'Glucose, fasting':['mmol/L', 2.5, 30, null, null], 'Clozapine':['nmol/L', null, null, null, 3000], 'Olanzapine':['nmol/L', null, null, null, 480], 'Tacrolimus':['µg/L', null, null, null, 16]};
-function riAdult(r){ var m = /(\d{4})$/.exec((RI_PT[r.pt] || {}).dob || ''); return !!m && 2026 - +m[1] > 18; }
+   Limits: LAB_RULES, the one list the chart and Home read too (LifeLabs BC, document 56548, version 4.0). Other labs: Simple's default list,
+   version 1, the same limits until those labs' lists are collected. */
+function riAge(r){ var m = /(\d{4})$/.exec((RI_PT[r.pt] || {}).dob || ''); return m ? 2026 - +m[1] : null; }
 /* {lv:'critical'|'alert'|'abnormal'|'', why: text for the hover} */
 function riLevel(r, x){
   if(/^(HH|LL|AA)$/.test(x[3])) return {lv:'critical', why:'The lab flagged it critical (' + x[3] + ')'};
-  var L = RI_LIM[x[0]], v = parseFloat(String(x[1]).replace(/^[<>]\s*/, '')), own = /^LifeLabs/.test(r.lab || '');
-  if(L && L[0] === (x[2] || '') && riAdult(r) && !isNaN(v)){
-    var T = (RI_TEST[x[0]] || [x[0]])[0], hit = function(lo, hi){ return lo != null && v < lo ? 'below ' + lo : hi != null && v > hi ? 'above ' + hi : ''; }, u = L[0] ? ' ' + L[0] : '';
-    var c = hit(L[1], L[2]), a = hit(L[3], L[4]), from = own ? 'LifeLabs BC document 56548, version 4.0' : 'Simple default list, version 1';
-    if(c) return {lv:'critical', why:(own ? 'LifeLabs phone limit: ' : 'Simple default list, version 1: ') + T + ' ' + c + u + '. ' + (x[3] ? 'The lab flagged it ' + x[3] : 'The lab sent no flag') + '; raised by Simple' + (own ? ' from ' + from : '') + '.'};
-    if(a) return {lv:'alert', why:(own ? 'LifeLabs phone limit: ' : 'Simple default list, version 1: ') + T + ' ' + a + u + '. Worked out by Simple' + (own ? ' from ' + from : '') + '; the lab sends no Alert flag.'};
-  }
+  var hit = labCheck(x[0], x[1], x[2], riAge(r), r.lab, x[3]);
+  if(hit) return {lv:hit.tier, why:hit.escalated ? hit.basis : labWhy(hit, (RI_TEST[x[0]] || [x[0]])[0], r.lab, x[3])};
   return {lv:x[3] ? 'abnormal' : '', why:''};
 }
 /* the report's level is its worst result's */
@@ -15377,13 +15383,13 @@ function riReqDrop(r){
    date, value, unit, range, flag and lab for each, in collection order; a different lab or range is named under its value. */
 var RI_TREND = {
   manjit:{'Haemoglobin':[['2026/Aug/02', '118', 'L'], ['2026/Oct/15', '96', 'L', '130–175', 'Island Health']], 'Mean cell volume':[['2026/Aug/02', '79', 'L'], ['2026/Oct/15', '75', 'L', '80–100', 'Island Health']]},
-  behdis:{'Potassium':[['2026/Mar/11', '4.6', ''], ['2026/Aug/19', '4.9', '']], 'Creatinine':[['2026/Mar/11', '78', ''], ['2026/Aug/19', '88', '']], 'Estimated glomerular filtration rate':[['2026/Mar/11', '78', ''], ['2026/Aug/19', '66', '']]},
+  behdis:{'Potassium':[['2026/Mar/20', '4.6', ''], ['2026/Jun/25', '5.1', '']], 'Creatinine':[['2026/Mar/20', '88', ''], ['2026/Jun/25', '96', 'H']], 'Estimated glomerular filtration rate':[['2026/Mar/20', '72', ''], ['2026/Jun/25', '60', '']]},
   priya:{'Haemoglobin':[['2026/Mar/04', '121', ''], ['2026/Jun/18', '113', 'L', '115–155', 'Island Health'], ['2026/Sep/09', '108', 'L']], 'Mean cell volume':[['2026/Mar/04', '81', ''], ['2026/Jun/18', '78', 'L', '80–100', 'Island Health'], ['2026/Sep/09', '75', 'L']], 'Ferritin':[['2026/Mar/04', '16', ''], ['2026/Sep/09', '11', 'L']], 'Thyroid-stimulating hormone':[['2026/Mar/04', '4.1', ''], ['2026/Sep/09', '5.6', 'H']]},
   walter:{'Glucose, fasting':[['2025/Nov/20', '8.6', 'H'], ['2026/May/14', '9.9', 'H']], 'Haemoglobin A1c':[['2025/Nov/20', '7.4', 'H'], ['2026/May/14', '8.1', 'H']], 'Creatinine':[['2025/Nov/20', '118', 'H'], ['2026/May/14', '130', 'H']], 'Estimated glomerular filtration rate':[['2025/Nov/20', '55', 'L'], ['2026/May/14', '49', 'L']], 'LDL cholesterol':[['2025/Nov/20', '3.4', 'H'], ['2026/May/14', '3.1', 'H']]},
   douglas:{'Haemoglobin':[['2025/Nov/12', '141', '']], 'Creatinine':[['2025/Nov/12', '102', '']], 'Estimated glomerular filtration rate':[['2025/Nov/12', '69', '']], 'Haemoglobin A1c':[['2025/Nov/12', '5.9', '']], 'LDL cholesterol':[['2025/Nov/12', '3.9', 'H']]},
   gary:{'Prostate-specific antigen':[['2026/Feb/10', '12', 'H'], ['2026/Jul/22', '27', 'H']]},
   kathleen:{'Haemoglobin':[['2026/Apr/16', '124', '']], 'Ferritin':[['2026/Apr/16', '14', 'L']]}, omar:{'LDL cholesterol':[['2026/May/05', '3.9', 'H']], 'Thyroid-stimulating hormone':[['2026/May/05', '6.2', 'H']]},
-  grace:{'International normalised ratio':[['2026/Oct/24', '2.4', '']]}, teresa:{'Glucose, fasting':[['2026/May/21', '7.8', 'H']], 'Haemoglobin A1c':[['2026/May/21', '7.4', 'H']]}, andrey:{'Alanine aminotransferase':[['2026/Oct/06', '71', 'H']], 'Aspartate aminotransferase':[['2026/Oct/06', '52', 'H']]}
+  grace:{'International normalised ratio':[['2026/Aug/12', '2.4', ''], ['2026/Sep/09', '2.6', '']]}, teresa:{'Glucose, fasting':[['2026/May/21', '7.8', 'H']], 'Haemoglobin A1c':[['2026/May/21', '7.4', 'H']]}, andrey:{'Alanine aminotransferase':[['2025/Nov/18', '29', ''], ['2026/Mar/03', '34', '']]}
 };
 function riEarlier(r){ var L = []; (r.bat || []).forEach(function(b){ b.r.forEach(function(x){ var P = riPriors(r, x[0]); if(P.length) L.push('<li><b>' + csEsc(x[0]) + '</b> · ' + P.map(function(v){ return v.d + ' ' + csEsc(v.v + (x[2] ? ' ' + x[2] : '')) + riArrow(v.f) + ' (' + csEsc(v.rg) + ', ' + csEsc(v.lab) + ')'; }).join(' · ') + '</li>'); }); });
   return L.length && !(r.withdrawn) ? '<h3 class="ri-bh">Earlier values</h3><ul class="ri-hist">' + L.join('') + '</ul>' : ''; }
@@ -17088,7 +17094,7 @@ var LAB_ORDERS = [
     fulfilment:'Provided to patient', fulfilmentTone:'warn', validUntil:'Mar 1, 2027',
     window:'Collection window Aug 20 – Sep 3',
     note:'Requisition held by the patient. Simple Care cannot confirm laboratory receipt.',
-    tests:[ {n:'HbA1c', st:'expected'}, {n:'Creatinine', st:'expected'},
+    tests:[ {n:'HbA1c', st:'expected'}, {n:'Creatinine', st:'expected'}, {n:'eGFR', st:'expected'},
             {n:'Albumin/creatinine ratio', st:'not_due'}, {n:'Lipid panel', st:'receipt_unconf'} ] },
 
   { id:'o3', patient:'Manjit Dhaliwal, 58M', label:'Anaemia workup', ordered:'Aug 4, 2026',
@@ -17286,7 +17292,7 @@ function rvFactsHTML(it, openFn){
     '<p class="rv-meta">'+it.type+' · '+it.lab+' · received '+it.received+'</p>'+
     (tier
       ? '<p class="rv-tier '+(tier==='critical'?'crit':'warn')+'"><span class="ic" data-pdic="'+(tier==='critical'?'crit':'alert')+'"></span>'+
-        '<b>'+(tier==='critical' ? 'Critical — immediate assessment' : 'High')+'</b>'+
+        '<b>'+(tier==='critical' ? 'Critical: immediate assessment' : 'Alert: act today')+'</b>'+
         (lead && lead.basis ? '<span>'+lead.basis+'</span>' : '')+'</p>'
       : '');
 
@@ -17433,7 +17439,7 @@ function rvDraft(it){
 
   var plan = [];
   if(concern) plan.push(concern + '.');
-  if(lead && lead.basis) plan.push(lead.basis + '.');
+  if(lead && lead.basis) plan.push(lead.basis.replace(/\.$/, '') + '.');
   plan.push(tier === 'critical'
     ? 'Needs immediate assessment.'
     : 'Review alongside the current care plan and repeat if indicated.');
@@ -17975,12 +17981,12 @@ function erNote(name){
     to:'Emergency Department, nearest to the patient',
     who:(r.legal || name.split(',')[0]) + ' · ' + (r.age ? parseInt(r.age, 10) : '') + ' · ' + (r.sex || '') + (ch.phn && ch.phn !== '—' ? ' · PHN ' + ch.phn : ''),
     concern:smText((C && C.why && C.why.main) || r.concern || ''),
-    crit:crit0.map(function(x){ return x.test.n + ' ' + x.test.v + ' ' + (x.test.u || '') + ' (critical)'; }).concat(today),
+    crit:crit0.map(function(x){ return x.test.n + ' ' + x.test.v + ' ' + (x.test.u || '') + ' (' + csLv(x).toLowerCase() + ')'; }).concat(today),
     meds:meds, allergies:H && H.allergies.length ? H.allergies.map(function(a){ return a.what; }).join(', ') : 'No known allergies',
     from:'Dr. D. Pannozzo, family physician, Simple Care', when:hxDate(),
     /* the same facts, structured, for the drawer's rows (Ani, 21 Nov) */
     pt:{name:r.legal || name.split(',')[0], line:[r.age ? parseInt(r.age, 10) : '', r.sex || ''].filter(Boolean).join(' · '), phn:ch.phn && ch.phn !== '—' ? ch.phn : ''},
-    critX:crit0.map(function(x){ return {l:x.test.n + ' ' + x.test.v + ' ' + (x.test.u || ''), crit:true}; }).concat(today.map(function(t){ return {l:t, crit:/fibrillation|critical/i.test(t)}; })),
+    critX:crit0.map(function(x){ return {l:x.test.n + ' ' + x.test.v + ' ' + (x.test.u || ''), crit:true, lv:x.lv}; }).concat(today.map(function(t){ return {l:t, crit:/fibrillation|critical/i.test(t)}; })),
     medsX:H ? H.meds.filter(function(m){ return !(m.pn && m.pn.course); }).map(function(m){ var rec = hxRec(name, m.id);
       return {l:m.name + ' ' + ((rec && rec.chart) || (m.pn ? m.pn.dose : m.chart)), s:m.pn ? 'Filled ' + m.pn.filled + ' · ' + m.pn.by : m.grp === 'otc' ? 'Bought without a prescription' : '', src:m.pn ? 'PharmaNet' : m.grp === 'otc' ? 'Non-prescription' : 'Simple chart'}; }) : [] };
 }
@@ -17993,10 +17999,10 @@ function erRender(){
   var steps = [
     ['Patient portal status', '“' + STATUS_PT_MSG['Directed to emergency department'] + '”'],
     ['Advice to ' + who + ', read out and sent', ER_ADVICE],
-    ['Transfer note for the nearest Emergency Department', 'Drafted by Cedar: concern, critical results, PharmaNet medications, allergies.'],
+    ['Transfer note for the nearest Emergency Department', 'Drafted by Cedar: concern, urgent results, PharmaNet medications, allergies.'],
     ['Plan line in today’s note, and a follow-up task', 'A task to check ' + who + ' attended.']];
   var h = '<div class="v2-ch er-hd"><h3 id="v2-er-h">Direct to the Emergency Department</h3>' +
-    (done ? SC.html('Tag', {color:'information', startIcon:'check-circle'}, 'Done at ' + done.at) : SC.html('Tag', {color:'error', startIcon:'warning'}, 'Critical finding')) + '</div>' +
+    (done ? SC.html('Tag', {color:'information', startIcon:'check-circle'}, 'Done at ' + done.at) : SC.html('Tag', crit.some(function(x){ return x.lv !== 'alert'; }) ? {color:'error', startIcon:'warning'} : {color:'warning', startIcon:'warning'}, crit.some(function(x){ return x.lv !== 'alert'; }) ? 'Critical finding' : 'Alert finding')) + '</div>' +
     '<p class="er-lead">' + (done ? 'Directed by ' + done.by + ' at ' + done.at + '. Each step below is done.' : 'One step does all of this:') + '</p>' +
     '<ol class="er-steps">' + steps.map(function(x, i){ return '<li>' + (done ? '<span class="er-ok">' + SC.icon('check-circle', {size:20}) + '</span>' : '<span class="er-n">' + (i + 1) + '</span>') +
       '<div><b>' + x[0] + '</b><p>' + csEsc(x[1]) + '</p></div>' + (i === 2 ? cpBtn('tertiary-main', 'Preview', 'erPreview()', 'Read the transfer note Cedar drafted, before or after sending the patient') : '') + '</li>'; }).join('') + '</ol>';
@@ -18041,7 +18047,7 @@ function erPreview(){
   var pt = n.pt || {name:n.who, line:'', phn:''};
   var list = SC.html.apply(SC, ['List', {'aria-label':'Transfer note'}].concat([
     sec('clipboard', 'Reason for transfer', [it(n.concern)]),
-    sec('warning', 'Critical results', (n.critX || []).map(function(x){ return it(x.l, '', x.crit ? 'error' : 'neutral', x.crit ? 'Critical' : 'Today'); }), (n.critX || []).length),
+    sec('warning', (n.critX || []).some(function(x){ return x.lv === 'alert'; }) ? 'Alert results' : 'Critical results', (n.critX || []).map(function(x){ return it(x.l, '', x.lv === 'alert' ? 'warning' : x.crit ? 'error' : 'neutral', x.crit ? csLv(x) : 'Today'); }), (n.critX || []).length),
     sec('medication', 'Medications', (n.medsX || []).map(function(x){ return it(x.l, x.s, 'neutral', x.src); }), (n.medsX || []).length),
     sec('allergy', 'Allergies', [it(n.allergies)]),
     sec('chat-message', 'Advice given', [it(ER_ADVICE)]),
@@ -18189,9 +18195,9 @@ var LAB_PANELS = [
   { panel:'Renal function', collected:'Jul 23, 2026 06:10', received:'Jul 23, 2026 07:22', reported:'Jul 23, 2026 07:25',
     lab:'LifeLabs', analytes:[
       {n:'Sodium', v:'139', u:'mmol/L', ref:'135\u2013145', f:''},
-      {n:'Potassium', v:'6.3', u:'mmol/L', ref:'3.5\u20135.1', f:'crit'},
-      {n:'Creatinine', v:'104', u:'\u00b5mol/L', ref:'50\u201398', f:'high'},
-      {n:'eGFR', v:'58', u:'mL/min', ref:'>60', f:'low'}
+      {n:'Potassium', v:'6.3', u:'mmol/L', ref:'3.5\u20135.1', f:'alert'},
+      {n:'Creatinine', v:'104', u:'\u00b5mol/L', ref:'45\u201390', f:'high'},
+      {n:'eGFR', v:'54', u:'mL/min', ref:'>60', f:'low'}
     ]},
   { panel:'Complete blood count', collected:'Jun 25, 2026 08:40', received:'Jun 25, 2026 14:02', reported:'Jun 25, 2026 14:10',
     lab:'LifeLabs', analytes:[
@@ -18199,7 +18205,7 @@ var LAB_PANELS = [
       {n:'White cell count', v:'6.8', u:'x10\u2079/L', ref:'4.0\u201311.0', f:''},
       {n:'Platelets', v:'242', u:'x10\u2079/L', ref:'150\u2013400', f:''}
     ]},
-  { panel:'Iron studies', collected:'Jun 25, 2026 08:40', received:'Jun 25, 2026 14:02', reported:'Jun 25, 2026 15:31',
+  { panel:'Haematology', collected:'Jun 25, 2026 08:40', received:'Jun 25, 2026 14:02', reported:'Jun 25, 2026 15:31',
     lab:'LifeLabs', analytes:[
       {n:'Ferritin', v:'18', u:'\u00b5g/L', ref:'30\u2013300', f:'low'},
       {n:'Transferrin saturation', v:'14', u:'%', ref:'20\u201350', f:'low'}
@@ -18256,6 +18262,7 @@ function renderLabPanels(){
     var rows = p.analytes.map(function(a){
       var cls = a.f==='crit' ? 'crit' : (a.f ? 'abn' : '');
       var tag = a.f==='crit' ? '<span class="an-flag crit">Critical</span>'
+              : a.f==='alert' ? SC.html('Tag', {color:'warning'}, 'Alert')
               : a.f==='high' ? '<span class="an-flag">High</span>'
               : a.f==='low' ? '<span class="an-flag">Low</span>' : '';
       return '<div class="an-row '+cls+'"><span class="an-n">'+a.n+'</span>'+
@@ -18593,7 +18600,7 @@ var CARE_PLAN = {
      detail:'Target under 135/85. Home readings between visits.',
      src:'Care plan, Jun 25, 2026'},
     {id:'g6', specialty:'Family practice', service:'Dr. D. Pannozzo · SimpleCare', owner:'GP',
-     action:'Repeat iron studies', kind:'lab', status:'Awaiting', due:'Sep 25, 2026',
+     action:'Repeat ferritin', kind:'lab', status:'Awaiting', due:'Sep 25, 2026',
      detail:'Ferritin 18 &micro;g/L on Jun 25. Repeat after three months of supplementation.',
      src:'Care plan, Jun 25, 2026'},
     {id:'g7', specialty:'Family practice', service:'Dr. D. Pannozzo · SimpleCare', owner:'GP',
@@ -20760,9 +20767,9 @@ function renderChartAlerts(name){
     var up = t.f.indexOf('high') > -1;
     var state = it.status === 'reviewed' ? 'Reviewed, not signed off' + (it.disposition ? ' &middot; ' + it.disposition : '') : 'Not reviewed';
     return '<div class="vca-row ' + (crit ? 'crit' : 'alert') + '">' +
-      '<span class="ic vca-ic" role="img" aria-label="' + (crit ? 'critical' : 'high') + '" data-pdic="' + (crit ? 'crit' : 'alert') + '"></span>' +
+      '<span class="ic vca-ic" role="img" aria-label="' + (crit ? 'critical' : 'alert') + '" data-pdic="' + (crit ? 'crit' : 'alert') + '"></span>' +
       '<div class="vca-main">' +
-        '<p class="vca-t"><b>' + (crit ? 'Critical' : 'High') + '</b> &middot; ' + t.n +
+        '<p class="vca-t"><b>' + (crit ? 'Critical' : 'Alert') + '</b> &middot; ' + t.n +
           ' <span class="vca-v">' + t.v + ' ' + (t.u || '') + '</span>' + lrWord(t.f, t.v) +
           ' <span class="vca-ref">ref ' + t.ref + '</span></p>' +
         '<p class="vca-s">' + (t.concern ? '<b>' + t.concern + '</b> &middot; ' : '') + (t.basis || '') + '</p>' +
@@ -21015,7 +21022,7 @@ var PT_RESULTS = {
     {n:'ALP', u:'U/L', ref:'40–130', pts:[['Today','96','','LifeLabs']]},
     {n:'Bilirubin', u:'µmol/L', ref:'<21', pts:[['Today','14','','LifeLabs']]}],
   'Behdis Maleki, 35F': [
-    {n:'Potassium', u:'mmol/L', ref:'3.5–5.1', pts:[['Mar 20','4.6','','LifeLabs'],['Jun 25','5.1','','LifeLabs'],['Today','6.3','crit-high','LifeLabs']]},
+    {n:'Potassium', u:'mmol/L', ref:'3.5–5.1', pts:[['Mar 20','4.6','','LifeLabs'],['Jun 25','5.1','','LifeLabs'],['Today','6.3','high','LifeLabs']]},
     {n:'Creatinine', u:'µmol/L', ref:'45–90', pts:[['Mar 20','88','','LifeLabs'],['Jun 25','96','high','LifeLabs'],['Today','104','high','LifeLabs']]},
     {n:'eGFR', u:'mL/min', ref:'>60', pts:[['Mar 20','72','','LifeLabs'],['Jun 25','60','','LifeLabs'],['Today','54','low','LifeLabs']]},
     {n:'Urea', u:'mmol/L', ref:'2.5\u20137.1', pts:[['Today','9.1','high','LifeLabs']]},
@@ -21027,7 +21034,8 @@ var PT_RESULTS = {
   'Greg': [
     {n:'LDL cholesterol', u:'mmol/L', ref:'<2.0', pts:[['Jan 9','2.4','high','patient']]},
     {n:'Potassium', u:'mmol/L', ref:'3.5–5.1', pts:[['Mar 18','4.4','','LifeLabs'],['Jun 24','4.6','','LifeLabs']]},
-    {n:'Creatinine', u:'µmol/L', ref:'60–110', pts:[['Mar 18','88','','LifeLabs'],['Jun 24','92','','LifeLabs']]}],
+    {n:'Creatinine', u:'µmol/L', ref:'60–110', pts:[['Mar 18','88','','LifeLabs'],['Jun 24','92','','LifeLabs']]},
+    {n:'eGFR', u:'mL/min', ref:'>60', pts:[['Mar 18','84','','LifeLabs'],['Jun 24','79','','LifeLabs']]}],
   'Manjit': [
     {n:'TSH', u:'mIU/L', ref:'0.4–4.0', pts:[['May 2','8.1','high','patient'],['Jun 18','6.8','high','LifeLabs'],['Jul 30','5.2','high','LifeLabs']]},
     {n:'Free T4', u:'pmol/L', ref:'10–22', pts:[['Jul 30','12.4','','LifeLabs']]}]
@@ -21051,7 +21059,7 @@ function rsSync(name){
     items.forEach(function(it){ (it.tests || []).forEach(function(x){ if(x.n === t.n && x.v === p[1]) p[2] = x.f || ''; }); });
   });
 }
-function rsRank(t){ var f = rsLast(t)[2] || ''; return f.indexOf('crit') === 0 ? 0 : (f ? 1 : 2); }
+function rsRank(t){ var f = rsLast(t)[2] || ''; return f.indexOf('crit') === 0 ? 0 : f.indexOf('alert') === 0 ? 0.5 : (f ? 1 : 2); }
 function rsSorted(name){
   return (PT_RESULTS[name] || []).map(function(t, i){ return {t:t, i:i}; })
     .sort(function(a, b){ return rsRank(a.t) - rsRank(b.t) || a.i - b.i; });
@@ -21065,11 +21073,11 @@ function rsSrc(src, date){
    didn't want to call it critical." Outside the range stays a yellow arrow. */
 function rsVal(p, t, withRef){
   var f = p[2] || '', crit = f.indexOf('crit') === 0, alrt = f.indexOf('alert') === 0, up = /high/.test(f);
-  return '<span class="rs-v"><b class="' + (crit ? 'crit' : '') + '">' + p[1] + '</b> ' + t.u +
+  return '<span class="rs-v"><b class="' + (crit ? 'crit' : alrt ? 'alert' : '') + '">' + p[1] + '</b> ' + t.u +
     (f ? /* T-037: the word, not an arrow */ '' +
          '<span class="rs-flag' + (crit ? ' crit' : (alrt ? ' alert' : '')) + '">' +
            (crit || alrt ? '<span class="ic rs-ex" aria-hidden="true" data-pdic="' + (crit ? 'crit' : 'alert') + '"></span>' : '') +
-           (crit ? 'Critical' : (up ? 'High' : 'Low')) + '</span>' : '') +
+           (crit ? 'Critical' : alrt ? 'Alert' : (up ? 'High' : 'Low')) + '</span>' : '') +
     '<i class="rs-ref">Reference ' + t.ref + '</i>' + '</span>';   /* T-037: the reference interval always shows (it was hidden in the rail) */
 }
 /* Daniel, 30 Sep, pointing at CK's yellow flag: "did the doctor like clear this or what do we do?"
@@ -21435,10 +21443,9 @@ function csCondensed(show){
   var c = document.getElementById('cs-cond'); if(!c) return;
   var r = csRow();
   if(!show || !r){ if(!c.hidden){ c.hidden = true; csMeasure(); } return; }
-  var crit = !CS.empty ? chartCritical(PC_CURRENT) : null, t = null;
-  if(crit) t = (crit.tests || []).filter(function(x){ return x.f && x.f.indexOf('crit') === 0; })[0];
+  var crit = !CS.empty ? chartUrgent(PC_CURRENT) : null, t = chartUrgentTest(crit);
   var html = '<span><span class="cs-k">Today</span> <b>' + csEsc(r.concern) + '</b></span>' +
-    (t ? '<span class="cs-crit">' + csIc('crit') + '<b>Critical</b> &middot; ' + t.n + ' <span class="cs-val">' + t.v + ' ' + (t.u || '') + '</span></span>' +
+    (t ? '<span class="cs-crit">' + csIc(labTier(crit) === 'alert' ? 'alert' : 'crit') + '<b>' + (labTier(crit) === 'alert' ? 'Alert' : 'Critical') + '</b> &middot; ' + t.n + ' <span class="cs-val">' + t.v + ' ' + (t.u || '') + '</span></span>' +
       '<button type="button" class="vc-more" onclick="csGoNA()">Go to needs attention</button>' : '');
   if(c.getAttribute('data-h') !== html){ c.innerHTML = html; c.setAttribute('data-h', html); paintPd(c); }
   if(c.hidden){ c.hidden = false; csMeasure(); }
@@ -21454,7 +21461,10 @@ function csGoNA(){
    v2.5 §3: one place, directly under the banner. Each item: value, units, range, source, time,
    responsible doctor, stage and a direct action. Related items grouped under the critical one.
    Tiers Critical / To do / Info, each a word + symbol + colour. Classification is labTier's, unchanged. */
-var CS_TIER = {crit:{w:'Critical', ic:'crit'}, todo:{w:'To do', ic:'alert'}, info:{w:'Info', ic:'cardinfo'}};
+var CS_TIER = {crit:{w:'Critical', ic:'crit'}, todo:{w:'To do', ic:'alert'}, info:{w:'Info', ic:'cardinfo'}, alert:{w:'Alert', ic:'alert'}};
+/* 29 Nov (Daniel, Alert level): an Alert keeps tier 'crit', so everything that protects the patient stays on (the checklist, the Emergency card, the hold on
+   Cedar's plan); lv says which word and colour it shows. Nothing is softened except the word. */
+function csLv(x){ return x && x.lv === 'alert' ? 'Alert' : 'Critical'; }
 function csNAItems(name){
   var alerts = chartAlertsFor(name), abn = chartAbnFor(name), out = [];
   /* 21 Oct (Daniel, video 6): lab results in Needs attention are all Critical, no soft tier. The result that the LifeLabs table calls critical stays first. */
@@ -21464,7 +21474,7 @@ function csNAItems(name){
     var pick = labTier(it) === 'critical' ? 'crit' : 'alert', idx = INBOX_ITEMS.indexOf(it);
     var lead = (it.tests || []).filter(function(x){ return x.f && x.f.indexOf(pick) === 0; })[0]; if(!lead) return;
     var rev = it.status === 'reviewed';
-    out.push({tier:'crit', it:it, idx:idx, test:lead, today:/^Today/.test(it.received),
+    out.push({tier:'crit', lv:pick, it:it, idx:idx, test:lead, today:/^Today/.test(it.received),
       label: null,
       stage: rev ? 'Reviewed, not signed off' : 'Not reviewed', action:'Review result'});
     /* the rest of the same panel: out of range is identified, not given strong salience (v2.5 §7 "abnormal ≠ actionable") */
@@ -21495,14 +21505,14 @@ function ecgLine(it){ return csEsc((it && it.interp) || traceFlag(it)); }
    critical bar, the checklist and Home read a lab value from crit items), and Current is unchanged. */
 function naSevTier(x){ return x && x.ecg && typeof cv2On === 'function' && cv2On() ? 'crit' : x.tier; }
 function csNARowV2(x, related, also){
-  var sev = naSevTier(x), T = CS_TIER[sev], it = x.it, t = x.test;
+  var sev = naSevTier(x), T = CS_TIER[x.lv === 'alert' ? 'alert' : sev], it = x.it, t = x.test;
   var mk = x.idx + '-' + (t ? String(t.n).replace(/[^a-z0-9]/gi,'') : 'abn');
   var val, up = t && (t.f || '').indexOf('high') > -1, low = t && (t.f || '').indexOf('low') > -1;
   if(x.abn) val = '<b>' + (x.ecg ? ecgLine(it) : 'Abnormal ' + csEsc(it.panel)) + '</b>';
   else {
     /* physician pass (Ani, 4 Nov: chart Version 2, physician pass, C): in Version 2 the severity column already says Critical, so the row's LifeLabs word
        keeps only its direction there ("High"); Current keeps "Critical high" (cv2-wfull) */
-    var fl0 = lrFlag(t.f, t.v), dir = fl0.crit ? v2Cap(String(fl0.word).replace(/^critical\s+/i, '')) : '';
+    var fl0 = lrFlag(t.f, t.v), dir = fl0.crit || fl0.alert ? v2Cap(String(fl0.word).replace(/^(critical|alert)\s+/i, '')) : '';
     val = '<b>' + t.n + '</b> <span class="vca-v">' + t.v + ' ' + (t.u || '') + '</span>' + (dir ? '<span class="cv2-wfull">' + lrWord(t.f, t.v) + '</span><span class="lr-w cv2-wdir">' + dir + '</span>' : lrWord(t.f, t.v));   /* T-037: the word, not an arrow */
   }
   val = '<span class="cv2-fv">' + val + '</span>';   /* Chart Version 2: the finding and its value are one cell of the row (an inline span in Current) */
@@ -21546,7 +21556,7 @@ function csNARowV2(x, related, also){
   /* 21 Oct: an abnormal result that is not a lab (the ECG) has no "To do" label: the printed line is the title */
   /* Ani, 4 Nov: the severity word follows Daniel's tiers (Portals, Physician Portal spec: "Abnormal ≠ actionable. Tiers: Critical · To do · Info").
      Daniel, 4 Nov call 01:05:27: the ECG is Critical in Version 2 (naSevTier), not To do. */
-  return '<div class="vca-row v2-nar cs-' + sev + (related ? ' cs-rel' : '') + (nOpen ? ' cv2-open' : '') + '">' +
+  return '<div class="vca-row v2-nar cs-' + sev + (x.lv === 'alert' ? ' cs-alert' : '') + (related ? ' cs-rel' : '') + (nOpen ? ' cv2-open' : '') + '">' +
     '<span class="ic vca-ic" role="img" aria-label="' + T.w + '" data-pdic="' + T.ic + '"></span>' +
     '<div class="vca-main">' + (x.abn ? '' : '<p class="v2-na-k">' + T.w + '</p>') + '<span class="cv2-na-sev" aria-hidden="true">' + T.w + '</span>' + '<p class="vca-t">' + val + '</p><div class="v2-nad" id="cv2-nad-' + x.idx + '">' + h + '</div></div>' +
     '<div class="cs-side"><p class="cs-stage">' + csIc('clock') + '<span><span class="vh">Stage: </span>' + csEsc(x.stage) + '</span></p>' +
@@ -21643,7 +21653,7 @@ function naMarkRev(i){
 }
 function csNARow(x, related, also){
   if(CS.layout === 'v2') return csNARowV2(x, related, also);
-  var T = CS_TIER[x.tier], it = x.it, t = x.test;
+  var T = CS_TIER[x.lv === 'alert' ? 'alert' : x.tier], it = x.it, t = x.test;
   var title;
   if(x.abn){
     title = x.ecg ? '<b>' + ecgLine(it) + '</b>' : '<b>Abnormal</b> &middot; ' + csEsc(it.panel);
@@ -21662,7 +21672,7 @@ function csNARow(x, related, also){
       var at = a.test, up = (at.f || '').indexOf('high') > -1;
       return '<span class="cs-also-v">' + at.n + ' <b>' + at.v + ' ' + (at.u || '') + '</b> ' + lrWord(at.f, at.v) + '</span>';
     }).join('<span class="cs-dot" aria-hidden="true">&middot;</span>') + '</span></p>' : '';
-  return '<div class="vca-row cs-' + x.tier + (related ? ' cs-rel' : '') + '">' +
+  return '<div class="vca-row cs-' + x.tier + (x.lv === 'alert' ? ' cs-alert' : '') + (related ? ' cs-rel' : '') + '">' +
     '<span class="ic vca-ic" role="img" aria-label="' + T.w + '" data-pdic="' + T.ic + '"></span>' +
     '<div class="vca-main"><p class="vca-t">' + title + '</p>' + why + alsoH + '<p class="vca-s">' + meta + '</p></div>' +
     '<div class="cs-side"><p class="cs-stage">' + csIc('clock') + '<span><span class="vh">Stage: </span>' + csEsc(x.stage) + '</span></p>' +
@@ -21821,7 +21831,7 @@ function csRelGeneric(name){
   na.forEach(function(x){ if(naP.indexOf(x.it.panel) === -1) naP.push(x.it.panel); });
   var res = (PT_RESULTS[name] || []).filter(function(t){ return !(naN.indexOf(t.n) > -1 && rsLast(t)[0] === 'Today'); }).slice(0, 4);
   var inv = res.map(function(t){ var p = rsLast(t);
-    return [t.n + ' <b>' + p[1] + ' ' + t.u + '</b>', p[0] + (p[2] ? ' &middot; ' + (p[2].indexOf('crit') === 0 ? 'critical' : p[2]) : '') + ' &middot; ref ' + t.ref, 'results']; });
+    return [t.n + ' <b>' + p[1] + ' ' + t.u + '</b>', p[0] + (p[2] ? ' &middot; ' + (p[2].indexOf('crit') === 0 ? 'critical' : p[2].indexOf('alert') === 0 ? 'alert' : p[2]) : '') + ' &middot; ref ' + t.ref, 'results']; });
   if(naP.length) inv.unshift(['@na', naP.join(', ') + ', today', 'see Needs attention']);
   if(inv.length) rows.push(['Investigations', inv]);
   var L = PT_LAST[name];
@@ -21866,7 +21876,7 @@ var CS_SINCE = {
      the lipid panel and HbA1c (Pending) and home BP (Investigations). */
   'Gloria Mcdonald, 74F': [
     {k:'Resolved', ic:'complete', t:'Cardiology referral <span class="cs-cap">&middot; seen Jul 28</span>'},
-    {k:'Pending', ic:'clock', t:'Repeat iron studies <span class="cs-cap">&middot; due Sep 25, awaiting</span>'}
+    {k:'Pending', ic:'clock', t:'Repeat ferritin <span class="cs-cap">&middot; due Sep 25, awaiting</span>'}
   ]
 };
 function csSinceGeneric(name){
@@ -22315,8 +22325,8 @@ scStep = function(){
     var body = raw.replace(/^\s*(SUBJECTIVE|BACKGROUND|ASSESSMENT|PLAN)\n/, '').trim();
     /* doctor review ask 1: with an unsigned critical result, the assessment and plan are held back (shown, never insertable) */
     if(scHeld(nb)){
-      var it = chartCritical(PC_CURRENT), tt = it && (it.tests || []).filter(function(x){ return x.f && x.f.indexOf('crit') === 0; })[0];
-      S[k] = {held:true, state:'held', text:'Not drafted. ' + (tt ? tt.n + ' ' + tt.v + ' ' + tt.u : (it ? it.panel : 'A critical result')) + ' is critical and not part of this conversation. Assess with the result before writing the ' + (k === 'plan' ? 'plan' : 'assessment') + '.'};
+      var it = chartUrgent(PC_CURRENT), tt = chartUrgentTest(it);
+      S[k] = {held:true, state:'held', text:'Not drafted. ' + (tt ? tt.n + ' ' + tt.v + ' ' + tt.u : (it ? it.panel : 'A result')) + ' is ' + (it && labTier(it) === 'alert' ? 'past an alert limit' : 'critical') + ' and not part of this conversation. Assess with the result before writing the ' + (k === 'plan' ? 'plan' : 'assessment') + '.'};
       return;
     }
     if(S[k] && S[k].state === 'pending') S[k].text += '\n\n' + body;
@@ -25153,7 +25163,7 @@ function lrInvHtml(name){
   var out = [], inr = [], crit = false;
   list.forEach(function(t){
     var p = rsLast(t), fl = lrFlag(p[2], p[1]), pr = lrTwo(t.pts.slice(0, -1)), ref = lrRef(t);
-    var tag = fl.crit ? smTag(fl.word, 'crit', 'crit') : fl.out ? smTag((fl.up ? '↑ ' : '↓ ') + fl.word, 'att') : '';   /* Daniel v4: no flag shows no flag, never "Normal" */
+    var tag = fl.crit ? smTag(fl.word, 'crit', 'crit') : fl.alert ? smTag(fl.word, 'att') : fl.out ? smTag((fl.up ? '↑ ' : '↓ ') + fl.word, '') : '';   /* Daniel v4: no flag shows no flag, never "Normal" */
     if(fl.crit) crit = true;
     (fl.out ? out : inr).push(smRow({t:t.n, aside:'<b>' + p[1] + '</b> ' + t.u, tag:tag, s:[ref ? 'Ref ' + ref : '', p[0], pr.length ? 'prev ' + pr[0].v : ''].filter(Boolean).join(' · '),
       go:'csOpenFull(\'results\',this)'}));
@@ -25353,7 +25363,7 @@ function v2NA(name){
   if(CS.empty || !name) return {n:0, crit:false, total:0};
   var it = csNAItems(name).filter(function(x){ return x.tier !== 'info'; });
   var un = it.filter(function(x){ return /^Not /.test(x.stage); });
-  return {n:un.length, crit:un.some(function(x){ return x.tier === 'crit'; }), total:it.length};
+  return {n:un.length, crit:un.some(function(x){ return x.tier === 'crit' && x.lv !== 'alert'; }), total:it.length};
 }
 function v2Mark(k, m){
   var b = v2El('v2t-' + k); if(!b) return;
@@ -26613,8 +26623,8 @@ function crbRender(){
   }
   var t = list[0].test, dot = '<span class="v2c-dot" aria-hidden="true">&middot;</span>';
   var words = list.length === 1
-    ? '<b>Critical</b>' + dot + '<b>' + t.n + '</b> <span class="v2c-v">' + t.v + (t.u ? ' ' + t.u : '') + '</span>' + dot + 'not reviewed'
-    : '<b>' + list.length + ' critical results</b> not reviewed';
+    ? '<b>' + csLv(list[0]) + '</b>' + dot + '<b>' + t.n + '</b> <span class="v2c-v">' + t.v + (t.u ? ' ' + t.u : '') + '</span>' + dot + 'not reviewed'
+    : '<b>' + list.length + ' ' + (list.every(function(x){ return x.lv === 'alert'; }) ? 'alert' : list.some(function(x){ return x.lv === 'alert'; }) ? 'critical and alert' : 'critical') + ' results</b> not reviewed';
   var html = '<span class="ic v2c-ic" role="img" aria-label="Critical" data-pdic="crit"></span><p class="v2c-t">' + words + '</p>' +
     '<button type="button" class="btn" id="v2-crit-go" onclick="crbGo()"' + (list.length === 1 ? ' aria-label="Review ' + csEsc(t.n) + '"' : '') + '><span class="ic" data-pdic="eye"></span>Review</button>';
   var key = PC_CURRENT + '|' + list.map(function(x){ return x.idx + ':' + x.test.n; }).join(',');
@@ -29649,8 +29659,8 @@ function cv2ChkLines(){
   var crit = CS.empty ? [] : csNAItems(PC_CURRENT).filter(function(x){ return x.tier === 'crit'; }), open = crit.filter(function(x){ return /^Not /.test(x.stage); });
   var v = nsGet(), ai = nsAIList(), sugg = condSuggFor(PC_CURRENT).length;
   var vc = t23VisitCode(r.name), dxs = !vc.dx && typeof nsDxSuggest === 'function' ? nsDxSuggest(r) : null, L = [];
-  L.push(open.length ? {ok:false, t:'Critical result not reviewed: ' + open[0].test.n + ' ' + open[0].test.v + ' ' + (open[0].test.u || ''), b:'Review', k:'crit'}
-    : {ok:true, t:crit.length ? 'Critical result reviewed' : 'No critical result'});
+  L.push(open.length ? {ok:false, t:csLv(open[0]) + ' result not reviewed: ' + open[0].test.n + ' ' + open[0].test.v + ' ' + (open[0].test.u || ''), b:'Review', k:'crit'}
+    : {ok:true, t:crit.length ? csLv(crit[0]) + ' result reviewed' : 'No critical or alert result'});
   /* Daniel, 4 Nov call 01:20:22: one text box, so the line asks only whether there is a note (a warning, never a block) */
   var noteTxt = (v2El('vc-note-input') || {value:''}).value.trim();
   L.push(noteTxt ? {ok:true, t:'Note written'} : {ok:false, t:'Note is empty', b:'Write', k:'asmt'});
