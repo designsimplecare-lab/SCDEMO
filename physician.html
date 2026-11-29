@@ -8442,6 +8442,7 @@ td .sc-dd .sv-dropdown__label{position:absolute;width:1px;height:1px;overflow:hi
    (section rows and the day sheet's floating hover actions keep their own alignment) */
 .sv-table-body > tr:not(.sv-table-group-row) > td{vertical-align:top;}
 #brk-slot{display:inline-flex;align-items:center;}
+body.ad-ffs #brk-slot{display:none;}   /* Daniel, 29 Nov: Take a break is only for LFP; fee-for-service records no time */
 #brk-slot .sv-button{height:44px;min-height:44px;}   /* UI review, 29 Nov: as tall as the search and icon buttons beside it */
 /* Results inbox fixes (Daniel, 26 Nov) */
 #ri-root .ri-seen,#ri-root .ri-seen .ri-bn,#ri-root .ri-seen .ri-g,#ri-root .ri-seen .sv-tag{opacity:1;}
@@ -15586,7 +15587,9 @@ function riReqRender(){
    doctor decides: the break schedule (never counted unless Simple sees work during it), activity in Simple, idle gaps of 5 minutes or
    more (held out and asked about), and the Take a break button. Simple sees only activity inside Simple.
    ========================================================================= */
-var BRK = {on:null, taken:[], sched:[{label:'Lunch', a:'12:00', b:'12:45'}]};
+/* Daniel, 29 Nov: a demo break taken with the button inside the clinic session (already left out of the 1:00 to 5:00 PM block) */
+var BRK = {on:null, taken:[{a:'2:40 PM', b:'2:55 PM', min:15, demo:true}], sched:[{label:'Lunch', a:'12:00', b:'13:00'}]};
+function brkTxt(t){ return t.a + ' to ' + t.b + ' · ' + t.min + (t.min === 1 ? ' minute' : ' minutes'); }
 try { var brkSv = JSON.parse(localStorage.getItem('sc.brk.sched') || 'null'); if(brkSv && brkSv.length) BRK.sched = brkSv; } catch(e){}
 function brkHM(d){ var h = d.getHours(), m = d.getMinutes(); return ((h % 12) || 12) + ':' + (m < 10 ? '0' : '') + m + ' ' + (h < 12 ? 'AM' : 'PM'); }
 function brkT12(t){ var p = String(t).split(':'), h = +p[0]; return ((h % 12) || 12) + ':' + p[1] + ' ' + (h < 12 ? 'AM' : 'PM'); }
@@ -15601,8 +15604,8 @@ function brkPaint(){
 function brkToggle(){
   if(!BRK.on){ BRK.on = new Date(); brkPaint(); toast('Break started at ' + brkHM(BRK.on) + '. Nothing is counted until you end it.'); return; }
   var a = BRK.on, b = new Date(), mins = Math.max(1, Math.round((b - a) / 60000)); BRK.on = null;
-  BRK.taken.unshift(brkHM(a) + ' to ' + brkHM(b) + ' · ' + mins + (mins === 1 ? ' minute' : ' minutes')); brkPaint();
-  toast('Break recorded: ' + BRK.taken[0] + ', not counted.');
+  BRK.taken.unshift({a:brkHM(a), b:brkHM(b), min:mins}); brkPaint(); if(typeof adPaint === 'function' && AD.k === 'today') adPaint();
+  toast('Break recorded: ' + brkTxt(BRK.taken[0]) + ' · taken off today\'s time.');
 }
 /* Daniel, 28 Nov (19, 21, 22): critical result alerts. The alert says only that a critical result is waiting: no name, test or value. */
 var ALRT = {how:'text', mins:30, cover:[['Dec 24, 2026', 'Dr. L. Moreau'], ['Dec 25, 2026', 'Dr. L. Moreau'], ['Dec 31, 2026', 'Dr. K. Singh']]};
@@ -15626,7 +15629,7 @@ function brkCard(){
       caBtn('tertiary-main', 'Remove', 'brkDel(' + i + ')', 'Remove this break from your schedule', 'x') + '</div>'; }).join('');
   c.innerHTML = '<h2 class="ad-h" id="brk-h">Breaks' + scInfoHtml('Breaks are never paid time under the Longitudinal Family Physician payment model. A scheduled break is left out of your time automatically. If you work during it, for example signing a result or calling a patient, that work is counted and flagged for you to confirm.') + '</h2>' +
     '<div class="brk-rows">' + rows + '</div><div class="ad-acts">' + caBtn('secondary-main', 'Add break', 'brkAdd()', 'Add another break to your weekday schedule', 'add') + '</div>' +
-    '<h3 class="ad-h3">Taken today with the button</h3>' + (BRK.taken.length ? '<ul class="ad-list">' + BRK.taken.map(function(t){ return '<li>' + csEsc(t) + ' · not counted</li>'; }).join('') + '</ul>' : '<p class="ad-sub">None yet.</p>');
+    '<h3 class="ad-h3">Taken today with the button</h3>' + (BRK.taken.length ? '<ul class="ad-list">' + BRK.taken.map(function(t){ return '<li>' + csEsc(brkTxt(t)) + ' · not counted</li>'; }).join('') + '</ul>' : '<p class="ad-sub">None yet.</p>');
   c.querySelectorAll('input').forEach(function(inp){ inp.addEventListener('change', function(){
     var m = /^brk-([nab])(\d+)$/.exec(inp.id); if(!m) return; var x = BRK.sched[+m[2]]; x[{n:'label', a:'a', b:'b'}[m[1]]] = inp.value; brkSave();
     toast('Break saved: ' + x.label + ', ' + brkT12(x.a) + ' to ' + brkT12(x.b) + ', Monday to Friday'); }); });
@@ -15750,10 +15753,10 @@ function adSaveClose(what){ var n = AD.sit; adSay(n ? 'Saved as clinical adminis
 /* ---------- Today's time ---------- */
 var AD_DAY = [
   {id:'b1', a:'8:00 AM', b:'8:30 AM', kind:'admin', sub:'1 · Panel review', what:'Cervical screening list', ev:'18 reviewed · 6 recalls for Dolly to book', min:30},
-  {id:'b2', a:'8:30 AM', b:'12:00 PM', kind:'direct', sub:'Clinic session', what:'11 visits, charting between visits', ev:'Call log: 168 minutes on the line · 42 minutes between visits', min:210},
-  {id:'b3', a:'12:00 PM', b:'12:45 PM', kind:'break', what:'Lunch', ev:'In your schedule · no activity in Simple', min:0},
-  {id:'b4', a:'12:45 PM', b:'3:00 PM', kind:'direct', sub:'Clinic session', what:'8 visits, charting between visits', ev:'Call log: 104 minutes on the line · 31 minutes between visits', min:135},
-  {id:'b5', a:'3:05 PM', b:'3:17 PM', kind:'decide', what:'Call from your phone, not matched to a patient', ev:'Phone log · 12 minutes', min:12, ask:'call'},
+  {id:'b2', a:'9:00 AM', b:'12:00 PM', kind:'direct', sub:'Clinic session', what:'18 visits, charting between visits', ev:'Booked time · call log: 151 minutes on the line', min:180},
+  {id:'b3', a:'12:00 PM', b:'1:00 PM', kind:'break', what:'Lunch', ev:'Scheduled break · no activity in Simple', min:0},
+  {id:'b4', a:'1:00 PM', b:'5:00 PM', kind:'direct', sub:'Clinic session', what:'17 visits, charting between visits', ev:'Booked time, less your 15-minute break at 2:40 PM', min:225},
+  {id:'b5', a:'5:20 PM', b:'5:32 PM', kind:'decide', what:'Call from your phone, not matched to a patient', ev:'Phone log · 12 minutes', min:12, ask:'call'},
   {id:'b6', a:'5:40 PM', b:'6:04 PM', kind:'admin', sub:'5 · Privacy officer', what:'1 flagged access cleared, 1 record request decided', ev:'Gap 5:47\u00a0to\u00a05:53\u00a0PM held out; you chose not to count it', min:18},
   {id:'b7', a:'6:05 PM', b:'6:17 PM', kind:'admin', sub:'2 · Record management', what:'2 proposals accepted, 1 edited', ev:'Review queue decisions', min:12},
   {id:'b8', a:'7:00 PM', b:'7:45 PM', kind:'indirect', sub:'After the last patient', what:'Results inbox and refill queue', ev:'14 results signed off · 4 refills · 2 referral letters', min:45},
@@ -15766,6 +15769,7 @@ function adDayTotals(){
     if(r.ask === 'call'){ if(d === 'assign') k = 'direct'; else return; }
     if(r.ask === 'chart'){ if(d === 'remove' || !d) return; if(d === 'shorten') m = 10; }
     if(by[k] != null) by[k] += m; });
+  by.direct -= (typeof BRK !== 'undefined' ? BRK.taken : []).reduce(function(a, t){ return a + (t.demo ? 0 : t.min); }, 0);
   var u = {direct:Math.floor(by.direct / 15), indirect:Math.floor(by.indirect / 15), admin:2};
   return {by:by, u:u, held:2, sent:u.direct + u.indirect + u.admin, open:AD_DAY.filter(function(r){ return r.ask && !AD.dec[r.id]; }).length};
 }
@@ -15775,11 +15779,11 @@ function adToday(){
   var T = adDayTotals();
   var stats = adStats([['Direct care', adHM(T.by.direct), T.u.direct + ' units · patient present'], ['Indirect care', adHM(T.by.indirect), T.u.indirect + ' units' + (AD.dec.b9 ? '' : ' · 1 block to decide'), AD.dec.b9 ? '' : 'warning'],
     ['Clinical administration', adHM(T.by.admin), '2 units sent · 2 held'], ['Travel', '0 m', 'No travel between care sites']]);
-  var brk = (typeof BRK !== 'undefined' ? BRK.taken : []).map(function(t){ return ['—', adTag('Break'), adM('Take a break', ''), '<span class="ad-s">' + csEsc(t) + '</span>', '0', adTag('Not counted')]; });
+  var brk = (typeof BRK !== 'undefined' ? BRK.taken : []).map(function(t){ return [adRange(t.a.replace(/ (AM|PM)$/, function(m){ return t.b.slice(-3) === m ? '' : m; }), t.b), adTag('Break'), adM('Take a break', ''), '<span class="ad-s">Pressed in the top bar · taken off the base case</span>', '0', adTag('Not counted')]; });
   var rows = AD_DAY.map(function(r){
     var d = AD.dec[r.id], dec;
     if(r.ask === 'call') dec = d ? adTag(d === 'assign' ? 'Assigned · Carol-Anne Feldman' : 'Not work') + adB('link', 'Undo', 'adDec(\'' + r.id + '\',null)', 'Decide again', '') :
-      adB('secondary-main', 'Assign patient', 'adDec(\'b5\',\'assign\',\'Call matched to Carol-Anne Feldman (callback at 3:05 PM) · direct care\')', 'Match this call to a patient; it counts as direct care', 'user-check') + adB('link', 'Not work', 'adDec(\'b5\',\'not\',\'Call left out: not work\')', 'Leave this call out; it is not counted', '');
+      adB('secondary-main', 'Assign patient', 'adDec(\'b5\',\'assign\',\'Call matched to Carol-Anne Feldman (callback at 5:20 PM) · direct care\')', 'Match this call to a patient; it counts as direct care', 'user-check') + adB('link', 'Not work', 'adDec(\'b5\',\'not\',\'Call left out: not work\')', 'Leave this call out; it is not counted', '');
     else if(r.ask === 'chart') dec = d ? adTag({keep:'Kept', shorten:'Shortened to 10 minutes', remove:'Removed'}[d]) + adB('link', 'Undo', 'adDec(\'' + r.id + '\',null)', 'Decide again', '') :
       adB('secondary-main', 'Keep', 'adDec(\'b9\',\'keep\',\'Kept as indirect care for Gloria McDonald\')', 'Keep the 18 minutes as indirect care', 'check') + adB('link', 'Shorten', 'adDec(\'b9\',\'shorten\',\'Shortened to 10 minutes\')', 'Count fewer minutes; you can shorten a block, never lengthen it', '') + adB('link', 'Remove', 'adDec(\'b9\',\'remove\',\'Removed from today\\\'s time\')', 'Leave this block out', '');
     else dec = adTag(r.kind === 'break' ? 'Not counted' : 'Keep');
@@ -15790,17 +15794,31 @@ function adToday(){
     '<div class="ad-note">' + adM('Suggested, not yet added', 'Clinic meeting 3:20\u00a0to\u00a04:00\u00a0PM, from your calendar (medical director)') + adB('link', 'Review on Overview', 'adOpen(\'overview\')', 'Add or dismiss it on the clinical administration overview', '') + '</div>');
   var how = adCard('How Simple built this day', 'Unknown time is never counted. You sign that the time was spent providing care, so every block carries its evidence. Simple never sees your computer, phone or location; work done outside Simple is added by you with a reason.',
     '<ul class="ad-list">' + ['<b>Calls:</b> the call log gives the exact minutes a patient was on the line (272 minutes today).', '<b>Chart work:</b> every chart action, signed result, note and refill has its time; work between patients inside the clinic day is direct care.',
-      '<b>Scheduled breaks:</b> lunch, 12:00\u00a0to\u00a012:45\u00a0PM, had no activity, so it is not counted.', '<b>Idle gaps:</b> 5 minutes or more with no activity is held out and you are asked (one today, 5:47\u00a0to\u00a05:53\u00a0PM, not counted).',
-      '<b>Take a break:</b> ' + (typeof BRK !== 'undefined' && BRK.taken.length ? BRK.taken.length + ' taken with the button, not counted.' : 'none taken with the button today.')].map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>');
+      '<b>Base case:</b> your booked hours, 9:00\u00a0AM\u00a0to\u00a05:00\u00a0PM, less the scheduled break.', '<b>Scheduled breaks:</b> lunch, 12:00\u00a0to\u00a01:00\u00a0PM, never counted.', '<b>Idle gaps:</b> 5 minutes or more with no activity is held out and you are asked (one today, 5:47\u00a0to\u00a05:53\u00a0PM, not counted).',
+      '<b>Take a break:</b> ' + (typeof BRK !== 'undefined' && BRK.taken.length ? BRK.taken.length + ' taken with the button today, ' + BRK.taken.reduce(function(a, t){ return a + t.min; }, 0) + ' minutes taken off the base case.' : 'none taken with the button today.')].map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>');
+  var base = adBase();
   var lim = adCard('Limits today', 'Hours billed through other systems are added when their payment statement arrives.',
     adBar('Clinic time today', '7 h 48 m of 14 h', 56) + adBar('Last 14 days', '71 h 30 m of 120 h', 60) + adBar('Visits today', '19 of 50', 38) + adBar('Travel today', '0 of 60 minutes', 0));
-  var conf = AD.conf ? '<div class="ad-done">' + SC.icon('check-circle', {size:18}) + '<span>Confirmed. ' + T.sent + ' units sent as time claims under LFP Time; 2 clinical administration units held until the Medical Services Plan says how to place stretches shorter than 15 minutes.</span></div>'
+  var conf = AD.conf ? '<div class="ad-done">' + SC.icon('check-circle', {size:18}) + '<span>Signed off. ' + T.sent + ' units sent as time claims under LFP Time; 2 clinical administration units held until the Medical Services Plan says how to place stretches shorter than 15 minutes.</span></div>'
     : '<p class="ad-p" style="margin-top:0">' + (T.open ? T.open + (T.open === 1 ? ' block needs' : ' blocks need') + ' your decision first. ' : '') + 'When you confirm, Simple sends ' + T.sent + ' units (direct care ' + T.u.direct + ', indirect care ' + T.u.indirect + ', clinical administration ' + T.u.admin + '). Visit claims already went when you signed each note.</p>' +
       '<p class="ad-sub" style="margin-top:10px">I confirm the time above was spent by me providing the services described, with the start and end times shown.</p>' +
-      '<div class="ad-acts">' + SC.html('Button', {variant:'primary', size:'medium', startIcon:'check', disabled:T.open ? true : undefined, title:T.open ? 'Decide the open blocks first' : 'Send today\'s time claims'}, 'Confirm and send time claims').replace('<button ', '<button onclick="adConfirm()" ') + '</div>';
-  return '<p class="ad-day">' + adDateNow() + ' ' + adTag(AD.conf ? 'Confirmed' : 'To confirm', AD.conf ? 'check' : 'clock-time') + '</p>' + stats + blocks + '<div class="ad-cols">' + how + '<div class="ad-stack">' + lim + adCard('Confirm today', '', conf) + '</div></div>';
+      '<div class="ad-acts">' + SC.html('Button', {variant:'primary', size:'medium', startIcon:'check', disabled:T.open ? true : undefined, title:T.open ? 'Decide the open blocks first' : 'Send today\'s time claims'}, 'Sign off and send time claims').replace('<button ', '<button onclick="adConfirm()" ') + '</div>';
+  return '<p class="ad-day">' + adDateNow() + ' ' + adTag(AD.conf ? 'Signed off' : 'To sign off', AD.conf ? 'check' : 'clock-time') + '</p>' + base + stats + blocks + '<div class="ad-cols">' + how + '<div class="ad-stack">' + lim + adCard('Sign off today', '', conf) + '</div></div>';
 }
-function adConfirm(){ if(adDayTotals().open) return; AD.conf = true; if(typeof LFP_DAYS !== 'undefined'){ var th = LFP_DAYS.filter(function(x){ return /^Thursday/.test(x.d); })[0]; if(th) th.appr = true; } adPaint(); adSay('Today\'s time confirmed · ' + adDayTotals().sent + ' units sent as time claims'); }
+/* Daniel, 29 Nov (LFP only; FFS has no time): the base case is the booked hours less the scheduled break, in 15-minute units at the
+   hourly rate. A break taken with the button, or time Simple sees you not working inside those hours, comes off it. You sign off. */
+var AD_SCHED = {a:'9:00 AM', b:'5:00 PM', mins:480, booked:35, brk:{a:'12:00', b:'1:00 PM', mins:60, what:'Lunch'}};
+function adBase(){
+  var S = AD_SCHED, taken = (typeof BRK !== 'undefined' ? BRK.taken : []), off = taken.reduce(function(a, t){ return a + t.min; }, 0);
+  var mins = S.mins - S.brk.mins - off, units = Math.floor(mins / 15);
+  var rows = [[adRange(S.a, S.b), adM('Booked', S.booked + ' patients'), String(S.mins)], [adRange(S.brk.a, S.brk.b), adM('Scheduled break', S.brk.what), '−' + S.brk.mins]]
+    .concat(taken.map(function(t){ return [adRange(t.a.replace(/ (AM|PM)$/, function(m){ return t.b.slice(-3) === m ? '' : m; }), t.b), adM('Take a break', 'Pressed in the top bar'), '−' + t.min]; }))
+    .concat([['', '<b class="ad-t">Total</b>', '<b>' + mins + '</b>']]);
+  return adCard('Base case', 'Your booked hours, less the scheduled break, are your time. A break you take with the Take a break button, or time Simple sees you not working inside those hours, comes off. Counted in full 15-minute units at $' + LFP_RATE.toFixed(2) + ' each; you sign off below.',
+    adStats([['Your time', adHM(mins), units + ' units of 15 minutes'], ['Time payment', '$' + (units * LFP_RATE).toFixed(2), units + ' × $' + LFP_RATE.toFixed(2)], ['Breaks taken', off + ' m', taken.length + (taken.length === 1 ? ' break' : ' breaks') + ' with the button']]) +
+    adTable('Base case', ['Start to end', 'What', 'Minutes'], rows));
+}
+function adConfirm(){ if(adDayTotals().open) return; AD.conf = true; if(typeof LFP_DAYS !== 'undefined'){ var th = LFP_DAYS.filter(function(x){ return /^Thursday/.test(x.d); })[0]; if(th) th.appr = true; } adPaint(); adSay('Today\'s time signed off · ' + adDayTotals().sent + ' units sent as time claims'); }
 
 /* ---------- Clinical administration: Overview ---------- */
 var AD_FOUND = [{id:'f1', at:'3:20 to 4:00 PM', what:'Calendar: "Clinic meeting, referral delays"', sub:'You are the medical director', sug:'Suggested: 4 · Medical director', min:40},
