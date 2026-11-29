@@ -29,6 +29,8 @@
       if(e.getAttribute('role') === 'tab' && !e.querySelector('svg')) add('tab without icon', e);
       if(e.matches('.sv-filter-button__main') && e.querySelector('.text-body-2') && e.querySelector('.text-body-2').textContent.trim()) add('label noise on a control', e);
       if(e.matches('.ri-fv')){ var bn = e.closest('td') && e.closest('td').querySelector('.ri-bn'); if(bn && Math.abs(bn.getBoundingClientRect().top - e.getBoundingClientRect().top) < 6) add('result values beside the title (values go on line two)', e); }
+      /* Ani, 29 Nov: a tag or button never cuts its text with "…" (Safari then shows its own tooltip, not ours) */
+      if(e.matches('.sv-tag .truncate, .sv-button .truncate, .sv-tag, .sv-button') && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).textOverflow === 'ellipsis') add('text cut off with … in a tag or button', e);
       if(e.matches('td .sv-dropdown__label') && e.getBoundingClientRect().width > 2) add('label noise on a control', e, 'dropdown in a row shows its label: ' + txt(e));
       /* Ani, 29 Nov: any repeated item (a table row, or one of several siblings of the same kind) uses scRowActs: no filled, plain or link
          action buttons in it; a link may only move you somewhere (open, go to, show more); Undo beside a status is allowed */
@@ -139,6 +141,9 @@
     [].slice.call(root.querySelectorAll('tbody tr')).filter(function(tr){ return vis(tr) && !tr.classList.contains('sv-table-group-row') && !tr.querySelector('td[colspan]'); }).forEach(function(tr){
       var T = [].slice.call(tr.children).filter(function(td){ return td.getBoundingClientRect().width > 4; }).map(topOf).filter(function(x){ return x != null; });
       if(T.length > 1 && Math.max.apply(null, T) - Math.min.apply(null, T) > 3) add('row cells do not start on one line', tr, T.join('/') + ' · ' + txt(tr).slice(0, 40)); });
+    /* a text column squeezed to a word per line (fixed widths on a narrower window) */
+    [].slice.call(root.querySelectorAll('tbody td')).filter(vis).forEach(function(td){ var w = td.getBoundingClientRect().width, t = txt(td);
+      if(w < 90 && t.length > 24 && !td.querySelector('button,.sv-tag')) add('column squeezed (a word per line)', td, Math.round(w) + 'px · ' + t.slice(0, 30)); });
     var sc = root.closest ? root : document.body; if(sc.scrollWidth > sc.clientWidth + 2) out.push({rule:'sideways scroll', what:sc.scrollWidth + ' > ' + sc.clientWidth, where:path(sc)});
     return out;
   };

@@ -815,6 +815,7 @@
   /* Daniel, 16 Nov video: the Clinical concern is one sentence now, so it needs the width. The Call / Task MOA buttons only show on hover,
      so they stop reserving a 227px column and float over the row's right end, on a fade in the row's own colour */
   #queue-mount td.q-concern{min-width:260px;}
+  @media (max-width:1360px){ #queue-mount td.q-concern{min-width:180px;} }   /* 29 Nov: the day sheet fits its card at 1280 px */
   #queue-mount td.q-concern .sv-table-cell-content{max-width:60ch;}
   #queue-mount .sv-table-body > tr[data-name] > td:last-child{position:relative;width:0;padding:0 !important;}
   #queue-mount .sv-table-body > tr[data-name] > td:last-child > *{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:auto;
@@ -8189,11 +8190,12 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
   #tk-list td:nth-child(5) > .sv-table-cell-content{flex-direction:column;align-items:flex-start;gap:4px;}
   /* UI review, 29 Nov: the columns keep their place on every Tasks tab; Task takes what is left */
   #tk-list table{table-layout:fixed;width:100%;}
-  #tk-list th:nth-child(1){width:258px;}
+  /* widths in proportion (fixed pixels squeezed Task to a word per line below 1440 px); only the buttons' column is fixed */
+  #tk-list th:nth-child(1){width:18%;}
   #tk-list th:nth-child(2){width:auto;min-width:0;}
-  #tk-list th:nth-child(3){width:166px;}
-  #tk-list th:nth-child(4){width:168px;}
-  #tk-list th:nth-child(5){width:122px;}
+  #tk-list th:nth-child(3){width:13%;}
+  #tk-list th:nth-child(4){width:13%;}
+  #tk-list th:nth-child(5){width:12%;}
   #tk-list th:nth-child(6){width:232px;}
   /* lab panels (lrTable): value and unit, then the flag tag; previous values one per line, dates grey */
   .lr-dst .lr-res{margin-right:8px;white-space:nowrap;font-variant-numeric:tabular-nums;}
@@ -8421,6 +8423,9 @@ td .sc-dd .sv-dropdown__label{position:absolute;width:1px;height:1px;overflow:hi
 .ad-card{background:var(--panel);border-radius:var(--radius-sm);padding:18px 20px;}
 /* UI review, 29 Nov: a table in a card shares the card's edges: first column text under the card title, last column ending where the
    card's header buttons end; a last column of buttons, tags or choices sits on the right, and so does its header */
+/* narrower windows (1280 px): card tables keep 10px between columns instead of 16, so they fit their card without a sideways scroll */
+.ad-card .ad-tw :is(td,th){padding-left:10px;padding-right:10px;}
+.ad-card .ad-tw th .sv-table-head__inner{padding-left:0;padding-right:0;}
 .ad-card .ad-tw :is(td,th):first-child{padding-left:0;}
 .ad-card .ad-tw th:first-child .sv-table-head__inner{padding-left:0;}
 .ad-card .ad-tw :is(td,th):last-child{padding-right:0;}
@@ -8441,6 +8446,10 @@ td .sc-dd .sv-dropdown__label{position:absolute;width:1px;height:1px;overflow:hi
 /* Ani, 29 Nov ("top everywhere"): every table row reads from the top, so the first lines of its cells sit on one line, on every screen
    (section rows and the day sheet's floating hover actions keep their own alignment) */
 .sv-table-body > tr:not(.sv-table-group-row) > td{vertical-align:top;}
+/* Ani, 29 Nov ("why is this tooltip not our tooltip component"): Safari shows its own grey tooltip on any text cut off with "…".
+   A tag never cuts its text: it wraps inside itself. Other cut-off text shows the design system's Tooltip on hover (see below). */
+.sv-tag{height:auto;min-height:28px;}
+.sv-tag > .truncate{overflow:visible;text-overflow:clip;white-space:normal;}
 #brk-slot{display:inline-flex;align-items:center;}
 body.ad-ffs #brk-slot{display:none;}
 /* the base case ledger: when, what, minutes in three tight columns; the total row carries the payment */
@@ -8583,16 +8592,16 @@ body:has(:is(#screen-inbox,#screen-admin,#screen-tasks,#screen-claims).active) .
 #ri-root .ri-wrap :is(.sv-table-container,.sv-scroll-area){overflow:visible !important;}
 #ri-root .ri-head{position:sticky;top:var(--ri-tb, 78px);z-index:30;display:grid;gap:12px;margin:-12px 0 0;padding:12px 0;background:var(--paper);}
 #ri-root .ri-wrap thead th{position:sticky;top:calc(var(--ri-tb, 78px) + var(--ri-hh, 120px));z-index:20;background:var(--panel);}
-#ri-root .ri-wrap table{min-width:1100px;}
+#ri-root .ri-wrap table{min-width:0;}   /* 29 Nov: was 1100px, which made the inbox scroll sideways below 1440 px; columns are now in proportion */
 #ri-root .ri-wrap :is(td,th){padding-left:10px;padding-right:10px;}
 /* Ani, 29 Nov: a header starts where its column starts: the cells' padding is overridden above, so the design system's header inner padding goes */
 #ri-root .ri-wrap th .sv-table-head__inner{padding-left:0;padding-right:0;}
 /* UI review, 29 Nov: the columns keep their place when you switch tabs; Report takes what is left */
 #ri-root .ri-wrap table{table-layout:fixed;width:100%;}
-#ri-root .ri-wrap th:nth-child(1){width:212px;}
-#ri-root .ri-wrap th:nth-child(2){width:124px;}
-#ri-root .ri-wrap th:nth-child(4){width:124px;}
-#ri-root .ri-wrap th:nth-child(5){width:150px;}
+#ri-root .ri-wrap th:nth-child(1){width:17%;}   /* in proportion, so Report keeps its room on narrower windows */
+#ri-root .ri-wrap th:nth-child(2){width:10%;}
+#ri-root .ri-wrap th:nth-child(4){width:10%;}
+#ri-root .ri-wrap th:nth-child(5){width:12%;}
 #ri-root .ri-wrap th:nth-child(6){width:286px;}
 #ri-root .ri-wrap th:last-child .sv-table-head__inner > div > .grow{order:-1;}   /* the Action header ends where the main buttons end */
 #ri-root .ri-wrap thead th,#ri-root .ri-wrap thead th *{white-space:normal;}
@@ -14194,14 +14203,18 @@ function scAlignActs(){
     var tbl = t.tagName === 'TABLE';
     var tags = [].slice.call(t.querySelectorAll(tbl ? 'tbody td:last-child .sv-tag' : '.pnl-row .a > .sv-tag')).filter(function(g){ return g.offsetParent && (tbl || !g.closest('table')); });
     if(tags.length < 2) return;
-    tags.forEach(function(g){ g.style.minWidth = ''; });
+    tags.forEach(function(g){ g.style.minWidth = ''; g.style.justifyContent = ''; });
     var w = Math.ceil(Math.max.apply(null, tags.map(function(g){ return g.getBoundingClientRect().width; })));
     tags.forEach(function(g){ g.style.minWidth = w + 'px'; g.style.justifyContent = 'center'; });
+    var w2 = Math.ceil(Math.max.apply(null, tags.map(function(g){ return g.getBoundingClientRect().width; })));   /* a tag that wrapped while measured may widen once set */
+    if(w2 > w) tags.forEach(function(g){ g.style.minWidth = w2 + 'px'; });
   });
 }
 var scAlignQ = 0;
 if(window.MutationObserver) new MutationObserver(function(){ if(!scAlignQ) scAlignQ = setTimeout(function(){ scAlignQ = 0; scAlignActs(); }, 0); }).observe(document.documentElement, {childList:true, subtree:true});
 window.addEventListener('resize', function(){ scAlignActs(); });
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ scAlignActs(); });   /* widths change once the web font arrives */
+window.addEventListener('load', function(){ setTimeout(scAlignActs, 300); });
 /* Ani, 29 Nov ("inconsistent use of buttons: one optimal component and logic"). THE RULE for any repeated item (table row, list row,
    card item, watch-list patient), built only by scRowActs / scActsFromHtml:
    - one main action: outlined (secondary-main), always with an icon, on the right edge; in one table or card every main is one width
@@ -15260,12 +15273,11 @@ function riRender(){
   var fl = document.getElementById('inbox-nav-flag'); if(fl){ fl.style.display = counts.review ? '' : 'none'; fl.textContent = counts.review; }
   var byType = {}; inTab.forEach(function(r){ byType[r.type] = (byType[r.type] || 0) + 1; });
   var rows = RI.type ? inTab.filter(function(r){ return r.type === RI.type || riFlag(r) === 'critical'; }) : inTab;
-  var nNew = RI_ROWS.filter(function(r){ return tabOf(r) === 'review' && !RI.done[r.id] && riIsNew(r); }).length;
-  var tab = function(v, label, ic){ return ['Tab', {value:v, startIcon:ic}, label + ' ' + counts[v] + (v === 'review' && nNew ? ' · ' + nNew + ' new' : '')]; };
+  var tab = function(v, label, ic){ return ['Tab', {value:v, startIcon:ic}, label + ' ' + counts[v]]; };   /* the new count is on each section (blue tag), not repeated on the tab */
   /* 8. watch lists sit after the core tabs, behind a divider */
   var wtabs = (RI.wl || []).map(function(w){ var n = riWlNew(w); return ['Tab', {value:'wl-' + w.id, startIcon:'eye-on'}, w.name + (n ? ' ' + n : '')]; });
   var tabs = '<div class="ri-tabs" onclick="riTabClick(event)">' + SC.html('Tabs', {defaultValue:RI.tab}, ['TabList', {'aria-label':'Results inbox'}, tab('review', 'To review', 'eye-on'), tab('waiting', 'Awaiting results', 'clock-time'), tab('signed', 'Signed off', 'check-circle'), tab('requests', 'Requests', 'medication'), tab('notices', 'Notices', 'notification')].concat(wtabs))
-    .replace(/(<button[^>]*id="[^"]*-tab-requests)/, '<span class="ri-tdiv" aria-hidden="true"></span>$1') + riB('link', 'New watch list', 'riWlNew2()', 'Make a tab of your own for patients to keep a close eye on', 'add') + '</div>';
+    .replace(/(<button[^>]*id="[^"]*-tab-requests)/, '<span class="ri-tdiv" aria-hidden="true"></span>$1') + scIconBtn({icon:'add', js:'riWlNew2()', title:'New watch list: a tab of your own for patients to keep a close eye on'}) + '</div>';
   if(/^wl-/.test(RI.tab)){ var W = RI.wl.filter(function(x){ return 'wl-' + x.id === RI.tab; })[0];
     if(W){ root.innerHTML = riDates('<div class="ri-head">' + tabs + '</div>' + riWlView(W)); riStick(); return; } RI.tab = 'review'; }
   /* Ani, 24 Nov ("I like how Slack does it"): Type and Order as design system filter buttons, each opening a menu with a tick on the current choice */
@@ -15724,7 +15736,7 @@ function adTable(label, heads, rows){
       return ['TableCell', {}, SC.raw('<div class="ad-c">' + (m ? adRange(m[1], m[2]) : i === r.length - 1 && /<button/.test(c) ? scActsFromHtml(c) : c) + '</div>')]; }))); }).join('');
   /* the last column sits on the right when every cell in it is short (buttons, tags, a choice, a word or two) */
   var lastCells = rows.filter(function(r){ return !r.group; }).map(function(r){ return String(r[r.length - 1] || ''); });
-  var right = lastCells.length && lastCells.every(function(c){ return /<button|sv-tag|sc-dd/.test(c) || c.replace(/<[^>]*>/g, '').trim().length <= 24; });
+  var right = lastCells.length && !lastCells.some(function(c){ return /sc-dd/.test(c); }) && lastCells.every(function(c){ return /<button|sv-tag/.test(c) || c.replace(/<[^>]*>/g, '').trim().length <= 24; });   /* a choice (dropdown) fills its cell, so its column stays on the left */
   return '<div class="ad-tw' + (right ? ' ad-tw-r' : '') + '">' + SC.html('Table', {'aria-label':label, framed:false}, head, ['TableBody', {}, SC.raw(body)]) + '</div>';
 }
 function adStats(L){ return SC.html.apply(SC, ['StatGroup', {}].concat(L.map(function(x){ var p = {label:x[0], value:x[1]}; if(x[2]) p.detail = x[2]; if(x[3]) p.tone = x[3]; return ['Stat', p]; }))); }
@@ -29242,9 +29254,13 @@ function cv2Tip(btn){
     if(t){ b.setAttribute('data-tt', t); if(!b.getAttribute('aria-label') && !b.textContent.trim()) b.setAttribute('aria-label', t); }
     return t ? b : null;
   };
-  var on = function(e){ var b = e.target.closest && e.target.closest(TIPS); if(b && b.getAttribute('aria-expanded') === 'true'){ cv2Tip(null); return; } cv2Tip(adopt(b) || null); };   /* no tooltip over an open menu */
+  /* text cut off with "…" (a narrow column, a long name): the design system's Tooltip shows it in full */
+  var cut = function(t){ var el = t && t.closest && t.closest('.truncate, [data-cut]'); if(!el || el.closest(TIPS)) return null;
+    if(el.scrollWidth > el.clientWidth + 1){ el.setAttribute('data-tt', el.textContent.replace(/\s+/g, ' ').trim()); el.setAttribute('data-cut', ''); return el; }
+    el.removeAttribute('data-tt'); return null; };
+  var on = function(e){ var b = e.target.closest && e.target.closest(TIPS); if(b && b.getAttribute('aria-expanded') === 'true'){ cv2Tip(null); return; } cv2Tip(adopt(b) || cut(e.target) || null); };   /* no tooltip over an open menu */
   document.addEventListener('mouseover', on); document.addEventListener('focusin', on);
-  document.addEventListener('mouseout', function(e){ if(e.target.closest && e.target.closest(TIPS) && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest(TIPS))) cv2Tip(null); });
+  document.addEventListener('mouseout', function(e){ var T2 = TIPS + ', [data-cut]'; if(e.target.closest && e.target.closest(T2) && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest(T2))) cv2Tip(null); });
   document.addEventListener('focusout', function(e){ if(e.target.closest && e.target.closest(TIPS)) cv2Tip(null); });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape') cv2Tip(null); });
   document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('#cv2-rail .cv2-rb')) cv2Tip(null); }, true);
