@@ -119,6 +119,16 @@
     [].slice.call(root.querySelectorAll('.ad-card')).filter(vis).forEach(function(c){
       var h = c.querySelector('.ad-h'), td = c.querySelector('tbody tr:not(.sv-table-group-row) td'); if(!h || !td || !vis(td)) return;
       var hx = firstX(h), tx = firstX(td); if(hx != null && tx != null && Math.abs(hx - tx) > 2) add('table not on the card\'s edge', c, txt(h).slice(0, 40) + ' · title ' + hx + ' / table ' + tx); });
+    /* Ani, 29 Nov ("top everywhere"): in a table row, the first line of every cell starts at the same height */
+    var topOf = function(td){ var w = document.createTreeWalker(td, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT), n, best = 1e9;
+      while((n = w.nextNode())){
+        if(n.nodeType === 3){ var p = n.parentElement; if(!n.textContent.trim() || !vis(p) || p.closest('button,.sv-tag')) continue; var rg = document.createRange(); rg.selectNodeContents(n); var q = rg.getClientRects()[0];
+          if(q){ var lh = parseFloat(getComputedStyle(p).lineHeight) || q.height; best = Math.min(best, q.top - (lh - q.height) / 2); } }
+        else if(n.matches('button,.sv-tag,.sv-avatar-circle,.sv-dropdown__field') && vis(n) && getComputedStyle(n).position !== 'absolute') best = Math.min(best, n.getBoundingClientRect().top); }
+      return best === 1e9 ? null : Math.round(best); };
+    [].slice.call(root.querySelectorAll('tbody tr')).filter(function(tr){ return vis(tr) && !tr.classList.contains('sv-table-group-row') && !tr.querySelector('td[colspan]'); }).forEach(function(tr){
+      var T = [].slice.call(tr.children).filter(function(td){ return td.getBoundingClientRect().width > 4; }).map(topOf).filter(function(x){ return x != null; });
+      if(T.length > 1 && Math.max.apply(null, T) - Math.min.apply(null, T) > 3) add('row cells do not start on one line', tr, T.join('/') + ' · ' + txt(tr).slice(0, 40)); });
     var sc = root.closest ? root : document.body; if(sc.scrollWidth > sc.clientWidth + 2) out.push({rule:'sideways scroll', what:sc.scrollWidth + ' > ' + sc.clientWidth, where:path(sc)});
     return out;
   };
