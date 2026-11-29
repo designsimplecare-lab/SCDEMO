@@ -8451,12 +8451,18 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
 #ri-root .ri-stx{display:inline-flex;align-items:flex-start;gap:6px;font-size:14px;line-height:20px;color:var(--ink);}
 #ri-root .ri-stx .sv-icon{flex:none;margin-top:2px;color:var(--ink-soft);}
 #ri-root .ri-acts-st .ri-g{padding-left:22px;}
-#ri-pop{position:fixed;z-index:3500;display:grid;gap:2px;min-width:200px;max-width:280px;padding:6px;border-radius:var(--radius-sm);background:var(--panel);box-shadow:var(--shadow-elevation-2);}
-#ri-pop .sv-button{width:100%;justify-content:flex-start;text-align:left;white-space:normal;height:auto;min-height:36px;padding:6px 10px;border:0;background:none;color:var(--ink);text-decoration:none;}
-#ri-pop .sv-button:hover,#ri-pop .sv-button:focus-visible{background:var(--wash);}
-#ri-pop .sv-button,#ri-pop .sv-button *{font-size:15px;font-weight:400;text-decoration:none !important;}
-#ri-pop .sv-button .sv-icon{display:none;}
-#ri-pop .sv-button__underline{display:none;}
+/* the shared row pattern (scRowActs) */
+.sc-acts{display:flex;align-items:center;justify-content:flex-end;flex-wrap:nowrap;gap:8px;min-width:0;}
+.sc-acts > .sv-button{flex:0 1 auto;min-width:0;white-space:normal;height:auto;min-height:36px;text-align:center;}
+.sc-acts > .sv-action-button{flex:none;}
+.sc-acts .sv-button,.sc-acts .sv-button *{font-size:14px;}
+.sc-acts-note{margin-bottom:6px;}
+.ad-c:has(> .sc-acts){justify-items:stretch;}
+#sc-pop{position:fixed;z-index:3500;display:grid;gap:2px;min-width:200px;max-width:280px;padding:6px;border-radius:var(--radius-sm);background:var(--panel);box-shadow:var(--shadow-elevation-2);}
+#sc-pop .sv-button{width:100%;justify-content:flex-start;text-align:left;white-space:normal;height:auto;min-height:36px;padding:6px 10px;border:0;background:none;color:var(--ink);}
+#sc-pop .sv-button:hover,#sc-pop .sv-button:focus-visible{background:var(--wash);}
+#sc-pop .sv-button,#sc-pop .sv-button *{font-size:15px;font-weight:400;text-decoration:none !important;}
+#sc-pop .sv-button .sv-icon,#sc-pop .sv-button__underline{display:none;}
 #screen-inbox #ri-root tr.ri-row .ri-hv{display:none;position:absolute;top:calc(100% + 4px);right:0;z-index:20;min-width:190px;padding:8px;border-radius:var(--radius-sm);background:var(--panel);box-shadow:var(--shadow-elevation-2);align-items:stretch;}
 #screen-inbox #ri-root tr.ri-row:is(:hover,:focus-within) .ri-hv{display:flex;visibility:visible;}
 #screen-inbox #ri-root .ri-acts > .ri-hv:first-child{position:static;display:flex;visibility:visible;box-shadow:none;padding:0;min-width:0;background:none;}
@@ -14074,6 +14080,54 @@ function caFirst(n){ var r = (typeof QUEUE_DATA !== 'undefined' ? QUEUE_DATA : [
 function caFull(n){ var r = (typeof QUEUE_DATA !== 'undefined' ? QUEUE_DATA : []).filter(function(x){ return x.name === n; })[0]; return (r && r.legal) || n.split(',')[0]; }
 function caIc(n, s){ return SC.icon(n, {size:s || 16}); }
 function caBtn(v, label, js, title, icon){ var p = {variant:v, size:'medium', title:title}; if(icon) p.startIcon = icon; return SC.html('Button', p, label).replace('<button ', '<button onclick="' + js.replace(/"/g, '&quot;') + '" '); }
+/* ===== Row actions: ONE pattern for every table row in the portal =====
+   Ani, 28 Nov: "make all action buttons in the portal like this" (the Tasks row: outlined icon buttons, then the main action) and
+   "follow the design system, create rules to reuse the same element, keep the code clean, nothing hard-coded".
+   Layout, left to right: [•••] [icon buttons] [main action]. Everything is a design system Button or ActionButton, variant
+   secondary-main, size medium (36px), each with a hover title. The main action sits on the right edge, so main buttons line up
+   down a column. Extra actions go behind ••• (scMore), whose menu floats above the page and is never clipped.
+     scRowActs({main:{label, js, title, icon}, icons:[{icon, js, title}], more:[{label, js, title}]})
+     scActsFromHtml(html)  rebuilds an existing cell of buttons into this pattern (first primary/secondary button = main)
+   Rule: never write row buttons by hand (no link or filled buttons in rows); call scRowActs. */
+var SC_MORE = [];
+function scEsc(t){ return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+function scMore(items){
+  var html = typeof items === 'string' ? items : items.map(function(m){ return caBtn('tertiary-main', m.label, m.js, m.title || m.label, ''); }).join('');
+  if(SC_MORE.length > 4000) SC_MORE = [];
+  SC_MORE.push(html);
+  return SC.html('ActionButton', {icon:'menu-dots-horizontal', label:'More actions', variant:'secondary-main', size:'medium'})
+    .replace('<button ', '<button title="More actions" aria-haspopup="menu" aria-expanded="false" data-sc-more="' + (SC_MORE.length - 1) + '" onclick="scMoreOpen(this,event)" ');
+}
+function scIconBtn(o){ return SC.html('ActionButton', {icon:o.icon, label:o.title, variant:'secondary-main', size:'medium'}).replace('<button ', '<button title="' + scEsc(o.title) + '" onclick="' + scEsc(o.js) + '" '); }
+function scRowActs(o){
+  o = o || {};
+  return '<div class="sc-acts">' + (o.more && o.more.length ? scMore(o.more) : '') + (o.icons || []).map(scIconBtn).join('') +
+    (o.main ? caBtn('secondary-main', o.main.label, o.main.js, o.main.title || o.main.label, o.main.icon || '') : '') + '</div>';
+}
+function scActsFromHtml(html){
+  var t = document.createElement('template'); t.innerHTML = html;
+  var B = [].slice.call(t.content.querySelectorAll('button')).filter(function(b){ return !b.classList.contains('sc-info') && !b.hasAttribute('data-sc-more'); });
+  if(!B.length || B.some(function(b){ return !b.getAttribute('onclick'); })) return html;   /* only buttons that carry their own action */
+  var it = B.map(function(b){ return {label:b.textContent.replace(/\s+/g, ' ').trim(), js:b.getAttribute('onclick'), title:b.getAttribute('title') || '', v:b.getAttribute('data-variant') || ''}; });
+  var mi = it.map(function(x){ return x.v; }).indexOf('primary'); if(mi < 0) mi = it.map(function(x){ return x.v; }).indexOf('secondary-main'); if(mi < 0) mi = 0;
+  B.forEach(function(b){ b.remove(); });
+  var rest = t.innerHTML.replace(/<span[^>]*>\s*<\/span>/g, '').trim();
+  return (rest ? '<div class="sc-acts-note">' + rest + '</div>' : '') + scRowActs({main:it[mi], more:it.filter(function(x, i){ return i !== mi; })});
+}
+function scMoreClose(){ var p = document.getElementById('sc-pop'); if(p){ var b = document.querySelector('[data-sc-more][aria-expanded="true"]'); if(b) b.setAttribute('aria-expanded', 'false'); p.remove(); } }
+function scMoreOpen(btn, e){
+  e.stopPropagation(); var was = btn.getAttribute('aria-expanded') === 'true'; scMoreClose(); if(was) return;
+  var pop = document.createElement('div'); pop.id = 'sc-pop'; pop.setAttribute('role', 'menu'); pop.innerHTML = SC_MORE[+btn.getAttribute('data-sc-more')] || '';
+  document.body.appendChild(pop); btn.setAttribute('aria-expanded', 'true');
+  var b = btn.getBoundingClientRect(), h = pop.offsetHeight, w = pop.offsetWidth;
+  pop.style.left = Math.max(8, Math.round(b.right - w)) + 'px';
+  pop.style.top = Math.round(b.bottom + 6 + h > innerHeight - 8 ? b.top - 6 - h : b.bottom + 6) + 'px';
+  pop.addEventListener('click', function(ev){ if(ev.target.closest('button')) setTimeout(scMoreClose, 0); });
+  var f = pop.querySelector('button'); if(f) f.focus({preventScroll:true});
+}
+document.addEventListener('click', function(e){ if(e.target.closest && !e.target.closest('#sc-pop')) scMoreClose(); });
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') scMoreClose(); });
+window.addEventListener('scroll', scMoreClose, true);
 function caTag(c, t, title){ return SC.html('Tag', title ? {color:c, title:title} : {color:c}, t); }
 function caRow(l, s, right, acts){ return '<div class="ca-row"><span class="m"><span class="l">' + l + '</span>' + (s ? '<span class="s">' + s + '</span>' : '') + (acts ? '<span class="ca-row-acts">' + acts + '</span>' : '') + '</span>' + (right || '') + '</div>'; }
 function caDone(t){ return '<div class="ca-done">' + caIc('check-circle', 18) + '<span>' + t + '</span></div>'; }
@@ -14941,25 +14995,8 @@ function riActCell(r, first, rows){
   /* Ani, 28 Nov ("like the Tasks buttons"): an outlined icon button before the main action, the main action on the right edge */
   return more.length ? out.replace(/^<div class="ri-acts">/, '<div class="ri-acts">' + riMore(more.join(''))) : out;
 }
-var RI_MORE = [];
 function RI_HOME(r){ return r.copy ? 'copies' : 'review'; }
-function riMore(html){ RI_MORE.push(html); var i = RI_MORE.length - 1;
-  return SC.html('ActionButton', {icon:'menu-dots-horizontal', label:'More actions', variant:'secondary-main', size:'medium'})
-    .replace('<button ', '<button title="More actions" aria-haspopup="menu" aria-expanded="false" data-ri-more="' + i + '" onclick="riMoreOpen(this,event)" '); }
-function riMoreClose(){ var p = document.getElementById('ri-pop'); if(p){ var b = document.querySelector('[data-ri-more][aria-expanded="true"]'); if(b) b.setAttribute('aria-expanded', 'false'); p.remove(); } }
-function riMoreOpen(btn, e){
-  e.stopPropagation(); var was = btn.getAttribute('aria-expanded') === 'true'; riMoreClose(); if(was) return;
-  var pop = document.createElement('div'); pop.id = 'ri-pop'; pop.setAttribute('role', 'menu'); pop.innerHTML = RI_MORE[+btn.getAttribute('data-ri-more')] || '';
-  document.body.appendChild(pop); btn.setAttribute('aria-expanded', 'true');
-  var b = btn.getBoundingClientRect(), h = pop.offsetHeight, w = pop.offsetWidth;
-  pop.style.left = Math.max(8, Math.round(b.right - w)) + 'px';
-  pop.style.top = Math.round(b.bottom + 6 + h > innerHeight - 8 ? b.top - 6 - h : b.bottom + 6) + 'px';
-  pop.addEventListener('click', function(ev){ if(ev.target.closest('button')) setTimeout(riMoreClose, 0); });
-  var f = pop.querySelector('button'); if(f) f.focus({preventScroll:true});
-}
-document.addEventListener('click', function(e){ if(!e.target.closest('#ri-pop')) riMoreClose(); });
-document.addEventListener('keydown', function(e){ if(e.key === 'Escape') riMoreClose(); });
-window.addEventListener('scroll', riMoreClose, true);
+function riMore(html){ return scMore(html); }   /* the shared ••• menu */
 function riStx(icon, a, b){ return '<span class="ri-stx">' + SC.icon(icon, {size:16}) + '<span>' + a + '</span></span>' + (b ? '<span class="ri-g">' + b + '</span>' : ''); }
 function riActCell0(r){
   var st = riSt(r);
@@ -14994,7 +15031,7 @@ function riTypeCell(r){
   return '<div class="ri-ty"><b>' + (tw.length ? tw.join(' ') + ' ' : '') + '<span class="ri-tyw">' + tl + (L ? scInfoHtml('Document label: ' + L.text + (L.flag ? '. ' + L.flag + ', flagged for directory review.' : '')) : '') + '</span></b>' + (s ? '<span>' + s + (r.upd === 'corrected' ? ' · corrected' : '') + '</span>' : '') + '</div>';
 }
 function riRender(){
-  RI_MORE = []; riMoreClose();
+  scMoreClose();
   var root = document.getElementById('ri-root'); if(!root || !(window.SC && SC.html)) return;
   /* Daniel, 28 Nov video: another doctor's results copied to you "don't belong" in To review; they wait in their own tab (his decision on them is open) */
   var home = function(r){ return r.copy ? 'copies' : 'review'; }, tabOf = function(r){ var t = riSt(r); return t === 'review' ? home(r) : t; };
@@ -15065,7 +15102,7 @@ function riRender(){
           ['TableCell', {}, SC.raw('<div class="ri-l"><span class="ri-bn">Not yet collected</span></div><div class="ri-sub">' + csEsc(o.n) + ' · ordered ' + csEsc(o.d) + (o.by && o.by !== 'you' ? ' by ' + csEsc(o.by) : '') + (dw != null ? ' · ' + (o.overdue ? '<b>' + dw + ' days</b>' : dw + (dw === 1 ? ' day' : ' days')) : '') + '</div>')],
           ['TableCell', {}, ''], ['TableCell', {}, ''], ['TableCell', {}, ''],
           ['TableCell', {}, SC.raw(o.overdue ? '<div class="ri-acts">' + (RI.done[r.pt + 'o' + oi] ? SC.html('Tag', {color:'neutral', startIcon:'check'}, RI.done[r.pt + 'o' + oi]) :
-            riB('secondary-main', 'Remind patient', 'riRemind(\'' + r.pt + '\',' + oi + ',0)', 'Send ' + P.n.split(' ')[0] + ' a reminder in the patient portal', '') + riB('link', 'Task Dolly', 'riRemind(\'' + r.pt + '\',' + oi + ',1)', 'Ask Dolly to call ' + P.n.split(' ')[0], '')) + '</div>' : '')]);
+            scRowActs({main:{label:'Remind patient', js:'riRemind(\'' + r.pt + '\',' + oi + ',0)', title:'Send ' + P.n.split(' ')[0] + ' a reminder in the patient portal'}, more:[{label:'Task Dolly', js:'riRemind(\'' + r.pt + '\',' + oi + ',1)', title:'Ask Dolly to call ' + P.n.split(' ')[0]}]})) + '</div>' : '')]);
       });
     });
     if(hid.length){ var nm = []; hid.forEach(function(k){ var x = groups[k][0], n = x && x.pt && RI_PT[x.pt] ? RI_PT[x.pt].n : ''; if(n && nm.indexOf(n) < 0) nm.push(n); });
@@ -15454,7 +15491,7 @@ function adCard(title, info, inner, right){ return '<section class="ad-card"><di
 function adTable(label, heads, rows){
   var head = ['TableHeader', {}, ['TableHeaderRow', {}].concat(heads.map(function(h){ return ['TableHead', h ? {} : {type:'empty', 'aria-label':'Actions'}, h]; }))];
   var body = rows.map(function(r){ if(r.group) return SC.html('TableGroupRow', {colSpan:heads.length, label:r.group, count:r.count, expanded:true});
-    return SC.html.apply(SC, ['TableRow', {}].concat(r.map(function(c){ return ['TableCell', {}, SC.raw('<div class="ad-c">' + c + '</div>')]; }))); }).join('');
+    return SC.html.apply(SC, ['TableRow', {}].concat(r.map(function(c, i){ return ['TableCell', {}, SC.raw('<div class="ad-c">' + (i === r.length - 1 && /<button/.test(c) ? scActsFromHtml(c) : c) + '</div>')]; }))); }).join('');
   return '<div class="ad-tw">' + SC.html('Table', {'aria-label':label, framed:false}, head, ['TableBody', {}, SC.raw(body)]) + '</div>';
 }
 function adStats(L){ return SC.html.apply(SC, ['StatGroup', {}].concat(L.map(function(x){ var p = {label:x[0], value:x[1]}; if(x[2]) p.detail = x[2]; if(x[3]) p.tone = x[3]; return ['Stat', p]; }))); }
@@ -15921,7 +15958,7 @@ function riDaysTo(y, m, d){ return Math.round((new Date(y, m - 1, d) - RI_TODAYD
    Seen files the notice and marks the referral booked; Expedite, Message patient and Cancel / redirect send the office a task.
    Each records who did what and when. */
 var RI_NOTICE_ACT = {
-  seen:['primary', 'Seen', 'check', 'The date is fine: the notice is filed to the chart and the referral is marked booked'],
+  seen:['secondary-main', 'Seen', 'check', 'The date is fine: the notice is filed to the chart and the referral is marked booked'],
   expedite:['secondary-main', 'Expedite', '', 'The date is too far out: the office calls the specialist for an earlier appointment'],
   msg:['tertiary-main', 'Message patient', '', 'The office tells the patient something extra, such as bring the medication list'],
   cancel:['tertiary-main', 'Cancel / redirect', '', 'The appointment is no longer needed, or the patient goes elsewhere: the office cancels and tells the patient']
@@ -18085,13 +18122,14 @@ function cpItemHTML(it, band){
   var what = '<div class="cp-what"><b>' + it.action + '</b>' + (it.quote ? scInfoHtml('From the source: ' + it.quote) : '') +
     (it.detail ? '<p>' + it.detail + '</p>' : '') + '<p class="cp-src">' + it.src + '</p></div>';
   var acts = '';
-  if(!done && it.owner === 'GP'){
-    acts = (CP_DO[it.kind] || CP_DO.followup).map(function(a){
-      var tip = a.to === 'Completed' ? 'Mark “' + it.action + '” as done. It moves to Completed.' : a.l + ': ' + a.t.charAt(0).toLowerCase() + a.t.slice(1) + '.';
-      return cpBtn(a.go ? 'secondary-main' : 'tertiary-main', a.l, 'cpAct(&#39;' + it.id + '&#39;,&#39;' + a.to + '&#39;,&#39;' + a.t + '&#39;)', tip);
-    }).join('') + cpBtn('tertiary-main', 'Task MOA', 'openTaskMoa(PC_CURRENT)', 'Ask your MOA to handle this item', 'user-assign');
+  if(!done && it.owner === 'GP'){   /* the shared row pattern: [•••] [main] */
+    var L = (CP_DO[it.kind] || CP_DO.followup).map(function(a){
+      return {label:a.l, js:'cpAct(\'' + it.id + '\',\'' + a.to + '\',\'' + a.t + '\')', go:a.go,
+        title:a.to === 'Completed' ? 'Mark “' + it.action + '” as done. It moves to Completed.' : a.l + ': ' + a.t.charAt(0).toLowerCase() + a.t.slice(1) + '.'}; });
+    var mi = L.map(function(x){ return !!x.go; }).indexOf(true); if(mi < 0) mi = 0;
+    acts = scRowActs({main:L[mi], more:L.filter(function(x, i){ return i !== mi; }).concat([{label:'Task MOA', js:'openTaskMoa(PC_CURRENT)', title:'Ask your MOA to handle this item'}])});
   } else if(!done){
-    acts = cpBtn('tertiary-main', 'Chase their office', 'cpChase(&#39;' + it.id + '&#39;)', 'Ask your MOA to call ' + it.service.split('·')[0].trim() + '. It stays their item.', 'phone');
+    acts = scRowActs({main:{label:'Chase their office', js:'cpChase(\'' + it.id + '\')', title:'Ask your MOA to call ' + it.service.split('·')[0].trim() + '. It stays their item.', icon:'phone'}});
   }
   return SC.html('TableRow', {'data-cpband':band, className:done ? 'cp-done-row' : ''},
     ['TableCell', {}, SC.raw(what)],
@@ -22747,7 +22785,7 @@ function t23FlagHtml(c, f, i){
   if(f.k !== 'q') return '';
   var id = c.id;
   /* design-system buttons, medium (Ani, 14 Nov): the answer is the primary, the other reply secondary */
-  var btn = function(label, fn, icon, dark){ return t23DsBtn(dark ? 'primary' : 'secondary-main', label, fn, icon === 'edit' ? 'edit' : icon); };
+  var btn = function(label, fn, icon){ return t23DsBtn('secondary-main', label, fn, icon === 'edit' ? 'edit' : icon); };   /* no filled buttons in rows (row pattern) */
   var head = t23Ic('chat') + '<div><p class="t23-kind">Question from ' + t23E(f.from) + ' · ' + T23_AGENT_ROLE + '</p>';
   var body = (f.ex ? '<p class="t23-why">' + t23F(c.date) + ' visit · ' + c.fee + ' · ' + c.dx + ' MSP refused the claim: ' + t23ExCode(c) + ' · ' + t23ExMeaning(c) + '</p>' : '') +
          '<p class="t23-find">“' + t23E(f.ask) + '”</p>' +
@@ -22769,14 +22807,15 @@ function t23RejHtml(c){
     : t23ExCode(c) + ' · ' + t23ExShort(c);
   var when = c.msp.on ? (c.st === 'adjusted' ? 'Paid ' : 'Refused ') + t23F(c.msp.on) + ' · ' : '';
   var q = c.flags.map(function(f, i){ return f.k === 'q' ? t23FlagHtml(c, f, i) : ''; }).join('');
-  var acts = [];
-  if(!t23OpenQ(c) && p){ acts.push(t23Btn(p[0], p[1], {v:'primary', icon:p[2]})); acts.push(t23Btn(s2[0], s2[1], {v:'secondary-main'})); }
-  acts.push(t23Btn('note', 'Open visit', {icon:'file'}));
+  /* the shared row pattern: [•••] [Open visit] [main] */
+  var J = function(k){ return 't23Do(\'' + c.id + '\',\'' + k + '\')'; }, T = {correct:'Correct this claim and send it again', dispute:'Dispute MSP\'s decision', reassess:'Sign off and ask MSP to reassess this claim', accept:'Accept MSP\'s change to this claim'};
+  var acts = scRowActs({main:!t23OpenQ(c) && p ? {label:p[1], js:J(p[0]), title:T[p[0]], icon:p[2]} : null, more:!t23OpenQ(c) && p ? [{label:s2[1], js:J(s2[0]), title:T[s2[0]]}] : [],
+    icons:[{icon:'file', js:J('note'), title:'Open the visit this claim is for'}]});
   return [t23Tr(c, [
     ['TableCell', {}, ptCell(c.who, t23F(c.date) + ' · ' + c.fee)],
     ['TableCell', {}, ['TableCellContent', {label:when + reason, wrap:true}]],
     ['TableCell', {}, ['TableCellContent', {type:'tags'}, SC.raw(t23DaysChip(c))]],
-    ['TableCell', {}, ['TableCellContent', {type:'actions'}].concat(acts)]]), t23NoteRow(c, q)].filter(Boolean);
+    ['TableCell', {}, SC.raw(acts)]]), t23NoteRow(c, q)].filter(Boolean);
 }
 
 /* ----- Private pay: its own layout, payment status per visit (Daniel 5 Oct) ----- */
@@ -22840,16 +22879,19 @@ function renderClaims(){
   if(typeof updateClaimCount === 'function') updateClaimCount();
 }
 function t23TabClick(e){ var t = e.target.closest('[role=tab]'); if(t) clSet(t.id.split('-tab-').pop()); }
+/* a claim's buttons, by name (also called from the shared ••• menu, which floats outside the list) */
+function t23Do(id, k){
+  if(k === 'details') t23Open(id); else if(k === 'submit') t23SubmitOne(id); else if(k === 'note') t23Note(id); else if(k === 'correct') t23Correct(id);
+  else if(k === 'reassess') t23Reassess(id); else if(k === 'askmoa') t23AskMoa(id);
+  else if(k === 'dispute') t23SetSt(id, 'dispute', 'Marked as a potential dispute'); else if(k === 'accept') t23SetSt(id, 'paid', 'Adjustment accepted');
+}
 /* a claim's buttons, by name */
 (function(){
   var lw = document.getElementById('cl-list'); if(!lw) return;
   lw.addEventListener('click', function(e){
     var a = e.target.closest('[data-act]'), tr = e.target.closest('[data-c]'); if(!tr) return;
     if(!a){ if(tr.hasAttribute('data-open') && !e.target.closest('button,a,input,select,textarea,label')) t23Open(tr.getAttribute('data-c')); return; }
-    var id = tr.getAttribute('data-c'), k = a.getAttribute('data-act');
-    if(k === 'details') t23Open(id); else if(k === 'submit') t23SubmitOne(id); else if(k === 'note') t23Note(id); else if(k === 'correct') t23Correct(id);
-    else if(k === 'reassess') t23Reassess(id); else if(k === 'askmoa') t23AskMoa(id);
-    else if(k === 'dispute') t23SetSt(id, 'dispute', 'Marked as a potential dispute'); else if(k === 'accept') t23SetSt(id, 'paid', 'Adjustment accepted');
+    t23Do(tr.getAttribute('data-c'), a.getAttribute('data-act'));
   });
   lw.addEventListener('keydown', function(e){
     var tr = e.target.closest && e.target.closest('tr[data-open]');
