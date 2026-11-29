@@ -8991,13 +8991,13 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
 
   /* ===== The visit's buttons (Ani, 29 Nov): one strong button, the rest quiet ===== */
   #screen-patientchart #pcv-c .vq-btn:not([hidden]),
-  #screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-nav #cv2-save #vc-savedraft.vq-btn:not([hidden]){display:inline-flex !important;align-items:center;justify-content:center;gap:4px;width:auto;height:36px !important;min-height:36px !important;
-    padding:0 12px !important;border:0 !important;box-shadow:none !important;background:transparent !important;color:var(--color-text-tertiary-main-default) !important;border-radius:var(--radius-control);font-size:14px !important;font-weight:700;}
+  #screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-nav #cv2-save #vc-savedraft.vq-btn:not([hidden]){display:inline-flex !important;align-items:center;justify-content:center;gap:0;width:36px !important;height:36px !important;min-height:36px !important;
+    padding:0 !important;border:0 !important;box-shadow:none !important;background:transparent !important;color:var(--color-text-tertiary-main-default) !important;border-radius:var(--radius-control);font-size:14px !important;font-weight:700;}
   #screen-patientchart #pcv-c .vq-btn svg,#screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-save #vc-savedraft.vq-btn svg{width:20px !important;height:20px !important;color:inherit !important;}
+  #screen-patientchart #pcv-c .vq-btn > span.ic{display:inline-flex !important;width:20px !important;height:20px !important;margin:0 !important;}
   #screen-patientchart #pcv-c .vq-btn:hover:not(:disabled),
   #screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-nav #cv2-save #vc-savedraft.vq-btn:hover{background:var(--color-surface-tertiary-main-hovered) !important;}
   #screen-patientchart #pcv-c .vq-btn[aria-expanded="true"]{background:var(--color-surface-tertiary-main-pressed) !important;}
-  #screen-patientchart #pcv-c #v2t-watch.vq-btn{width:36px !important;padding:0 !important;}
   #screen-patientchart #pcv-c #v2t-watch.vq-btn[aria-pressed="true"]{background:var(--color-surface-logo-teal-inverse) !important;color:var(--color-navy-900) !important;}
   #screen-patientchart #pcv-c .vq-btn:disabled{opacity:.45;}
   /* Call closes the line; its two halves read as one button */
@@ -9011,15 +9011,15 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
   #screen-patientchart #pcv-c.chart-v2 .vc-acts > #v2t-chart{order:3;}
   body.pt-top #screen-patientchart #pcv-c.cs-v2.chart-v2 :is(#cv2-nav > .vc-acts,#v2 > #cv2-calls .vc-acts){gap:4px;margin-left:0;}
   body.pt-top #screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-nav #cv2-save #cs-saved{order:-1;white-space:nowrap;}
+  body.pt-top #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2 > #cv2-nav{gap:4px !important;}
   /* under 1400 the call window keeps only its time left (its full text stays the timer's name), so it never runs under Take a break */
   @media (max-width:1400px){
     body.pt-top #screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-hd #cs-winclock .wc-k{display:none !important;}
     body.pt-top #screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-hd #cs-winclock .wc-v{font-size:0 !important;gap:0 !important;}
   }
-  /* a narrower window: the saved note gives way (the toast says it) and Save draft keeps its icon, so the steps are never covered */
-  @media (max-width:1340px){
+  /* a narrower window: the saved note gives way (the toast says it), so the steps are never covered */
+  @media (max-width:1280px){
     body.pt-top #screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-nav #cv2-save #cs-saved{position:absolute;width:1px;height:1px;min-height:0;padding:0;overflow:hidden;clip-path:inset(50%);}
-    body.pt-top #screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-nav #cv2-save #vc-savedraft.vq-btn:not([hidden]){width:36px;padding:0 !important;gap:0;font-size:0 !important;}
   }
 </style>
 <script>
@@ -11709,8 +11709,11 @@ document.addEventListener('DOMContentLoaded', function(){
   /* Ani, 29 Nov ("very heavy, too much going on"): on the visit's line Call is the one strong button; Chart, CareConnect and Save draft are the
      design system's quiet buttons, words kept (CareConnect stays one click: Daniel, 25 Nov), and Watch is its eye, lit while watching */
   if(typeof cv2DsBtn === 'function'){
-    [['v2t-chart', 'file'], ['v2t-cc', 'link'], ['v2t-watch', 'eye-on'], ['vc-savedraft', 'edit']].forEach(function(x){
+    [['v2t-chart', 'file', 'Chart: history, results, documents and messages'], ['v2t-cc', 'link', 'CareConnect: open this patient’s provincial record. Every opening is logged'], ['v2t-watch', 'eye-on'], ['vc-savedraft', 'edit', 'Save draft']].forEach(function(x){
       var b = document.getElementById(x[0]); if(!b) return; cv2DsBtn(b, 'tertiary-main', x[1], 'medium'); b.classList.add('vq-btn');
+      /* Ani, 29 Nov ("only have icons, hover explains"): the word stays for screen readers, the tooltip says what it does */
+      [].slice.call(b.childNodes).forEach(function(n){ if(n.nodeType === 3 && n.textContent.trim()){ var w = document.createElement('span'); w.className = 'sr-only'; w.textContent = n.textContent.trim(); n.replaceWith(w); } });
+      if(x[2]) b.title = x[2];
     });
     var wt = document.querySelector('#v2t-watch .wl-t'); if(wt) wt.classList.add('sr-only');
   }
