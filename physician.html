@@ -14166,7 +14166,9 @@ function caPt(){ return typeof csOnChart === 'function' && csOnChart() && PC_CUR
 function caFirst(n){ var r = (typeof QUEUE_DATA !== 'undefined' ? QUEUE_DATA : []).filter(function(x){ return x.name === n; })[0]; return (r && r.pref) || n.split(' ')[0]; }
 function caFull(n){ var r = (typeof QUEUE_DATA !== 'undefined' ? QUEUE_DATA : []).filter(function(x){ return x.name === n; })[0]; return (r && r.legal) || n.split(',')[0]; }
 function caIc(n, s){ return SC.icon(n, {size:s || 16}); }
-function caBtn(v, label, js, title, icon){ var p = {variant:v, size:'medium', title:title}; if(icon) p.startIcon = icon; return SC.html('Button', p, label).replace('<button ', '<button onclick="' + js.replace(/"/g, '&quot;') + '" ' + (icon ? 'data-ic="' + icon + '" ' : '')); }
+/* Ani, 29 Nov: in the design system's icons "x" is the X (Twitter) logo; a close or reject cross is "clear-close-cross" */
+function scIc(icon){ return icon === 'x' ? 'clear-close-cross' : icon; }
+function caBtn(v, label, js, title, icon){ icon = scIc(icon); var p = {variant:v, size:'medium', title:title}; if(icon) p.startIcon = icon; return SC.html('Button', p, label).replace('<button ', '<button onclick="' + js.replace(/"/g, '&quot;') + '" ' + (icon ? 'data-ic="' + icon + '" ' : '')); }
 /* ===== Row actions: ONE pattern for every table row in the portal =====
    Ani, 28 Nov: "make all action buttons in the portal like this" (the Tasks row: outlined icon buttons, then the main action) and
    "follow the design system, create rules to reuse the same element, keep the code clean, nothing hard-coded".
@@ -14185,7 +14187,7 @@ function scMore(items){
   return SC.html('ActionButton', {icon:'menu-dots-horizontal', label:'More actions', variant:'secondary-main', size:'medium'})
     .replace('<button ', '<button title="More actions" aria-haspopup="menu" aria-expanded="false" data-sc-more="' + (SC_MORE.length - 1) + '" onclick="scMoreOpen(this,event)" ');
 }
-function scIconBtn(o){ return SC.html('ActionButton', {icon:o.icon, label:o.title, variant:'secondary-main', size:'medium'}).replace('<button ', '<button title="' + scEsc(o.title) + '" onclick="' + scEsc(o.js) + '" '); }
+function scIconBtn(o){ return SC.html('ActionButton', {icon:scIc(o.icon), label:o.title, variant:'secondary-main', size:'medium'}).replace('<button ', '<button title="' + scEsc(o.title) + '" onclick="' + scEsc(o.js) + '" '); }
 /* UI review, 29 Nov: in one table every row's main button takes the width of the widest, so the ••• and icon buttons
    before it line up down the column (scRowActs, inbox and admin cells alike); runs after any render */
 function scAlignActs(){
@@ -14224,7 +14226,7 @@ window.addEventListener('load', function(){ setTimeout(scAlignActs, 300); });
      (Sign off and send, Save and close, Finish review, New task); a link only moves you somewhere else (Open in To review) */
 var SC_ACT_ICON = {Accept:'check', Acknowledge:'check', Approve:'check', Complete:'check', Confirm:'check', Keep:'check', Sign:'check', Mark:'check',
   Open:'folder-open', Review:'eye-on', Work:'checklist', Match:'user-check', Assign:'user-check', Enter:'eye-on', Remind:'notification', Send:'send',
-  Ask:'send', Call:'phone', Chase:'phone', Add:'add', Edit:'pencil', Change:'pencil', Remove:'minus', Reject:'x', Decline:'x', Book:'calendar',
+  Ask:'send', Call:'phone', Chase:'phone', Add:'add', Edit:'pencil', Change:'pencil', Remove:'minus', Reject:'clear-close-cross', Decline:'clear-close-cross', Book:'calendar',
   Make:'send', Try:'refresh-undo', Merge:'file-add', Fix:'pencil', Dispute:'message-question-mark', Check:'sync', Submit:'send', File:'file-check', Return:'send'};
 function scActIcon(label, icon){ return icon || SC_ACT_ICON[String(label || '').split(' ')[0]] || 'arrow-expand-right'; }
 function scRowActs(o){
@@ -15244,7 +15246,7 @@ function riActCell0(r){
   if(part) vis = riB('secondary-main', 'Sign off new results', 'riDo(\'' + r.id + '\',\'signoff\')', 'Sign off the new results only; the report stays open until the pending results arrive', 'check');
   else if(k === 'referral'){ vis = riB('secondary-main', 'Sign off', 'riDo(\'' + r.id + '\',\'signoff\')', RI_ACT.signoff[3], 'check'); more = riB('secondary-main', A[1], 'riDo(\'' + r.id + '\',\'referral\')', A[3], A[2]); }
   else vis = riB(A[0], A[1], (RI_PREV[k] ? 'riPreview' : 'riDo') + '(\'' + r.id + '\',\'' + k + '\')', A[3], A[2]);
-  if(k === 'approve') more += riB('tertiary-main', 'Decline', 'riPreview(\'' + r.id + '\',\'decline\')', 'Decline the renewal; you see the signed fax before it goes', 'x');
+  if(k === 'approve') more += riB('tertiary-main', 'Decline', 'riPreview(\'' + r.id + '\',\'decline\')', 'Decline the renewal; you see the signed fax before it goes', 'clear-close-cross');
   if(k === 'noacc'){   /* 13. say which report to merge into */
     var T = riMergeTargets(r).filter(function(x){ return riPending(x); })[0];
     if(T){ var tp = T.bat.reduce(function(a, b){ return a.concat(b.pend || []); }, []).join(', ').toLowerCase();
@@ -15557,7 +15559,7 @@ function riOpen(id){
   var canAct = st === 'review' && !RI.done[id] && !(P && P.protected && !RI.unmask[r.pt]);
   var opts = {id:'ri-drw', title:(r.bat ? r.bat.map(function(b){ return b.n; }).filter(function(v, i, a){ return a.indexOf(v) === i; }).join(', ') : r.type), description:who + ' · ' + r.type + (riStatus(r) ? ' · ' + riStatus(r) : ''), secondaryAction:{label:'Close', id:'ri-close'}};
   if(canAct) opts.primaryAction = {label:k === 'unmatched' ? 'Match to ' + RI_PT[r.ex.sug].n.split(' ')[0] : A[1], id:'ri-go'};
-  var xa = k === 'approve' && st === 'review' && !RI.done[id] ? riB('tertiary-main', 'Decline', 'riPreview(\'' + id + '\',\'decline\')', 'Decline the renewal; you see the signed fax before it goes', 'x')
+  var xa = k === 'approve' && st === 'review' && !RI.done[id] ? riB('tertiary-main', 'Decline', 'riPreview(\'' + id + '\',\'decline\')', 'Decline the renewal; you see the signed fax before it goes', 'clear-close-cross')
     : k === 'noacc' && !RI.fix[id] && riMergeTargets(r).length ? riB('secondary-main', 'Merge into a report', 'riMergePick(\'' + id + '\')', 'Add these results to an existing report for this patient', '') : '';
   var bk = riPlanBox(r, 'd') + (xa ? '<div class="ri-dbk">' + xa + '</div>' : '') + (P && P.urgent ? '<div class="ri-dbk">' + riBookHtml(r.pt, [r]).replace(/onclick="(riBook|riUnbook)\(/g, 'onclick="document.getElementById(\'ri-drw\').close();$1(') + '</div>' : '');
   host.innerHTML = riDates(SC.html('Drawer', opts, SC.raw('<div class="ri-dbody">' + bk + dl + bats + hist + src + '</div>')));
@@ -15675,7 +15677,7 @@ function brkCard(){
   var c = document.getElementById('brk-card'); if(!c || !(window.SC && SC.html)) return;
   var rows = BRK.sched.map(function(x, i){
     return '<div class="brk-row">' + SC.html('Input', {label:'Break', id:'brk-n' + i, value:x.label}) + SC.html('Input', {label:'From', id:'brk-a' + i, type:'time', value:x.a}) + SC.html('Input', {label:'To', id:'brk-b' + i, type:'time', value:x.b}) +
-      caBtn('tertiary-main', 'Remove', 'brkDel(' + i + ')', 'Remove this break from your schedule', 'x') + '</div>'; }).join('');
+      caBtn('tertiary-main', 'Remove', 'brkDel(' + i + ')', 'Remove this break from your schedule', 'clear-close-cross') + '</div>'; }).join('');
   c.innerHTML = '<h2 class="ad-h" id="brk-h">Breaks' + scInfoHtml('Breaks are never paid time under the Longitudinal Family Physician payment model. A scheduled break is left out of your time automatically. If you work during it, for example signing a result or calling a patient, that work is counted and flagged for you to confirm.') + '</h2>' +
     '<div class="brk-rows">' + rows + '</div><div class="ad-acts">' + caBtn('secondary-main', 'Add break', 'brkAdd()', 'Add another break to your weekday schedule', 'add') + '</div>' +
     '<h3 class="ad-h3">Taken today with the button</h3>' + (BRK.taken.length ? '<ul class="ad-list">' + BRK.taken.map(function(t){ return '<li>' + csEsc(brkTxt(t)) + ' · not counted</li>'; }).join('') + '</ul>' : '<p class="ad-sub">None yet.</p>');
@@ -15973,7 +15975,7 @@ function adRecord(){
     return '<div class="ad-item"><div class="ad-item-m">' + adM(csEsc(c.t), csEsc(c.k) + ' · proposed ' + c.d) + '<span class="ad-s">Why: ' + csEsc(c.why) + '</span></div><div class="ad-acts" style="margin:0">' +
       (d ? adTag({acc:'Accepted', edit:'Edited and accepted', rej:'Rejected'}[d], d === 'rej' ? '' : 'check') + adB('link', 'Undo', 'adDec(\'' + c.id + '\',null)', 'Decide again', '') :
         scRowActs({main:{label:c.acc || 'Accept', js:'adDec(\'' + c.id + '\',\'acc\',\'Accepted: ' + c.k.split(' · ')[0] + '\')', title:'Accept this change', icon:'check'},
-          icons:[{icon:'pencil', js:'adDec(\'' + c.id + '\',\'edit\',\'Edited and accepted\')', title:'Edit: change the proposal before accepting it'}, {icon:'x', js:'adDec(\'' + c.id + '\',\'rej\',\'Rejected\')', title:'Reject this change'}]})) + '</div></div>'; }).join(''),
+          icons:[{icon:'pencil', js:'adDec(\'' + c.id + '\',\'edit\',\'Edited and accepted\')', title:'Edit: change the proposal before accepting it'}, {icon:'clear-close-cross', js:'adDec(\'' + c.id + '\',\'rej\',\'Rejected\')', title:'Reject this change'}]})) + '</div></div>'; }).join(''),
     adB('secondary-main', 'Save and close', 'adSaveClose(\'Record management\')', 'Save this sitting as clinical administration', 'check'));
   var rules = adCard('Your rules for Cedar', 'Rules you have set. Cedar follows them for every patient. Not timed here: Cedar writing notes, filing results or sending reminders under your rules; scheduler settings; changing one patient\'s chart, which is indirect care timed on the patient.', adTable('Rules for Cedar', ['Area', 'Rule', ''], [
     ['Visit parameters', 'Diabetes follow-up: foot check, urine albumin. Chest pain is never a phone visit', adB('link', 'Edit', 'adSay(\'Edit the rule, then save\')', 'Edit this rule', '')],
@@ -29168,7 +29170,7 @@ function cv2CtxPaint(){
   if(t){
     var dr = !wide;
     /* the design system's quiet icon button: close in the drawer, hide or show on the wide layout (the panel is on the left) */
-    t.setAttribute('start-icon', dr ? 'x' : open ? 'arrow-dropdown-left' : 'arrow-dropdown-right');   /* Ani, 17 Nov: the chevron, as on Collapse */
+    t.setAttribute('start-icon', dr ? 'clear-close-cross' : open ? 'arrow-dropdown-left' : 'arrow-dropdown-right');   /* Ani, 17 Nov: the chevron, as on Collapse */
     t.setAttribute('label', dr ? 'Close patient summary' : (open ? 'Hide' : 'Show') + ' patient summary');
     t.setAttribute('aria-expanded', String(dr ? CV2.drawer : open));
   }
