@@ -52,7 +52,7 @@
       if(e.matches('h1 + p, .sub, .ia-note, .sched-note, .pc-intro') && txt(e).length > 30) add('explanation as a paragraph (use (i))', e);
     });
     [].slice.call(root.querySelectorAll('td')).filter(vis).forEach(function(td){
-      var box = td.firstElementChild; if(!box) return;
+      var box = td.firstElementChild; if(!box || td.querySelector('.sv-avatar-circle')) return;   /* cells with an avatar: lines align with the name (checked below) */
       var kids = [].slice.call(box.children).filter(function(k){ return vis(k) && getComputedStyle(k).position !== 'absolute' && getComputedStyle(k).display !== 'inline' && getComputedStyle(k).display !== 'inline-flex' && !k.matches('.ri-hv,.sv-tag,.sv-button,button'); });
       if(kids.length < 2) return;
       /* a line led by an icon is measured from its text, so a grey line under it may indent to the text */
@@ -141,6 +141,14 @@
     [].slice.call(root.querySelectorAll('tbody tr')).filter(function(tr){ return vis(tr) && !tr.classList.contains('sv-table-group-row') && !tr.querySelector('td[colspan]'); }).forEach(function(tr){
       var T = [].slice.call(tr.children).filter(function(td){ return td.getBoundingClientRect().width > 4; }).map(topOf).filter(function(x){ return x != null; });
       if(T.length > 1 && Math.max.apply(null, T) - Math.min.apply(null, T) > 3) add('row cells do not start on one line', tr, T.join('/') + ' · ' + txt(tr).slice(0, 40)); });
+    /* Ani, 29 Nov ("align this"): in a cell with an avatar, every line under the name starts where the name starts, not under the avatar */
+    [].slice.call(root.querySelectorAll('td')).filter(vis).forEach(function(td){
+      var av = td.querySelector('.sv-avatar-circle'); if(!av || !vis(av)) return; var A = av.getBoundingClientRect();
+      var w = document.createTreeWalker(td, NodeFilter.SHOW_TEXT), n, nameX = null, below = [];
+      while((n = w.nextNode())){ if(!n.textContent.trim() || !vis(n.parentElement) || n.parentElement.closest('.sv-avatar-circle,.sv-tag,button:not(.ri-nmb)')) continue;
+        var rg = document.createRange(); rg.selectNodeContents(n); var q = rg.getClientRects()[0]; if(!q) continue;
+        if(nameX == null && q.left >= A.right - 1 && q.top >= A.top - 6 && q.top < A.bottom) nameX = Math.round(q.left); else if(q.top >= A.bottom - 2) below.push(Math.round(q.left)); }
+      if(nameX != null && below.some(function(x){ return x < nameX - 3; })) add('line under the name starts under the avatar', td, 'name ' + nameX + ' / line ' + Math.min.apply(null, below) + ' · ' + txt(td).slice(0, 30)); });
     /* a text column squeezed to a word per line (fixed widths on a narrower window) */
     [].slice.call(root.querySelectorAll('tbody td')).filter(vis).forEach(function(td){ var w = td.getBoundingClientRect().width, t = txt(td);
       if(w < 90 && t.length > 24 && !td.querySelector('button,.sv-tag')) add('column squeezed (a word per line)', td, Math.round(w) + 'px · ' + t.slice(0, 30)); });
