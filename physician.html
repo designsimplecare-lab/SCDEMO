@@ -8442,7 +8442,19 @@ td .sc-dd .sv-dropdown__label{position:absolute;width:1px;height:1px;overflow:hi
    (section rows and the day sheet's floating hover actions keep their own alignment) */
 .sv-table-body > tr:not(.sv-table-group-row) > td{vertical-align:top;}
 #brk-slot{display:inline-flex;align-items:center;}
-body.ad-ffs #brk-slot{display:none;}   /* Daniel, 29 Nov: Take a break is only for LFP; fee-for-service records no time */
+body.ad-ffs #brk-slot{display:none;}
+/* the base case ledger: when, what, minutes in three tight columns; the total row carries the payment */
+.ad-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch;margin-bottom:16px;}
+.ad-pair > .ad-card{margin:0;}
+.ad-ledger.nt .ad-lr{grid-template-columns:minmax(0,1fr) 96px;}
+.ad-lr{display:grid;grid-template-columns:108px minmax(0,1fr) 96px;column-gap:24px;align-items:start;padding:12px 0;box-shadow:inset 0 1px 0 var(--line);}
+.ad-lr:first-child{box-shadow:none;padding-top:4px;}
+.ad-lr .t{display:grid;font-size:14px;line-height:20px;}
+.ad-lr .w{display:grid;}
+.ad-lr .m{display:grid;justify-items:end;font-size:14px;line-height:20px;font-variant-numeric:tabular-nums;}
+.ad-lr.tot{box-shadow:inset 0 2px 0 var(--ink);padding-bottom:0;}
+.ad-lr.tot .m{font-size:20px;line-height:28px;font-weight:600;}
+.ad-lr.tot .m .ad-s{font-size:14px;line-height:20px;font-weight:600;color:var(--ink);}   /* Daniel, 29 Nov: Take a break is only for LFP; fee-for-service records no time */
 #brk-slot .sv-button{height:44px;min-height:44px;}   /* UI review, 29 Nov: as tall as the search and icon buttons beside it */
 /* Results inbox fixes (Daniel, 26 Nov) */
 #ri-root .ri-seen,#ri-root .ri-seen .ri-bn,#ri-root .ri-seen .ri-g,#ri-root .ri-seen .sv-tag{opacity:1;}
@@ -8689,9 +8701,9 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
 #pnl-root .pnl-grp{margin:18px 0 2px;font-size:15px;line-height:22px;font-weight:700;color:var(--ink);}
 #pnl-root .pnl-grp:first-of-type{margin-top:0;}
 #pnl-root .pnl-grp small{margin-left:6px;font-size:14px;font-weight:400;color:var(--ink-soft);}
-#pnl-root .pnl-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;padding:12px 0;border-top:1px solid var(--line);}
+#pnl-root .pnl-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:10px 16px;padding:12px 0;border-top:1px solid var(--line);}   /* the actions always on the right, top-aligned with the name (29 Nov) */
 #pnl-root .pnl-grp + .pnl-row{border-top:0;}
-#pnl-root .pnl-row .m{flex:1 1 260px;min-width:0;}
+#pnl-root .pnl-row .m{min-width:0;}
 #pnl-root .pnl-row .m b{display:block;font-size:15px;line-height:22px;font-weight:600;color:var(--ink);}
 #pnl-root .pnl-row .m .nm{padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;}
 #pnl-root .pnl-row .m .nm:hover{text-decoration-color:currentColor;}
@@ -14145,7 +14157,7 @@ function caPt(){ return typeof csOnChart === 'function' && csOnChart() && PC_CUR
 function caFirst(n){ var r = (typeof QUEUE_DATA !== 'undefined' ? QUEUE_DATA : []).filter(function(x){ return x.name === n; })[0]; return (r && r.pref) || n.split(' ')[0]; }
 function caFull(n){ var r = (typeof QUEUE_DATA !== 'undefined' ? QUEUE_DATA : []).filter(function(x){ return x.name === n; })[0]; return (r && r.legal) || n.split(',')[0]; }
 function caIc(n, s){ return SC.icon(n, {size:s || 16}); }
-function caBtn(v, label, js, title, icon){ var p = {variant:v, size:'medium', title:title}; if(icon) p.startIcon = icon; return SC.html('Button', p, label).replace('<button ', '<button onclick="' + js.replace(/"/g, '&quot;') + '" '); }
+function caBtn(v, label, js, title, icon){ var p = {variant:v, size:'medium', title:title}; if(icon) p.startIcon = icon; return SC.html('Button', p, label).replace('<button ', '<button onclick="' + js.replace(/"/g, '&quot;') + '" ' + (icon ? 'data-ic="' + icon + '" ' : '')); }
 /* ===== Row actions: ONE pattern for every table row in the portal =====
    Ani, 28 Nov: "make all action buttons in the portal like this" (the Tasks row: outlined icon buttons, then the main action) and
    "follow the design system, create rules to reuse the same element, keep the code clean, nothing hard-coded".
@@ -14168,8 +14180,9 @@ function scIconBtn(o){ return SC.html('ActionButton', {icon:o.icon, label:o.titl
 /* UI review, 29 Nov: in one table every row's main button takes the width of the widest, so the ••• and icon buttons
    before it line up down the column (scRowActs, inbox and admin cells alike); runs after any render */
 function scAlignActs(){
-  document.querySelectorAll('table').forEach(function(t){
-    var mains = [].slice.call(t.querySelectorAll('tbody td:last-child :is(.sc-acts,.ri-acts) > .sv-button:last-child')).filter(function(b){ return b.offsetParent; });
+  document.querySelectorAll('table, .ad-card, .lfp-card, .ri-wl').forEach(function(t){   /* one width per table, and per card or list of rows */
+    var tbl = t.tagName === 'TABLE';
+    var mains = [].slice.call(t.querySelectorAll(tbl ? 'tbody td:last-child :is(.sc-acts,.ri-acts) > .sv-button:last-child' : '.sc-acts > .sv-button:last-child')).filter(function(b){ return b.offsetParent && (tbl || !b.closest('table')); });
     if(mains.length < 2) return;
     mains.forEach(function(b){ b.style.minWidth = ''; });
     var w = Math.ceil(Math.max.apply(null, mains.map(function(b){ return b.getBoundingClientRect().width; })));
@@ -14179,20 +14192,34 @@ function scAlignActs(){
 var scAlignQ = 0;
 if(window.MutationObserver) new MutationObserver(function(){ if(!scAlignQ) scAlignQ = setTimeout(function(){ scAlignQ = 0; scAlignActs(); }, 0); }).observe(document.documentElement, {childList:true, subtree:true});
 window.addEventListener('resize', function(){ scAlignActs(); });
+/* Ani, 29 Nov ("inconsistent use of buttons: one optimal component and logic"). THE RULE for any repeated item (table row, list row,
+   card item, watch-list patient), built only by scRowActs / scActsFromHtml:
+   - one main action: outlined (secondary-main), always with an icon, on the right edge; in one table or card every main is one width
+   - secondary actions that have an icon: outlined icon-only buttons before it (at most two), named on hover
+   - secondary actions without an icon: in the ••• menu, first in the row
+   - never a filled, plain-text or link button in a row. Filled (primary) is for the one commit of a page, card or drawer
+     (Sign off and send, Save and close, Finish review, New task); a link only moves you somewhere else (Open in To review) */
+var SC_ACT_ICON = {Accept:'check', Acknowledge:'check', Approve:'check', Complete:'check', Confirm:'check', Keep:'check', Sign:'check', Mark:'check',
+  Open:'folder-open', Review:'eye-on', Work:'checklist', Match:'user-check', Assign:'user-check', Enter:'eye-on', Remind:'notification', Send:'send',
+  Ask:'send', Call:'phone', Chase:'phone', Add:'add', Edit:'pencil', Change:'pencil', Remove:'minus', Reject:'x', Decline:'x', Book:'calendar',
+  Make:'send', Try:'refresh-undo', Merge:'file-add', Fix:'pencil', Dispute:'message-question-mark', Check:'sync', Submit:'send', File:'file-check', Return:'send'};
+function scActIcon(label, icon){ return icon || SC_ACT_ICON[String(label || '').split(' ')[0]] || 'arrow-expand-right'; }
 function scRowActs(o){
   o = o || {};
-  return '<div class="sc-acts">' + (o.more && o.more.length ? scMore(o.more) : '') + (o.icons || []).map(scIconBtn).join('') +
-    (o.main ? caBtn('secondary-main', o.main.label, o.main.js, o.main.title || o.main.label, o.main.icon || '') : '') + '</div>';
+  var icons = (o.icons || []).slice(0, 2), more = (o.more || []).concat((o.icons || []).slice(2).map(function(x){ return {label:x.title, js:x.js, title:x.title}; }));
+  return '<div class="sc-acts">' + (more.length ? scMore(more) : '') + icons.map(scIconBtn).join('') +
+    (o.main ? caBtn('secondary-main', o.main.label, o.main.js, o.main.title || o.main.label, scActIcon(o.main.label, o.main.icon)) : '') + '</div>';
 }
 function scActsFromHtml(html){
   var t = document.createElement('template'); t.innerHTML = html;
   var B = [].slice.call(t.content.querySelectorAll('button')).filter(function(b){ return !b.classList.contains('sc-info') && !b.hasAttribute('data-sc-more'); });
   if(!B.length || B.some(function(b){ return !b.getAttribute('onclick'); })) return html;   /* only buttons that carry their own action */
-  var it = B.map(function(b){ return {label:b.textContent.replace(/\s+/g, ' ').trim(), js:b.getAttribute('onclick'), title:b.getAttribute('title') || '', v:b.getAttribute('data-variant') || ''}; });
+  var it = B.map(function(b){ return {label:b.textContent.replace(/\s+/g, ' ').trim(), js:b.getAttribute('onclick'), title:b.getAttribute('title') || '', v:b.getAttribute('data-variant') || '', icon:b.getAttribute('data-ic') || ''}; });
   var mi = it.map(function(x){ return x.v; }).indexOf('primary'); if(mi < 0) mi = it.map(function(x){ return x.v; }).indexOf('secondary-main'); if(mi < 0) mi = 0;
   B.forEach(function(b){ b.remove(); });
-  var rest = t.innerHTML.replace(/<span[^>]*>\s*<\/span>/g, '').trim();
-  return (rest ? '<div class="sc-acts-note">' + rest + '</div>' : '') + scRowActs({main:it[mi], more:it.filter(function(x, i){ return i !== mi; })});
+  var rest = t.innerHTML.replace(/<span[^>]*>\s*<\/span>/g, '').trim(), sec = it.filter(function(x, i){ return i !== mi; });
+  return (rest ? '<div class="sc-acts-note">' + rest + '</div>' : '') + scRowActs({main:it[mi],
+    icons:sec.filter(function(x){ return x.icon; }).map(function(x){ return {icon:x.icon, js:x.js, title:x.title || x.label}; }), more:sec.filter(function(x){ return !x.icon; })});
 }
 function scMoreClose(){ var p = document.getElementById('sc-pop'); if(p){ var b = document.querySelector('[data-sc-more][aria-expanded="true"]'); if(b) b.setAttribute('aria-expanded', 'false'); p.remove(); } }
 function scMoreOpen(btn, e){
@@ -14973,17 +15000,17 @@ var RI_ACT = {
   ack:['secondary-main', 'Acknowledge', 'check', 'Record that you have seen this'],
   ackplan:['secondary-main', 'Acknowledge + save plan', 'check', 'Record that you have seen this and save the plan: diagnosis code, recall and who arranges it'],
   signplan:['secondary-main', 'Sign off + save plan', 'check', 'Sign off this report and save the plan: diagnosis code, recall and who arranges it'],
-  critunm:['secondary-main', 'Match to chart', '', 'Find this patient\'s chart; Dolly is matching it too'],
+  critunm:['secondary-main', 'Match to chart', 'user-check', 'Find this patient\'s chart; Dolly is matching it too'],
   confirm:['secondary-main', 'Confirm acted on', 'check', 'Record who you or Dolly reached at the ordering department, and when'],
   approve:['secondary-main', 'Approve', 'check', 'Approve the renewal; a signed fax goes back to the pharmacy'],
   referral:['secondary-main', 'Make referral', 'send', 'Start the referral this result calls for'],
   summary:['secondary-main', 'Send summary', 'send', 'Send the hospital a summary of this patient\'s care'],
-  unmatched:['secondary-main', 'Match', '', 'File this report to the suggested patient'],
-  notforme:['secondary-main', 'Return to sender', '', 'Fax it back to the sender with the standard note; it is never filed in a chart'],
+  unmatched:['secondary-main', 'Match', 'user-check', 'File this report to the suggested patient'],
+  notforme:['secondary-main', 'Return to sender', 'send', 'Fax it back to the sender with the standard note; it is never filed in a chart'],
   nolab:['secondary-main', 'Confirm lab', 'check', 'Add this sender to the lab directory and file the report'],
   noacc:['secondary-main', 'Keep as new', 'check', 'File it as its own report'],
-  unread:['secondary-main', 'Ask to resend', '', 'Fax the sender asking them to send it again'],
-  access:['secondary-main', 'Enter access word', '', 'Show this patient\'s report; every unmasking is logged with a reason']
+  unread:['secondary-main', 'Ask to resend', 'send', 'Fax the sender asking them to send it again'],
+  access:['secondary-main', 'Enter access word', 'eye-on', 'Show this patient\'s report; every unmasking is logged with a reason']
 };
 function riB(v, label, js, title, icon){ return caBtn(v, label, js, title, icon); }
 function riArrow(f){ return f === 'H' || f === 'HH' ? ' ↑' : f === 'L' || f === 'LL' ? ' ↓' : ''; }
@@ -15796,27 +15823,40 @@ function adToday(){
     '<ul class="ad-list">' + ['<b>Calls:</b> the call log gives the exact minutes a patient was on the line (272 minutes today).', '<b>Chart work:</b> every chart action, signed result, note and refill has its time; work between patients inside the clinic day is direct care.',
       '<b>Base case:</b> your booked hours, 9:00\u00a0AM\u00a0to\u00a05:00\u00a0PM, less the scheduled break.', '<b>Scheduled breaks:</b> lunch, 12:00\u00a0to\u00a01:00\u00a0PM, never counted.', '<b>Idle gaps:</b> 5 minutes or more with no activity is held out and you are asked (one today, 5:47\u00a0to\u00a05:53\u00a0PM, not counted).',
       '<b>Take a break:</b> ' + (typeof BRK !== 'undefined' && BRK.taken.length ? BRK.taken.length + ' taken with the button today, ' + BRK.taken.reduce(function(a, t){ return a + t.min; }, 0) + ' minutes taken off the base case.' : 'none taken with the button today.')].map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>');
-  var base = adBase();
+  var base = '<div class="ad-pair">' + adBase() + adOutside(T) + '</div>';
   var lim = adCard('Limits today', 'Hours billed through other systems are added when their payment statement arrives.',
     adBar('Clinic time today', '7 h 48 m of 14 h', 56) + adBar('Last 14 days', '71 h 30 m of 120 h', 60) + adBar('Visits today', '19 of 50', 38) + adBar('Travel today', '0 of 60 minutes', 0));
   var conf = AD.conf ? '<div class="ad-done">' + SC.icon('check-circle', {size:18}) + '<span>Signed off. ' + T.sent + ' units sent as time claims under LFP Time; 2 clinical administration units held until the Medical Services Plan says how to place stretches shorter than 15 minutes.</span></div>'
     : '<p class="ad-p" style="margin-top:0">' + (T.open ? T.open + (T.open === 1 ? ' block needs' : ' blocks need') + ' your decision first. ' : '') + 'When you confirm, Simple sends ' + T.sent + ' units (direct care ' + T.u.direct + ', indirect care ' + T.u.indirect + ', clinical administration ' + T.u.admin + '). Visit claims already went when you signed each note.</p>' +
       '<p class="ad-sub" style="margin-top:10px">I confirm the time above was spent by me providing the services described, with the start and end times shown.</p>' +
       '<div class="ad-acts">' + SC.html('Button', {variant:'primary', size:'medium', startIcon:'check', disabled:T.open ? true : undefined, title:T.open ? 'Decide the open blocks first' : 'Send today\'s time claims'}, 'Sign off and send time claims').replace('<button ', '<button onclick="adConfirm()" ') + '</div>';
-  return '<p class="ad-day">' + adDateNow() + ' ' + adTag(AD.conf ? 'Signed off' : 'To sign off', AD.conf ? 'check' : 'clock-time') + '</p>' + base + stats + blocks + '<div class="ad-cols">' + how + '<div class="ad-stack">' + lim + adCard('Sign off today', '', conf) + '</div></div>';
+  return '<p class="ad-day">' + adDateNow() + ' ' + adTag(AD.conf ? 'Signed off' : 'To sign off', AD.conf ? 'check' : 'clock-time') + '</p>' + base + blocks + '<div class="ad-cols">' + how + '<div class="ad-stack">' + lim + adCard('Sign off today', '', conf) + '</div></div>';
 }
 /* Daniel, 29 Nov (LFP only; FFS has no time): the base case is the booked hours less the scheduled break, in 15-minute units at the
    hourly rate. A break taken with the button, or time Simple sees you not working inside those hours, comes off it. You sign off. */
 var AD_SCHED = {a:'9:00 AM', b:'5:00 PM', mins:480, booked:35, brk:{a:'12:00', b:'1:00 PM', mins:60, what:'Lunch'}};
+function adHm(m){ var h = Math.floor(m / 60), r = m % 60; return h ? h + ' h' + (r ? ' ' + r + ' m' : '') : r + ' m'; }
+function adLr(when, what, sub, val, cls){ return '<div class="ad-lr' + (cls ? ' ' + cls : '') + '">' + (when != null ? '<span class="t">' + when + '</span>' : '') + '<span class="w">' + adM(what, sub) + '</span><span class="m">' + val + '</span></div>'; }
+/* the time you work outside the booked hours, in the same ledger: it is counted from the blocks below */
+function adOutside(T){
+  var base = AD_SCHED.mins - AD_SCHED.brk.mins - (typeof BRK !== 'undefined' ? BRK.taken : []).reduce(function(a, t){ return a + t.min; }, 0);
+  var dx = Math.max(0, T.by.direct - base), tot = dx + T.by.indirect + T.by.admin + (T.by.travel || 0);
+  var rows = (dx ? adLr(null, 'Direct care', 'Outside the booked hours', adHm(dx)) : '') +
+    adLr(null, 'Indirect care', T.u.indirect + ' units' + (AD.dec.b9 ? '' : ' · 1 block to decide'), adHm(T.by.indirect)) +
+    adLr(null, 'Clinical administration', '2 units sent · 2 held', adHm(T.by.admin)) + adLr(null, 'Travel', 'No travel between care sites', adHm(T.by.travel || 0)) +
+    adLr(null, 'Total', '', adHm(tot), 'tot');
+  return adCard('Outside your booked hours', 'Work before 9:00 AM, after 5:00 PM or in your break, from the blocks below. Each kind is counted in full 15-minute units; you decide the open blocks.', '<div class="ad-ledger nt">' + rows + '</div>');
+}
+/* Ani, 29 Nov ("I do not like the UI of the top panel and table"): one compact ledger that reads like a sum, no stat strip repeating it:
+   when, what, minutes; the total and the payment at the foot */
 function adBase(){
   var S = AD_SCHED, taken = (typeof BRK !== 'undefined' ? BRK.taken : []), off = taken.reduce(function(a, t){ return a + t.min; }, 0);
   var mins = S.mins - S.brk.mins - off, units = Math.floor(mins / 15);
-  var rows = [[adRange(S.a, S.b), adM('Booked', S.booked + ' patients'), String(S.mins)], [adRange(S.brk.a, S.brk.b), adM('Scheduled break', S.brk.what), '−' + S.brk.mins]]
-    .concat(taken.map(function(t){ return [adRange(t.a.replace(/ (AM|PM)$/, function(m){ return t.b.slice(-3) === m ? '' : m; }), t.b), adM('Take a break', 'Pressed in the top bar'), '−' + t.min]; }))
-    .concat([['', '<b class="ad-t">Total</b>', '<b>' + mins + '</b>']]);
+  var row = function(when, what, sub, m, neg){ return adLr(when, what, sub, (neg ? '− ' : '') + adHm(m)); };
   return adCard('Base case', 'Your booked hours, less the scheduled break, are your time. A break you take with the Take a break button, or time Simple sees you not working inside those hours, comes off. Counted in full 15-minute units at $' + LFP_RATE.toFixed(2) + ' each; you sign off below.',
-    adStats([['Your time', adHM(mins), units + ' units of 15 minutes'], ['Time payment', '$' + (units * LFP_RATE).toFixed(2), units + ' × $' + LFP_RATE.toFixed(2)], ['Breaks taken', off + ' m', taken.length + (taken.length === 1 ? ' break' : ' breaks') + ' with the button']]) +
-    adTable('Base case', ['Start to end', 'What', 'Minutes'], rows));
+    '<div class="ad-ledger">' + row(adRange(S.a, S.b), 'Booked', S.booked + ' patients', S.mins) + row(adRange(S.brk.a + ' PM', S.brk.b), 'Scheduled break', S.brk.what, S.brk.mins, true) +
+      taken.map(function(t){ return row(adRange(t.a, t.b), 'Take a break', '', t.min, true); }).join('') +
+      adLr('', 'Your time', units + ' units × $' + LFP_RATE.toFixed(2), adHm(mins) + '<span class="ad-s">$' + (units * LFP_RATE).toFixed(2) + '</span>', 'tot') + '</div>');
 }
 function adConfirm(){ if(adDayTotals().open) return; AD.conf = true; if(typeof LFP_DAYS !== 'undefined'){ var th = LFP_DAYS.filter(function(x){ return /^Thursday/.test(x.d); })[0]; if(th) th.appr = true; } adPaint(); adSay('Today\'s time signed off · ' + adDayTotals().sent + ' units sent as time claims'); }
 
@@ -15910,7 +15950,8 @@ function adRecord(){
     var d = AD.dec[c.id];
     return '<div class="ad-item"><div class="ad-item-m">' + adM(csEsc(c.t), csEsc(c.k) + ' · proposed ' + c.d) + '<span class="ad-s">Why: ' + csEsc(c.why) + '</span></div><div class="ad-acts" style="margin:0">' +
       (d ? adTag({acc:'Accepted', edit:'Edited and accepted', rej:'Rejected'}[d], d === 'rej' ? '' : 'check') + adB('link', 'Undo', 'adDec(\'' + c.id + '\',null)', 'Decide again', '') :
-        adB('secondary-main', c.acc || 'Accept', 'adDec(\'' + c.id + '\',\'acc\',\'Accepted: ' + c.k.split(' · ')[0] + '\')', 'Accept this change', 'check') + adB('tertiary-main', 'Edit', 'adDec(\'' + c.id + '\',\'edit\',\'Edited and accepted\')', 'Change the proposal before accepting it', 'edit') + adB('tertiary-main', 'Reject', 'adDec(\'' + c.id + '\',\'rej\',\'Rejected\')', 'Reject this change', 'x')) + '</div></div>'; }).join(''),
+        scRowActs({main:{label:c.acc || 'Accept', js:'adDec(\'' + c.id + '\',\'acc\',\'Accepted: ' + c.k.split(' · ')[0] + '\')', title:'Accept this change', icon:'check'},
+          icons:[{icon:'pencil', js:'adDec(\'' + c.id + '\',\'edit\',\'Edited and accepted\')', title:'Edit: change the proposal before accepting it'}, {icon:'x', js:'adDec(\'' + c.id + '\',\'rej\',\'Rejected\')', title:'Reject this change'}]})) + '</div></div>'; }).join(''),
     adB('secondary-main', 'Save and close', 'adSaveClose(\'Record management\')', 'Save this sitting as clinical administration', 'check'));
   var rules = adCard('Your rules for Cedar', 'Rules you have set. Cedar follows them for every patient. Not timed here: Cedar writing notes, filing results or sending reminders under your rules; scheduler settings; changing one patient\'s chart, which is indirect care timed on the patient.', adTable('Rules for Cedar', ['Area', 'Rule', ''], [
     ['Visit parameters', 'Diabetes follow-up: foot check, urine albumin. Chest pain is never a phone visit', adB('link', 'Edit', 'adSay(\'Edit the rule, then save\')', 'Edit this rule', '')],
@@ -16313,10 +16354,9 @@ function riWlView(w){
     var tasks = (typeof DOC_TASKS !== 'undefined' ? DOC_TASKS : []).filter(function(t){ return t.status !== 'done' && t.patient && t.patient.toLowerCase().indexOf(P.n.split(' ').pop().toLowerCase()) > -1; }).map(function(t){ return [t.title, t.to, t.due || '']; }).concat(RI_PTTASKS[pt] || []);
     return '<section class="ri-wlp">' +
       '<div class="ri-wlh"><div>' + adM(csEsc(P.n), csEsc(P.dob) + ' · ' + P.sex.charAt(0) + ' · PHN ' + csEsc(P.phn)) + '<span class="ad-s">' + csEsc(M.reason || '') + ' · review by ' + csEsc(M.review || '—') + ' · watching since ' + csEsc(M.since || 'today') + ', by you</span></div>' +
-        '<div class="ri-wla">' + riB('primary', 'Send task', 'riWlTask(\'' + pt + '\')', 'Send a task about ' + f + ' to the office or another team member, without leaving the watch list', 'send') +
-          (P.chart ? riB('secondary-main', 'Open chart', 'openChart(\'' + P.chart.replace(/'/g, '\\\'') + '\')', 'Open ' + f + '\'s chart', '') : SC.html('Button', {variant:'secondary-main', size:'medium', disabled:true, title:'No chart in this demo'}, 'Open chart')) +
-          riB('tertiary-main', 'Stop watching', 'riUnwatch(\'' + w.id + '\',\'' + pt + '\')', 'Remove ' + f + ' from ' + w.name, '') + '</div></div>' +
-      (due ? '<div class="ri-wldue">' + SC.icon('clock-time', {size:18}) + '<span>Review date reached. Keep watching ' + csEsc(f) + '?</span>' + riB('secondary-main', 'Keep 2 more weeks', 'riWlKeep(\'' + w.id + '\',\'' + pt + '\')', 'Keep watching and set the review date 2 weeks from today', '') + riB('link', 'Remove', 'riUnwatch(\'' + w.id + '\',\'' + pt + '\')', 'Stop watching ' + f, '') + '</div>' : '') +
+        '<div class="ri-wla">' + scRowActs({main:{label:'Send task', js:'riWlTask(\'' + pt + '\')', title:'Send a task about ' + f + ' to the office or another team member, without leaving the watch list', icon:'send'},
+          icons:P.chart ? [{icon:'file', js:'openChart(\'' + P.chart.replace(/'/g, '\\\'') + '\')', title:'Open ' + f + '\'s chart'}] : [], more:[{label:'Stop watching', js:'riUnwatch(\'' + w.id + '\',\'' + pt + '\')', title:'Remove ' + f + ' from ' + w.name}]}) + '</div></div>' +
+      (due ? '<div class="ri-wldue">' + SC.icon('clock-time', {size:18}) + '<span>Review date reached. Keep watching ' + csEsc(f) + '?</span>' + scRowActs({main:{label:'Keep 2 more weeks', js:'riWlKeep(\'' + w.id + '\',\'' + pt + '\')', title:'Keep watching and set the review date 2 weeks from today', icon:'clock-time'}, more:[{label:'Stop watching', js:'riUnwatch(\'' + w.id + '\',\'' + pt + '\')', title:'Stop watching ' + f}]}) + '</div>' : '') +
       '<h3 class="ad-h3">New results' + scInfoHtml('Sign-off happens in To review; a new result here links there.') + '</h3>' + (newR.length ? '<ul class="ri-wll">' + newR.map(function(r){ var fl = riFlag(r);
         return '<li>' + (fl === 'critical' ? SC.html('Tag', {color:'error'}, 'Critical') : fl === 'abnormal' ? '<b>Abnormal</b>' : '') + ' ' + csEsc(r.bat ? r.bat.map(function(b){ return b.n; }).join(', ') : r.type) + ' <span class="ad-s">· received ' + csEsc(r.rec) + '</span> ' + riB('link', 'Open in To review', 'riGoTo(\'' + r.id + '\',\'review\')', 'Go to this result in To review, where you sign it off', '') + '</li>'; }).join('') + '</ul>' : '<p class="ad-sub">No new results.</p>') +
       (pend.length ? '<p class="ri-wlpend">Pending: ' + csEsc(pend.join(', ')) + '</p>' : '') +
@@ -16546,7 +16586,7 @@ function pnlRender(){
       var s = PNL.st[r.id], o = s && PNL_OUT[s];
       var nm = known(r.n) ? '<button type="button" class="nm" onclick="openChart(\'' + r.n.replace(/'/g, '\\\'') + '\')" title="Open ' + csEsc(r.n.split(',')[0]) + '\'s chart">' + csEsc(r.n) + '</button>' : csEsc(r.n);
       return '<div class="pnl-row' + (s ? ' done' : '') + '"><span class="m"><b>' + nm + '</b><span>' + csEsc(r.d) + '</span></span><span class="a">' +
-        (o ? SC.html('Tag', {color:o[0], startIcon:o[0] === 'success' ? 'check' : undefined}, o[1]) + pnlBtn('tertiary-main', 'Undo', 'pnlAct(\'' + r.id + '\',\'undo\')', 'Undo this decision') : acts(r)) + '</span></div>';
+        (o ? SC.html('Tag', {color:o[0], startIcon:o[0] === 'success' ? 'check' : undefined}, o[1]) + pnlBtn('tertiary-main', 'Undo', 'pnlAct(\'' + r.id + '\',\'undo\')', 'Undo this decision') : scActsFromHtml(acts(r))) + '</span></div>';
     }).join('');
   }).join('');
   var review = '<section class="lfp-card"><div class="lfp-hd"><h2>Panel review</h2>' + SC.html('Tag', {color:PNL.reviewed ? 'success' : 'warning', startIcon:PNL.reviewed ? 'check' : 'clock-time'}, PNL.reviewed ? 'Done today' : 'Due Tuesday 24 November') +

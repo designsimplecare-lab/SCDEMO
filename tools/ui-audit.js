@@ -30,7 +30,14 @@
       if(e.matches('.sv-filter-button__main') && e.querySelector('.text-body-2') && e.querySelector('.text-body-2').textContent.trim()) add('label noise on a control', e);
       if(e.matches('.ri-fv')){ var bn = e.closest('td') && e.closest('td').querySelector('.ri-bn'); if(bn && Math.abs(bn.getBoundingClientRect().top - e.getBoundingClientRect().top) < 6) add('result values beside the title (values go on line two)', e); }
       if(e.matches('td .sv-dropdown__label') && e.getBoundingClientRect().width > 2) add('label noise on a control', e, 'dropdown in a row shows its label: ' + txt(e));
-      if(e.tagName === 'BUTTON' && e.closest('tbody td:last-child') && !e.closest('.sv-table-group-row,.ri-morer,#sc-pop,.ri-pt') && !e.matches('.sc-info') && /^(link|primary|tertiary-main)$/.test(e.getAttribute('data-variant') || '')) add('row action not in the shared pattern (use scRowActs)', e);
+      /* Ani, 29 Nov: any repeated item (a table row, or one of several siblings of the same kind) uses scRowActs: no filled, plain or link
+         action buttons in it; a link may only move you somewhere (open, go to, show more); Undo beside a status is allowed */
+      if(e.tagName === 'BUTTON' && /^(link|primary|tertiary-main)$/.test(e.getAttribute('data-variant') || '') && !e.matches('.sc-info') && !e.closest('.sv-table-group-row,.ri-morer,#sc-pop,.ri-pt,[role=tablist],dialog,.sv-menu,.day-nav,.ad-nav') && !/^Undo/.test(txt(e))
+        && !/riGoTo|adOpen|openChart|showScreen|RI\.more|go\(|riOpen/.test(e.getAttribute('onclick') || '')
+        && !(e.getAttribute('data-variant') === 'link' && [].slice.call(e.parentElement.childNodes).some(function(n){ return n.nodeType === 3 && n.textContent.trim().length > 20; }))){   /* a link inside a sentence is prose */
+        var rowEl = e.closest('tbody tr'); if(!rowEl && !e.closest('.ad-acts,.lfp-acts,.ad-hd,.cpt-head')) for(var q = e.parentElement; q && q !== root && !q.matches('.ad-card,.lfp-card,section,.screen'); q = q.parentElement){ var cl = typeof q.className === 'string' && q.className.split(' ')[0];
+          if(cl && q.parentElement && [].slice.call(q.parentElement.children).filter(function(c){ return c.classList && c.classList.contains(cl); }).length > 1){ rowEl = q; break; } }
+        if(rowEl) add('row action not in the shared pattern (use scRowActs)', e, (e.getAttribute('data-variant') || '') + ' · ' + txt(e)); }
       if(e.tagName === 'BUTTON' && !e.title && !e.matches('.sc-info') && !e.closest('[role=tablist],.sv-menu,.ri-menu,dialog .sv-drawer__header') && txt(e).length < 40) add('button without hover title', e);
       var b = e.getBoundingClientRect();
       if(b.width > 240 && b.height > 60 && !/^(TABLE|TBODY|THEAD|TR|TD|TH|BUTTON|INPUT|TEXTAREA|SELECT)$/.test(e.tagName)){
@@ -149,6 +156,7 @@
         try { views[v].go(); } catch(e){ continue; }
         await wait(300); window.scrollTo(0, 0);
         var T0 = document.querySelector('#screen-' + id + ' table'); if(T0 && vis(T0)){ var hk = [].slice.call(T0.querySelectorAll('thead th')).map(function(h){ return txt(h); }).join('|'), hl = [].slice.call(T0.querySelectorAll('thead th')).map(function(h){ return txt(h) ? Math.round(h.getBoundingClientRect().left) : 0; });   /* an unnamed action column may follow its buttons */
+          hk += '|' + Math.round(T0.getBoundingClientRect().width);   /* compare only views where the table has the same width (the page may still be settling) */
           var seen = (window.__scCols = window.__scCols || {})[id + hk]; if(seen && seen.some(function(x, q){ return Math.abs(x - hl[q]) > 2; })) res[id].push({rule:'columns move when the tab changes', what:views[v].name + ': ' + hl.join(',') + ' vs ' + seen.join(','), where:'#screen-' + id, view:views[v].name}); else if(!seen) window.__scCols[id + hk] = hl; }
         scAudit(document.getElementById('screen-' + id)).forEach(function(x){ x.view = views[v].name; if(!res[id].some(function(y){ return y.rule === x.rule && y.what === x.what; })) res[id].push(x); });
       }
