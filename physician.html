@@ -2597,10 +2597,6 @@
 
   .theme-btn{cursor:pointer;}
 
-  /* build stamp — so it is obvious at a glance which version is loaded */
-  .build-stamp{position:fixed;left:8px;bottom:4px;z-index:999;font-size:10px;
-    letter-spacing:.03em;color:rgba(23,24,28,.30);pointer-events:none;font-family:inherit;}
-  :root[data-theme="dark"] .build-stamp{color:rgba(255,255,255,.28);}
 
   /* ===== window bands, call order, the auto chip ===== */
   .auto-chip{
@@ -7064,6 +7060,7 @@ html body :is(#screen-inbox,#today-inbox-preview) .ix-find.lr-find{display:flex;
   #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2{height:var(--v2-h,640px);}
   #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2 > #cv2-nav{min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;}
   #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2 > #v2-main{height:auto;min-height:0;margin:0 -8px 0 -4px;padding:0 8px 104px 4px;scroll-padding-top:8px;}
+  #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2:not(.hx3) > #v2-main{margin-right:0;padding-right:0;}   /* 29 Nov: without the History column the main panel is the last one; its 8px bleed ran past the window at 1280 px */
   #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2 > #v2-side{position:relative;top:auto;height:auto;min-height:0;margin:0;padding:0 0 24px;-webkit-mask-image:none;mask-image:none;}
   body.cw-on #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2 > #v2-side{padding-bottom:96px;}
 }
@@ -7706,6 +7703,7 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
   /* UI review, 29 Nov: the launcher ends on the content's right edge, and every page leaves room below its last row so it never covers a button */
   #chat-fab.chat-launcher:not(.pd-moved){right:var(--page-gutter);}
   .main-inner{padding-bottom:96px;}
+  body:has(#screen-patientchart.active) .main-inner{padding-bottom:0;}   /* the chart fills the window and scrolls inside its panels (which keep their own room for the launcher) */
   #chat-fab.chat-launcher:focus-visible{outline:var(--border-width-md) solid var(--color-border-default-darkest);outline-offset:2px;}
   #chat-fab .chat-badge{position:static;display:inline-flex;min-width:0;height:auto;padding:0;background:none;box-shadow:none;}
   #chat-fab .chat-badge[hidden]{display:none;}
@@ -7870,6 +7868,8 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
   body.pt-top .topbar-right #ps-tb{width:260px !important;}   /* a shorter search leaves the patient's line room */
   /* Ani, 29 Nov ("this needs to start from here"): the side panel starts level with the tab bar, not under it */
   body.pt-top #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2.hx3{grid-template-rows:0 auto minmax(0,1fr) !important;grid-template-areas:"hd hd hd" "side nav calls" "side main hx" !important;}
+  body.pt-top #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2.hx3.cv2-navwide{grid-template-areas:"hd hd hd" "side nav nav" "side main hx" !important;}   /* the call buttons do not fit above History: the tabs line takes both columns */
+  body.pt-top #screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-nav :is(#vc-savedraft,.cv2-save button){height:44px;min-height:44px;}   /* one height with Call, Chart, Watching and CareConnect on the same line */
   body.pt-top #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2:not(.hx3){grid-template-rows:0 auto minmax(0,1fr) !important;grid-template-areas:"hd hd" "side nav" "side main" !important;}
   body.pt-top #screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-nav > .vc-acts{display:flex;align-items:center;gap:8px;flex:none;margin-left:12px;}
   body.pt-top #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2 > #cv2-calls{grid-area:calls;display:flex;align-items:center;justify-content:flex-end;min-width:0;}
@@ -8102,6 +8102,11 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
   .topbar .tb-left:has(> .tb-info:not([hidden])){flex-direction:row;align-items:center;justify-content:flex-start;gap:2px;}
   .tb-info .sc-info{width:28px;height:28px;margin-left:0;}
   #screen-tasks #tk-filters{margin-bottom:12px;}   /* tabs to table: 12, as on Claims */
+  /* Ani, 29 Nov ("New task creates an unnecessary gap; align it with the menu"): New task sits at the right end of the tab row */
+  #screen-tasks.active{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:start;}
+  #screen-tasks.active > *{grid-column:1 / -1;}
+  #screen-tasks.active > #tk-filters{grid-column:1;grid-row:1;}
+  #screen-tasks.active > .cpt-head{grid-column:2;grid-row:1;margin:4px 0 0;align-self:start;}   /* centred on the 44px tabs (the row also holds the tabs' 12px gap below) */
   .tb-info .sc-info svg{width:20px;height:20px;}
   /* the info icon: 16px glyph in a 24px target, caption grey, navy on hover and focus */
   .sc-info{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-left:4px;padding:0;border:0;border-radius:var(--radius-round);
@@ -8151,7 +8156,6 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
   :root:not([data-theme="dark"]) #sidebar :is(.sidebar-collapse-btn,.dsw-fab):hover{background:var(--color-navy-800) !important;color:#fff !important;}
   :root:not([data-theme="dark"]) #sidebar :is(.sidebar-collapse-btn,.dsw-fab) :is(.ic,svg,.nav-icon){color:inherit !important;}
   :root:not([data-theme="dark"]) #sidebar .sidebar-collapse-wrap{border-color:rgba(255,255,255,.14) !important;}
-  :root:not([data-theme="dark"]) .build-stamp{color:rgba(255,255,255,.45) !important;}
   /* Ani, 14 Nov ("this watermark should be only in the blue background of the side panel"): the hummingbird leaves the page
      and the top bar and lives on the navy sidebar alone, in white at a faint 7% */
   :root:not([data-theme="dark"]) .app,:root:not([data-theme="dark"]) .topbar{background-image:none !important;}
@@ -8848,7 +8852,10 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
   #sidebar.rail .nav-group{margin:auto 0 !important;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;}
   /* Ani, 29 Nov ("alignment in the middle of the page"): the items sit in the middle of the rail's height; an empty block the logo's
      height at the bottom balances the logo at the top, so the middle is the page's middle */
-  #sidebar.rail::after{content:"";flex:0 1 48px;min-height:0;}   /* gives way on short windows, so nothing scrolls */
+  /* the logo block at the top and the Support block at the bottom are the same height, so the items in between sit on the page's middle;
+     both give way on short windows, so nothing scrolls */
+  #sidebar.rail .brand{flex:0 1 88px;min-height:32px;align-items:flex-start;margin:0 !important;}
+  #sidebar.rail .nav-foot{flex:0 1 88px;min-height:64px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:8px;box-sizing:border-box;}
   #sidebar.rail .nav-btn{flex-direction:column !important;align-items:center !important;justify-content:flex-start !important;gap:4px;width:88px;padding:0 !important;
     background:transparent !important;box-shadow:none !important;border:0 !important;color:var(--color-navy-200) !important;}
   #sidebar.rail .nav-btn .nav-icon{display:flex !important;align-items:center;justify-content:center;width:56px !important;height:32px;border-radius:16px;
@@ -8875,7 +8882,6 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
   /* Ani, 29 Nov ("remove the dark blue, keep it grey like Google; it's just too much contrast"): the rail sits on the page's own grey,
      no watermark; names and icons in dark grey ink, a light grey pill on hover, the current item's pill in the care blue with navy icon and name */
   :root:not([data-theme="dark"]) #sidebar.sidebar.rail{background:var(--color-grey-200) !important;background-image:none !important;border-right:0 !important;}
-  :root:not([data-theme="dark"]) .build-stamp{color:var(--color-ink-500) !important;}
   :root:not([data-theme="dark"]) #sidebar.sidebar.rail .nav-btn,
   :root:not([data-theme="dark"]) #sidebar.sidebar.rail .nav-btn:hover{color:var(--color-ink-700) !important;}
   :root:not([data-theme="dark"]) #sidebar.sidebar.rail .nav-btn:not(.active):hover .nav-icon{background:var(--color-grey-300) !important;}
@@ -8992,8 +8998,10 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
       <!-- Ani, 29 Sep: chat as a primary left-nav item. It opens and closes the movable chat panel
            (Daniel, 29 Sep: "I'd like the messenger function movable"). Not a screen, so no data-screen.
            The unread count sits outside the label so it stays on the icon when the rail is collapsed. -->
-      <span class="nav-sep"></span>
-      <button class="nav-btn" data-screen="support" onclick="showScreen('support')"><span class="nav-icon">&#9432;</span><span class="nav-label">Technical Support</span></button>
+    </div>
+    <!-- Ani, 29 Nov ("don't say Technical Support, just Support, and move it to the bottom, separate"): Support sits at the foot of the rail -->
+    <div class="nav-foot">
+      <button class="nav-btn" data-screen="support" onclick="showScreen('support')"><span class="nav-icon">&#9432;</span><span class="nav-label">Support</span></button>
     </div>
 
     <!-- Ani, 25 Sep: the version switch and the demo walkthrough are prototype tools, not
@@ -10194,7 +10202,7 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
     </div>
 
     <div class="screen" id="screen-support">
-      <h1 data-info="Something not working? Reach a person, not a form.">Technical Support</h1>
+      <h1 data-info="Something not working? Reach a person, not a form.">Support</h1>
 
       <div class="box">
         <p class="box-title">Get help now</p>
@@ -14281,10 +14289,26 @@ function scAlignActs(){
     if(w2 > w) tags.forEach(function(g){ g.style.minWidth = w2 + 'px'; });
   });
 }
+/* Ani, 29 Nov ("fix alignments"): two tables stacked on one screen share their column edges. Each entry: the table on top takes the
+   edges of the base table below it; map[i] = which base column the top table's column i+1 starts at. Columns after the mapped ones
+   keep their natural width; the one in between takes what is left. */
+var SC_COL_SYNC = [{top:'#alerts-box table', base:'#queue-mount table', map:[2, 4, 5]},   /* Today: Needs your attention over the day sheet */
+  {top:'#screen-admin table[aria-label="Found today"]', base:'#screen-admin table[aria-label="Today\'s sittings"]', map:[1, 2, 3, 4]}];   /* Admin › Overview: found time over today's sittings */
+function scSyncCols(){
+  SC_COL_SYNC.forEach(function(c){
+    var T = document.querySelector(c.top), B = document.querySelector(c.base); if(!T || !B || !T.offsetParent || !B.offsetParent) return;
+    var th = [].slice.call(T.querySelectorAll('thead th')), bh = [].slice.call(B.querySelectorAll('thead th')); if(th.length <= c.map.length) return;
+    T.style.tableLayout = ''; th.forEach(function(h){ h.style.width = ''; });
+    var nat = th.map(function(h){ return h.getBoundingClientRect().width; }), bl = B.getBoundingClientRect().left;
+    var edges = [0].concat(c.map.map(function(m){ return bh[m] ? bh[m].getBoundingClientRect().left - bl : 0; }));
+    T.style.tableLayout = 'fixed'; T.style.width = '100%';
+    th.forEach(function(h, i){ if(i < c.map.length) h.style.width = Math.round(edges[i + 1] - edges[i]) + 'px'; else if(i > c.map.length) h.style.width = Math.ceil(nat[i]) + 'px'; });
+  });
+}
 var scAlignQ = 0;
-if(window.MutationObserver) new MutationObserver(function(){ if(!scAlignQ) scAlignQ = setTimeout(function(){ scAlignQ = 0; scAlignActs(); }, 0); }).observe(document.documentElement, {childList:true, subtree:true});
-window.addEventListener('resize', function(){ scAlignActs(); });
-if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ scAlignActs(); });   /* widths change once the web font arrives */
+if(window.MutationObserver) new MutationObserver(function(){ if(!scAlignQ) scAlignQ = setTimeout(function(){ scAlignQ = 0; scAlignActs(); scSyncCols(); }, 0); }).observe(document.documentElement, {childList:true, subtree:true});
+window.addEventListener('resize', function(){ scAlignActs(); scSyncCols(); });
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ scAlignActs(); scSyncCols(); });   /* widths change once the web font arrives */
 window.addEventListener('load', function(){ setTimeout(scAlignActs, 300); });
 /* Ani, 29 Nov ("inconsistent use of buttons: one optimal component and logic"). THE RULE for any repeated item (table row, list row,
    card item, watch-list patient), built only by scRowActs / scActsFromHtml:
@@ -29111,7 +29135,12 @@ function cv2TopSync(){
   var v2w = v2El('v2'); if(v2w && v2w.offsetParent) v2w.classList.toggle('hx3', v2w.getBoundingClientRect().width >= 1150);   /* the History column's own test, run again: the chart may have been measured while hidden */
   var v2 = v2El('v2'), snap = document.querySelector('#cv2-hd .cs-snap'), row = snap && snap.querySelector('.cs-nmrow'), clk = v2El('cs-winclock'),
     acts = document.querySelector('#pcv-c .vc-acts'), calls = v2El('cv2-calls');
-  if(on && v2 && acts && !v2.classList.contains('hx3')){
+  /* Ani, 29 Nov ("why is the top right overlapping"): Call, Chart, Watching and CareConnect need about 520px; above the History column
+     (about 300px) they spilled over Save draft. When they do not fit, they close the tabs line, which then spans both columns. Decided
+     once from the widths, so moving the buttons cannot start this again (an earlier version moved them back and forth for ever). */
+  var hxw = v2El('hx-compact'), wide = !!(v2 && v2.classList.contains('hx3') && hxw && hxw.getBoundingClientRect().width < 560);
+  if(v2) v2.classList.toggle('cv2-navwide', wide);
+  if(on && v2 && acts && (!v2.classList.contains('hx3') || wide)){
     /* no History column: Call and Chart close the tabs line itself */
     if(calls && calls.parentNode) calls.parentNode.removeChild(calls);
     var nav = v2El('cv2-nav'); if(nav && acts.parentNode !== nav) nav.appendChild(acts);
@@ -30505,6 +30534,5 @@ function psGateClose(g){ var isRx = g.parentNode.id === 'rx-sheet'; g.removeAttr
   if(scr) new MutationObserver(function(){ if(raf) return; raf = requestAnimationFrame(function(){ raf = 0; if(scr.classList.contains('active')) psMarkTiles(); }); }).observe(scr, {childList:true, subtree:true});
 })();
 </script>
-  <div class="build-stamp">Build 22 November 2026</div>
 </body>
 </html>

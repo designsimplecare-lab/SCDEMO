@@ -149,6 +149,13 @@
         var rg = document.createRange(); rg.selectNodeContents(n); var q = rg.getClientRects()[0]; if(!q) continue;
         if(nameX == null && q.left >= A.right - 1 && q.top >= A.top - 6 && q.top < A.bottom) nameX = Math.round(q.left); else if(q.top >= A.bottom - 2) below.push(Math.round(q.left)); }
       if(nameX != null && below.some(function(x){ return x < nameX - 3; })) add('line under the name starts under the avatar', td, 'name ' + nameX + ' / line ' + Math.min.apply(null, below) + ' · ' + txt(td).slice(0, 30)); });
+    /* Ani, 29 Nov: tables stacked on one screen share their column edges; an edge 4 to 60px from one below it looks like a mistake */
+    var TT = [].slice.call(root.querySelectorAll('table')).filter(function(t){ return vis(t) && t.getBoundingClientRect().width > 400 && t.querySelectorAll('thead th').length >= 5; });   /* wide tables of the same kind, like Today's two */
+    for(var ti = 0; ti + 1 < TT.length; ti++){ var up = TT[ti], dn = TT[ti + 1];
+      if(Math.abs(up.getBoundingClientRect().left - dn.getBoundingClientRect().left) > 4) continue;
+      var dx = [].slice.call(dn.querySelectorAll('thead th')).map(function(h){ return Math.round(h.getBoundingClientRect().left); });
+      [].slice.call(up.querySelectorAll('thead th')).forEach(function(h){ if(!txt(h)) return; var x = Math.round(h.getBoundingClientRect().left), d = Math.min.apply(null, dx.map(function(y){ return Math.abs(y - x); }));
+        if(d > 4 && d < 60) add('column almost lines up with the table below', h, txt(h) + ' · ' + d + 'px off'); }); }
     /* a text column squeezed to a word per line (fixed widths on a narrower window) */
     [].slice.call(root.querySelectorAll('tbody td')).filter(vis).forEach(function(td){ var w = td.getBoundingClientRect().width, t = txt(td);
       if(w < 90 && t.length > 24 && !td.querySelector('button,.sv-tag')) add('column squeezed (a word per line)', td, Math.round(w) + 'px · ' + t.slice(0, 30)); });
