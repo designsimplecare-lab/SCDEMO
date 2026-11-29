@@ -8834,18 +8834,10 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
 #ai-panel .ai-foot .ca-note{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:6px;font-size:14px;line-height:18px;color:var(--ink-soft);text-align:center;}
 #ai-panel .ai-foot .ca-note svg{width:14px;height:14px;flex:none;}
 
-  /* ===== Rail menu (Ani, 29 Nov): icon over name, the current item's icon in a pill, a round New patient button on top ===== */
+  /* ===== Rail menu (Ani, 29 Nov): icon over name, the current item's icon in a pill ===== */
   #sidebar.rail{width:96px !important;padding:16px 0 !important;align-items:center;}
   #sidebar.rail .sidebar-collapse-wrap{display:none !important;}
   #sidebar.rail .brand{margin:0 0 16px !important;}
-  #sidebar.rail .rail-create{display:flex;justify-content:center;width:100%;margin:0 0 20px;}
-  #sidebar.rail #rail-create{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0;cursor:pointer;color:#fff;font:inherit;}
-  #sidebar.rail .rail-fab{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:#fff;color:var(--color-navy-900);
-    box-shadow:0 2px 6px rgba(0,0,0,.25),0 6px 16px rgba(0,0,0,.18);transition:box-shadow .15s ease, transform .15s ease;}
-  #sidebar.rail #rail-create:hover .rail-fab{box-shadow:0 4px 10px rgba(0,0,0,.3),0 10px 24px rgba(0,0,0,.22);}
-  #sidebar.rail #rail-create:focus-visible{outline:none;}
-  #sidebar.rail #rail-create:focus-visible .rail-fab{outline:2px solid #fff;outline-offset:3px;}
-  #sidebar.rail .rail-fab-l{font-size:12px;line-height:16px;font-weight:600;color:var(--color-navy-50);}
   #sidebar.rail .nav-group{margin:0 !important;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;}
   #sidebar.rail .nav-btn{flex-direction:column !important;align-items:center !important;justify-content:flex-start !important;gap:4px;width:88px;padding:0 !important;
     background:transparent !important;box-shadow:none !important;border:0 !important;color:var(--color-navy-200) !important;}
@@ -8873,10 +8865,6 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
   :root:not([data-theme="dark"]) #sidebar.sidebar.rail .nav-btn:not(.active):hover .nav-icon{background:var(--color-grey-300) !important;}
   :root:not([data-theme="dark"]) #sidebar.sidebar.rail .nav-btn.active{color:var(--color-navy-900) !important;}
   :root:not([data-theme="dark"]) #sidebar.sidebar.rail .nav-btn:focus-visible .nav-icon,
-  :root:not([data-theme="dark"]) #sidebar.sidebar.rail #rail-create:focus-visible .rail-fab{outline-color:var(--color-border-default-darkest) !important;}
-  :root:not([data-theme="dark"]) #sidebar.sidebar.rail .rail-fab-l{color:var(--color-ink-700);}
-  :root:not([data-theme="dark"]) #sidebar.sidebar.rail .rail-fab{box-shadow:0 1px 3px rgba(23,24,28,.18),0 4px 12px rgba(23,24,28,.12);}
-  :root:not([data-theme="dark"]) #sidebar.sidebar.rail #rail-create:hover .rail-fab{box-shadow:0 2px 6px rgba(23,24,28,.2),0 8px 20px rgba(23,24,28,.16);}
   :root:not([data-theme="dark"]) #sidebar :is(.nav-flag,.nav-rb){box-shadow:0 0 0 2px var(--color-grey-200) !important;border-color:var(--color-grey-200) !important;}
   /* beat the navy sidebar's own selected and hover fills (which colour the whole button) and its fixed row height */
   :root:not([data-theme="dark"]) #sidebar.rail .nav-btn,
@@ -8889,6 +8877,8 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
   :root:not([data-theme="dark"]) #sidebar.rail .nav-btn .nav-icon :is(svg,.ic){color:inherit !important;}
   :root:not([data-theme="dark"]) #sidebar.rail .nav-btn.active .nav-icon{background:var(--color-surface-logo-teal-inverse) !important;color:var(--color-navy-900) !important;}
   :root:not([data-theme="dark"]) #sidebar.rail .nav-btn:not(.active):hover .nav-icon{background:var(--color-navy-800) !important;}
+  /* Ani, 29 Nov ("dark blue for selecting"): the current item's pill is dark blue with a white icon; its name stays navy and bold */
+  :root:not([data-theme="dark"]) #sidebar.sidebar.rail .nav-btn.active .nav-icon{background:var(--color-navy-900) !important;color:#fff !important;}
 </style>
 <!-- SimpleCare design system: tokens + Lato, then the bridge that maps this page onto them (assets/design-system/). Keep these two links last in <head>. -->
 <link rel="stylesheet" href="assets/design-system/simplecare-tokens.css?v=2026-11-29a">
@@ -13841,14 +13831,9 @@ function initSidebarCollapse(){
   /* Ani, 30 Sep: open by default (this replaces Daniel's 21 Sep collapsed default); a doctor's own choice is still remembered */
   sb.classList.toggle('collapsed', saved === 'closed');
   /* Ani, 29 Nov ("can we try something like this for our menu", then "yes, use the rail"): a rail with each icon over its name,
-     the current one in a pill, and a round New patient button on top. It is the collapsed sidebar plus the names; it doesn't collapse. */
+     the current one in a pill. It is the collapsed sidebar plus the names; it doesn't collapse. */
   sb.classList.add('collapsed', 'rail');
-  if(!document.getElementById('rail-create')){
-    var c = document.createElement('div'); c.className = 'rail-create';
-    c.innerHTML = '<button type="button" id="rail-create" onclick="npOpen()" aria-label="New patient"><span class="rail-fab" aria-hidden="true">' +
-      (window.SC && SC.icon ? SC.icon('add', {size:28}) : '+') + '</span><span class="rail-fab-l">New patient</span></button>';
-    var g = sb.querySelector('.nav-group'); if(g) sb.insertBefore(c, g);
-  }
+  /* Ani, 29 Nov ("remove this"): no New patient button on the rail; New patient stays on the day sheet's toolbar */
   syncCollapseBtn(sb.classList.contains('collapsed'));
 }
 function syncCollapseBtn(collapsed){
