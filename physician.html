@@ -8963,6 +8963,52 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
 #screen-earnings .cl-stats{border-color:transparent !important;}
 #screen-claims .sv-scroll-area,#screen-tasks .sv-scroll-area{border-color:transparent !important;border-radius:var(--radius-sm);}
 #cv2-chk{border-color:transparent !important;background:var(--wash);}
+
+  /* ===== Loading (Ani, 29 Nov): skeleton rows on the day sheet and Inbox, the hummingbird while a chart opens. The real content keeps its
+     place, unseen, so nothing moves when it arrives. ===== */
+  .sc-ld{position:relative;}
+  .sc-ld .sv-table-body > tr:not(.sv-table-group-row) > td > *{opacity:0 !important;}
+  .sc-ld .sv-table-body > tr:not(.sv-table-group-row){pointer-events:none;}
+  .sc-ld-bars{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5;}
+  .sc-ld-bars > *{position:absolute;}
+  .sc-ld-in .sv-table-body > tr:not(.sv-table-group-row) > td,.sc-ld-in > #v2 > :not(#cv2-hd){animation:sc-ld-in 250ms ease-out;}
+  @keyframes sc-ld-in{from{opacity:0;}}
+  .sc-ld-chart #v2 > :not(#cv2-hd){opacity:0 !important;pointer-events:none;}   /* the name stays: whose chart is opening is never in doubt */
+  .sc-ld-bird{position:fixed;z-index:20;display:flex;align-items:center;justify-content:center;}
+  @media (prefers-reduced-motion: reduce){.sc-ld-in .sv-table-body > tr > td,.sc-ld-in > #v2 > :not(#cv2-hd){animation:none !important;}}
+
+  /* ===== The visit's buttons (Ani, 29 Nov): one strong button, the rest quiet ===== */
+  #screen-patientchart #pcv-c .vq-btn:not([hidden]),
+  #screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-nav #cv2-save #vc-savedraft.vq-btn:not([hidden]){display:inline-flex !important;align-items:center;justify-content:center;gap:4px;width:auto;height:36px !important;min-height:36px !important;
+    padding:0 12px !important;border:0 !important;box-shadow:none !important;background:transparent !important;color:var(--color-text-tertiary-main-default) !important;border-radius:var(--radius-control);font-size:14px !important;font-weight:700;}
+  #screen-patientchart #pcv-c .vq-btn svg,#screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-save #vc-savedraft.vq-btn svg{width:20px !important;height:20px !important;color:inherit !important;}
+  #screen-patientchart #pcv-c .vq-btn:hover:not(:disabled),
+  #screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-nav #cv2-save #vc-savedraft.vq-btn:hover{background:var(--color-surface-tertiary-main-hovered) !important;}
+  #screen-patientchart #pcv-c .vq-btn[aria-expanded="true"]{background:var(--color-surface-tertiary-main-pressed) !important;}
+  #screen-patientchart #pcv-c #v2t-watch.vq-btn{width:36px !important;padding:0 !important;}
+  #screen-patientchart #pcv-c #v2t-watch.vq-btn[aria-pressed="true"]{background:var(--color-surface-logo-teal-inverse) !important;color:var(--color-navy-900) !important;}
+  #screen-patientchart #pcv-c .vq-btn:disabled{opacity:.45;}
+  /* Call closes the line; its two halves read as one button */
+  #screen-patientchart #pcv-c.chart-v2 .vc-acts > .pc-split{order:9;gap:1px !important;margin-left:8px;}
+  #screen-patientchart #pcv-c.chart-v2 .vc-acts > .pc-split > .btn{height:36px !important;min-height:36px !important;font-size:14px;}
+  #screen-patientchart #pcv-c.chart-v2 .vc-acts > .pc-split > .pc-split-main{border-radius:var(--radius-control) 0 0 var(--radius-control) !important;padding:0 14px !important;}
+  #screen-patientchart #pcv-c.chart-v2 .vc-acts > .pc-split > .pc-split-caret{border-radius:0 var(--radius-control) var(--radius-control) 0 !important;width:36px !important;padding:0 !important;}
+  #screen-patientchart #pcv-c.chart-v2 .vc-acts > .pc-split svg{width:20px !important;height:20px !important;}
+  #screen-patientchart #pcv-c.chart-v2 .vc-acts > #v2t-watch{order:1;}
+  #screen-patientchart #pcv-c.chart-v2 .vc-acts > #v2t-cc{order:2;}
+  #screen-patientchart #pcv-c.chart-v2 .vc-acts > #v2t-chart{order:3;}
+  body.pt-top #screen-patientchart #pcv-c.cs-v2.chart-v2 :is(#cv2-nav > .vc-acts,#v2 > #cv2-calls .vc-acts){gap:4px;margin-left:0;}
+  body.pt-top #screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-nav #cv2-save #cs-saved{order:-1;white-space:nowrap;}
+  /* under 1400 the call window keeps only its time left (its full text stays the timer's name), so it never runs under Take a break */
+  @media (max-width:1400px){
+    body.pt-top #screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-hd #cs-winclock .wc-k{display:none !important;}
+    body.pt-top #screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-hd #cs-winclock .wc-v{font-size:0 !important;gap:0 !important;}
+  }
+  /* a narrower window: the saved note gives way (the toast says it) and Save draft keeps its icon, so the steps are never covered */
+  @media (max-width:1340px){
+    body.pt-top #screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-nav #cv2-save #cs-saved{position:absolute;width:1px;height:1px;min-height:0;padding:0;overflow:hidden;clip-path:inset(50%);}
+    body.pt-top #screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-nav #cv2-save #vc-savedraft.vq-btn:not([hidden]){width:36px;padding:0 !important;gap:0;font-size:0 !important;}
+  }
 </style>
 <script>
 /* every button says what it does on hover: icon-only buttons take their accessible name; section toggles say so */
@@ -11652,6 +11698,14 @@ document.addEventListener('DOMContentLoaded', function(){
   var ch = document.getElementById('pf-chev'); if(ch && SC.icon) ch.innerHTML = SC.icon('arrow-dropdown-down', {size:20});
   if(typeof cv2DsBtn === 'function'){ cv2DsBtn(document.getElementById('rv-chart'), 'secondary-main', 'file-heart'); cv2DsBtn(document.getElementById('rv-nextbtn'), 'secondary-main', 'arrow-direction-right'); }
   scInfoDress(document);
+  /* Ani, 29 Nov ("very heavy, too much going on"): on the visit's line Call is the one strong button; Chart, CareConnect and Save draft are the
+     design system's quiet buttons, words kept (CareConnect stays one click: Daniel, 25 Nov), and Watch is its eye, lit while watching */
+  if(typeof cv2DsBtn === 'function'){
+    [['v2t-chart', 'file'], ['v2t-cc', 'link'], ['v2t-watch', 'eye-on'], ['vc-savedraft', 'edit']].forEach(function(x){
+      var b = document.getElementById(x[0]); if(!b) return; cv2DsBtn(b, 'tertiary-main', x[1], 'medium'); b.classList.add('vq-btn');
+    });
+    var wt = document.querySelector('#v2t-watch .wl-t'); if(wt) wt.classList.add('sr-only');
+  }
   /* the review's "what Accept & assign does" line becomes the follow-up question's info tip; the line stays for screen readers */
   var rc = document.getElementById('rv-commit'), rq = document.getElementById('rv-q');
   if(rc && rq){
@@ -29277,7 +29331,7 @@ function cv2Mount(){
 /* the patient's name and details ride in the top bar, beside the search, on wide screens (the chart's own header row goes) */
 function cv2TopSync(){
   var tb = document.querySelector('.topbar'), sc = document.getElementById('screen-patientchart'); if(!tb || !sc) return;
-  var on = typeof cv2On === 'function' && cv2On() && sc.classList.contains('active') && window.innerWidth >= 1150;
+  var on = typeof cv2On === 'function' && cv2On() && sc.classList.contains('active') && window.innerWidth >= 1260;   /* 29 Nov: under 1260 the name had no room beside the search and was covered; it takes its own row */
   document.body.classList.toggle('pt-top', on);
   /* the call window joins the name line; Call and Chart move to the tabs line, above the History column (grid area "calls") */
   var v2w = v2El('v2'); if(v2w && v2w.offsetParent) v2w.classList.toggle('hx3', v2w.getBoundingClientRect().width >= 1150);   /* the History column's own test, run again: the chart may have been measured while hidden */
@@ -29665,12 +29719,12 @@ function cv2FinSync(){
   cv2AddRender();
 }
 /* dress an existing footer button (it keeps its id, handler and label nodes) in the design system's Button classes, 44px, with its icon */
-function cv2DsBtn(el, v, ic){
+function cv2DsBtn(el, v, ic, size){
   if(!el || el.getAttribute('data-ds') === v) return;
-  var d = document.createElement('div'); d.innerHTML = SC.html('Button', {variant:v, size:'large'}, 'x');
+  var d = document.createElement('div'); d.innerHTML = SC.html('Button', {variant:v, size:size || 'large'}, 'x');
   var ref = d.firstElementChild; if(!ref) return;
   el.className = ref.className; el.setAttribute('data-variant', v); el.setAttribute('data-ds', v);
-  var old = el.querySelector('.ic, svg'), t = document.createElement('span'); t.innerHTML = SC.icon(ic, {size:24});
+  var old = el.querySelector('.ic, svg'), t = document.createElement('span'); t.innerHTML = SC.icon(ic, {size:size === 'medium' ? 20 : 24});
   var n = t.firstElementChild; if(n){ n.setAttribute('aria-hidden', 'true'); if(old) old.replaceWith(n); else el.insertBefore(n, el.firstChild); }
 }
 function cv2Claim(){
@@ -30687,6 +30741,86 @@ function psGateClose(g){ var isRx = g.parentNode.id === 'rx-sheet'; g.removeAttr
   /* re-rendered chart parts keep their block marks */
   var scr = document.getElementById('screen-patientchart'), raf = 0;
   if(scr) new MutationObserver(function(){ if(raf) return; raf = requestAnimationFrame(function(){ raf = 0; if(scr.classList.contains('active')) psMarkTiles(); }); }).observe(scr, {childList:true, subtree:true});
+})();
+
+/* ===== Loading (Ani, 29 Nov: "add them"). The prototype's data is built in, so each wait is simulated: the day sheet once when the page
+   opens, the Inbox the first time it opens, a chart the first time that patient's opens. ?noload=1 skips all of them (tests, audits).
+   Skeleton bars are the design system's, placed from the real content's own lines, tags, avatars and buttons. ===== */
+(function(){
+  if(/[?&]noload=1/.test(location.search)) return;
+  var seen = {};
+  var say = function(host, text){ var p = document.createElement('p'); p.className = 'sr-only'; p.setAttribute('role', 'status'); host.appendChild(p); requestAnimationFrame(function(){ p.textContent = text; }); return p; };
+  function bars(host){
+    var old = host.querySelector(':scope > .sc-ld-bars'); if(old) old.remove();
+    var H = host.getBoundingClientRect(), box = document.createElement('div'), n = 0, html = '';
+    box.className = 'sc-ld-bars'; box.setAttribute('aria-hidden', 'true');
+    var put = function(r, radius, row, h){
+      if(r.width < 4 || r.height < 4 || r.right > window.innerWidth + 2) return;
+      var hh = h || r.height;
+      html += SC.html('Skeleton', {radius:radius, style:{left:Math.round(r.left - H.left) + 'px', top:Math.round(r.top - H.top + (r.height - hh) / 2) + 'px', width:Math.round(r.width) + 'px', height:Math.round(hh) + 'px', '--sk-i':row}});
+    };
+    host.querySelectorAll('.sv-table-body > tr:not(.sv-table-group-row)').forEach(function(tr){
+      var R = tr.getBoundingClientRect(); if(!R.height || R.top > window.innerHeight) return;
+      var row = n++, lines = [];   /* text runs on one line join into one bar */
+      var walk = function(el){
+        var cs = getComputedStyle(el); if(cs.display === 'none' || el.classList.contains('sr-only') || el.matches('[data-reveal="hover"]')) return;
+        if(el.matches('.sv-tag, .sv-button, button.sv-button')){ put(el.getBoundingClientRect(), cs.borderRadius, row); return; }
+        if(el.matches('.sv-avatar-circle, [class*="avatar"]') && el.getBoundingClientRect().width){ put(el.getBoundingClientRect(), 'var(--radius-avatar)', row); return; }
+        if(el.tagName === 'svg' || el.tagName === 'SVG') return;
+        [].forEach.call(el.childNodes, function(c){
+          if(c.nodeType === 1) return walk(c);
+          if(c.nodeType !== 3 || !c.textContent.trim()) return;
+          var g = document.createRange(); g.selectNodeContents(c);
+          [].forEach.call(g.getClientRects(), function(r){
+            var mid = r.top + r.height / 2, l = lines.filter(function(x){ return Math.abs(x.mid - mid) < 6 && r.left - x.right < 10 && x.left - r.right < 10; })[0];
+            if(l){ l.left = Math.min(l.left, r.left); l.right = Math.max(l.right, r.right); }
+            else lines.push({left:r.left, right:r.right, mid:mid, h:Math.round(parseFloat(cs.fontSize) * .75)});
+          });
+        });
+      };
+      [].forEach.call(tr.cells, walk);
+      lines.forEach(function(l){ put({left:l.left, right:l.right, top:l.mid - l.h / 2, width:l.right - l.left, height:l.h}, '4px', row); });
+    });
+    box.innerHTML = html; host.appendChild(box);
+  }
+  function rows(host, ms, text){
+    if(!host || !(window.SC && SC.html)) return;
+    host.classList.add('sc-ld'); host.setAttribute('aria-busy', 'true');
+    var p = say(host, text);
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ if(host.classList.contains('sc-ld')) bars(host); }); });
+    setTimeout(function(){
+      var b = host.querySelector(':scope > .sc-ld-bars'); if(b) b.remove();
+      p.remove(); host.classList.remove('sc-ld'); host.removeAttribute('aria-busy');
+      host.classList.add('sc-ld-in'); setTimeout(function(){ host.classList.remove('sc-ld-in'); }, 300);
+    }, ms);
+  }
+  var birdT = null;
+  function bird(){
+    var scr = document.getElementById('screen-patientchart'), pc = document.getElementById('pcv-c'); if(!scr || !pc || !(window.SC && SC.html)) return;
+    unbird(false);
+    var m = document.querySelector('.main').getBoundingClientRect(), top = document.querySelector('.topbar').getBoundingClientRect().bottom;
+    var d = document.createElement('div'); d.className = 'sc-ld-bird'; d.id = 'sc-ld-bird';
+    d.style.cssText = 'left:' + m.left + 'px;top:' + top + 'px;right:0;bottom:0';
+    d.innerHTML = SC.html('Loader', {size:'large', label:'Opening the chart', delay:0});
+    scr.appendChild(d); scr.classList.add('sc-ld-chart'); pc.setAttribute('aria-busy', 'true');
+    birdT = setTimeout(function(){ unbird(true); }, 1400);   /* one whole drawing of the bird */
+  }
+  function unbird(reveal){
+    clearTimeout(birdT);
+    var scr = document.getElementById('screen-patientchart'), pc = document.getElementById('pcv-c'), d = document.getElementById('sc-ld-bird');
+    if(d) d.remove(); scr.classList.remove('sc-ld-chart'); pc.removeAttribute('aria-busy');
+    if(reveal){ pc.classList.add('sc-ld-in'); setTimeout(function(){ pc.classList.remove('sc-ld-in'); }, 300); }
+  }
+  function load(name){
+    if(name === 'today' && !seen.today){ seen.today = 1; rows(document.getElementById('alerts-box'), 1000, 'Loading your day'); rows(document.getElementById('q-tablewrap'), 1000, ''); }
+    else if(name === 'inbox' && !seen.inbox){ seen.inbox = 1; rows(document.getElementById('screen-inbox'), 1000, 'Loading the inbox'); }
+    else if(name === 'patientchart'){ var k = 'pt:' + (typeof PC_CURRENT !== 'undefined' ? PC_CURRENT : ''); if(!seen[k]){ seen[k] = 1; bird(); } }
+    if(name !== 'patientchart' && document.getElementById('sc-ld-bird')) unbird(false);
+  }
+  var ss0 = showScreen;
+  showScreen = function(name){ var r = ss0.apply(this, arguments); load(name); return r; };
+  var start = function(){ if(document.querySelector('#screen-today.active')) load('today'); };
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 </script>
 </body>
