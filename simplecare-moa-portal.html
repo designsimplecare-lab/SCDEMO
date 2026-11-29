@@ -537,8 +537,22 @@ var FAXES = [
   {id:'f1', from:'LifeLabs', doc:'Lab report', pages:3, matched:'Behdis Maleki', ok:true, at:'Today, 7:22 AM'},
   {id:'f2', from:'Eagle Ridge Imaging', doc:'Imaging report', pages:2, matched:'', ok:false, at:'Today, 9:04 AM'},
   {id:'f4', from:'Royal Columbian Hospital', doc:'Consult note', pages:2, matched:'', hint:'Frank D.', ok:false, at:'Today, 6:51 AM'},
-  {id:'f3', from:'Dr. Okafor (endocrinology)', doc:'Consult note', pages:4, matched:'Grace Lin', ok:true, at:'Yesterday, 4:40 PM'}
+  {id:'f3', from:'Dr. Okafor (endocrinology)', doc:'Consult note', pages:4, matched:'Grace Lin', ok:true, at:'Yesterday, 4:40 PM'},
+  /* Daniel, 28 Nov (results inbox, further changes 9): filing is clerical, so it left the doctor's results inbox and lives here. A result
+     reaches the doctor only once it is attached to a chart; a critical result is the exception and goes to the doctor straight away. */
+  {id:'f5', from:'Valley Medical Laboratories', doc:'Lab report · thyroid', pages:1, matched:'', hint:'Jennifer Paterson, born 3 April 1980 (health number unreadable). Closest chart: Jennifer Patterson, same date of birth.', ok:false, at:'Today, 7:15 AM'},
+  {id:'f6', from:'Coastal Diagnostics · fax 250 555 0147', doc:'Lab report · throat swab culture', pages:2, k:'nolab', matched:'Peter Novak', ok:false, at:'Today, 7:40 AM'},
+  {id:'f7', from:'London Drugs, Fort Street', doc:'Renewal request', pages:1, k:'notforme', to:'Dr. L. Moreau', ok:false, at:'Today, 8:02 AM'},
+  {id:'f8', from:'Fax from 604 555 0199', doc:'Unreadable fax', pages:3, k:'unread', ok:false, at:'Today, 8:47 AM'},
+  {id:'f9', from:'Island Health laboratory', doc:'Lab report · iron studies', pages:2, k:'noacc', matched:'Hannah Lee', ok:false, at:'Today, 8:20 AM'}
 ];
+/* what each kind of filing problem needs: the tag, the one action, and what happens */
+var FAX_K = {
+  nolab:['Lab not recognised', 'Confirm lab', function(x){ return 'Coastal Diagnostics added to the lab directory · filed to ' + x.matched + '’s chart, now in Dr. Pannozzo’s inbox'; }],
+  notforme:['Not for this clinic', 'Return to sender', function(x){ return 'Returned to ' + x.from + ' with the standard note · addressed to ' + x.to; }],
+  unread:['Could not be read', 'Ask to resend', function(x){ return 'Resend requested from 604 555 0199'; }],
+  noacc:['Report number not found', 'File as new report', function(x){ return 'Filed to ' + x.matched + '’s chart as a new report, now in Dr. Pannozzo’s inbox'; }]
+};
 var DIRECTORY = [
   {id:'d1', name:'Dr. Aziz', spec:'Cardiology', accepting:true, wait:3, note:'Takes urgent referrals by phone. Call first, then fax.'},
   {id:'d2', name:'Dr. Yu', spec:'Gynaecology', accepting:false, wait:null, note:'Closed to new referrals since June. Don’t send.'},
@@ -888,8 +902,9 @@ function logCall(id){
 function renderFaxes(){
   document.getElementById('fax-list').innerHTML = FAXES.map(function(f){
     return '<div class="card"><div class="chead"><b>' + f.doc + '</b><span class="vd">' + f.from + ' · ' + f.pages + ' pages</span><span class="chips">' +
-      (f.ok ? '<span class="tag ok">' + ic('complete') + 'Filed · ' + esc(f.matched) + '</span>' : '<span class="tag warn">' + ic('alert') + 'Needs a patient match</span>') + '</span></div>' +
-      '<p class="meta">' + f.at + '</p><div class="acts"><button type="button" class="btn' + (f.ok ? '' : ' pri') + '" onclick="openFax(\'' + f.id + '\')">' + (f.ok ? 'View' : 'Match patient') + '</button></div></div>';
+      (f.ok ? '<span class="tag ok">' + ic('complete') + esc(f.done || 'Filed · ' + f.matched) + '</span>' : '<span class="tag warn">' + ic('alert') + (f.k ? FAX_K[f.k][0] : 'Needs a patient match') + '</span>') + '</span></div>' +
+      '<p class="meta">' + f.at + '</p><div class="acts">' + (!f.ok && f.k ? '<button type="button" class="btn pri" title="' + FAX_K[f.k][1] + '" onclick="faxFix(\'' + f.id + '\')">' + FAX_K[f.k][1] + '</button>' :
+      '<button type="button" class="btn' + (f.ok ? '' : ' pri') + '" onclick="openFax(\'' + f.id + '\')">' + (f.ok ? 'View' : 'Match patient') + '</button>') + '</div></div>';
   }).join('');
   document.getElementById('nav-n-fax').textContent = FAXES.filter(function(f){ return !f.ok; }).length || '';
   paint(document.getElementById('screen-faxes')); renderStrip();
@@ -906,10 +921,11 @@ function openFax(id){
   }
   drw('Fax', x.doc, '<span>From ' + x.from + ' · ' + x.at + '</span>', b, f, x.ok ? null : '#fx-pt');
 }
+function faxFix(id){ var x = byId(FAXES, id); if(!x) return; x.ok = true; x.done = FAX_K[x.k][2](x); renderFaxes(); toast(x.done); }
 function fileFax(id){
   var x = byId(FAXES, id), i = document.getElementById('fx-pt'), v = (i.value || '').trim();
   if(!v){ document.getElementById('fx-fld').classList.add('bad'); i.focus(); return; }
-  x.ok = true; x.matched = v; drwClose('drw-main'); renderFaxes(); toast('Filed to ' + v + '’s chart');
+  x.ok = true; x.matched = v; drwClose('drw-main'); renderFaxes(); toast('Filed to ' + v + '’s chart' + (/^Lab report/.test(x.doc) ? ', now in Dr. Pannozzo’s inbox' : ''));
 }
 
 /* ============================================================ directory ============================================================ */

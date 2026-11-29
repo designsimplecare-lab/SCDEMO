@@ -29,7 +29,7 @@
         var card = bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== pbg;
         var bordered = ['Top', 'Right', 'Bottom', 'Left'].every(function(s){ return parseFloat(cs['border' + s + 'Width']) > 0 && cs['border' + s + 'Style'] !== 'none' && !/rgba\(\d+, \d+, \d+, 0\)/.test(cs['border' + s + 'Color']); });
         if(card && bordered) add('outlined card', e, txt(e).slice(0, 40));
-        if(card && parseFloat(cs.borderTopLeftRadius) === 0 && !e.closest('.topbar,.sidebar,nav,dialog,#sidebar') && e.parentElement && e.parentElement.tagName !== 'BODY') add('sharp corners', e, txt(e).slice(0, 40));
+        if(card && parseFloat(cs.borderTopLeftRadius) === 0 && !/sticky|fixed/.test(cs.position) && !e.closest('.topbar,.sidebar,nav,dialog,#sidebar') && e.parentElement && e.parentElement.tagName !== 'BODY') add('sharp corners', e, txt(e).slice(0, 40));
       }
       if(e.matches('h1 + p, .sub, .ia-note, .sched-note, .pc-intro') && txt(e).length > 30) add('explanation as a paragraph (use (i))', e);
     });
@@ -37,9 +37,12 @@
       var box = td.firstElementChild; if(!box) return;
       var kids = [].slice.call(box.children).filter(function(k){ return vis(k) && getComputedStyle(k).position !== 'absolute' && getComputedStyle(k).display !== 'inline' && getComputedStyle(k).display !== 'inline-flex' && !k.matches('.ri-hv,.sv-tag,.sv-button,button'); });
       if(kids.length < 2) return;
-      var L = kids.map(function(k){ return Math.round(k.getBoundingClientRect().left + parseFloat(getComputedStyle(k).paddingLeft)); });
-      var tops = kids.map(function(k){ return Math.round(k.getBoundingClientRect().top); });
-      if(new Set(tops).size < tops.length) return;   /* side by side, not stacked */
+      /* a line led by an icon is measured from its text, so a grey line under it may indent to the text */
+    var L = kids.map(function(k){ var t = k.firstElementChild && k.firstElementChild.matches('svg,.sv-icon') && k.firstElementChild.getBoundingClientRect().width <= 20 && k.firstElementChild.nextElementSibling ? k.firstElementChild.nextElementSibling : k;
+      return Math.round(t.getBoundingClientRect().left + (t === k ? parseFloat(getComputedStyle(k).paddingLeft) : 0)); });
+      /* stacked means each line starts below the one before; an avatar beside a name is side by side, even if their tops differ */
+      var stacked = kids.every(function(k, i){ return !i || k.getBoundingClientRect().top >= kids[i - 1].getBoundingClientRect().bottom - 2; });
+      if(!stacked) return;
       if(Math.max.apply(null, L) - Math.min.apply(null, L) > 1) add('stacked lines not aligned', td, L.join('/') + ' · ' + txt(td).slice(0, 40));
     });
     var sc = root.closest ? root : document.body; if(sc.scrollWidth > sc.clientWidth + 2) out.push({rule:'sideways scroll', what:sc.scrollWidth + ' > ' + sc.clientWidth, where:path(sc)});
