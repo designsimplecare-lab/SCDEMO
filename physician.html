@@ -8275,6 +8275,8 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
 #hx-page .hx-meta b{font-weight:700;color:var(--ink);}
 /* the design system's Dropdown, full width of its form; the keyboard's current option shows like hover */
 .sc-dd .sv-dropdown{width:100%;}
+/* Ani, 28 Nov (no label noise): a dropdown in a table row shows only its value; the column header names it, screen readers still hear the label */
+td .sc-dd .sv-dropdown__label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
 .sc-dd .sv-menu-item__target.sc-dd-hi{background:var(--color-surface-tertiary-main-hovered, var(--wash));}
 /* ===== LFP time (Ani, 21 Nov) ===== */
 :is(#lfp-root,#pnl-root){display:grid;gap:16px;}
@@ -8538,6 +8540,9 @@ body:has(:is(#screen-inbox,#screen-admin,#screen-tasks,#screen-claims).active) .
 #ri-root .ri-wrap thead th{position:sticky;top:calc(var(--ri-tb, 78px) + var(--ri-hh, 120px));z-index:20;background:var(--panel);}
 #ri-root .ri-wrap table{min-width:1100px;}
 #ri-root .ri-wrap :is(td,th){padding-left:10px;padding-right:10px;}
+/* Ani, 29 Nov: a header starts where its column starts: the cells' padding is overridden above, so the design system's header inner padding goes */
+#ri-root .ri-wrap th .sv-table-head__inner{padding-left:0;padding-right:0;}
+#ri-root .ri-wrap th:last-child .sv-table-head__inner > div > .grow{order:-1;}   /* the Action header ends where the main buttons end */
 #ri-root .ri-wrap thead th,#ri-root .ri-wrap thead th *{white-space:normal;}
 #ri-root tr.ri-row > td{vertical-align:top;padding-top:14px;padding-bottom:14px;}
 #ri-root tr.ri-row[data-ri]{cursor:pointer;}
@@ -11106,7 +11111,7 @@ function renderQueue(){
       ['TableCell', {}, ['TableCellContent', {type:'actions', revealOnHover:true}].concat(acts)]);
   }
 
-  var head = ['TableHeader', {}, ['TableHeaderRow', {}, ['TableHead', {'aria-label':'Queue position'}, '#'], ['TableHead', {}, 'Patient'], ['TableHead', {}, 'Visit status'],
+  var head = ['TableHeader', {}, ['TableHeaderRow', {}, ['TableHead', {'aria-label':'Queue position', type:'number'}, '#'], ['TableHead', {}, 'Patient'], ['TableHead', {}, 'Visit status'],
     ['TableHead', {}, 'Health card'], ['TableHead', {}, 'Billing status'], ['TableHead', {}, 'Clinical concern'], ['TableHead', {type:'empty', 'aria-label':'Actions'}, '']]];
   if(!rows.length){
     var msg = queueSearch ? ('No patients match “'+queueSearch+'”.')
@@ -12593,14 +12598,14 @@ function tkRow(t){
     : od ? ['TableCellContent', {type:'tags', secondary:taskTolerance(t) || undefined}, SC.raw(SC.html('Tag', {color:'error', startIcon:'clock-time'}, 'Overdue'))]
     : ['TableCellContent', {label:'Due ' + t.due, secondary:taskTolerance(t) || undefined}];
   /* SC.html is static markup: no handlers. Each button carries data-tkact and the task id; one listener on the list acts on them. */
-  var B = function(v, ic, label, act, aria){ return ['Button', {variant:v, size:'medium', startIcon:ic, 'data-tkact':act, 'data-tkid':t.id, 'aria-label':aria}, label]; };
+  var B = function(v, ic, label, act, aria, tt){ return ['Button', {variant:v, size:'medium', startIcon:ic, 'data-tkact':act, 'data-tkid':t.id, 'aria-label':aria, title:tt}, label]; };
   /* the two secondary actions are icon buttons (named and titled), so the Task column keeps room for its note; Complete keeps its word */
   var I = function(ic, label, act, aria){ return ['Button', {variant:'secondary-main', size:'medium', startIcon:ic, 'data-tkact':act, 'data-tkid':t.id, 'aria-label':aria, title:label}]; };
   var who = t.patient + ' (' + t.title + ')';
-  var acts = done ? [B('secondary-main', 'refresh-undo', 'Reopen', 'reopen', 'Reopen: ' + who)]
+  var acts = done ? [B('secondary-main', 'refresh-undo', 'Reopen', 'reopen', 'Reopen: ' + who, 'Move this task back to the open list')]
     : [I('user-assign', 'Reassign', 'reassign', 'Reassign: ' + who),
        I('reload-reverse', 'Carry forward', 'carry', 'Carry forward: ' + who),
-       B('secondary-main', 'check', 'Complete', 'complete', 'Complete: ' + who)];
+       B('secondary-main', 'check', 'Complete', 'complete', 'Complete: ' + who, 'Mark this task done')];
   return SC.html('TableRow', {'data-prio':t.prio, hidden:!TK_OPEN[t.prio] || undefined},
     ['TableCell', {}, ptCell(t.patient, (t.preferred && t.preferred !== t.patient.split(' ')[0] ? t.preferred + ' · ' : '') + t.chart)],
     ['TableCell', {}, ['TableCellContent', {label:t.title, strong:true, secondary:t.note, wrap:true}]],
@@ -14951,7 +14956,8 @@ function riValLines(G, grey, noTitle, calm){
     var flag = fl.map(function(x){ return '<span class="' + (grey ? 'ri-g' : (x[3] === 'HH' || x[3] === 'LL') && !calm ? 'ri-fc' : 'ri-fa') + '">' + riValHtml(x, g.src, g.n) + '</span>'; }).join(' · ');
     var plain = ok.map(function(x){ return riValHtml(x, g.src, g.n); }).concat(g.canc.map(function(c){ return csEsc(c[0]) + ' cancelled (' + csEsc(c[1].toLowerCase()) + ')'; })).join(' · ');
     var title = noTitle && G.length === 1 ? '' : '<span class="ri-bn">' + riAbbr(csEsc(g.n)) + '</span>';
-    return (title || flag ? '<div class="ri-l">' + title + (flag ? '<span class="ri-fv">' + riAbbr(flag) + '</span>' : '') + '</div>' : '') +
+    /* Ani, 29 Nov: the title (and lab) on line one; the values always start on line two, flagged first, never beside the title */
+    return (title ? '<div class="ri-l">' + title + '</div>' : '') + (flag ? '<div class="ri-l"><span class="ri-fv">' + riAbbr(flag) + '</span></div>' : '') +
       (plain ? '<div class="ri-sub ri-g">' + riAbbr(plain) + '</div>' : '');
   }).join(''); }
 function riLines(r){
@@ -15620,7 +15626,8 @@ function adCard(title, info, inner, right){ return '<section class="ad-card"><di
 function adTable(label, heads, rows){
   var head = ['TableHeader', {}, ['TableHeaderRow', {}].concat(heads.map(function(h){ return ['TableHead', h ? {} : {type:'empty', 'aria-label':'Actions'}, h]; }))];
   var body = rows.map(function(r){ if(r.group) return SC.html('TableGroupRow', {colSpan:heads.length, label:r.group, count:r.count, expanded:true});
-    return SC.html.apply(SC, ['TableRow', {}].concat(r.map(function(c, i){ return ['TableCell', {}, SC.raw('<div class="ad-c">' + (i === r.length - 1 && /<button/.test(c) ? scActsFromHtml(c) : c) + '</div>')]; }))); }).join('');
+    return SC.html.apply(SC, ['TableRow', {}].concat(r.map(function(c, i){ var m = /^(\d{1,2}:\d{2}(?: [AP]M)?) to (\d{1,2}:\d{2} [AP]M)$/.exec(c);   /* a range alone in a cell: start, then "to end" below */
+      return ['TableCell', {}, SC.raw('<div class="ad-c">' + (m ? adRange(m[1], m[2]) : i === r.length - 1 && /<button/.test(c) ? scActsFromHtml(c) : c) + '</div>')]; }))); }).join('');
   return '<div class="ad-tw">' + SC.html('Table', {'aria-label':label, framed:false}, head, ['TableBody', {}, SC.raw(body)]) + '</div>';
 }
 function adStats(L){ return SC.html.apply(SC, ['StatGroup', {}].concat(L.map(function(x){ var p = {label:x[0], value:x[1]}; if(x[2]) p.detail = x[2]; if(x[3]) p.tone = x[3]; return ['Stat', p]; }))); }
@@ -15690,7 +15697,7 @@ var AD_DAY = [
   {id:'b3', a:'12:00 PM', b:'12:45 PM', kind:'break', what:'Lunch', ev:'In your schedule · no activity in Simple', min:0},
   {id:'b4', a:'12:45 PM', b:'3:00 PM', kind:'direct', sub:'Clinic session', what:'8 visits, charting between visits', ev:'Call log: 104 minutes on the line · 31 minutes between visits', min:135},
   {id:'b5', a:'3:05 PM', b:'3:17 PM', kind:'decide', what:'Call from your phone, not matched to a patient', ev:'Phone log · 12 minutes', min:12, ask:'call'},
-  {id:'b6', a:'5:40 PM', b:'6:04 PM', kind:'admin', sub:'5 · Privacy officer', what:'1 flagged access cleared, 1 record request decided', ev:'Gap 5:47 to 5:53 PM held out; you chose not to count it', min:18},
+  {id:'b6', a:'5:40 PM', b:'6:04 PM', kind:'admin', sub:'5 · Privacy officer', what:'1 flagged access cleared, 1 record request decided', ev:'Gap 5:47\u00a0to\u00a05:53\u00a0PM held out; you chose not to count it', min:18},
   {id:'b7', a:'6:05 PM', b:'6:17 PM', kind:'admin', sub:'2 · Record management', what:'2 proposals accepted, 1 edited', ev:'Review queue decisions', min:12},
   {id:'b8', a:'7:00 PM', b:'7:45 PM', kind:'indirect', sub:'After the last patient', what:'Results inbox and refill queue', ev:'14 results signed off · 4 refills · 2 referral letters', min:45},
   {id:'b9', a:'8:10 PM', b:'8:28 PM', kind:'indirect', sub:'Chart review, no changes made', what:'Gloria McDonald\'s chart: indirect care if it was for her care', ev:'Opened the cardiology letter and troponin result', min:18, ask:'chart'}
@@ -15723,10 +15730,10 @@ function adToday(){
   }).concat(brk);
   var blocks = adCard('Blocks', 'Units are counted per kind of time per day, in full 15 minutes. Breaks are never counted. You can shorten any block, never lengthen it.',
     adTable('Today\'s blocks', ['Start to end', 'Kind', 'What', 'Evidence', 'Minutes', 'Your decision'], rows) +
-    '<div class="ad-note">' + adM('Suggested, not yet added', 'Clinic meeting 3:20 to 4:00 PM, from your calendar (medical director)') + adB('link', 'Review on Overview', 'adOpen(\'overview\')', 'Add or dismiss it on the clinical administration overview', '') + '</div>');
+    '<div class="ad-note">' + adM('Suggested, not yet added', 'Clinic meeting 3:20\u00a0to\u00a04:00\u00a0PM, from your calendar (medical director)') + adB('link', 'Review on Overview', 'adOpen(\'overview\')', 'Add or dismiss it on the clinical administration overview', '') + '</div>');
   var how = adCard('How Simple built this day', 'Unknown time is never counted. You sign that the time was spent providing care, so every block carries its evidence. Simple never sees your computer, phone or location; work done outside Simple is added by you with a reason.',
     '<ul class="ad-list">' + ['<b>Calls:</b> the call log gives the exact minutes a patient was on the line (272 minutes today).', '<b>Chart work:</b> every chart action, signed result, note and refill has its time; work between patients inside the clinic day is direct care.',
-      '<b>Scheduled breaks:</b> lunch, 12:00 to 12:45 PM, had no activity, so it is not counted.', '<b>Idle gaps:</b> 5 minutes or more with no activity is held out and you are asked (one today, 5:47 to 5:53 PM, not counted).',
+      '<b>Scheduled breaks:</b> lunch, 12:00\u00a0to\u00a012:45\u00a0PM, had no activity, so it is not counted.', '<b>Idle gaps:</b> 5 minutes or more with no activity is held out and you are asked (one today, 5:47\u00a0to\u00a05:53\u00a0PM, not counted).',
       '<b>Take a break:</b> ' + (typeof BRK !== 'undefined' && BRK.taken.length ? BRK.taken.length + ' taken with the button, not counted.' : 'none taken with the button today.')].map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>');
   var lim = adCard('Limits today', 'Hours billed through other systems are added when their payment statement arrives.',
     adBar('Clinic time today', '7 h 48 m of 14 h', 56) + adBar('Last 14 days', '71 h 30 m of 120 h', 60) + adBar('Visits today', '19 of 50', 38) + adBar('Travel today', '0 of 60 minutes', 0));
@@ -15857,7 +15864,7 @@ function adMd(){
   var rev = adCard('Reviews waiting', '', adTable('Reviews waiting', ['Kind', 'What', ''], [
     [adTag('Incident'), adM('Abnormal potassium filed without action', 'Reported 3 Nov. Decide the cause and any change to the clinic procedure.'), AD.dec.r1 ? adTag('Reviewed') : adB('secondary-main', 'Review', 'adDec(\'r1\',1,\'Incident reviewed\')', 'Review the incident', '')],
     [adTag('Chart audit'), adM('10 random charts, opioid prescribing', 'Quarterly. Checks PharmaNet review and treatment agreement.'), AD.dec.r2 ? adTag('Started') : adB('secondary-main', 'Start', 'adDec(\'r2\',1,\'Chart audit started\')', 'Start the chart audit', '')],
-    [adTag('Peer review'), adM('Clinic meeting today, 3:20 to 4:00 PM', 'Agenda: referral delays. Minutes saved here.'), adB('link', 'Open', 'adSay(\'Meeting minutes open here\')', 'Open the meeting', '')]]));
+    [adTag('Peer review'), adM('Clinic meeting today, 3:20\u00a0to\u00a04:00\u00a0PM', 'Agenda: referral delays. Minutes saved here.'), adB('link', 'Open', 'adSay(\'Meeting minutes open here\')', 'Open the meeting', '')]]));
   return std + rev;
 }
 
@@ -16315,7 +16322,7 @@ var LFP_DAYS = [
   {d:'Monday 16 November', s:'Mon 16', visits:17, appr:true, e:[['7:30', '8:00', 'indirect', 'Results and messages', 'Before the first patient · 6 results, 4 messages'], ['8:00', '12:00', 'direct', 'Clinic: 9 video visits', 'First patient 8:00'], ['12:00', '12:30', 'direct', 'Charting between patients', 'Inside the clinic day, so direct care'], ['13:00', '17:00', 'direct', 'Clinic: 8 video visits', 'Last patient 16:50'], ['17:00', '17:45', 'indirect', 'Charting and refills after clinic', '5 notes, 3 refills'], ['10:00', '11:00', 'none', 'Dolly: requisitions and faxes', 'MOA work, not your time']]},
   {d:'Tuesday 17 November', s:'Tue 17', visits:18, appr:true, e:[['8:00', '12:00', 'direct', 'Clinic: 10 video visits', 'First patient 8:00'], ['13:00', '17:00', 'direct', 'Clinic: 8 video visits', 'Last patient 16:45'], ['17:00', '18:00', 'indirect', 'Referral letters and forms', '2 referrals, 1 insurance form'], ['18:00', '18:30', 'admin', 'Screening recall list', 'Colorectal and mammogram recalls for the panel']]},
   {d:'Wednesday 18 November', s:'Wed 18', visits:14, appr:true, e:[['7:45', '8:15', 'indirect', 'Results before clinic', '5 results reviewed'], ['8:15', '12:00', 'direct', 'Clinic: 8 video visits', 'First patient 8:15'], ['12:00', '12:30', 'travel', 'Travel to the long-term care home', 'Between care sites'], ['12:30', '14:30', 'direct', 'Long-term care rounds: 6 residents', 'In person'], ['14:30', '15:00', 'travel', 'Travel back to the clinic', 'Between care sites'], ['15:00', '16:30', 'direct', 'Clinic: 4 video visits', 'Last patient 16:20']]},
-  {d:'Thursday 19 November', s:'Thu 19', visits:19, appr:false, e:[['8:00', '8:30', 'admin', 'Panel review: cervical screening list', '18 reviewed · 6 recalls for Dolly to book'], ['8:30', '12:00', 'direct', 'Clinic: 11 video visits', 'First patient 8:30'], ['12:00', '12:45', 'break', 'Lunch', 'In your schedule · not counted'], ['12:45', '15:00', 'direct', 'Clinic: 8 video visits', 'Last patient 2:55 PM'], ['15:05', '15:17', 'decide', 'Call from your phone, not matched to a patient', 'Decide on Today\'s time'], ['17:40', '18:04', 'admin', 'Privacy officer: access review and a record request', 'Gap 5:47 to 5:53 PM held out', 18], ['18:05', '18:17', 'admin', 'Record management: Cedar proposals', '2 accepted, 1 edited'], ['19:00', '19:45', 'indirect', 'Results inbox and refill queue', '14 results · 4 refills · 2 referral letters'], ['20:10', '20:28', 'decide', 'Chart review, no changes made', 'Gloria McDonald · decide on Today\'s time'], ['14:00', '15:30', 'none', 'Japneet: refill requests', 'Physician assistant work, not your time']]},
+  {d:'Thursday 19 November', s:'Thu 19', visits:19, appr:false, e:[['8:00', '8:30', 'admin', 'Panel review: cervical screening list', '18 reviewed · 6 recalls for Dolly to book'], ['8:30', '12:00', 'direct', 'Clinic: 11 video visits', 'First patient 8:30'], ['12:00', '12:45', 'break', 'Lunch', 'In your schedule · not counted'], ['12:45', '15:00', 'direct', 'Clinic: 8 video visits', 'Last patient 2:55 PM'], ['15:05', '15:17', 'decide', 'Call from your phone, not matched to a patient', 'Decide on Today\'s time'], ['17:40', '18:04', 'admin', 'Privacy officer: access review and a record request', 'Gap 5:47\u00a0to\u00a05:53\u00a0PM held out', 18], ['18:05', '18:17', 'admin', 'Record management: Cedar proposals', '2 accepted, 1 edited'], ['19:00', '19:45', 'indirect', 'Results inbox and refill queue', '14 results · 4 refills · 2 referral letters'], ['20:10', '20:28', 'decide', 'Chart review, no changes made', 'Gloria McDonald · decide on Today\'s time'], ['14:00', '15:30', 'none', 'Japneet: refill requests', 'Physician assistant work, not your time']]},
   {d:'Friday 20 November', s:'Fri 20', visits:16, appr:false, e:[['8:00', '12:00', 'direct', 'Clinic: 9 video visits', 'First patient 8:00 · Gloria McDonald directed to emergency'], ['12:00', '12:30', 'direct', 'Transfer note and call to the emergency department', 'For Gloria McDonald · between patients, so direct care'], ['13:00', '17:00', 'direct', 'Clinic: 7 video visits', 'Last patient 16:55'], ['17:00', '17:30', 'indirect', 'Results and refills after clinic', '4 results, 2 refills'], ['9:00', '10:00', 'none', 'Dolly: booking and reminders', 'MOA work, not your time']]}
 ];
 var LFP = {sel:4, ch:{}};
@@ -22854,7 +22861,7 @@ function t23StatusTag(c){
   var bk = t23Blocker(c);   /* a claim held up by a missing detail is still Unsubmitted; the reason is on hover */
   return SC.html('StatusTag', {status:st, label:bk ? 'Unsubmitted' : L.label, title:bk ? 'Not yet sent to MSP. Waiting on ' + bk.who.toLowerCase() + ': ' + bk.why + '.' : (L.why || (T23_ST[c.st] || {}).why || '')});   /* Daniel's claim words (16 Nov), and what each means on hover */
 }
-function t23Btn(act, label, o){ o = o || {}; var p = {variant:o.v || 'secondary-main', size:'medium', 'data-act':act}; if(o.icon) p.startIcon = o.icon; if(o.dis){ p.disabled = true; p.title = o.dis; } return ['Button', p, label]; }
+function t23Btn(act, label, o){ o = o || {}; var p = {variant:o.v || 'secondary-main', size:'medium', 'data-act':act}; if(o.icon) p.startIcon = o.icon; if(o.title) p.title = o.title; if(o.dis){ p.disabled = true; p.title = o.dis; } return ['Button', p, label]; }
 /* Ani, 14 Nov ("these rows all need to be clickable to see details"): like the Inbox, a claim's row opens its details (click, Enter or Space);
    the row's own buttons (Submit claim, Open visit, Ask the MOA…) still do their one thing, and the separate Details button is gone */
 function t23Tr(c, cells, rowCls){ return ['TableRow', {id:'t23-c-' + c.id, 'data-c':c.id, 'data-open':'1', tabIndex:0, 'aria-label':'Claim for ' + (c.legal || c.who || '') + '. Show details', className:(rowCls || '') + ' t23-open'}].concat(cells); }
@@ -22873,7 +22880,7 @@ function t23Head(cols){ return ['TableHeader', {}, ['TableHeaderRow', {}].concat
 function t23Table(label, cols, rows){ return SC.html('Table', {'aria-label':label}, t23Head(cols), ['TableBody', {}].concat(rows)); }
 /* a question or a name check under its claim: a full-width row */
 /* a design-system Button as markup, with its handler (SC.html drops handlers, so the onclick is added to the markup) */
-function t23DsBtn(v, label, fn, icon){ var p = {variant:v, size:'medium'}; if(icon) p.startIcon = icon; return SC.html('Button', p, label).replace('<button ', '<button onclick="' + fn + '" '); }
+function t23DsBtn(v, label, fn, icon, title){ var p = {variant:v, size:'medium'}; if(icon) p.startIcon = icon; if(title) p.title = title; return SC.html('Button', p, label).replace('<button ', '<button onclick="' + fn + '" '); }
 /* Ani, 14 Nov ("is this a separate notification? it feels like part of the table"): the note belongs to the claim above it. No line between
    the two rows, and the note sits in a soft panel indented under the claim's patient, so it reads as that claim's question, not a new row. */
 function t23NoteRow(c, html){ return html ? ['TableRow', {className:'t23-qrow', 'data-c':c.id}, ['TableCell', {colSpan:5}, SC.raw(html)]] : null; }
@@ -22889,7 +22896,7 @@ function t23NameChkHtml(c){
   return '<div class="t23-namechk">' + t23Ic(sent ? 'clock' : 'alert') + '<div><p class="t23-kind">' + (sent ? 'Sent to MSP · answer next business day' : 'Patient name not yet confirmed by MSP') + '</p>' +
     '<p class="t23-why">' + (sent ? 'Asked ' + n.at + ' whether “' + t23E(c.legal || c.who) + '” is the name MSP has on file. The claim can be sent once MSP answers.'
       : 'MSP must confirm how “' + t23E(c.legal || c.who) + '” splits into first and last name before this claim can go. SimpleCare asks every weekday morning.') + '</p>' +
-    (sent ? '' : '<div class="t23-acts">' + t23DsBtn('secondary-main', 'Check with MSP now', 't23NameCheck(\'' + c.id + '\')', 'upload') + '</div>') + '</div></div>';
+    (sent ? '' : '<div class="t23-acts">' + t23DsBtn('secondary-main', 'Check with MSP now', 't23NameCheck(\'' + c.id + '\')', 'upload', 'Send the name check to MSP now instead of tomorrow morning') + '</div>') + '</div></div>';
 }
 function t23NameCheck(id){
   var c = t23C(id); if(!c || !c.nameChk || c.nameChk.st !== 'pending') return;
@@ -22906,7 +22913,7 @@ function t23SubRow(c){
     ['TableCell', {}, t23FeeCell(c)],
     ['TableCell', {}, t23AmtCell(c)],
     ['TableCell', {}, ['TableCellContent', {type:'tags', wrap:true}, SC.raw((b ? t23StatusTag(c) : '') + t23DaysChip(c))]],
-    ['TableCell', {}, ['TableCellContent', {type:'actions'}, t23Btn('submit', 'Submit claim', {v:'primary', icon:'send', dis:dis})]]]), t23NoteRow(c, q)].filter(Boolean);
+    ['TableCell', {}, ['TableCellContent', {type:'actions'}, t23Btn('submit', 'Submit claim', {icon:'send', dis:dis, title:'Send this claim to MSP now, after the code check'})]]]), t23NoteRow(c, q)].filter(Boolean);
 }
 
 /* ----- the billing agent's question on a claim (Daniel liked it; kept) ----- */

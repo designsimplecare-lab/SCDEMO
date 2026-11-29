@@ -17,10 +17,19 @@
         if(parseFloat(cs.fontSize) < 14 && !e.closest('svg,abbr')) add('text under 14px', e, cs.fontSize + ' · ' + txt(e));
         if(cs.textTransform === 'uppercase') add('uppercase', e);
         var t = [].slice.call(e.childNodes).filter(function(c){ return c.nodeType === 3; }).map(function(c){ return c.textContent; }).join('');
-        if(/\b\d{1,2}:\d{2}( ?[AP]M)?\s*(to|–|-)\s*\d{1,2}:\d{2}/.test(t) && e.getBoundingClientRect().height > parseFloat(cs.lineHeight || 20) * 1.5) add('time range breaks across lines', e);
+        /* a range in a cell of its own goes on two lines (adRange); inside a sentence it may wrap with the sentence, but never inside the range */
+        [].slice.call(e.childNodes).filter(function(c){ return c.nodeType === 3; }).forEach(function(c){
+          var re = /\b\d{1,2}:\d{2}( ?[AP]M)?\s*(to|–|-)\s*\d{1,2}:\d{2}( ?[AP]M)?/g, m;
+          while((m = re.exec(c.textContent))){ var rg = document.createRange(); rg.setStart(c, m.index); rg.setEnd(c, m.index + m[0].length);
+            var tops = {}; [].slice.call(rg.getClientRects()).forEach(function(q){ if(q.width > 0) tops[Math.round(q.top)] = 1; });
+            if(Object.keys(tops).length > 1) add('time range breaks across lines', e, m[0] + ' · ' + txt(e).slice(0, 50));
+            else if(m[0].length === c.textContent.trim().length && /^(TD|DIV)$/.test(e.tagName) && e.closest('td')) add('time range on one line (use adRange: start, then "to end" below)', e, m[0]); }
+        });
       }
       if(e.getAttribute('role') === 'tab' && !e.querySelector('svg')) add('tab without icon', e);
       if(e.matches('.sv-filter-button__main') && e.querySelector('.text-body-2') && e.querySelector('.text-body-2').textContent.trim()) add('label noise on a control', e);
+      if(e.matches('.ri-fv')){ var bn = e.closest('td') && e.closest('td').querySelector('.ri-bn'); if(bn && Math.abs(bn.getBoundingClientRect().top - e.getBoundingClientRect().top) < 6) add('result values beside the title (values go on line two)', e); }
+      if(e.matches('td .sv-dropdown__label') && e.getBoundingClientRect().width > 2) add('label noise on a control', e, 'dropdown in a row shows its label: ' + txt(e));
       if(e.tagName === 'BUTTON' && e.closest('tbody td:last-child') && !e.closest('.sv-table-group-row,.ri-morer,#sc-pop,.ri-pt') && !e.matches('.sc-info') && /^(link|primary|tertiary-main)$/.test(e.getAttribute('data-variant') || '')) add('row action not in the shared pattern (use scRowActs)', e);
       if(e.tagName === 'BUTTON' && !e.title && !e.matches('.sc-info') && !e.closest('[role=tablist],.sv-menu,.ri-menu,dialog .sv-drawer__header') && txt(e).length < 40) add('button without hover title', e);
       var b = e.getBoundingClientRect();
@@ -45,6 +54,41 @@
       if(!stacked) return;
       if(Math.max.apply(null, L) - Math.min.apply(null, L) > 1) add('stacked lines not aligned', td, L.join('/') + ' · ' + txt(td).slice(0, 40));
     });
+    /* Ani, 29 Nov: a column's header starts where its content starts (left-aligned columns), and the content of one column
+       starts at the same x on every row */
+    var firstX = function(el){ var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT), n, best = 1e9;
+      while((n = w.nextNode())){ var r = null;
+        if(n.nodeType === 3){ if(!n.textContent.trim() || !vis(n.parentElement)) continue; var rg = document.createRange(); rg.selectNodeContents(n); r = rg.getBoundingClientRect(); }
+        else if(n.matches('svg,img,button,.sv-tag,.sv-avatar-circle,.sv-dropdown__field,input:not([type=hidden])') && vis(n)) r = n.getBoundingClientRect();   /* a control lines up by its box, not the text inside it */
+        if(r && r.width > 0) best = Math.min(best, r.left); }
+      return best === 1e9 ? null : Math.round(best); };
+    var lastX = function(el){ var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n, best = -1;
+      while((n = w.nextNode())){ if(!n.textContent.trim() || !vis(n.parentElement)) continue; var rg = document.createRange(); rg.selectNodeContents(n); var r = rg.getBoundingClientRect(); if(r.width > 0) best = Math.max(best, r.right); }
+      return best < 0 ? null : Math.round(best); };
+    /* right-aligned columns (numbers, money) line up on their right edge */
+    var rightCol = function(td){ var c = td && (td.querySelector('[data-type=number],.text-right') || td); var cs = getComputedStyle(c); return cs.textAlign === 'right' || cs.textAlign === 'end' || cs.justifyContent === 'flex-end' && !td.querySelector('button'); };
+    [].slice.call(root.querySelectorAll('table')).filter(function(t){ return vis(t) && t.getBoundingClientRect().width > 120 && !t.closest('.ern-vh,.sr-only,.visually-hidden'); }).forEach(function(t){   /* not the screen-reader copies of charts */
+      var hr = t.querySelector('thead tr'); if(!hr) return;
+      var rows = [].slice.call(t.querySelectorAll('tbody tr')).filter(function(tr){ return vis(tr) && !tr.querySelector('td[colspan]') && tr.children.length === hr.children.length; });
+      [].slice.call(hr.children).forEach(function(th, i){
+        var acts = rows.map(function(tr){ return tr.children[i]; }).filter(function(td){ return td && td.querySelector('.ri-acts,.sc-acts,.ad-acts'); });
+        if(acts.length > rows.length / 2){   /* an action column: buttons sit on the right, so a named header ends there too */
+          var hr2 = lastX(th), br = acts.map(function(td){ var b = [].slice.call(td.querySelectorAll('button')).filter(vis).pop(); return b ? Math.round(b.getBoundingClientRect().right) : null; }).filter(function(x){ return x != null; });
+          if(hr2 != null && br.length && Math.abs(hr2 - Math.max.apply(null, br)) > 20) add('header not aligned with its column', th, txt(th) + ' · header ends ' + hr2 + ' / buttons end ' + Math.max.apply(null, br));
+          return; }
+        var cells = rows.map(function(tr){ return tr.children[i]; }).filter(function(td){ return td && !td.querySelector('.ri-acts,.sc-acts,.ad-acts'); });
+        if(!cells.length) return;
+        var right = cells.filter(rightCol).length > cells.length / 2, X = right ? lastX : firstX;
+        var hx = X(th); if(hx == null) return;
+        var xs = cells.map(function(td){ return X(td); }).filter(function(x){ return x != null; });
+        if(!xs.length) return;
+        var mn = Math.min.apply(null, xs), cnt = {}; xs.forEach(function(x){ cnt[x] = (cnt[x] || 0) + 1; });
+        var mode = +Object.keys(cnt).sort(function(a, b){ return cnt[b] - cnt[a]; })[0];
+        if(Math.abs(hx - mode) > 2) add('header not aligned with its column', th, txt(th) + ' · header ' + hx + ' / column ' + mode);
+        var off = right ? [] : xs.filter(function(x){ return Math.abs(x - mode) > 2 && x > mode; });
+        if(off.length && off.length < xs.length / 2) add('column content not aligned across rows', th, txt(th) + ' · ' + off.length + ' rows at ' + off.slice(0, 3).join('/') + ' vs ' + mode);
+      });
+    });
     var sc = root.closest ? root : document.body; if(sc.scrollWidth > sc.clientWidth + 2) out.push({rule:'sideways scroll', what:sc.scrollWidth + ' > ' + sc.clientWidth, where:path(sc)});
     return out;
   };
@@ -56,6 +100,16 @@
       try { if(id === 'patientchart' && typeof openChart === 'function') openChart('Gloria Mcdonald, 74F'); else showScreen(id); } catch(e){ res[id] = [{rule:'screen failed to open', what:e.message}]; continue; }
       await wait(500); window.scrollTo(0, 0);
       res[id] = scAudit(document.getElementById('screen-' + id));
+      /* Ani, 29 Nov: every view, not only the first: each tab of the screen, and each Admin page */
+      var views = [];
+      if(id === 'admin' && typeof AD_TABS !== 'undefined') AD_TABS.forEach(function(t){ views.push({name:t.k, go:function(){ adOpen(t.k); }}); });
+      var tabsOf = function(){ return [].slice.call(document.querySelectorAll('#screen-' + id + ' [role=tab]')).filter(vis); };
+      tabsOf().forEach(function(t, j){ views.push({name:(t.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 24), go:function(){ var x = tabsOf()[j]; if(x) x.click(); }}); });
+      for(var v = 0; v < views.length; v++){
+        try { views[v].go(); } catch(e){ continue; }
+        await wait(300); window.scrollTo(0, 0);
+        scAudit(document.getElementById('screen-' + id)).forEach(function(x){ x.view = views[v].name; if(!res[id].some(function(y){ return y.rule === x.rule && y.what === x.what; })) res[id].push(x); });
+      }
       /* every section toggle must open and close its section (Ani, 28 Nov: "why do the drop-downs not work") */
       var scr = document.getElementById('screen-' + id), tg = [].slice.call(scr.querySelectorAll('.sv-table-group-row__toggle')).filter(vis);
       for(var j = 0; j < Math.min(tg.length, 3); j++){
