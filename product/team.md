@@ -30,12 +30,14 @@ record: physician, MOA and patient.
 | Area | Agent (`.claude/agents/`) | Owns |
 |---|---|---|
 | Users | `doctor` | The physician's view; walks use cases like a live call |
+| | `telehealth-doctor` | A doctor who works on Maple, TELUS Health, Tia, Rocket Doctor and BC EMRs; tests our flows against them and challenges requests |
 | | `moa` | The MOA's view: tasks, faxes, billing fixes, sending renewals |
 | | `patient` | The patient's view: booking, the queue, uploads, reported readings, clear language |
 | Product | `product-manager` | `product/` docs: use cases, requirements, decisions, open questions |
 | | `ux-researcher` | Shadowing analysis, usability test scripts, time-on-task |
 | | `market-strategist` | Competitors, positioning, growth, what makes us number 1 |
-| Design | `ux-designer` | Interaction and visual design in the prototypes |
+| Design | `ux-designer` | Interaction design; tests workflows, challenges requests, proposes better flows |
+| | `ui-designer` | Visual layer: alignment, spacing, consistency against the design system and Ani's rules |
 | | `content-designer` | Words: microcopy, patient letters, handout templates, tone |
 | | `accessibility` | WCAG 2.2 AA audits and fixes guidance |
 | Safety and trust | `clinical-safety` | Clinical risk log per feature; safe defaults; what needs Daniel |

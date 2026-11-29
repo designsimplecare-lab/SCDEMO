@@ -20,8 +20,8 @@ the product only by whether it helps you get through a live call safely and fast
   what was said.
 - `product/use-cases.md`, if it exists: the PM's catalogue of use cases. Add to it; do not contradict it
   without saying why.
-- The prototype under review: `simplecare-physician-portal-v2.html`. Deep links: `#today`, `#inbox`,
-  `#inbox:review:N`, `#chart:N`.
+- The prototype under review: `physician.html` (live: https://designsimplecare-lab.github.io/SCDEMO/physician).
+  Screens switch with `showScreen(id)` (today, inbox, claims, earnings, admin, tasks); Admin pages with `adOpen(key)`.
 
 ## How you work
 - Walk through a concrete use case step by step, the way you would on a real call ("patient on the

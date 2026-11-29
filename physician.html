@@ -8479,7 +8479,7 @@ body.ad-ffs #brk-slot{display:none;}
 #ri-root .ri-reqd{margin-top:6px;font-size:14px;line-height:20px;}
 #ri-root .ri-reqd summary{cursor:pointer;color:var(--accent);}
 #ri-root .ri-reqx{margin:6px 0 0 16px;}
-#ri-root .ri-gnew{font-size:14px;line-height:20px;color:var(--accent);}
+#ri-root .ri-gnew{display:inline-flex;margin-left:8px;}
 #ri-root .ri-ty .ri-tyw{white-space:nowrap;}
 #ri-root .ri-acts .sv-button{white-space:normal;height:auto;min-height:36px;padding-top:6px;padding-bottom:6px;text-align:center;}
 #screen-inbox #ri-root .ri-pt{width:182px;}
@@ -14188,6 +14188,16 @@ function scAlignActs(){
     var w = Math.ceil(Math.max.apply(null, mains.map(function(b){ return b.getBoundingClientRect().width; })));
     mains.forEach(function(b){ b.style.minWidth = w + 'px'; });
   });
+  /* Ani, 29 Nov ("why are these tags not centre aligned"): status tags in a decision column share one width, text centred, so
+     they read as one clean column instead of a ragged edge */
+  document.querySelectorAll('table, .ad-card, .lfp-card').forEach(function(t){
+    var tbl = t.tagName === 'TABLE';
+    var tags = [].slice.call(t.querySelectorAll(tbl ? 'tbody td:last-child .sv-tag' : '.pnl-row .a > .sv-tag')).filter(function(g){ return g.offsetParent && (tbl || !g.closest('table')); });
+    if(tags.length < 2) return;
+    tags.forEach(function(g){ g.style.minWidth = ''; });
+    var w = Math.ceil(Math.max.apply(null, tags.map(function(g){ return g.getBoundingClientRect().width; })));
+    tags.forEach(function(g){ g.style.minWidth = w + 'px'; g.style.justifyContent = 'center'; });
+  });
 }
 var scAlignQ = 0;
 if(window.MutationObserver) new MutationObserver(function(){ if(!scAlignQ) scAlignQ = setTimeout(function(){ scAlignQ = 0; scAlignActs(); }, 0); }).observe(document.documentElement, {childList:true, subtree:true});
@@ -15284,9 +15294,9 @@ function riRender(){
     var lim = S[3] && !RI.more[S[0]] && G.length > S[3] + 1 ? S[3] : 0, shown = lim ? G.slice(0, lim) : G, hid = lim ? G.slice(lim) : [];
     var nn = G.filter(function(k){ return groups[k][0] && riIsNew(groups[k][0]); }).length;
     RI.collapsed = RI.collapsed || {}; var solo = RI.tab === S[0], shut = !solo && !!RI.collapsed[S[0]];   /* a tab of one kind needs no heading */
-    var cap = S[0] === 'rest' ? (RI.order === 'new' ? 'Newest first' : 'Oldest first') : S[4];
+    var cap = S[4];   /* Ani, 29 Nov: no "Newest first" on Results: the order control already says it */
     if(!solo) body += SC.html('TableGroupRow', {colSpan:6, label:S[1] + (RI.type && S[0] === 'critical' ? ' · always shown' : ''), count:G.length, expanded:!shut}).replace('<tr class="sv-table-group-row"', '<tr class="sv-table-group-row" data-ri-sec="' + S[0] + '"')
-      .replace('</button></div>', '</button>' + (cap ? '<span class="ri-gcap">' + cap + '</span>' : '') + (nn && RI.tab === 'review' ? '<span class="ri-gnew">' + nn + ' new</span>' : '') + (S[2] ? scInfoHtml(S[2]) : '') + '</div>');
+      .replace('</button></div>', '</button>' + (cap ? '<span class="ri-gcap">' + cap + '</span>' : '') + (nn && RI.tab === 'review' ? '<span class="ri-gnew">' + SC.html('Tag', {color:'information'}, nn + ' new') + '</span>' : '')   /* Ani, 29 Nov: the new count is a blue tag */ + (S[2] ? scInfoHtml(S[2]) : '') + '</div>');
     if(shut) return;
     shown.forEach(function(k){
       var L = groups[k];

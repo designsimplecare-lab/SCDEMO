@@ -80,7 +80,7 @@
     var rightCol = function(td){ var b = td.getBoundingClientRect(), cs = getComputedStyle(td), L = b.left + parseFloat(cs.paddingLeft), R = b.right - parseFloat(cs.paddingRight), a = firstX(td), z = lastX(td) || (a != null ? null : null);
       var els = [].slice.call(td.querySelectorAll('button,.sv-tag,.sv-dropdown__field')).filter(vis), zr = Math.max.apply(null, [z || 0].concat(els.map(function(e){ return e.getBoundingClientRect().right; })));
       var c = td.querySelector('[data-type=number],.text-right'), st = c && getComputedStyle(c);
-      return !!(st && (st.textAlign === 'right' || st.textAlign === 'end' || st.justifyContent === 'flex-end')) || (a != null && zr >= R - 4 && a > L + 8); };
+      return !!(st && (st.textAlign === 'right' || st.textAlign === 'end' || st.justifyContent === 'flex-end')) || (a != null && zr >= R - 4 && (a > L + 8 || !!td.querySelector('.sv-tag[style*="min-width"]'))); };   /* equal-width tags on the right edge */
     [].slice.call(root.querySelectorAll('table')).filter(function(t){ return vis(t) && t.getBoundingClientRect().width > 120 && !t.closest('.ern-vh,.sr-only,.visually-hidden'); }).forEach(function(t){   /* not the screen-reader copies of charts */
       var hr = t.querySelector('thead tr'); if(!hr) return;
       var rows = [].slice.call(t.querySelectorAll('tbody tr')).filter(function(tr){ return vis(tr) && !tr.querySelector('td[colspan]') && tr.children.length === hr.children.length; });
@@ -121,7 +121,10 @@
     /* in a table's action column, the ••• and icon buttons line up down the column */
     [].slice.call(root.querySelectorAll('table')).filter(vis).forEach(function(t){
       var M = [].slice.call(t.querySelectorAll('tbody td:last-child [data-sc-more]')).filter(vis).map(function(b){ return Math.round(b.getBoundingClientRect().left); });
-      if(M.length > 1 && Math.max.apply(null, M) - Math.min.apply(null, M) > 2) add('row buttons not lined up down the column', t, 'More at ' + M.slice(0, 5).join('/')); });
+      if(M.length > 1 && Math.max.apply(null, M) - Math.min.apply(null, M) > 2) add('row buttons not lined up down the column', t, 'More at ' + M.slice(0, 5).join('/'));
+      /* status tags in the last column share one width, text centred (Ani, 29 Nov) */
+      var G = [].slice.call(t.querySelectorAll('tbody td:last-child .sv-tag')).filter(vis).map(function(g){ return Math.round(g.getBoundingClientRect().width); });
+      if(G.length > 1 && Math.max.apply(null, G) - Math.min.apply(null, G) > 2) add('status tags in a column differ in width', t, G.slice(0, 5).join('/')); });
     /* a table inside a card starts under the card's title */
     [].slice.call(root.querySelectorAll('.ad-card')).filter(vis).forEach(function(c){
       var h = c.querySelector('.ad-h'), td = c.querySelector('tbody tr:not(.sv-table-group-row) td'); if(!h || !td || !vis(td)) return;
