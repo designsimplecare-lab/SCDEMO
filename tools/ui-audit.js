@@ -40,7 +40,7 @@
         var rowEl = e.closest('tbody tr'); if(!rowEl && !e.closest('.ad-acts,.lfp-acts,.ad-hd,.cpt-head')) for(var q = e.parentElement; q && q !== root && !q.matches('.ad-card,.lfp-card,section,.screen'); q = q.parentElement){ var cl = typeof q.className === 'string' && q.className.split(' ')[0];
           if(cl && q.parentElement && [].slice.call(q.parentElement.children).filter(function(c){ return c.classList && c.classList.contains(cl); }).length > 1){ rowEl = q; break; } }
         if(rowEl) add('row action not in the shared pattern (use scRowActs)', e, (e.getAttribute('data-variant') || '') + ' · ' + txt(e)); }
-      if(e.tagName === 'BUTTON' && !e.title && !e.matches('.sc-info') && !e.closest('[role=tablist],.sv-menu,.ri-menu,dialog .sv-drawer__header') && txt(e).length < 40) add('button without hover title', e);
+      if(e.tagName === 'BUTTON' && !e.title && !e.matches('.sc-info,.ri-nmb') && !e.closest('[role=tablist],.sv-menu,.ri-menu,dialog .sv-drawer__header') && txt(e).length < 40) add('button without hover title', e);
       var b = e.getBoundingClientRect();
       if(b.width > 240 && b.height > 60 && !/^(TABLE|TBODY|THEAD|TR|TD|TH|BUTTON|INPUT|TEXTAREA|SELECT)$/.test(e.tagName)){
         var bg = cs.backgroundColor, pbg = e.parentElement ? getComputedStyle(e.parentElement).backgroundColor : '';
@@ -52,12 +52,14 @@
       if(e.matches('h1 + p, .sub, .ia-note, .sched-note, .pc-intro') && txt(e).length > 30) add('explanation as a paragraph (use (i))', e);
     });
     [].slice.call(root.querySelectorAll('td')).filter(vis).forEach(function(td){
+      /* text running past its cell into the next one (29 Nov: a result line ran into the dates at 1280) */
+      var tr0 = td.parentElement, nx = td.nextElementSibling; if(nx && nx.textContent.trim()){ var rr = td.getBoundingClientRect().right, tw = document.createTreeWalker(td, 4), tn, worst = 0, wt = ''; while((tn = tw.nextNode())){ if(!tn.textContent.trim() || !vis(tn.parentElement) || tn.parentElement.closest('[hidden],.sc-menu,[role=menu]')) continue; var pe = tn.parentElement, clip = false; while(pe && pe !== td){ if(getComputedStyle(pe).overflowX !== 'visible') clip = true; pe = pe.parentElement; } if(clip || getComputedStyle(td).overflowX !== 'visible') continue; var rg0 = document.createRange(); rg0.selectNodeContents(tn); [].forEach.call(rg0.getClientRects(), function(q){ if(q.right - rr > worst){ worst = q.right - rr; wt = tn.textContent.trim(); } }); } if(worst > 1) add('text runs out of its cell', td, Math.round(worst) + 'px · ' + wt.slice(0, 40)); }
       var box = td.firstElementChild; if(!box || td.querySelector('.sv-avatar-circle')) return;   /* cells with an avatar: lines align with the name (checked below) */
       var kids = [].slice.call(box.children).filter(function(k){ return vis(k) && getComputedStyle(k).position !== 'absolute' && getComputedStyle(k).display !== 'inline' && getComputedStyle(k).display !== 'inline-flex' && !k.matches('.ri-hv,.sv-tag,.sv-button,button'); });
       if(kids.length < 2) return;
       /* a line led by an icon is measured from its text, so a grey line under it may indent to the text */
     var L = kids.map(function(k){ var t = k.firstElementChild && k.firstElementChild.matches('svg,.sv-icon') && k.firstElementChild.getBoundingClientRect().width <= 20 && k.firstElementChild.nextElementSibling ? k.firstElementChild.nextElementSibling : k;
-      return Math.round(t.getBoundingClientRect().left + (t === k ? parseFloat(getComputedStyle(k).paddingLeft) : 0)); });
+      return Math.round(t.getBoundingClientRect().left + (t === k ? parseFloat(getComputedStyle(k).paddingLeft) + parseFloat(getComputedStyle(k).borderLeftWidth) : 0)); });
       /* stacked means each line starts below the one before; an avatar beside a name is side by side, even if their tops differ */
       var stacked = kids.every(function(k, i){ return !i || k.getBoundingClientRect().top >= kids[i - 1].getBoundingClientRect().bottom - 2; });
       if(!stacked) return;
@@ -89,7 +91,7 @@
       [].slice.call(hr.children).forEach(function(th, i){
         var acts = rows.map(function(tr){ return tr.children[i]; }).filter(function(td){ return td && td.querySelector('.ri-acts,.sc-acts,.ad-acts'); });
         if(acts.length > rows.length / 2){   /* an action column: buttons sit on the right, so a named header ends there too */
-          var hr2 = lastX(th), br = acts.map(function(td){ var b = [].slice.call(td.querySelectorAll('button')).filter(vis).pop(); return b ? Math.round(b.getBoundingClientRect().right) : null; }).filter(function(x){ return x != null; });
+          var hr2 = lastX(th), br = acts.map(function(td){ var b = [].slice.call(td.querySelectorAll('button,.ri-acts-st')).filter(vis).pop(); return b ? Math.round(b.getBoundingClientRect().right) : null; }).filter(function(x){ return x != null; });
           if(hr2 != null && br.length && Math.abs(hr2 - Math.max.apply(null, br)) > 20) add('header not aligned with its column', th, txt(th) + ' · header ends ' + hr2 + ' / buttons end ' + Math.max.apply(null, br));
           return; }
         var cells = rows.map(function(tr){ return tr.children[i]; }).filter(function(td){ return td && !td.querySelector('.ri-acts,.sc-acts,.ad-acts'); });

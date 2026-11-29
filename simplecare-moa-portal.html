@@ -534,6 +534,8 @@ var CALLBACKS = [
   {id:'c4', patient:'Nadia Hassan', reason:'Dermatology referral declined: explain the delay.', added:'yesterday'}
 ];
 var FAXES = [
+  /* Daniel, 29 Nov: an unmatched result never reaches the doctor, a critical one included, until it is attached to a chart; so it is first here */
+  {id:'f10', crit:true, from:'LifeLabs', doc:'Lab report · critical sodium 118 mmol/L', pages:1, matched:'', hint:'Harold Mercer, born 9 September 1947.', ok:false, at:'Today, 8:55 AM'},
   {id:'f1', from:'LifeLabs', doc:'Lab report', pages:3, matched:'Behdis Maleki', ok:true, at:'Today, 7:22 AM'},
   {id:'f2', from:'Eagle Ridge Imaging', doc:'Imaging report', pages:2, matched:'', ok:false, at:'Today, 9:04 AM'},
   {id:'f4', from:'Royal Columbian Hospital', doc:'Consult note', pages:2, matched:'', hint:'Frank D.', ok:false, at:'Today, 6:51 AM'},
@@ -901,8 +903,8 @@ function logCall(id){
 /* ============================================================ faxes ============================================================ */
 function renderFaxes(){
   document.getElementById('fax-list').innerHTML = FAXES.map(function(f){
-    return '<div class="card"><div class="chead"><b>' + f.doc + '</b><span class="vd">' + f.from + ' · ' + f.pages + ' pages</span><span class="chips">' +
-      (f.ok ? '<span class="tag ok">' + ic('complete') + esc(f.done || 'Filed · ' + f.matched) + '</span>' : '<span class="tag warn">' + ic('alert') + (f.k ? FAX_K[f.k][0] : 'Needs a patient match') + '</span>') + '</span></div>' +
+    return '<div class="card"><div class="chead"><b>' + f.doc + '</b><span class="vd">' + f.from + ' · ' + f.pages + (f.pages === 1 ? ' page' : ' pages') + '</span><span class="chips">' +
+      (f.ok ? '<span class="tag ok">' + ic('complete') + esc(f.done || 'Filed · ' + f.matched) + '</span>' : '<span class="tag warn">' + ic('alert') + (f.k ? FAX_K[f.k][0] : f.crit ? 'Critical · match now' : 'Needs a patient match') + '</span>') + '</span></div>' +
       '<p class="meta">' + f.at + '</p><div class="acts">' + (!f.ok && f.k ? '<button type="button" class="btn pri" title="' + FAX_K[f.k][1] + '" onclick="faxFix(\'' + f.id + '\')">' + FAX_K[f.k][1] + '</button>' :
       '<button type="button" class="btn' + (f.ok ? '' : ' pri') + '" onclick="openFax(\'' + f.id + '\')">' + (f.ok ? 'View' : 'Match patient') + '</button>') + '</div></div>';
   }).join('');
@@ -911,7 +913,7 @@ function renderFaxes(){
 }
 function openFax(id){
   var x = byId(FAXES, id); if(!x) return;
-  var b = '<div class="blk">' + row('From', x.from) + row('Document', x.doc + ' · ' + x.pages + ' pages') + row('Received', x.at) + (x.ok ? row('Filed to', esc(x.matched)) : '') + '</div>', f;
+  var b = '<div class="blk">' + row('From', x.from) + row('Document', x.doc + ' · ' + x.pages + (x.pages === 1 ? ' page' : ' pages')) + row('Received', x.at) + (x.ok ? row('Filed to', esc(x.matched)) : '') + '</div>', f;
   if(x.ok) f = '<button type="button" class="btn" onclick="toast(\'Opened ' + x.doc.toLowerCase() + ' from ' + esc(x.from) + '\')">' + ic('file') + 'Open</button><button type="button" class="btn pri" onclick="drwClose(\'drw-main\')">Close</button>';
   else {
     b += '<div class="fld" id="fx-fld"><label for="fx-pt">Patient</label><span class="hint">' + (x.hint ? 'Cover page names ' + esc(x.hint) + ' Confirm a second identifier before filing.' : 'No name on the cover page. Confirm a second identifier before filing.') + '</span>' +
@@ -925,7 +927,7 @@ function faxFix(id){ var x = byId(FAXES, id); if(!x) return; x.ok = true; x.done
 function fileFax(id){
   var x = byId(FAXES, id), i = document.getElementById('fx-pt'), v = (i.value || '').trim();
   if(!v){ document.getElementById('fx-fld').classList.add('bad'); i.focus(); return; }
-  x.ok = true; x.matched = v; drwClose('drw-main'); renderFaxes(); toast('Filed to ' + v + '’s chart' + (/^Lab report/.test(x.doc) ? ', now in Dr. Pannozzo’s inbox' : ''));
+  x.ok = true; x.matched = v; drwClose('drw-main'); renderFaxes(); toast('Filed to ' + v + '’s chart' + (x.crit ? ', now in Dr. Pannozzo’s Critical section' : /^Lab report/.test(x.doc) ? ', now in Dr. Pannozzo’s inbox' : ''));
 }
 
 /* ============================================================ directory ============================================================ */
