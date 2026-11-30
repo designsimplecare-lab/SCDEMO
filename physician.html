@@ -7994,7 +7994,8 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
   #v2-er .er-steps p{margin:2px 0 0;font-size:14px;color:var(--ink-soft);max-width:66ch;}
   #v2-er .er-n{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--color-red-600, var(--bad));color:#fff;font-size:14px;font-weight:600;}
   #v2-er .er-ok{flex:none;color:var(--color-icon-success-default, var(--ok));display:inline-flex;}
-  #v2-er .er-go{display:flex;justify-content:flex-end;margin-top:12px;}
+  #v2-er .er-go{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:12px;}
+  #v2-er .er-go .sv-button{height:44px;}
   #er-drw .er-ai{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;color:var(--ink-soft);}
   #er-drw .er-ns h4{margin:0 0 4px;font-size:15px;font-weight:600;color:var(--ink);}
   #er-drw .er-pt{display:flex;align-items:center;gap:12px;margin:16px 0 4px;padding:12px 14px;border-radius:var(--radius-xs);background:var(--wash);}
@@ -8696,6 +8697,10 @@ body:has(:is(#screen-inbox,#screen-admin,#screen-tasks,#screen-claims).active) .
 #ri-root .ri-id{font-size:14px;line-height:20px;color:var(--ink-soft);}
 #ri-root .ri-id b{font-weight:600;color:var(--ink);}
 #ri-root .ri-pa{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:4px;}
+#ri-xdrw .ri-xrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer;}
+#ri-xdrw .ri-xrow > span:nth-child(2){flex:1;min-width:0;display:grid;gap:2px;font-size:15px;line-height:22px;}
+#ri-xdrw .ri-xrow .ri-g{font-size:14px;line-height:20px;color:var(--ink-soft);}
+#ri-xdrw #ri-xl{margin-top:12px;}
 #ri-root .ri-unm{display:inline-flex;align-items:center;gap:6px;font-size:14px;line-height:20px;color:var(--ink-soft);}
 #ri-root .ri-unm i{width:8px;height:8px;border-radius:var(--radius-round);background:var(--color-yellow-500);}
 #ri-root .ri-dash{outline:1.5px dashed var(--ink-soft);outline-offset:2px;border-radius:var(--radius-round);}
@@ -13368,7 +13373,7 @@ function sendTaskMoa(){
 
 /* ===== Inbox — clear-the-inbox review/sign-off state machine (received -> reviewed -> signed-off) ===== */
 var INBOX_ITEMS = [
-  { patient:'Behdis Maleki', age:'35F', phn:'9650 333 502', dob:'20-02-1991', type:'Lab', panel:'Renal function panel', received:'Today, 7:22 AM', ago:'2h',
+  { patient:'Behdis Maleki', age:'35F', phn:'9650 333 502', dob:'20-02-1991', type:'Lab', panel:'Renal function panel', received:'Today, 7:22 AM', ago:'2h', com:'Sample haemolysed; potassium may be falsely raised.',
     status:'received', lab:'LifeLabs',
     tests:[ {n:'Potassium',v:'6.3',u:'mmol/L',ref:'3.5–5.1',f:'high',prior:'5.1'},
             {n:'Creatinine',v:'104',u:'µmol/L',ref:'45–90',f:'high',prior:'96'},
@@ -14900,12 +14905,12 @@ function caSmart(raw, n){
   if(/red flag|urgent|critical|worried|danger|anything (bad|serious|wrong)|alarm/.test(t)) return caAnswerX(n, raw, function(){
     var C = csNAItems(n).filter(function(x){ return x.tier === 'crit' || /^Not /.test(x.stage || ''); }), nm = function(x){ return smText(x.label || (x.it && (x.it.panel || x.it.test)) || x.test || 'Result'); };
     return {read:'results, intake flags and Needs attention', h:'<p class="ca-lead">' + (C.length ? 'Yes. ' + C.length + ' item' + (C.length > 1 ? 's need' : ' needs') + ' you now.' : 'No red flags in ' + her + ' record today.') + '</p>' + (C.length ? '<div class="ca-card">' + C.map(function(x){ return caRow(csEsc(nm(x)), csEsc(x.stage || ''), caTag(x.tier !== 'crit' ? 'neutral' : x.lv === 'alert' ? 'warning' : 'error', x.tier === 'crit' ? csLv(x) : 'To review')); }).join('') + '</div>' : '') +
-      (n === GLORIA ? '<div class="ca-acts">' + caBtn('primary', 'Direct to Emergency', 'caGoChart(\'' + n + '\',\'review\')', 'Open the Emergency pathway in her chart; one step does all of it', 'warning') + '</div>' : ''), src:C.map(function(x){ return ['Lab results', nm(x), x.today ? 'Today' : '', x.stage || '']; })};
+      (n === GLORIA ? '<div class="ca-acts">' + caBtn('primary', 'Review the result', 'caGoChart(\'' + n + '\',\'review\')', 'Open the critical result; Direct to Emergency is in it, for you to decide', 'eye-on') + '</div>' : ''), src:C.map(function(x){ return ['Lab results', nm(x), x.today ? 'Today' : '', x.stage || '']; })};
   });
   /* send her to emergency */
   if(/emergency|hospital|9-?1-?1|ambulance/.test(t)) return caAnswerX(n, raw, function(){
     return {read:'the Emergency pathway', h:'<p class="ca-lead">One step does it all: ' + her + ' portal status, the advice read out and sent (call 9-1-1, don\'t drive, bring medications), a transfer note Cedar drafts for the Emergency Department, a plan line and a follow-up task.</p>' +
-      '<div class="ca-acts">' + caBtn('primary', 'Open the Emergency pathway', 'caGoChart(\'' + n + '\',\'review\')', 'Go to the Emergency pathway in the chart; you press Direct to Emergency now', 'warning') + '</div><p class="ca-fine">Cedar prepares it; you send it.</p>', src:[['Lab results', 'Troponin I 0.42 µg/L, critical', 'Today', '']]};
+      '<div class="ca-acts">' + caBtn('primary', 'Review the result', 'caGoChart(\'' + n + '\',\'review\')', 'Open the critical result; Direct to Emergency is in it, for you to decide', 'eye-on') + '</div><p class="ca-fine">You review the result first, then decide. Cedar prepares the note; you send it.</p>', src:[['Lab results', 'Troponin I 0.42 µg/L, critical', 'Today', '']]};
   });
   /* last visit */
   if(/last (visit|seen|time|appointment|note)|when (was|did) (she|he) (last|see)|previous visit/.test(t) && L0) return caAnswerX(n, raw, function(){
@@ -14998,6 +15003,7 @@ var RI_PT = {
   gary:{n:'Gary Thompson', dob:'4 March 1956', sex:'Male', phn:'9653 880 214'},
   brandt:{n:'Michael Brandt', dob:'14 August 1964', sex:'Male', phn:'9652 447 109'},
   olsen:{n:'Ruth Olsen', dob:'2 February 1957', sex:'Female', phn:'9651 338 620'},
+  mercer:{n:'Harold Mercer', dob:'9 September 1947', sex:'Male', phn:'9651 220 874'},
   ivan:{n:'Ivan Petrov', dob:'3 March 1944', sex:'Male', phn:'9650 418 293'},
   nadia:{n:'Nadia Okafor', dob:'14 April 1979', sex:'Female', phn:'9652 173 640'},
   priya:{n:'Priya Natarajan', dob:'14 March 1983', sex:'Female', phn:'9652 610 337'},
@@ -15092,6 +15098,9 @@ var RI = {order:(function(){ try { return localStorage.getItem('sc.ri.order3') |
   demo:(function(){ try { return new URLSearchParams(location.search).get('inbox') === 'states'; } catch(e){ return false; } })()};
 if(RI.demo) RI.failNext = true;
 RI_ROWS.push(
+  /* Daniel, 29 Nov, 7:00 PM: a critical result always reaches the doctor, matched or not; the MOA matches it in parallel */
+  {id:'r40', pt:null, type:'Bloodwork', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-448305', col:'22 November, 7:10 AM', rec:'22 November, 8:55 AM', ex:{k:'critunm', name:'Harold Mercer', dob:'9 September 1947', sug:'mercer'},
+    bat:[{n:'Chemistry', r:[['Sodium', '118', 'mmol/L', 'LL', '135–145'], ['Potassium', '3.9', 'mmol/L', '', '3.5–5.1']]}]},
   /* Daniel, 29 Nov (Alert level): labs without their own list; Simple's default list raises the report, the lab's own flag stays as sent */
   {id:'r49', why:'780 Confusion', pt:'ivan', type:'Bloodwork', lab:'Royal Jubilee Hospital laboratory', via:'Electronic feed', by:'you', acc:'RJ-26-220417', col:'22 November, 6:30 AM', rec:'22 November, 7:40 AM',
     bat:[{n:'Chemistry', r:[['Sodium', '119', 'mmol/L', 'L', '135–145'], ['Potassium', '4.1', 'mmol/L', '', '3.5–5.0']]}]},
@@ -15267,21 +15276,23 @@ function riFlag(r){ return riTop(r).lv; }
 function riSec(r){
   var P = r.pt && RI_PT[r.pt];
   if(P && P.protected && !RI.unmask[r.pt]) return 'protected';
-  if(r.ex && !RI.fix[r.id]) return 'filing';
+  if(r.ex && !RI.fix[r.id] && r.ex.k !== 'critunm') return 'filing';
   var f = riFlag(r); if(f) return f;
   if(r.upd) return 'updates';
   return RI_DOCS.indexOf(r.type) > -1 ? 'docs' : 'notflagged';
 }
 /* Daniel, 29 Nov (blood work): To review holds only results the doctor ordered, once matched to a chart: Critical, then Results, first come,
-   first served, nothing folded away. Copies have their own tab. An unmatched report is the MOA's work until it is attached to a chart.
+   first served, nothing folded away. Copies have their own tab. An unmatched report is the MOA's work until it is attached to a chart, except a
+   critical one, which always reaches the doctor (Daniel, 29 Nov, 7:00 PM).
    [key, name, (i)] */
 var RI_KINDS = [
-  ['critical', 'Critical', 'Results you ordered with a critical value. Always shown in full. The tag is solid red until you open the result. A text alert goes out when one arrives (no patient details).'],
+  ['critical', 'Critical', 'Results you ordered with a critical value. Always shown in full. The tag is solid red until you open the result. One that is not yet matched to a chart still comes to you; Dolly matches it in parallel. A text alert goes out when one arrives (no patient details).'],
   ['alert', 'Alert', 'Past a limit the lab phones about only from 8:00 to 20:00. Act today. Always shown in full; the tag is solid amber until you open the result. Simple works Alert out from the lab\'s phone limits; the lab\'s own flag shows as sent.'],
   ['rest', 'Results', 'Everything else you ordered, first come, first served. A protected result asks for the patient\'s access word.'],
   ['copies', 'Copies', ''], ['requests', 'Requests', ''], ['notices', 'Notices', '']];
 function riKind(r){
   if(r.type === 'Appointment notice' || r.act === 'summary') return 'notices';
+  if(r.ex && r.ex.k === 'critunm') return 'critical';
   if(r.ex && !RI.fix[r.id]) return 'filing';
   if(r.type === 'Pharmacy request') return 'requests';
   if(r.copy) return 'copies';
@@ -15342,6 +15353,7 @@ var RI_ACT = {
   approve:['secondary-main', 'Approve', 'check', 'Approve the renewal; a signed fax goes back to the pharmacy'],
   referral:['secondary-main', 'Make referral', 'send', 'Start the referral this result calls for'],
   summary:['secondary-main', 'Send summary', 'send', 'Send the hospital a summary of this patient\'s care'],
+  critunm:['secondary-main', 'Match to chart', 'user-check', 'Find this patient\'s chart; Dolly is matching it too'],
   unmatched:['secondary-main', 'Match', 'user-check', 'File this report to the suggested patient'],
   notforme:['secondary-main', 'Return to sender', 'send', 'Fax it back to the sender with the standard note; it is never filed in a chart'],
   nolab:['secondary-main', 'Confirm lab', 'check', 'Add this sender to the lab directory and file the report'],
@@ -15564,7 +15576,37 @@ function riPlanEdit(id){
   d.showModal();
 }
 /* Daniel, 29 Nov: name and date of birth on one line; the PHN on hover and in the opened report. (Ani's avatar and top line stay.) */
+/* match an unmatched critical to a chart. The doctor picks the chart; a chart whose date of birth differs from the report is refused until the
+   lab has been called (workflow review, 29 Nov: the old search did not search, and the chart was chosen for you) */
+function riMatchCrit(id){
+  var r = riRow(id), q = '', pick = '', host = document.getElementById('ri-host'); if(!host){ host = document.createElement('div'); host.id = 'ri-host'; document.body.appendChild(host); }
+  host.innerHTML = SC.html('Drawer', {id:'ri-xdrw', title:'Match to chart', description:'As written on the report: ' + r.ex.name + ', born ' + riDates(r.ex.dob), primaryAction:{label:'Match to this chart', id:'ri-xgo'}, secondaryAction:{label:'Cancel', id:'ri-xx'}},
+    SC.raw('<div class="ri-aform">' + SC.html('Input', {label:'Search charts by name, date of birth or PHN', id:'ri-xq'}) + '<div id="ri-xl" role="radiogroup" aria-label="Charts"></div></div>'));
+  var d = document.getElementById('ri-xdrw'), inp = document.getElementById('ri-xq'); inp.value = r.ex.name;
+  function list(){
+    q = inp.value.trim().toLowerCase(); var dg = q.replace(/\D/g, '');
+    var L = Object.keys(RI_PT).filter(function(k){ var P = RI_PT[k]; return !P.protected && q && (P.n.toLowerCase().indexOf(q) > -1 || riDates(P.dob).toLowerCase().indexOf(q) > -1 || (dg.length > 3 && P.phn.replace(/\D/g, '').indexOf(dg) > -1)); });
+    if(L.indexOf(pick) < 0) pick = '';
+    document.getElementById('ri-xl').innerHTML = L.length ? L.map(function(k){ var P = RI_PT[k], ok = P.dob === r.ex.dob; return '<label class="ri-xrow"><input type="radio" name="ri-xp" value="' + k + '"' + (pick === k ? ' checked' : '') + '><span><b>' + csEsc(P.n) + '</b><span class="ri-g">' + csEsc(riDates(P.dob)) + ' · PHN ' + csEsc(P.phn) + '</span></span>' + SC.html('Tag', {color:ok ? 'success' : 'neutral'}, ok ? 'Date of birth matches' : 'Date of birth differs') + '</label>'; }).join('')
+      : '<p class="ri-txt">' + (q ? 'No chart found. Try the date of birth or the PHN.' : 'Type a name, a date of birth or a PHN.') + '</p>';
+  }
+  list(); inp.addEventListener('input', list);
+  d.addEventListener('change', function(e){ if(e.target.name === 'ri-xp') pick = e.target.value; });
+  d.addEventListener('click', function(e){
+    if(e.target === d) return d.close();
+    var b = e.target.closest('button'); if(!b) return;
+    if(b.id === 'ri-xgo'){
+      if(!pick){ toast('Choose a chart first'); return; }
+      if(RI_PT[pick].dob !== r.ex.dob && !(RI.called && RI.called[id])){ toast('The date of birth differs from the report. Call the lab first, then match'); return; }
+      RI.fix[id] = 1; r.pt = pick; r.nameAs = r.ex.name === RI_PT[pick].n ? '' : r.ex.name; d.close(); riRender(); toast('Matched to ' + RI_PT[pick].n + '\'s chart · Dolly told'); return; }
+    if(b.id === 'ri-xx' || b.getAttribute('aria-label') === 'Close') d.close();
+  });
+  var d0 = document.getElementById('ri-drw'); if(d0 && d0.open && d0 !== d) d0.close();
+  d.showModal();
+}
+function riCallLab(id){ var r = riRow(id); RI.called = RI.called || {}; RI.called[id] = riNow(); riRender(); toast('Calling ' + r.lab + '\'s critical results line, 604 555 0100 · call recorded'); }
 function riPtCell(r, first){
+  if(first && !r.pt && r.ex && r.ex.k === 'critunm') return '<div class="ri-pt"><div class="ri-who">' + SC.html('AvatarCircle', {name:r.ex.name, size:'medium'}) + '<span class="ri-n1"><b class="ri-nm">' + csEsc(r.ex.name) + '</b><span class="ri-dob">' + csEsc(r.ex.dob) + '</span><span class="ri-why" data-tt="Name and date of birth as written on the report. Dolly is matching it too' + (RI.called && RI.called[r.id] ? '. Lab called ' + riHM(RI.called[r.id]) : '') + '">Not yet matched</span></span></div></div>';
   if(!first || !r.pt) return '';
   var P = RI_PT[r.pt], av = function(n){ return SC.html('AvatarCircle', {name:n, size:'medium'}); };
   if(P.protected && !RI.unmask[r.pt]) return '<div class="ri-pt"><div class="ri-who">' + av('Protected') + '<span class="ri-n1"><b class="ri-nm">Protected patient</b><span class="ri-why">Access word required</span></span></div></div>';
@@ -15624,7 +15666,8 @@ function riActCell0(r){
   if(k === 'notice'){ var nb = riNoticeBtns(r), ni = nb.indexOf('</button>') + 9; return '<div class="ri-acts">' + nb.slice(0, ni) + '\u0003' + nb.slice(ni) + '\u0004</div>'; }
   /* Daniel, 28 Nov (15): the main action always shows; the others on hover. (9) when part is signed off, the button signs off the new results */
   var part = k === 'signoff' && (r.bat || []).some(function(b){ return b.seen; }), vis, more = '';
-  if(part) vis = riB('secondary-main', 'Sign off new results', 'riDo(\'' + r.id + '\',\'signoff\')', 'Sign off the new results only; the report stays open until the pending results arrive', 'check');
+  if(!riSrcOk(r, k)) vis = riB('secondary-main', 'Open report', 'riOpen(\'' + r.id + '\')', 'Open the source document. ' + (k === 'critunm' ? 'Then match it to a chart' : A[1] + ' is inside, once you have seen it'), 'eye-on');
+  else if(part) vis = riB('secondary-main', 'Sign off new results', 'riDo(\'' + r.id + '\',\'signoff\')', 'Sign off the new results only; the report stays open until the pending results arrive', 'check');
   else if(k === 'referral'){ vis = riB('secondary-main', 'Sign off', 'riDo(\'' + r.id + '\',\'signoff\')', RI_ACT.signoff[3], 'check'); more = riB('secondary-main', A[1], 'riDo(\'' + r.id + '\',\'referral\')', A[3], A[2]); }
   else vis = riB(A[0], A[1], (RI_PREV[k] ? 'riPreview' : 'riDo') + '(\'' + r.id + '\',\'' + k + '\')', A[3], A[2]);
   if(k === 'approve') more += riB('tertiary-main', 'Decline', 'riPreview(\'' + r.id + '\',\'decline\')', 'Decline the renewal; you see the signed fax before it goes', 'clear-close-cross');
@@ -15633,6 +15676,7 @@ function riActCell0(r){
     if(T){ var tp = T.bat.reduce(function(a, b){ return a.concat(b.pend || []); }, []).join(', ').toLowerCase();
       more = vis; vis = riB('secondary-main', 'Merge into ' + (T.col || '').split(',')[0] + ' report', 'riDo(\'' + r.id + '\',\'merge1\')', 'Add to the ' + (T.col || '').split(',')[0] + ' ' + riBn(T.bat[0].n).toLowerCase() + ' report (waiting for ' + tp + ')', ''); }
     else if(riMergeTargets(r).length) more = riB('secondary-main', 'Merge', 'riMergePick(\'' + r.id + '\')', 'Add these results to an existing report for this patient', ''); }
+  if(k === 'critunm') more += riB('tertiary-main', 'Call the lab', 'riCallLab(\'' + r.id + '\')', 'Call ' + r.lab + '\'s critical results line; the call is recorded', 'phone');
   if(k === 'unmatched') more += riB('link', 'Choose another', 'riChoose(\'' + r.id + '\')', 'Search for the right patient', '') + riB('link', 'Not my patient', 'riDone(\'' + r.id + '\',\'Returned as misdirected\')', 'Send it back to the lab as misdirected', '');
   return '<div class="ri-acts">' + vis + (more ? '\u0003' + more + '\u0004' : '') + '</div>';
 }
@@ -15738,8 +15782,13 @@ function riSync(r){
   var i = riIx(r); if(i > -1 && INBOX_ITEMS[i].status === 'received' && typeof naMarkRev === 'function'){ try { naMarkRev(i); } catch(e){} }
 }
 function riDone(id, label){ RI.done[id] = label; RI.recent[id] = 1; riRender(); var d = document.getElementById('ri-drw'); if(d && d.open) d.close(); toast(label); }
+/* Daniel, 29 Nov: every report's source document is opened before it is signed off, acknowledged or confirmed. Opening a report shows the source
+   document first, so opening the report is opening the source; the time is kept. */
+var RI_NEEDSRC = {signoff:1, ack:1, confirm:1, ackplan:1, signplan:1, referral:1, critunm:1};
+function riSrcOk(r, k){ return !RI_NEEDSRC[k] || !!RI.opened[r.id]; }
 function riDo(id, k){
   var r = riRow(id); if(!r) return;
+  if(!riSrcOk(r, k)) return riOpen(id);
   var P = r.pt && RI_PT[r.pt], first = P ? P.n.split(' ')[0] : '';
   if(k === 'access') return riAccess(r.pt);
   if(k === 'signoff'){
@@ -15749,6 +15798,7 @@ function riDo(id, k){
     toast(riPending(r) ? first + '\'s report signed off as it is now · it moves to Awaiting results and comes back when the rest arrives' : first + '\'s report signed off');
     riRender(); var d = document.getElementById('ri-drw'); if(d && d.open) d.close(); return;
   }
+  if(k === 'critunm') return riMatchCrit(id);
   if(k === 'confirm') return riConfirm(id);
   if(k === 'ackplan'){ var m1 = riPlanSave(r); riDone(id, 'Acknowledged · plan saved'); toast(first + '\'s report acknowledged · ' + m1); return; }
   if(k === 'signplan'){ riDo(id, 'signoff'); if(!RI.err[id]){ var m2 = riPlanSave(r); riRender(); toast(first + '\'s report signed off · ' + m2); } return; }   /* workflow review, 29 Nov: never a plan without its sign-off */
@@ -15889,12 +15939,12 @@ function riOpen(id){
   if(!RI.opened[id]) RI.opened[id] = riNow();
   var P = r.pt && RI_PT[r.pt], st = riSt(r), k = riActOpen(r), A = RI_ACT[k];
   var who = P ? P.n : (r.ex && r.ex.name) || 'Not for me';
-  var facts = [['Label', riLabel(r).text], ['Patient', P ? P.n + ' · ' + P.dob + ' · PHN ' + P.phn : (r.ex && r.ex.k === 'unmatched' ? r.ex.name + ' · ' + r.ex.dob + ' · PHN unreadable' : '—')],
+  var facts = [['Label', riLabel(r).text], ['Patient', P ? P.n + ' · ' + P.dob + ' · PHN ' + P.phn : (r.ex && r.ex.k === 'critunm' ? r.ex.name + ' · ' + r.ex.dob + ' · as written, not yet matched' : r.ex && r.ex.k === 'unmatched' ? r.ex.name + ' · ' + r.ex.dob + ' · PHN unreadable' : '—')],
     r.nameAs ? ['Name on the report', r.nameAs + ' · filed by PHN and date of birth'] : null,
     ['Lab', r.lab && r.lab !== 'unknown' ? r.lab : r.from || (r.ex && r.ex.letter) || '—'], ['Accession number', r.acc || 'Not found on the report'],
     ['Ordered by', r.by ? (r.by === 'you' ? 'You' : r.by) : '—'], r.copy ? ['Copy to', 'You · the ordering doctor is responsible for follow-up'] : null,
     ['Collected', r.col || (r.bat ? 'Not found on the report' : '—')], ['Received', r.rec + ' · ' + r.via + (r.dup ? ' · also received by fax, duplicate not stored' : '')], r.pages ? ['Fax pages', r.pages] : null,
-    ['Status', (riStatus(r) || r.type) + (r.withdrawn ? ' · withdrawn by the lab: ' + r.withdrawn.why : '')], r.why ? ['Ordered for', r.why + ' (ICD-9)'] : null, r.req ? ['Requisition', r.req + ' · ' + riReqProg(r)] : null, ['Version', String(r.ver || 1)]].filter(Boolean);
+    ['Source opened', RI.opened[id]], ['Status', (riStatus(r) || r.type) + (r.withdrawn ? ' · withdrawn by the lab: ' + r.withdrawn.why : '')], r.why ? ['Ordered for', r.why + ' (ICD-9)'] : null, r.req ? ['Requisition', r.req + ' · ' + riReqProg(r)] : null, ['Version', String(r.ver || 1)]].filter(Boolean);
   var dl = '<dl class="ri-dl">' + facts.map(function(f){ return '<dt>' + f[0] + '</dt><dd>' + csEsc(f[1]) + '</dd>'; }).join('') + '</dl>';
   var hideW = r.withdrawn && !RI.showW[id];
   var bats = hideW ? '<h3 class="ri-bh">' + csEsc(r.bat[0].n) + '</h3><p class="ri-txt">Values hidden · withdrawn by the lab: ' + csEsc(r.withdrawn.why) + '. You signed off the first version on ' + csEsc(r.withdrawn.prev) + '.</p><div class="ri-dbk">' +
@@ -15911,8 +15961,8 @@ function riOpen(id){
     '<h3 class="ri-bh">Sign-offs</h3><ul class="ri-hist">' + ((r.signs || []).length ? r.signs.map(function(s){ return '<li><b>Dr. Pannozzo · ' + csEsc(s.at) + '</b> · covered ' + csEsc(s.cov) + (s.st ? ' · report <b>' + s.st + '</b>' : '') + '</li>'; }).join('') : '<li>None yet</li>') + '</ul>';
   var pages = r.pages ? r.pages.replace(/ of .*/, '').split('–') : ['1'], tot = r.pages ? r.pages.replace(/.* of /, '') : '1', pg = [];
   for(var p = +pages[0]; p <= +(pages[1] || pages[0]); p++) pg.push(p);
-  var src = hideW ? '' : '<h3 class="ri-bh">Source page' + (pg.length > 1 ? 's' : '') + ' · ' + (r.via === 'Fax' ? 'fax, as received' : 'as received from ' + r.via) + '</h3>' + pg.map(function(p, i){
-    var tests = !i && r.bat ? '<table class="doc-tbl"><thead><tr><th>Test</th><th>Result</th><th>Units</th><th>Flag</th><th>Reference</th></tr></thead><tbody>' + r.bat.map(function(b){ return '<tr><td colspan="5"><b>' + csEsc(b.n.toUpperCase()) + '</b></td></tr>' + b.r.map(function(x){ return '<tr><td>' + csEsc(x[0]) + '</td><td class="num">' + csEsc(x[5] || x[1]) + '</td><td>' + csEsc(x[2]) + '</td><td class="fl">' + (x[3] === 'HH' ? 'H**' : x[3] === 'LL' ? 'L**' : x[3] ? x[3] + '*' : '') + '</td><td>' + csEsc(x[4]) + '</td></tr>'; }).join('') + (b.pend || []).map(function(q){ return '<tr><td>' + csEsc(q) + '</td><td>PENDING</td><td></td><td></td><td></td></tr>'; }).join('') + (b.canc || []).map(function(c){ return '<tr><td>' + csEsc(c[0]) + '</td><td>CANCELLED</td><td colspan="3">' + csEsc(c[1]) + '</td></tr>'; }).join(''); }).join('') + '</tbody></table>' : '<p class="doc-narr">' + csEsc(r.text || 'Continued from the previous page.') + '</p>';
+  var src = hideW ? '<h3 class="ri-bh">Source document</h3><div class="doc-sheet lab ri-page"><div class="doc-head"><div class="doc-brand">' + csEsc(r.lab) + '</div><div class="doc-hid">' + csEsc(r.acc || '') + '</div></div><p class="doc-narr">Report withdrawn by the laboratory: ' + csEsc(r.withdrawn.why) + '. Disregard all values on this report.</p></div>' : '<h3 class="ri-bh">Source document' + (pg.length > 1 ? ', ' + pg.length + ' pages' : '') + ' · ' + (r.via === 'Fax' ? 'fax, as received' : 'as received from ' + r.via) + '</h3>' + pg.map(function(p, i){
+    var tests = !i && r.bat ? '<table class="doc-tbl"><thead><tr><th>Test</th><th>Result</th><th>Units</th><th>Flag</th><th>Reference</th></tr></thead><tbody>' + r.bat.map(function(b){ return '<tr><td colspan="5"><b>' + csEsc(b.n.toUpperCase()) + '</b></td></tr>' + b.r.map(function(x){ return '<tr><td>' + csEsc(x[0]) + '</td><td class="num">' + csEsc(x[5] || x[1]) + '</td><td>' + csEsc(x[2]) + '</td><td class="fl">' + (x[3] === 'HH' ? 'H**' : x[3] === 'LL' ? 'L**' : x[3] ? x[3] + '*' : '') + '</td><td>' + csEsc(x[4]) + '</td></tr>'; }).join('') + (b.pend || []).map(function(q){ return '<tr><td>' + csEsc(q) + '</td><td>PENDING</td><td></td><td></td><td></td></tr>'; }).join('') + (b.canc || []).map(function(c){ return '<tr><td>' + csEsc(c[0]) + '</td><td>CANCELLED</td><td colspan="3">' + csEsc(c[1]) + '</td></tr>'; }).join('') + (b.com ? '<tr><td colspan="5">Comment: ' + csEsc(b.com) + '</td></tr>' : ''); }).join('') + '</tbody></table>' : '<p class="doc-narr">' + csEsc(r.text || 'Continued from the previous page.') + '</p>';
     return '<div class="doc-sheet lab ri-page"><div class="doc-head"><div class="doc-brand">' + csEsc(r.lab && r.lab !== 'unknown' ? r.lab : r.from || r.ex.letter) + '</div><div class="doc-hid">' + csEsc(r.acc || 'No accession number') + '</div></div>' +
       '<div class="doc-pt"><b>' + csEsc(r.nameAs || (r.ex && r.ex.name) || (P ? P.n : '')) + '</b><span>' + (P ? 'DOB ' + csEsc(P.dob) + ' &nbsp; PHN ' + (r.ex && r.ex.k === 'unmatched' && !RI.fix[r.id] ? '96▒▒ ▒▒▒ ▒▒2' : csEsc(P.phn)) : '') + '</span></div>' + tests +
       '<div class="doc-foot"><span>' + (r.via === 'Fax' ? 'Fax received ' + csEsc(r.rec) : 'Received ' + csEsc(r.rec)) + '</span><span>Page ' + p + ' of ' + tot + '</span></div></div>'; }).join('');
@@ -15924,7 +15974,7 @@ function riOpen(id){
     : k === 'noacc' && !RI.fix[id] && riMergeTargets(r).length ? riB('secondary-main', 'Merge into a report', 'riMergePick(\'' + id + '\')', 'Add these results to an existing report for this patient', '') : '';
   if(k === 'ackplan' || k === 'signplan') xa += riB('secondary-main', k === 'ackplan' ? 'Acknowledge only' : 'Sign off only', 'document.getElementById(\'ri-drw\').close();riDo(\'' + id + '\',\'' + (k === 'ackplan' ? 'ack' : 'signoff') + '\')', 'Without saving the plan', 'check');
   var bk = riPlanBox(r, 'd') + (xa ? '<div class="ri-dbk">' + xa + '</div>' : '') + (P && P.urgent ? '<div class="ri-dbk">' + riBookHtml(r.pt, [r]).replace(/onclick="(riBook|riUnbook)\(/g, 'onclick="document.getElementById(\'ri-drw\').close();$1(') + '</div>' : '');
-  host.innerHTML = riDates(SC.html('Drawer', opts, SC.raw('<div class="ri-dbody">' + bk + dl + bats + riEarlier(r) + riReqDrop(r) + hist + src + '</div>')));
+  host.innerHTML = riDates(SC.html('Drawer', opts, SC.raw('<div class="ri-dbody">' + src + bk + dl + bats + riEarlier(r) + riReqDrop(r) + hist + '</div>')));
   var d = document.getElementById('ri-drw');
   d.addEventListener('click', function(e){
     if(e.target === d) return d.close();
@@ -17236,7 +17286,7 @@ function labDoc(it){
     var hl = t.f ? (t.f.indexOf('high')>-1?'H':'L') : '';
     return '<tr><td>'+t.n+'</td><td class="num">'+t.v+'</td><td>'+t.u+'</td>'+
       '<td class="fl">'+hl+flag+'</td><td>'+t.ref+'</td></tr>';
-  }).join('');
+  }).join('') + (it.com ? '<tr><td colspan="5">Comment: ' + it.com + '</td></tr>' : '');
   return '<div class="doc-sheet lab">'+
     '<div class="doc-head"><div class="doc-brand">'+it.lab+'</div>'+
       '<div class="doc-hid">Accession 4471-'+(it.patient.length*137%9000+1000)+'</div>'+
@@ -18027,6 +18077,13 @@ function hxRenderCompact(){
    critical results, PharmaNet medications, allergies); (4) a plan line in today's note and a follow-up task to check they attended.
    Red = needs you; once done it reads as done. The doctor presses the button; nothing happens on its own. */
 var ER = {};
+/* Daniel, 29 Nov: "ED auto-trigger = Physician Controlled." Nothing offers or starts the Emergency pathway by itself: the doctor opens the result
+   (its source document first), chooses Direct to Emergency there, then confirms on the card. ER_LOG keeps who decided, on which result, when it
+   was opened and when it was sent, so each step can be shown later. Any other trigger would need a regulatory decision, so there is no setting. */
+var ER_ASK = {}, ER_LOG = [];
+function erAsk(i){ var it = INBOX_ITEMS[i], n = PC_CURRENT; if(!it || !n) return; ER_ASK[n] = {item:i, opened:it.srcOpened || csNow(), at:csNow()}; naDrwClose(); erRender();
+  var el = document.getElementById('v2-er'), b = document.getElementById('er-go'); if(el) el.scrollIntoView({block:'center'}); if(b) b.focus({preventScroll:true}); }
+function erCancel(){ delete ER_ASK[PC_CURRENT]; erRender(); }
 var ER_ADVICE = 'Call 9-1-1 now. Do not drive yourself. Bring your medications with you.';
 function erCrit(name){ return CS.empty ? [] : csNAItems(name).filter(function(x){ return x.tier === 'crit'; }); }
 function erNote(name){
@@ -18054,7 +18111,7 @@ function erNote(name){
 function erRender(){
   var el = document.getElementById('v2-er'); if(!el) return;
   var name = PC_CURRENT, crit = name ? erCrit(name) : [], done = name ? ER[name] : null;
-  if(!name || (!crit.length && !done)){ el.hidden = true; el.innerHTML = ''; return; }
+  if(!name || !(done || (ER_ASK[name] && crit.length))){ el.hidden = true; el.innerHTML = ''; return; }
   el.hidden = false; el.classList.toggle('done', !!done);
   var r = rxRow(name) || {}, who = r.pref || (r.legal || name).split(/[ ,]/)[0];
   var steps = [
@@ -18069,12 +18126,12 @@ function erRender(){
       '<div><b>' + x[0] + '</b><p>' + csEsc(x[1]) + '</p></div>' + (i === 2 ? cpBtn('tertiary-main', 'Preview', 'erPreview()', 'Read the transfer note Cedar drafted, before or after sending the patient') : '') + '</li>'; }).join('') + '</ol>';
   if(!done){
     var b = SC.html('Button', {variant:'primary', intent:'destructive', size:'large', startIcon:'warning', title:'Do all four steps now: portal status, advice, transfer note, plan line and follow-up task'}, 'Direct to Emergency now');
-    h += '<div class="er-go">' + b.replace('<button ', '<button id="er-go" onclick="erGo()" ') + '</div>';
+    h += '<div class="er-go">' + caBtn('secondary-main', 'Cancel', 'erCancel()', 'Close this without sending anything') + b.replace('<button ', '<button id="er-go" onclick="erGo()" ') + '</div>';
   }
   el.innerHTML = h;
 }
 function erGo(){
-  var name = PC_CURRENT, r = csRow(); if(!name || !r) return;
+  var name = PC_CURRENT, r = csRow(); if(!name || !r || !ER_ASK[name]) return;   /* only after the doctor opened the result and asked for it */
   var who = r.pref || (r.legal || name).split(/[ ,]/)[0], at = new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
   /* 1. portal status */
   r.status = 'ed'; r.wait = '—'; if(typeof renderQueue === 'function') renderQueue();
@@ -18089,6 +18146,7 @@ function erGo(){
     to:MOA_ON_SERVICE, role:'MOA', patient:(r.legal || name.split(',')[0]), preferred:who, chart:'#6448', verified:true, status:'open', carried:0, due:'Today',
     note:'Directed to the Emergency Department by Dr. Pannozzo at ' + at + ' for ' + note.crit.join('; ') + '. Call to confirm they attended.'});
   if(typeof renderTasks === 'function') renderTasks();
+  var ask = ER_ASK[name] || {}; ER_LOG.push({patient:name, by:'Dr. Pannozzo', trigger:'physician', results:note.crit.slice(), sourceOpened:ask.opened || '', decided:ask.at || '', sent:at}); delete ER_ASK[name];
   ER[name] = {at:at, by:'Dr. Pannozzo', note:note};
   erRender();
   if(typeof cv2Chk === 'function') cv2Chk();
@@ -21644,12 +21702,13 @@ function naDrwOpen(i){
   var moved = CS.naDrw !== i; CS.naDrw = i;
   /* the lab tier line says Critical for a lab; a narrative result (the ECG) carries its tier in the eyebrow, as its row does */
   var T = x ? CS_TIER[naSevTier(x)] : null, eb = (!labTier(it) && T) ? '<p class="bl-eyebrow">' + T.w + '</p>' : '';
+  var rq = RI_ROWS.filter(function(q){ return riIx(q) === i; })[0]; if(rq && !RI.opened[rq.id]) RI.opened[rq.id] = riNow();
+  it.srcOpened = it.srcOpened || csNow();
   var b = rvFactsHTML(it, 'naDrwOpen') +
+    '<div class="rv-srchd"><h3 class="rv-doclbl">Source document</h3>' + naSrcBtn(true) + '</div>' +
+    '<div class="rv-doc" id="na-d-doc">' + rvDocHTML(it) + '</div>' +
     '<div class="rv-results">' + rvResultsHTML(it) + '</div>' +
-    '<div class="rv-ai">' + rvAiHTML(it) + '</div>' +
-    '<div class="rv-srchd"><h3 class="rv-doclbl">Source document — as received</h3>' +
-      naSrcBtn(true) + '</div>' +
-    '<div class="rv-doc" id="na-d-doc">' + rvDocHTML(it) + '</div>';
+    '<div class="rv-ai">' + rvAiHTML(it) + '</div>';
   /* Daniel, 4 Nov call 00:12:29: "I clear it, which means I'm looking at the results, and review means I've reviewed with the patient." Two
      separate acts, each stamped: Clear, then Reviewed with patient (which also clears). */
   var cleared = it.reviewedAt || it.status === 'reviewed';
@@ -21657,6 +21716,8 @@ function naDrwOpen(i){
     (it.ptReviewedAt ? '<p class="cv2-stamp" id="na-d-pt" tabindex="-1">' + csIc('complete') + 'Reviewed with patient ' + csEsc(it.ptReviewedAt) + '</p>'
       : caBtn(cleared ? 'primary' : 'secondary-main', 'Reviewed with patient', 'naPtRev(' + i + ')', 'Stamp that you went over these results with the patient; this also signs them off', 'phone')) +
     (cleared ? '' : caBtn('primary', 'Sign off', 'naMarkRev(' + i + ')', 'Sign off these results as they are now; the patient review stays to do', 'check'));
+  var ed = labTier(it) && !ER[PC_CURRENT] ? caBtn('secondary-main', 'Direct to Emergency', 'erAsk(' + i + ')', 'You have reviewed the result and want this patient in Emergency. You confirm on the next step; nothing is sent yet', 'warning') : '';
+  rev = ed + rev;
   b = b.replace('<div class="rv-ai">', naTrack(it) + '<div class="rv-ai">');
   card.innerHTML = eb + '<p class="tm-title" id="na-drw-ttl">' + csEsc(it.panel) + '</p>' +
     '<div class="na-d-bd">' + b + '</div>' +

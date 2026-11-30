@@ -534,7 +534,7 @@ var CALLBACKS = [
   {id:'c4', patient:'Nadia Hassan', reason:'Dermatology referral declined: explain the delay.', added:'yesterday'}
 ];
 var FAXES = [
-  /* Daniel, 29 Nov: an unmatched result never reaches the doctor, a critical one included, until it is attached to a chart; so it is first here */
+  /* Daniel, 29 Nov, 7:00 PM: a critical result always reaches the doctor, matched or not; the MOA matches it in parallel, so it is first here */
   {id:'f10', crit:true, from:'LifeLabs', doc:'Lab report · critical sodium 118 mmol/L', pages:1, matched:'', hint:'Harold Mercer, born 9 September 1947.', ok:false, at:'Today, 8:55 AM'},
   {id:'f1', from:'LifeLabs', doc:'Lab report', pages:3, matched:'Behdis Maleki', ok:true, at:'Today, 7:22 AM'},
   {id:'f2', from:'Eagle Ridge Imaging', doc:'Imaging report', pages:2, matched:'', ok:false, at:'Today, 9:04 AM'},
@@ -927,7 +927,7 @@ function faxFix(id){ var x = byId(FAXES, id); if(!x) return; x.ok = true; x.done
 function fileFax(id){
   var x = byId(FAXES, id), i = document.getElementById('fx-pt'), v = (i.value || '').trim();
   if(!v){ document.getElementById('fx-fld').classList.add('bad'); i.focus(); return; }
-  x.ok = true; x.matched = v; drwClose('drw-main'); renderFaxes(); toast('Filed to ' + v + '’s chart' + (x.crit ? ', now in Dr. Pannozzo’s Critical section' : /^Lab report/.test(x.doc) ? ', now in Dr. Pannozzo’s inbox' : ''));
+  x.ok = true; x.matched = v; drwClose('drw-main'); renderFaxes(); toast('Filed to ' + v + '’s chart' + (x.crit ? '. Dr. Pannozzo already has it in Critical' : /^Lab report/.test(x.doc) ? ', now in Dr. Pannozzo’s inbox' : ''));
 }
 
 /* ============================================================ directory ============================================================ */
