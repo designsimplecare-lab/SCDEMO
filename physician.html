@@ -8113,12 +8113,8 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
   .tb-back[hidden],.tb-info[hidden]{display:none;}
   .topbar .tb-left:has(> .tb-info:not([hidden])){flex-direction:row;align-items:center;justify-content:flex-start;gap:2px;}
   .tb-info .sc-info{width:28px;height:28px;margin-left:0;}
-  #screen-tasks #tk-filters{margin-bottom:12px;}   /* tabs to table: 12, as on Claims */
-  /* Ani, 29 Nov ("New task creates an unnecessary gap; align it with the menu"): New task sits at the right end of the tab row */
-  #screen-tasks.active{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:start;}
-  #screen-tasks.active > *{grid-column:1 / -1;}
-  #screen-tasks.active > #tk-filters{grid-column:1;grid-row:1;}
-  #screen-tasks.active > .cpt-head{grid-column:2;grid-row:1;margin:4px 0 0;align-self:start;}   /* centred on the 44px tabs (the row also holds the tabs' 12px gap below) */
+  #screen-tasks.active{display:flex;flex-direction:column;}
+  #screen-tasks .cpt-head{margin:0;}
   .tb-info .sc-info svg{width:20px;height:20px;}
   /* the info icon: 16px glyph in a 24px target, caption grey, navy on hover and focus */
   .sc-info{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-left:4px;padding:0;border:0;border-radius:var(--radius-round);
@@ -8613,7 +8609,7 @@ body:has(:is(#screen-inbox,#screen-admin,#screen-tasks,#screen-claims).active) .
 #ri-root .ri-wrap{background:var(--panel);border-radius:var(--radius-sm);overflow:clip;}
 #ri-root .ri-wrap :is(.sv-table-container,.sv-scroll-area){overflow:visible !important;}
 #ri-root .ri-head{position:sticky;top:var(--ri-tb, 78px);z-index:30;display:grid;gap:12px;margin:-12px 0 0;padding:12px 0;background:var(--paper);}
-#ri-root .ri-wrap thead th{position:sticky;top:calc(var(--ri-tb, 78px) + var(--ri-hh, 120px));z-index:20;background:var(--panel);}
+#ri-root .ri-wrap thead th{position:sticky;top:calc(var(--ri-tb, 78px) + var(--ri-hh, 104px));z-index:20;background:var(--panel);}
 #ri-root .ri-wrap table{min-width:0;}   /* 29 Nov: was 1100px, which made the inbox scroll sideways below 1440 px; columns are now in proportion */
 #ri-root .ri-wrap :is(td,th){padding-left:10px;padding-right:10px;}
 /* Ani, 29 Nov: a header starts where its column starts: the cells' padding is overridden above, so the design system's header inner padding goes */
@@ -8900,7 +8896,7 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
   #sidebar.rail{width:96px !important;padding:20px 0 16px !important;align-items:center;}   /* 20 on top: the 32px logo centres on the page title (Ani, 29 Nov: "alignment") */
   #sidebar.rail .sidebar-collapse-wrap{display:none !important;}
   #sidebar.rail .brand{margin:0 0 16px !important;}
-  #sidebar.rail .nav-group{margin:auto 0 !important;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;}
+  #sidebar.rail .nav-group{margin:auto 0 !important;width:100%;display:flex;flex-direction:column;align-items:center;gap:0;}   /* Ani, 29 Nov: items 62 apart, as compact as Slack's */
   /* Ani, 29 Nov ("alignment in the middle of the page"): the items sit in the middle of the rail's height; an empty block the logo's
      height at the bottom balances the logo at the top, so the middle is the page's middle */
   /* the logo block at the top and the Support block at the bottom are the same height, so the items in between sit on the page's middle;
@@ -8954,11 +8950,11 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
   :root:not([data-theme="dark"]) #sidebar.sidebar.rail .nav-btn.active .nav-icon{background:var(--color-navy-900) !important;color:#fff !important;}
 </style>
 <!-- SimpleCare design system: tokens + Lato, then the bridge that maps this page onto them (assets/design-system/). Keep these two links last in <head>. -->
-<link rel="stylesheet" href="assets/design-system/simplecare-tokens.css?v=2026-11-29c">
-<link rel="stylesheet" href="assets/design-system/portal-bridge.css?v=2026-11-29c">
-<link rel="stylesheet" href="assets/design-system/simplecare-ui.css?v=2026-11-29c">
-<script src="assets/design-system/simplecare-icons.js?v=2026-11-29c"></script>
-<script src="assets/design-system/simplecare-ui.js?v=2026-11-29c" defer></script>
+<link rel="stylesheet" href="assets/design-system/simplecare-tokens.css?v=2026-11-29d">
+<link rel="stylesheet" href="assets/design-system/portal-bridge.css?v=2026-11-29d">
+<link rel="stylesheet" href="assets/design-system/simplecare-ui.css?v=2026-11-29d">
+<script src="assets/design-system/simplecare-icons.js?v=2026-11-29d"></script>
+<script src="assets/design-system/simplecare-ui.js?v=2026-11-29d" defer></script>
 
 <style id="ui-audit-28nov">
 /* Portal-wide audit (Ani, 28 Nov: "audit everywhere and find similar issues"). Text at least 14px everywhere */
@@ -8988,6 +8984,38 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
   .sc-ld-chart #v2 > :not(#cv2-hd){opacity:0 !important;pointer-events:none;}   /* the name stays: whose chart is opening is never in doubt */
   .sc-ld-bird{position:fixed;z-index:20;display:flex;align-items:center;justify-content:center;}
   @media (prefers-reduced-motion: reduce){.sc-ld-in .sv-table-body > tr > td,.sc-ld-in > #v2 > :not(#cv2-hd){animation:none !important;}}
+
+  /* ===== Tabs, filters and search over a table (Ani, 29 Nov: "I like how compact Slack's UI is") =====
+     36px tabs on a full-width hairline; under them one row of separate 36px controls: filters, then the table's own search */
+  #screen-tasks #tk-filters,#screen-claims .t23-tabsrow,#ri-root .ri-tabs{box-shadow:inset 0 -1px 0 var(--color-border-default-x-light);}
+  #screen-tasks #tk-filters,#screen-claims .t23-tabsrow{margin:0 0 8px;display:block;}
+  #ri-root .ri-tabs{gap:8px;min-height:36px;}
+  #ri-root .ri-head{gap:8px;}
+  #ri-root:has(> .ri-head){gap:0;}   /* filters to table: 12, like the other pages (the pinned head's own padding) */
+  .ts-bar,#ri-root .ri-bar,#screen-today #qf-row .qf-wrap{display:flex;align-items:center;gap:8px;}
+  .ts-bar{margin:0 0 12px;min-height:36px;}
+  .ts-bar #tk-new{margin-left:auto;}
+  .ts-slot{display:inline-flex;flex:0 0 auto;}
+  .ts-slot sc-search{display:inline-block;--color-border-secondary-main-default:transparent;--color-border-secondary-main-hovered:transparent;--color-border-secondary-main-pressed:transparent;}
+  .ts-bar .sv-filter__bar,#ri-root .ri-fwrap .sv-filter__bar,#screen-today .q-toolbar-top .qf-wrap .sv-filter__bar{background-color:var(--color-surface-card-white);border-color:transparent !important;}
+  .ts-filter{position:relative;display:inline-flex;}
+  .ts-filter:empty{display:none;}
+  .ts-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:40;}
+  .ts-menu .sv-menu{width:auto;min-width:220px;background:var(--panel);}
+  .ts-menu .sv-menu-item__target:not(:has(.sv-menu-item__start)){padding-left:44px;}
+  .ts-menu .sv-menu-item__target > span:last-child{flex-direction:row;align-items:center;gap:16px;}
+  .ts-menu .ri-cnt{margin-left:auto;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
+  #screen-today .q-toolbar > .ts-slot{order:3;margin-left:-2px;--search-width:200px;}
+  #screen-today .q-toolbar.q-toolbar-top{justify-content:flex-start;}
+  @media (max-width:1400px){ #screen-today.ts-open #qf-row:not(:has([data-qfclear])){display:none;} }   /* the open search takes the idle filters' place, so the line never wraps */
+  @media (max-width:1100px){ #ri-root .ri-tabs .sv-tab{padding-left:8px;padding-right:8px;} #ri-root .ri-tabs{gap:4px;} }
+  #attn-clip th:nth-child(4),#attn-clip th:nth-child(4) *{overflow:visible !important;text-overflow:clip !important;}
+  #attn-clip .sv-table-body td:nth-child(4) > *{min-width:96px;}   /* Severity keeps room for its tag when a draft tag widens the day sheet below */
+  tr.ts-off{display:none !important;}
+  tr.ts-on,#queue-mount #queue-body tr.ts-on[hidden],#queue-body tr.ts-on[hidden]{display:table-row !important;}
+  tr.ts-info > td{padding:8px 16px !important;font-size:14px;line-height:20px;color:var(--color-text-default-caption);background:var(--color-surface-card-white);}
+  tr.ts-info .ts-l{display:flex;align-items:center;gap:8px;}
+  tr.ts-info b{color:var(--color-text-default-body,var(--ink));}
 
   /* ===== The visit's buttons (Ani, 29 Nov): one strong button, the rest quiet ===== */
   #screen-patientchart #pcv-c .vq-btn:not([hidden]),
@@ -9217,6 +9245,7 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
             </div>
             <div class="qwin" id="qwin"></div>
             <div class="qf-row" id="qf-row" onclick="qfClick(event)"></div>
+            <span class="ts-slot" data-ts="today"></span>
             <div class="q-tbacts"><sc-button id="np-btn" variant="secondary-main" size="medium" start-icon="user-add" onclick="npOpen()" title="Register a new patient and add them to today’s day sheet">New patient</sc-button>
               <sc-button variant="primary" size="medium" start-icon="user-assign" onclick="openTaskMoa()" title="Send a task to your MOA">Task MOA</sc-button></div>
           </div>
@@ -10289,12 +10318,12 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
           <!-- Ani, 14 Nov: the title shows once, in the top bar; the h1 stays for screen readers (and names the top bar) -->
           <h1 class="sr-only" data-info="Tasks stay present until they&rsquo;re completed. Carrying one forward keeps it on the list and marks how long it has been sitting; it never disappears to a future date.">Assigned Tasks</h1>
         </div>
-        <span id="tk-new"></span>
       </div>
       <div class="ia-note">A task can go to anyone &mdash; an MOA, the practice team, or another physician. What it never does is originate below the doctor: it exists because a doctor pressed Task. The queue is banded by priority and then runs oldest first, because the work that needs attention should win over whether it is imaging, a referral or lab work. Type stays a badge.</div>
 
       <!-- Ani, 14 Nov ("tabs are out of the table in other places"): like Claims and Inbox, the tabs sit on the page and the table is its own framed card -->
       <div class="cpt-filters" id="tk-filters"></div>
+      <div class="ts-bar"><span class="ts-filter"></span><span class="ts-slot"></span><span id="tk-new"></span></div>
       <div id="tk-list"></div>
     </div>
 
@@ -11653,8 +11682,8 @@ function qfBillOptions(){
    got me on that one." Three, in the order the columns now read. */
 /* Daniel, 13 Nov video: the billing filter goes again. The day sheet is clinical; billing is worked in Claims. */
 var QF_DEFS = [
-  {key:'visit', label:'Visit status',   all:'All visit statuses', many:'visit statuses', opts:qfVisitOptions},
-  {key:'card',  label:'Health card',    all:'All health cards', many:'health card states', opts:qfCardOptions}
+  {key:'visit', label:'Visit status',   all:'All statuses', many:'visit statuses', opts:qfVisitOptions},
+  {key:'card',  label:'Health card',    all:'All cards', many:'health card states', opts:qfCardOptions}
 ];
 
 /* Daniel, Part 1 (16 Nov), section 4: All · Verified · Not yet checked · Review required · Private claims */
@@ -11678,7 +11707,7 @@ function renderFilters(){
   var host = document.getElementById('qf-row'); if(!host || typeof SC === 'undefined' || !SC.html) return;
   var open = QF_OPEN;
   var btns = QF_DEFS.map(function(d){ return ['FilterButton', {selection:qfCurrentLabel(d), title:'Filter by ' + d.label.toLowerCase(), 'data-qf':d.key, 'aria-expanded':String(open === d.key), 'aria-haspopup':'menu'}]; });
-  host.innerHTML = '<div class="qf-wrap">' + scFilterNoLabel(SC.html.apply(SC, ['Filter', {'aria-label':'Filter the day sheet', size:'medium'}].concat(btns)), 'Filter') +
+  host.innerHTML = '<div class="qf-wrap">' + btns.map(function(b, i){ return scFilterNoLabel(SC.html('Filter', {'aria-label':'Filter by ' + QF_DEFS[i].label.toLowerCase(), size:'medium'}, b), 'Filter'); }).join('') +
     (open ? '<div class="qf-pop" id="qf-pop">' + SC.html('MenuList', {'aria-label':(QF_DEFS.filter(function(d){ return d.key === open; })[0] || {}).label},
       ['MenuSection', {}].concat((QF_DEFS.filter(function(d){ return d.key === open; })[0]).opts().map(function(o){
         return ['MenuItem', {selection:'checkbox', checked:o.v === 'all' ? !qfAny(open) : qfHas(open, o.v), 'data-qfv':String(o.v)}, o.l]; }))) + '</div>' : '') + '</div>' +
@@ -12866,7 +12895,7 @@ function renderTasks(){
     'Assigned to Dr. Pannozzo': open.filter(function(t){ return t.to.indexOf('Pannozzo')>-1; }).length,
     'Completed': DOC_TASKS.filter(function(t){ return t.status==='complete'; }).length
   };
-  fw.innerHTML = SC.html('Tabs', {defaultValue:TK_KEY[TK_ON]}, ['TabList', {'aria-label':'Tasks'}].concat(TK_FILTERS.map(function(f){
+  fw.innerHTML = SC.html('Tabs', {defaultValue:TK_KEY[TK_ON], size:'medium'}, ['TabList', {'aria-label':'Tasks'}].concat(TK_FILTERS.map(function(f){
     return ['Tab', {value:TK_KEY[f], 'data-tk':f, startIcon:{all:'checklist', team:'user-group', doc:'doctor', done:'check-circle'}[TK_KEY[f]]}, f + ' ' + counts[f]]; })));
 
   var rows;
@@ -15592,7 +15621,7 @@ function riRender(){
   var tab = function(v, label, ic){ return ['Tab', {value:v, startIcon:ic}, label + ' ' + counts[v]]; };   /* the new count is on each section (blue tag), not repeated on the tab */
   /* 8. watch lists sit after the core tabs, behind a divider */
   var wtabs = (RI.wl || []).map(function(w){ var n = riWlNew(w); return ['Tab', {value:'wl-' + w.id, startIcon:'eye-on'}, w.name + (n ? ' ' + n : '')]; });
-  var tabs = '<div class="ri-tabs" onclick="riTabClick(event)">' + SC.html('Tabs', {defaultValue:RI.tab}, ['TabList', {'aria-label':'Results inbox'}, tab('review', 'To review', 'eye-on'), tab('waiting', 'Awaiting results', 'clock-time'), tab('signed', 'Signed off', 'check-circle'), tab('requests', 'Requests', 'medication'), tab('notices', 'Notices', 'notification'), tab('copies', 'Copies', 'copy')].concat(wtabs))
+  var tabs = '<div class="ri-tabs" onclick="riTabClick(event)">' + SC.html('Tabs', {defaultValue:RI.tab, size:'medium'}, ['TabList', {'aria-label':'Results inbox'}, tab('review', 'To review', 'eye-on'), tab('waiting', 'Awaiting results', 'clock-time'), tab('signed', 'Signed off', 'check-circle'), tab('requests', 'Requests', 'medication'), tab('notices', 'Notices', 'notification'), tab('copies', 'Copies', 'copy')].concat(wtabs))
     .replace(/(<button[^>]*id="[^"]*-tab-requests)/, '<span class="ri-tdiv" aria-hidden="true"></span>$1') + scIconBtn({icon:'add', js:'riWlNew2()', title:'New watch list: a tab of your own for patients to keep a close eye on'}) + '</div>';
   if(/^wl-/.test(RI.tab)){ var W = RI.wl.filter(function(x){ return 'wl-' + x.id === RI.tab; })[0];
     if(W){ root.innerHTML = riDates('<div class="ri-head">' + tabs + '</div>' + riWlView(W)); riStick(); return; } RI.tab = 'review'; }
@@ -15605,8 +15634,8 @@ function riRender(){
   };
   var typeItems = [{v:'', label:'All types', n:inTab.length, on:!RI.type}].concat(RI_TYPES.filter(function(t){ return byType[t]; }).map(function(t){ return {v:t, label:t, n:byType[t], on:RI.type === t}; }));
   var orderItems = [{v:'old', label:'Oldest first', on:RI.order !== 'new'}, {v:'new', label:'Newest first', on:RI.order === 'new'}];
-  var chips = '<span class="ri-fwrap" data-ri-f="type">' + scFilterNoLabel(SC.html('Filter', {}, ['FilterButton', {selection:RI.type ? RI.type + ' · ' + (byType[RI.type] || 0) : 'All types · ' + inTab.length, title:'Show one type of report'}]), 'Type') + (RI.menu === 'type' ? menu('type', 'Type', typeItems) : '') + '</span>';
-  var sortCtl = '<span class="ri-fwrap" data-ri-f="order">' + scFilterNoLabel(SC.html('Filter', {}, ['FilterButton', {selection:RI.order === 'new' ? 'Newest first' : 'Oldest first', title:'Change the order of reports after the critical ones'}]), 'Order') + (RI.menu === 'order' ? menu('order', 'Order', orderItems) : '') + '</span>';
+  var chips = '<span class="ri-fwrap" data-ri-f="type">' + scFilterNoLabel(SC.html('Filter', {size:'medium'}, ['FilterButton', {selection:RI.type ? RI.type + ' · ' + (byType[RI.type] || 0) : 'All types · ' + inTab.length, title:'Show one type of report'}]), 'Type') + (RI.menu === 'type' ? menu('type', 'Type', typeItems) : '') + '</span>';
+  var sortCtl = '<span class="ri-fwrap" data-ri-f="order">' + scFilterNoLabel(SC.html('Filter', {size:'medium'}, ['FilterButton', {selection:RI.order === 'new' ? 'Newest first' : 'Oldest first', title:'Change the order of reports after the critical ones'}]), 'Order') + (RI.menu === 'order' ? menu('order', 'Order', orderItems) : '') + '</span>';
   /* Daniel, 28 Nov (8): every report is its own row with the full patient identity; (11, 12) each item in its own section */
   var groups = {}, order = [];
   rows.forEach(function(r){ groups[r.id] = [r]; order.push(r.id); });
@@ -15623,7 +15652,7 @@ function riRender(){
     RI.collapsed = RI.collapsed || {}; var solo = RI.tab !== 'review', crit = S[0] === 'critical' || S[0] === 'alert', shut = !solo && !crit && !!RI.collapsed[S[0]];
     if(!solo) body += SC.html('TableGroupRow', Object.assign({colSpan:5, label:S[1] + (RI.type && crit ? ' · always shown' : ''), count:G.length}, crit ? {} : {expanded:!shut})).replace('<tr class="sv-table-group-row"', '<tr class="sv-table-group-row"' + (crit ? '' : ' data-ri-sec="' + S[0] + '"'))
       .replace(/<\/div><\/td><\/tr>$/, (nn ? '<span class="ri-gnew">' + SC.html('Tag', {color:'information'}, nn + ' new') + '</span>' : '') + (S[2] ? scInfoHtml(S[2]) : '') + '</div></td></tr>');
-    if(shut) return;
+    var b0 = body.length;   /* a folded section's rows are there but hidden, so the table's search finds them */
     G.forEach(function(k){
       var L = groups[k];
       if(!L.length){   /* every report signed off, the urgent visit not yet arranged */
@@ -15641,6 +15670,7 @@ function riRender(){
         ['TableCell', {}, SC.raw(riWhen(r))],
         ['TableCell', {}, SC.raw(riActCell(r, firstPt, ptRows))]);
     });
+    if(shut) body = body.slice(0, b0) + body.slice(b0).replace(/<tr (class="[^"]*ri-row)/g, '<tr hidden $1');
   });
   var feed = RI.demo && !RI.feedOk ? '<div class="ri-feed">' + SC.icon('warning', {size:20}) + '<span><b>No results from Clinical Data Exchange since 22 Nov, 6:10 AM.</b> Results may be waiting at the lab.</span>' +
     riB('secondary-main', 'Check again', 'RI.feedOk=1;riRender();toast(\'Clinical Data Exchange is back · 3 results received\')', 'Ask the feed for new results now', '') + '</div>' : '';
@@ -15655,7 +15685,7 @@ function riRender(){
   }
   var head = ['TableHeader', {}, ['TableHeaderRow', {}, ['TableHead', {}, 'Patient'], ['TableHead', {}, 'Report'], ['TableHead', {}, 'Flag'], ['TableHead', {}, 'Collected / Received'], ['TableHead', {}, 'Action']]];
   if(typeof riReqRender === 'function') try { riReqRender(); } catch(e){}
-  root.innerHTML = riDates('<div class="ri-head">' + tabs + feed + '<div class="ri-bar">' + chips + sortCtl + '</div></div><div class="ri-wrap">' + SC.html('Table', {'aria-label':'Results inbox', framed:false}, head, ['TableBody', {}, SC.raw(body)]) + '</div>');
+  root.innerHTML = riDates('<div class="ri-head">' + tabs + feed + '<div class="ri-bar">' + chips + sortCtl + '<span class="ts-slot"></span></div></div><div class="ri-wrap">' + SC.html('Table', {'aria-label':'Results inbox', framed:false}, head, ['TableBody', {}, SC.raw(body)]) + '</div>');
   riStick();
 }
 document.addEventListener('click', function(e){
@@ -18159,8 +18189,9 @@ function cdrFull(){
     nb.textContent = 'New patient'; nb.removeAttribute('label');
     var kids = [].filter.call(tb.children, function(c){ return c.offsetParent; }), t0 = kids.length ? kids[0].getBoundingClientRect().top : 0;
     var wraps = kids.some(function(c){ return Math.abs(c.getBoundingClientRect().top - t0) > 6; });
-    if(wraps){ nb.textContent = ''; nb.setAttribute('label', 'New patient'); }
+    if(wraps || (document.getElementById('screen-today') || nb).classList.contains('ts-open')){ nb.textContent = ''; nb.setAttribute('label', 'New patient'); }
   };
+  window.npFit = fit;   /* opening the table's search can make the line wrap too */
   new ResizeObserver(function(){ requestAnimationFrame(fit); }).observe(tb);
 })();
 var vdInt=null, vdSecs=0, vdMuted=false;
@@ -23438,12 +23469,12 @@ function renderClaims(){
   if(T23.view === 'lfp') h = lfpcHtml();
   else if(T23.view === 'private'){
     var pv = t23Priv();
-    h = pv.length ? t23Table('Private pay', ['Patient', 'Item', 'Amount', 'Status', ''], pv.map(t23PrivRow)) : '<p class="pc-empty">No private-pay visits.</p>';
+    h = (pv.length ? '<div class="ts-bar"><span class="ts-slot"></span></div>' : '') + (pv.length ? t23Table('Private pay', ['Patient', 'Item', 'Amount', 'Status', ''], pv.map(t23PrivRow)) : '<p class="pc-empty">No private-pay visits.</p>');
   } else {
     var at = CL_ON;
     if(!CL_TABS.some(function(t){ return t[0] === at; })) at = CL_ON = 'rej';
     /* Ani, 6 Oct: one row of tabs; 6 Nov: the design system's Tabs, on the page above the list */
-    h += '<div class="t23-tabsrow" onclick="t23TabClick(event)" onkeydown="t23AttnKey(event)">' + SC.html('Tabs', {defaultValue:at}, ['TabList', {'aria-label':'Claims'}].concat(CL_TABS.map(function(t){
+    h += '<div class="t23-tabsrow" onclick="t23TabClick(event)" onkeydown="t23AttnKey(event)">' + SC.html('Tabs', {defaultValue:at, size:'medium'}, ['TabList', {'aria-label':'Claims'}].concat(CL_TABS.map(function(t){
       var n = clRows(t[0]).length; return ['Tab', {value:t[0], startIcon:{rej:'warning', ns:'draft', sub:'send', paid:'dollar', all:'table-view'}[t[0]]}, t[1] + ' ' + n]; })))
       .replace(/aria-controls="[^"]*-panel-(\w+)"/g, 'aria-controls="t23-panel-$1"') + '</div>';
     var rows = clRows(at), list = '';
@@ -23454,6 +23485,7 @@ function renderClaims(){
            (rows.length ? t23Table('Unsubmitted', cols, [].concat.apply([], rows.map(t23SubRow))) : '<p class="pc-empty">Nothing to submit. Claims from finalized visits land here.</p>');
     else list = (rows.length ? t23Table(CL_TABS.filter(function(t){ return t[0] === at; })[0][1], cols, rows.map(function(c){ return t23Row(c, {pill:true}); })) : '<p class="pc-empty">Nothing in this view.</p>') +
            (at === 'all' ? '<div class="t23-nsdash">' + 'Korynn, no-show today.</div>' : '');
+    h += '<div class="ts-bar"><span class="ts-filter"></span><span class="ts-slot"></span></div>';
     h += '<div id="t23-panel-' + at + '" role="tabpanel">' + list + '</div>';
   }
   lw.innerHTML = h;
@@ -30834,6 +30866,106 @@ function psGateClose(g){ var isRx = g.parentNode.id === 'rx-sheet'; g.removeAttr
   showScreen = function(name){ var r = ss0.apply(this, arguments); load(name); return r; };
   var start = function(){ if(document.querySelector('#screen-today.active')) load('today'); };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<script>
+/* Ani, 29 Nov ("search close to each table, a quick search"): every table's own search beside its filters. It hides rows in place (folded
+   sections open while searching), says how many are shown and how many urgent ones are not, and clears on another tab or page.
+   Tasks (type) and Claims (month) get one filter here, read from the rows; Home and Inbox keep theirs. */
+(function(){
+  var DEF = {
+    today:{label:'Search the day sheet', table:'#queue-mount table'},
+    inbox:{label:'Search this inbox tab', table:'#ri-root .ri-wrap table'},
+    claims:{label:'Search claims', table:'#cl-list table', all:'All months', name:'Month of visit', of:function(tr){ var m = /\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/.exec(tr.cells[0].textContent); return m ? m[1] : ''; }},
+    tasks:{label:'Search tasks', table:'#tk-list table', all:'All types', name:'Type', of:function(tr){ var t = tr.cells[2] && tr.cells[2].querySelector('.sv-tag'); return t ? t.textContent.trim() : ''; }}
+  };
+  var norm = function(t){ return t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
+  /* a row's own words: not its initials, its buttons or its hidden text */
+  var words = function(tr){
+    var w = document.createTreeWalker(tr, NodeFilter.SHOW_TEXT, {acceptNode:function(n){
+      var p = n.parentElement; return p.closest('[class*="sv-avatar"],.sr-only,.sc-acts,.ri-acts,[data-tkact],[data-act],.ri-more') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; }}), o = [];
+    while(w.nextNode()) o.push(w.currentNode.nodeValue);
+    return norm(o.join(' ').replace(/\s+/g, ' '));
+  };
+  var init = function(){ Object.keys(DEF).forEach(function(k){   /* after the design system's deferred script, so the search is a live element */
+    var D = DEF[k], root = document.getElementById('screen-' + k); if(!root) return;
+    var S = document.createElement('sc-search'), live = document.createElement('span'), pick = '', open = false, tab = null, mo;
+    S.setAttribute('label', D.label); S.setAttribute('collapsible', ''); S.setAttribute('clearable', '');
+    live.className = 'sr-only'; live.setAttribute('aria-live', 'polite');
+    var clear = function(){ S.value = ''; pick = ''; open = false; };
+    var run = function(){
+      if(mo) mo.disconnect();
+      try {
+        var sl = root.querySelector('.ts-slot'), t = root.querySelector(D.table);
+        var tb = root.querySelector('[role=tab][aria-selected="true"]'), now = tb ? tb.id : '';
+        if(tab !== null && now !== tab) clear();
+        tab = now;
+        if(sl && S.parentNode !== sl){ sl.appendChild(S); sl.appendChild(live); if(!S._seen && S.shadowRoot){ S._seen = 1; new MutationObserver(function(){ seen(); }).observe(S.shadowRoot, {childList:true, subtree:true}); } }
+        if(t) paint(t);
+      } finally { if(mo) mo.observe(root, {childList:true, subtree:true}); }
+    };
+    var paint = function(t){
+      [].slice.call(t.querySelectorAll('tr.ts-info')).forEach(function(x){ x.remove(); });
+      var rows = [].slice.call(t.tBodies[0].rows), recs = [], groups = [], g = null;
+      rows.forEach(function(tr){
+        if(tr.classList.contains('sv-table-group-row')){ g = {tr:tr, recs:[]}; groups.push(g); return; }
+        var prev = recs[recs.length - 1];
+        if(tr.classList.contains('t23-qrow') && prev){ prev.more.push(tr); return; }   /* a claim's question stays with its claim */
+        var r = {tr:tr, more:[], g:g, val:D.of && tr.cells.length > 1 ? D.of(tr) : ''}; recs.push(r); if(g) g.recs.push(r);
+      });
+      var fl = root.querySelector('.ts-filter');
+      if(fl && D.of){
+        var n = {}, vals = []; recs.forEach(function(r){ if(r.val){ if(!n[r.val]) vals.push(r.val); n[r.val] = (n[r.val] || 0) + 1; } });
+        if(pick && !n[pick]) pick = '';
+        var items = [{v:'', l:D.all, n:recs.length}].concat(vals.map(function(v){ return {v:v, l:v, n:n[v]}; }));
+        var h = vals.length < 2 ? '' : scFilterNoLabel(SC.html('Filter', {size:'medium'}, ['FilterButton', {selection:pick ? pick + ' · ' + n[pick] : D.all + ' · ' + recs.length, title:'Filter by ' + D.name.toLowerCase(), 'aria-haspopup':'menu', 'aria-expanded':String(open)}]), D.name) +
+          (open ? '<div class="ts-menu">' + SC.html('MenuList', {'aria-label':D.name}, SC.raw(items.map(function(it){
+            return SC.html('MenuItem', it.v === pick ? {startIcon:'check'} : {}, it.l).replace('role="menuitem"', 'role="menuitem" data-tsv="' + scEsc(it.v) + '"' + (it.v === pick ? ' aria-checked="true"' : ''))
+              .replace(/(class="sv-menu-item__label">[^<]*<\/span>)/, '$1<span class="ri-cnt">' + it.n + '</span>'); }).join(''))) + '</div>' : '');
+        if(fl._h !== h){ var had = fl.contains(document.activeElement); fl.innerHTML = h; fl._h = h; if(had && !open){ var fb = fl.querySelector('button'); if(fb) fb.focus(); } }
+      }
+      var q = norm(String(S.value || '').trim()).split(/\s+/).filter(Boolean), on = q.length > 0 || !!pick, shown = 0, urgent = 0;
+      /* the columns keep their widths while rows come and go */
+      if(t.tHead) [].slice.call(t.tHead.rows[0].cells).forEach(function(c){ if(!on){ if(c._w){ c.style.width = c._w0; c._w = 0; } } else if(!c._w){ c._w0 = c.style.width; c._w = c.getBoundingClientRect().width; } });
+      if(t.tHead && on) [].slice.call(t.tHead.rows[0].cells).forEach(function(c){ if(c._w) c.style.width = c._w + 'px'; });
+      recs.forEach(function(r){
+        var ok = !on || ((!pick || r.val === pick) && (!q.length || (function(){ var w = [r.tr].concat(r.more).map(words).join(' '); return q.every(function(x){ return w.indexOf(x) > -1; }); })()));
+        r.ok = ok; if(ok) shown++;
+        if(on && !ok && (r.tr.matches('.redflag') || (r.g && /^(critical|alert|urgent)/i.test(r.g.tr.textContent.trim())))) urgent++;
+        [r.tr].concat(r.more).forEach(function(x){ x.classList.toggle('ts-off', !ok); x.classList.toggle('ts-on', on && ok); });
+      });
+      groups.forEach(function(x){ x.tr.classList.toggle('ts-off', on && !x.recs.some(function(r){ return r.ok; })); });
+      var say = '';
+      if(on){
+
+        say = shown ? shown + ' of ' + recs.length : 'No matches in ' + recs.length;
+        var tr = document.createElement('tr'), td = document.createElement('td'); tr.className = 'ts-info';
+        td.colSpan = t.tHead ? t.tHead.rows[0].cells.length : 6;
+        td.innerHTML = '<div class="ts-l"><b>' + say + '</b>' + (urgent ? '<span>' + urgent + ' urgent not shown</span>' : '') + SC.html('Button', {variant:'link', size:'medium', 'data-tsclear':'1'}, 'Show all') + '</div>';
+        tr.appendChild(td); t.tBodies[0].insertBefore(tr, t.tBodies[0].firstChild);
+        if(urgent) say += ', ' + urgent + ' urgent not shown';
+      }
+      if(live.textContent !== say) live.textContent = say;
+    };
+    S.addEventListener('input', function(){ run(); });
+    S.addEventListener('change', function(){ run(); });
+    /* the field's own clear and Escape set the value after the key */
+    /* open once the field itself is there: reacting to the icon's focus moved it from under the mouse before the click landed */
+    var seen = function(){ var o = !!S.shadowRoot.querySelector('.sv-field'); if(o !== root.classList.contains('ts-open')){ root.classList.toggle('ts-open', o); if(window.npFit) npFit(); } };
+    S.addEventListener('keyup', function(){ run(); });
+    root.addEventListener('click', function(e){
+      if(e.target.closest('[data-tsclear]')){ e.stopPropagation(); clear(); run(); return; }
+      var it = e.target.closest('[data-tsv]'); if(it){ pick = it.getAttribute('data-tsv'); open = false; run(); return; }
+      if(e.target.closest('.ts-filter .sv-filter-button')){ open = !open; run(); }
+    });
+    document.addEventListener('click', function(e){ if(open && e.target.isConnected && !e.target.closest('#screen-' + k + ' .ts-filter')){ open = false; run(); } });
+    document.addEventListener('keydown', function(e){ if(open && e.key === 'Escape'){ open = false; run(); } });
+    mo = new MutationObserver(run);
+    run();
+    (window.TS_CLEAR = window.TS_CLEAR || {})[k] = function(){ if(S.value || pick){ clear(); run(); } };
+  }); };
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  if(typeof showScreen === 'function'){ var was = showScreen; window.showScreen = function(n){ Object.keys(window.TS_CLEAR || {}).forEach(function(k){ if(k !== n) window.TS_CLEAR[k](); }); var r = was.apply(this, arguments); if(n === 'inbox' && typeof riStick === 'function') riStick();   /* the pinned table head sits right under the filters */ return r; }; }
 })();
 </script>
 </body>
