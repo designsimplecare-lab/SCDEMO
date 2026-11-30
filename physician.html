@@ -8445,6 +8445,7 @@ td .sc-dd .sv-dropdown__label{position:absolute;width:1px;height:1px;overflow:hi
 .ad-card .ad-tw :is(td,th):last-child{padding-right:0;}
 .ad-card .ad-tw th:last-child .sv-table-head__inner{padding-right:0;}
 .ad-card .ad-tw-r td:last-child .ad-c{display:flex;justify-content:flex-end;text-align:right;}
+.ad-card .ad-tw tbody tr:has(sc-toggle) > td{vertical-align:middle;}   /* a row with a toggle: the name and the status sit level with it */
 .ad-card .ad-tw-r th:last-child .sv-table-head__inner > div > .grow{order:-1;}
 #screen-calendar #brk-card,#screen-calendar #alrt-card{margin-bottom:16px;}
 #alrt-card .alrt-f{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;margin:0 0 16px;}
@@ -16002,7 +16003,7 @@ var ALRT = {how:'text', mins:30, cover:[['Dec 24, 2026', 'Dr. L. Moreau'], ['Dec
 function alrtCard(){
   var c = document.getElementById('alrt-card'); if(!c || !(window.SC && SC.html)) return;
   c.innerHTML = '<div class="ad-hd"><h2 class="ad-h">Critical result alerts' + scInfoHtml('When a critical result you ordered arrives, you get an alert outside the portal. It says only that a critical result is waiting: no patient name, test or value; you see the details after signing in. If it is not opened in time, Dolly phones you; if you do not answer, she phones the covering doctor, and gives the patient\'s name only after confirming who she is speaking to.') + '</h2></div>' +
-    '<div class="alrt-f"><sc-toggle id="alrt-how" label="Alert by" value="' + ALRT.how + '" items=\'[{"value":"app","label":"SimpleCare app"},{"value":"text","label":"Text message"}]\'></sc-toggle>' +
+    '<div class="alrt-f"><sc-toggle id="alrt-how" variant="inverse" label="Alert by" value="' + ALRT.how + '" items=\'[{"value":"app","label":"SimpleCare app"},{"value":"text","label":"Text message"}]\'></sc-toggle>' +
     SC.html('Input', {label:'Minutes before Dolly phones you', id:'alrt-mins', type:'number', value:String(ALRT.mins)}) + '</div>' +
     '<h3 class="ad-h3">Covering doctor on your days off</h3>' +
     adTable('Covering doctor on your days off', ['Day off', 'Covering doctor', ''], ALRT.cover.map(function(x, i){ return [x[0], x[1], adB('link', 'Change', 'alrtCover(' + i + ')', 'Choose another covering doctor for ' + x[0], '')]; })) +
@@ -16456,7 +16457,7 @@ function adPay(){
 /* ---------- Set-up ---------- */
 function adSetup(){
   var model = adCard('Payment model', 'How you bill the Medical Services Plan in this clinic. Fee-for-service doctors see only Panel and attachment, and this set-up page.',
-    '<sc-toggle id="ad-model" label="Payment model" value="' + AD.model + '" items=\'[{"value":"ffs","label":"Fee-for-service"},{"value":"lfp","label":"Longitudinal Family Physician"}]\'></sc-toggle>' +
+    '<sc-toggle id="ad-model" variant="inverse" label="Payment model" value="' + AD.model + '" items=\'[{"value":"ffs","label":"Fee-for-service"},{"value":"lfp","label":"Longitudinal Family Physician"}]\'></sc-toggle>' +
     '<h3 class="ad-h3">Your roles in this clinic' + scInfoHtml('Roles add pages to Clinical administration. Every clinic needs a privacy officer; a clinic with several doctors also needs a medical director and an alternate.') + '</h3><div class="ad-checks">' +
     SC.html('Checkbox', {label:'Doctor', id:'ad-r-doc', checked:true, disabled:true}) + SC.html('Checkbox', {label:'Medical director', id:'ad-r-md', checked:!!AD.roles.md}) + SC.html('Checkbox', {label:'Privacy officer', id:'ad-r-po', checked:!!AD.roles.po}) + '</div>');
   var res = adResults();
@@ -16553,7 +16554,7 @@ var AD_CH = {clinic:'fax', virtual:'fax'};
 try { var chSv = JSON.parse(localStorage.getItem('sc.ad.ch') || 'null'); if(chSv) AD_CH = chSv; } catch(e){}
 var AD_CH_ST = {fax:'Active · fax line 604 555 0182', launchpad:'Access pending · Excelleris', api:'Waiting for Excelleris onboarding'};
 function adResults(){
-  var site = function(id, n){ return [adM(n, ''), '<sc-toggle id="ad-ch-' + id + '" label="LifeLabs results for ' + n + '" value="' + AD_CH[id] + '" items=\'[{"value":"fax","label":"Fax"},{"value":"launchpad","label":"LaunchPad"},{"value":"api","label":"Excelleris API"}]\'></sc-toggle>', adTag(AD_CH_ST[AD_CH[id]])]; };
+  var site = function(id, n){ return [adM(n, ''), '<sc-toggle id="ad-ch-' + id + '" variant="inverse" label="LifeLabs results for ' + n + '" value="' + AD_CH[id] + '" items=\'[{"value":"fax","label":"Fax"},{"value":"launchpad","label":"LaunchPad"},{"value":"api","label":"Excelleris API"}]\'></sc-toggle>', adTag(AD_CH_ST[AD_CH[id]])]; };
   return adCard('How results reach you', 'For LifeLabs, each site uses one channel, never more than one: fax, Excelleris LaunchPad (an inbox you import from) or the Excelleris API (results arrive on their own). Fax is what most clinics use because it is cheap. Changing the channel takes effect when LifeLabs confirms; until then results keep coming the current way.',
     adTable('LifeLabs channel by site', ['Site', 'LifeLabs results', 'Status'], [site('clinic', 'Lakeview Family Practice'), site('virtual', 'SimpleCare virtual clinic')]) +
     '<h3 class="ad-h3">Other sources</h3>' + adTable('Other sources', ['Source', 'How', 'Status'], [
@@ -24048,7 +24049,7 @@ function t23BillCell(r){
   /* Daniel, 13 Nov video: "the billing status, that's just a portal into the claims" -- every chip with a claim
      goes straight to that claim in Claims (before, Payment paid fell through to the row and opened the chart) */
   var c0 = t23RowClaim(r), act = c0 ? 'bill' : '';
-  var go = function(lbl){ return {endIcon:'arrow-dropdown-right', 'aria-haspopup':undefined, 'aria-expanded':undefined, 'aria-label':'Billing: ' + lbl + '. Open in Claims'}; };
+  var go = function(lbl){ return {endIcon:'arrow-dropdown-right', 'aria-haspopup':undefined, 'aria-expanded':undefined, 'aria-label':'Billing: ' + lbl + '. Open in Claims', title:'Open this patient\'s claim in Claims'}; };
   if(c0 && c0.payer !== 'private'){   /* Dev's 7 states (6 Oct); a blocker or a part payment keeps its own words */
     var L0 = t23Label(c0), st = t23Blocker(c0) ? 'claim-review' : CLAIM_KEY[c0.st], m = act ? go(L0.label) : {};
     var bk0 = t23Blocker(c0); m.label = bk0 ? 'Unsubmitted' : L0.label;

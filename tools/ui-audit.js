@@ -40,6 +40,8 @@
         var rowEl = e.closest('tbody tr'); if(!rowEl && !e.closest('.ad-acts,.lfp-acts,.ad-hd,.cpt-head')) for(var q = e.parentElement; q && q !== root && !q.matches('.ad-card,.lfp-card,section,.screen'); q = q.parentElement){ var cl = typeof q.className === 'string' && q.className.split(' ')[0];
           if(cl && q.parentElement && [].slice.call(q.parentElement.children).filter(function(c){ return c.classList && c.classList.contains(cl); }).length > 1){ rowEl = q; break; } }
         if(rowEl) add('row action not in the shared pattern (use scRowActs)', e, (e.getAttribute('data-variant') || '') + ' · ' + txt(e)); }
+      /* Ani, 29 Nov ("in white it is not clear that it is selection"): a toggle's selected option is always the filled one */
+      if(e.tagName === 'SC-TOGGLE' && e.getAttribute('variant') !== 'inverse') add('toggle selection not clear (use variant inverse)', e, e.getAttribute('label') || '');
       if(e.tagName === 'BUTTON' && !e.title && !e.matches('.sc-info,.ri-nmb') && !e.closest('[role=tablist],.sv-menu,.ri-menu,dialog .sv-drawer__header') && txt(e).length < 40) add('button without hover title', e);
       var b = e.getBoundingClientRect();
       if(b.width > 240 && b.height > 60 && !/^(TABLE|TBODY|THEAD|TR|TD|TH|BUTTON|INPUT|TEXTAREA|SELECT)$/.test(e.tagName)){
