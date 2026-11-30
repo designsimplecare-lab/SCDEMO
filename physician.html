@@ -8698,7 +8698,11 @@ body:has(:is(#screen-inbox,#screen-admin,#screen-tasks,#screen-claims).active) .
 #ri-root tr.ri-row > td{vertical-align:top;padding-top:14px;padding-bottom:14px;}
 #ri-root tr.ri-row > td:has(> [data-type="actions"]){vertical-align:middle;}
 #ri-root tr.ri-row[data-ri]{cursor:pointer;}
-#ri-root tr.ri-row[data-ri]:hover > td{background:var(--wash);}
+#ri-root .ri-nl{display:flex;align-items:center;gap:8px;min-width:0;}
+#ri-root .ri-new{display:inline-flex;flex:none;margin:-4px 0;transition:opacity .6s ease;}   /* 28px tag, 20px line: the row keeps its height */
+#ri-root .ri-new.gone{opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s .6s;}
+@media (prefers-reduced-motion:reduce){#ri-root .ri-new,#ri-root .ri-new.gone{transition:none;}}
+#ri-root tr.ri-row[data-ri]:not([data-unread]):hover > td{background:var(--wash);}
 #ri-root tr.ri-cont > td{padding-top:8px;}
 #ri-root .ri-pt{display:grid;gap:2px;width:250px;}
 #ri-root .ri-who{display:flex;align-items:flex-start;gap:8px;}   /* Ani, 29 Nov: the name starts on the row's top line, with the avatar's top, like every other cell */
@@ -8800,6 +8804,15 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
 #ri-drw .ri-hist{margin:0;padding-left:18px;font-size:14px;line-height:22px;color:var(--ink-soft);}
 #ri-drw .ri-hist b{color:var(--ink);font-weight:600;}
 #ri-drw .ri-page{margin-bottom:12px;}
+/* Ani, 29 Nov: the drawer's sections are the design system's DrawerSection; these only drop the spacing they replace */
+#ri-drw .sv-drawer-section .ri-dl,#ri-drw .sv-drawer-section .ri-txt,#lp-drw .sv-drawer-section .lp-v{margin:0;}
+#ri-drw .sv-drawer-section .ri-hist{padding:0;list-style:none;}
+#ri-drw .sv-drawer-section .ri-tw{margin:0 -16px -8px;background:none;border-radius:0;}
+#ri-drw .sv-drawer-section .ri-tw .sv-table-container{margin-inline:0;}
+#ri-drw .sv-drawer-section .ri-tw + .ri-cm{margin-top:16px;}
+:is(#ad-so,#cc-drw) .sv-drawer-section__title{display:flex;align-items:center;gap:6px;}
+#ri-drw .ri-dbody > .ri-dbk{margin:0 0 12px;}
+#ri-drw .ri-dbody > .ri-plan{margin-bottom:12px;}
 #ri-adrw .ri-aform{display:grid;gap:16px;margin-top:16px;}
 /* LFP Panel (Ani, 22 Nov; Daniel's LFP guide: the Provincial Attachment System, the 30% limit, the review every three months) */
 #pnl-root .pnl-grp{margin:18px 0 2px;font-size:15px;line-height:22px;font-weight:700;color:var(--ink);}
@@ -8984,11 +8997,11 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
   :root:not([data-theme="dark"]) #sidebar.sidebar.rail .nav-btn.active .nav-icon{background:var(--color-navy-900) !important;color:#fff !important;}
 </style>
 <!-- SimpleCare design system: tokens + Lato, then the bridge that maps this page onto them (assets/design-system/). Keep these two links last in <head>. -->
-<link rel="stylesheet" href="assets/design-system/simplecare-tokens.css?v=2026-11-29e">
-<link rel="stylesheet" href="assets/design-system/portal-bridge.css?v=2026-11-29e">
-<link rel="stylesheet" href="assets/design-system/simplecare-ui.css?v=2026-11-29e">
-<script src="assets/design-system/simplecare-icons.js?v=2026-11-29e"></script>
-<script src="assets/design-system/simplecare-ui.js?v=2026-11-29e" defer></script>
+<link rel="stylesheet" href="assets/design-system/simplecare-tokens.css?v=2026-11-29f">
+<link rel="stylesheet" href="assets/design-system/portal-bridge.css?v=2026-11-29f">
+<link rel="stylesheet" href="assets/design-system/simplecare-ui.css?v=2026-11-29f">
+<script src="assets/design-system/simplecare-icons.js?v=2026-11-29f"></script>
+<script src="assets/design-system/simplecare-ui.js?v=2026-11-29f" defer></script>
 
 <style id="ui-audit-28nov">
 /* Portal-wide audit (Ani, 28 Nov: "audit everywhere and find similar issues"). Text at least 14px everywhere */
@@ -15204,6 +15217,29 @@ function riShiftStr(t){ if(!RI_SHIFT || typeof t !== 'string') return t;
   RI.last = riShiftStr(RI.last); Object.keys(RI.opened).forEach(function(k){ RI.opened[k] = riShiftStr(RI.opened[k]); });
 })();
 var RI_TODAY = riShiftStr('22 November'), RI_LASTVISIT = riShiftStr('21 November, 6:05 PM');
+/* Ani, 29 Nov: new and not opened; the same test for the heading's "3 new" and the row's soft blue */
+function riUnread(r){ return riIsNew(r) && !RI.opened[r.id] && riSt(r) !== 'signed' && !RI.done[r.id]; }
+/* Ani, 29 Nov ("a new status next to the name, a few seconds, then it disappears"): a New tag that fades 5 seconds after the row is
+   first on screen; a redraw of the list doesn't start it again */
+var RI_NEWAT = {}, RI_NEWMS = 5000;
+function riNewTag(r, h){
+  if(!riUnread(r) || (RI_NEWAT[r.id] && Date.now() - RI_NEWAT[r.id] > RI_NEWMS)) return h;
+  return h.replace(/<(b|button)\b[^>]*class="ri-nmb?"[\s\S]*?<\/\1>/, function(m){ return '<span class="ri-nl">' + m + '<span class="ri-new" aria-hidden="true" data-nw="' + r.id + '">' + SC.html('Tag', {color:'information'}, 'New') + '</span></span>'; });
+}
+function riNewFade(){
+  if(riNewFade.io) riNewFade.io.disconnect();
+  var io = riNewFade.io = new IntersectionObserver(function(L){ L.forEach(function(e){
+    if(!e.isIntersecting) return; io.unobserve(e.target);
+    var id = e.target.getAttribute('data-nw'); if(!RI_NEWAT[id]) RI_NEWAT[id] = Date.now();
+    setTimeout(function(){ e.target.classList.add('gone'); }, Math.max(0, RI_NEWAT[id] + RI_NEWMS - Date.now()));
+  }); }, {threshold:1});
+  /* only where it fits: a tag that would wrap the name or leave its cell is left out (the soft blue stays) */
+  var all = [].slice.call(document.querySelectorAll('#ri-root .ri-new')), nm = function(x){ return x.previousElementSibling.offsetHeight; };
+  var h1 = all.map(nm); all.forEach(function(x){ x.style.display = 'none'; });
+  var h0 = all.map(nm); all.forEach(function(x){ x.style.display = ''; });
+  all.filter(function(x, i){ var t = x.closest('td').getBoundingClientRect(); return t.width && (h1[i] > h0[i] || x.getBoundingClientRect().right > t.right - 8); }).forEach(function(x){ x.remove(); });
+  document.querySelectorAll('#ri-root .ri-new').forEach(function(x){ io.observe(x); });
+}
 function riIsNew(r){ return !!r.rec && riTime(r.rec) > riTime(RI_LASTVISIT); }
 function riDays(d){ var m = /(\d{1,2}) (\w+)( \d{4})?/.exec(d || ''); if(!m) return null; var t = /(\d{1,2}) (\w+)/.exec(RI_TODAY);
   return Math.round((Date.UTC(2026, RI_MONTHS.indexOf(t[2]), +t[1]) - Date.UTC(m[3] ? +m[3] : 2026, RI_MONTHS.indexOf(m[2]), +m[1])) / 864e5); }
@@ -15743,7 +15779,7 @@ function riRender(){
     var G = order.filter(function(k){ return gKind(k) === S[0]; }).sort(function(x, y){
       return (RI.order === 'new' ? -1 : 1) * (first(x) - first(y)); });
     if(!G.length) return;
-    var nn = G.filter(function(k){ return groups[k][0] && riIsNew(groups[k][0]) && !RI.opened[groups[k][0].id]; }).length;
+    var nn = G.filter(function(k){ return groups[k][0] && riUnread(groups[k][0]); }).length;
     /* a tab of one kind needs no heading; Critical has no toggle: it can never be folded away */
     RI.collapsed = RI.collapsed || {}; var solo = RI.tab !== 'review', crit = S[0] === 'critical' || S[0] === 'alert', shut = !solo && !crit && !!RI.collapsed[S[0]];
     if(!solo) body += SC.html('TableGroupRow', Object.assign({colSpan:5, label:S[1] + (RI.type && crit ? ' · always shown' : ''), count:G.length}, crit ? {} : {expanded:!shut})).replace('<tr class="sv-table-group-row"', '<tr class="sv-table-group-row"' + (crit ? '' : ' data-ri-sec="' + S[0] + '"'))
@@ -15759,8 +15795,8 @@ function riRender(){
       }
       var r = L[0], sec = riSec(r), prot = sec === 'protected', firstPt = !!r.pt && !seenPt[r.pt]; if(r.pt) seenPt[r.pt] = 1;
       var ptRows = r.pt ? rows.filter(function(x){ return x.pt === r.pt; }) : [r];
-      body += SC.html('TableRow', {className:'ri-row' + (RI.opened[r.id] && riFlag(r) === 'abnormal' ? ' ri-seen' : ''), 'data-ri':r.id, tabindex:'0', 'aria-label':'Open the full report'},
-        ['TableCell', {}, SC.raw(riPtCell(r, true))],
+      body += SC.html('TableRow', {className:'ri-row' + (RI.opened[r.id] && riFlag(r) === 'abnormal' ? ' ri-seen' : ''), unread:riUnread(r), 'data-ri':r.id, tabindex:'0', 'aria-label':(riUnread(r) ? 'New. ' : '') + 'Open the full report'},
+        ['TableCell', {}, SC.raw(riNewTag(r, riPtCell(r, true)))],
         ['TableCell', {}, SC.raw(prot ? riTitle('Protected Result', r, true) + '<div class="ri-k ri-g">Ask the patient for their access word</div>' : riLines(r))],
         ['TableCell', {}, SC.raw(riFlagCell(r, prot))],
         ['TableCell', {}, SC.raw(riWhen(r))],
@@ -15782,7 +15818,7 @@ function riRender(){
   var head = ['TableHeader', {}, ['TableHeaderRow', {}, ['TableHead', {}, 'Patient'], ['TableHead', {}, 'Report'], ['TableHead', {}, 'Flag'], ['TableHead', {}, 'Collected / Received'], ['TableHead', {}, 'Action']]];
   if(typeof riReqRender === 'function') try { riReqRender(); } catch(e){}
   root.innerHTML = riDates('<div class="ri-head">' + tabs + feed + '<div class="ri-bar">' + chips + sortCtl + '<span class="ts-slot"></span></div></div><div class="ri-wrap">' + SC.html('Table', {'aria-label':'Results inbox', framed:false}, head, ['TableBody', {}, SC.raw(body)]) + '</div>');
-  riStick();
+  riStick(); riNewFade();
 }
 document.addEventListener('click', function(e){
   var root = document.getElementById('ri-root'); if(!root || !e.target.closest) return;
@@ -15956,6 +15992,13 @@ function riAccess(pt){
   d.showModal();
 }
 /* the full report: every battery and result, references, comments, accession number, version history, sign-offs and the source pages */
+/* Ani, 29 Nov ("each section in the drawer a soft background"): every titled part of a drawer on the design system's DrawerSection */
+function drwSecs(h){
+  return h.split(/(?=<h3 class="(?:ri-bh|ad-h3)">)/).map(function(x){
+    var m = /^<h3 class="(?:ri-bh|ad-h3)">([\s\S]*?)<\/h3>([\s\S]*)$/.exec(x), body = m ? m[2] : x;
+    return !body.trim() ? x : SC.html('DrawerSection', m ? {title:SC.raw(m[1])} : {}, SC.raw(body));
+  }).join('');
+}
 function riOpen(id){
   var r = riRow(id); if(!r) return;
   if(r.order) return r.recollOf ? riOpen(r.recollOf) : undefined;   /* the recollection opens the report it replaces */
@@ -15998,7 +16041,7 @@ function riOpen(id){
     : k === 'noacc' && !RI.fix[id] && riMergeTargets(r).length ? riB('secondary-main', 'Merge into a report', 'riMergePick(\'' + id + '\')', 'Add these results to an existing report for this patient', '') : '';
   if(k === 'ackplan' || k === 'signplan') xa += riB('secondary-main', k === 'ackplan' ? 'Acknowledge only' : 'Sign off only', 'document.getElementById(\'ri-drw\').close();riDo(\'' + id + '\',\'' + (k === 'ackplan' ? 'ack' : 'signoff') + '\')', 'Without saving the plan', 'check');
   var bk = riPlanBox(r, 'd') + (xa ? '<div class="ri-dbk">' + xa + '</div>' : '') + (P && P.urgent ? '<div class="ri-dbk">' + riBookHtml(r.pt, [r]).replace(/onclick="(riBook|riUnbook)\(/g, 'onclick="document.getElementById(\'ri-drw\').close();$1(') + '</div>' : '');
-  host.innerHTML = riDates(SC.html('Drawer', opts, SC.raw('<div class="ri-dbody">' + src + bk + dl + bats + riEarlier(r) + riReqDrop(r) + hist + '</div>')));
+  host.innerHTML = riDates(SC.html('Drawer', opts, SC.raw('<div class="ri-dbody">' + src + bk + drwSecs(dl) + drwSecs(bats + riEarlier(r) + riReqDrop(r) + hist) + '</div>')));
   var d = document.getElementById('ri-drw');
   d.addEventListener('click', function(e){
     if(e.target === d) return d.close();
@@ -16532,13 +16575,13 @@ function adSignOff(){
   var host = document.getElementById('ad-host'); if(!host){ host = document.createElement('div'); host.id = 'ad-host'; document.body.appendChild(host); }
   var recRows = [['(a, b) Date, location, patient, physician', 'Present'], ['(c) Presenting concern and history', 'Present'], ['(d) Pertinent past and family history', 'Present'], ['(e) Review of systems', 'Present'], ['(f) Extent of examination', 'Warning: say what was assessed by phone'], ['(g) Results during the visit', 'None'], ['(h) Problem summary and plan', 'Present']];
   host.innerHTML = SC.html('Drawer', {id:'ad-so', title:'Sign off · Maria Chen · phone visit', description:'Today 10:20 to 10:34 AM · clinic-based services · second visit today', primaryAction:{label:'Approve claim', id:'ad-so-ok'}, secondaryAction:{label:'Hold', id:'ad-so-hold'}},
-    SC.raw('<div class="ad-dr">' + '<h3 class="ad-h3">1 · Record check' + scInfoHtml('The eight elements (a to h) the schedule requires for an adequate medical record. A missing element blocks approval; a warning does not.') + '</h3>' + adTable('Record check', ['Element', 'Status'], recRows) +
+    SC.raw('<div class="ad-dr">' + drwSecs('<h3 class="ad-h3">1 · Record check' + scInfoHtml('The eight elements (a to h) the schedule requires for an adequate medical record. A missing element blocks approval; a warning does not.') + '</h3>' + adTable('Record check', ['Element', 'Status'], recRows) +
       '<h3 class="ad-h3">Panel status</h3><p class="ad-p" style="margin:0">On your panel, confirmed in the Provincial Attachment System. Does not count toward the 30% non-panel limit.</p>' +
       '<h3 class="ad-h3">2 · Interaction' + scInfoHtml('A second interaction the same day is payable only for a new condition, a new setting or a significant change.') + '</h3><p class="ad-p" style="margin:0">You already approved a phone visit for Maria at 9:10 AM today (sore throat).</p>' +
       '<div class="ad-chips" style="margin-top:10px">' + ['New condition', 'New setting', 'Significant change', 'None of these'].map(function(c, i){ return SC.html('Chip', {selected:i === 0, title:c}, c); }).join('') + '</div>' +
       adTable('Claim', ['Claim', 'Code', 'Diagnostic code', 'Extra'], [['Phone visit', '98032', '8450 sprain of ankle', 'Visit 10:20 to 10:34 AM · note: "new condition: ankle injury" · second claim today']]) +
       '<p class="ad-sub" style="margin-top:10px">No time code is created here: the 14 minutes are already in today\'s direct care. Fee-for-service codes cannot be added to a model visit.</p>' +
-      '<h3 class="ad-h3">Routing checks</h3>' + adTable('Routing checks', ['Check', 'This visit'], [['Health card province', 'British Columbia'], ['WorkSafeBC or ICBC claim on the encounter', 'None'], ['Procedure on the schedule\'s list', 'No procedure'], ['Patient is a family or household member', 'No'], ['Pregnancy, newborn or contraception care for a non-panel patient', 'Not applicable']]) + '</div>'));
+      '<h3 class="ad-h3">Routing checks</h3>' + adTable('Routing checks', ['Check', 'This visit'], [['Health card province', 'British Columbia'], ['WorkSafeBC or ICBC claim on the encounter', 'None'], ['Procedure on the schedule\'s list', 'No procedure'], ['Patient is a family or household member', 'No'], ['Pregnancy, newborn or contraception care for a non-panel patient', 'Not applicable']])) + '</div>'));
   var d = document.getElementById('ad-so');
   d.addEventListener('click', function(e){ var b = e.target.closest('button'); if(e.target === d) return d.close(); if(!b) return;
     if(b.id === 'ad-so-ok'){ d.close(); adSay('Claim approved · it goes with tonight\'s batch'); } else if(b.id === 'ad-so-hold'){ d.close(); adSay('Claim held · it stays in Claims until you approve it'); } else if(b.getAttribute('aria-label') === 'Close') d.close();
@@ -16632,12 +16675,12 @@ function ccOpen(){
   var tbl = function(label, heads, rows){ return adTable(label, heads, rows.map(function(r){ return [csEsc(r[0]), adM(csEsc(r[1]), ''), '<span class="ad-s">' + csEsc(r[2]) + '</span>']; })); };
   var host = document.getElementById('cc-host'); if(!host){ host = document.createElement('div'); host.id = 'cc-host'; document.body.appendChild(host); }
   host.innerHTML = SC.html('Drawer', {id:'cc-drw', title:'CareConnect · ' + P.name, description:'Rapid Access from SimpleCare' + (P.phn ? ' · PHN ' + P.phn : '') + ' · opened ' + csNow() + ', logged', primaryAction:{label:'Open in CareConnect', id:'cc-go'}, secondaryAction:{label:'Close', id:'cc-x'}},
-    SC.raw('<div class="ad-dr">' +
+    SC.raw('<div class="ad-dr">' + drwSecs(
       '<h3 class="ad-h3">What CareConnect holds for this patient' + scInfoHtml('CareConnect is the provincial record: hospital encounters, results from every lab, imaging and reports, and dispensed medications from PharmaNet. Rapid Access opens it for this patient in one click, without signing in again or searching. It has no API, so nothing is copied into the chart; you read it there. Example data.') + '</h3>' +
       '<h3 class="ad-h3">Hospital encounters</h3>' + tbl('Hospital encounters', ['Date', 'Where', 'What'], D.enc) +
       '<h3 class="ad-h3">Results from every lab</h3>' + tbl('Lab results', ['Collected', 'Lab', 'Results'], D.labs) +
       '<h3 class="ad-h3">Imaging and reports</h3>' + tbl('Imaging', ['Date', 'Where', 'Report'], D.img) +
-      '<h3 class="ad-h3">Dispensed medications (PharmaNet)</h3>' + tbl('Dispensed medications', ['Dispensed', 'Medication', 'Pharmacy'], D.rx) + '</div>'));
+      '<h3 class="ad-h3">Dispensed medications (PharmaNet)</h3>' + tbl('Dispensed medications', ['Dispensed', 'Medication', 'Pharmacy'], D.rx)) + '</div>'));
   var d = document.getElementById('cc-drw');
   d.addEventListener('click', function(e){ var b = e.target.closest('button'); if(e.target === d) return d.close(); if(!b) return;
     if(b.id === 'cc-go'){ toast('Example only: CareConnect opens in a new window for ' + P.name + ', through Rapid Access'); return; }
@@ -24947,7 +24990,7 @@ function lpOpen(id){
     (L.fac ? '<dt>Sent to</dt><dd>' + csEsc(L.fac) + '</dd>' : '') + (L.quote ? '<dt>Asked for</dt><dd>' + csEsc(L.quote) + '</dd>' : '') + (L.cedar ? '<dt>Cedar</dt><dd>' + csEsc(L.cedar) + '</dd>' : '') + '</dl>';
   var st = lpState(L), acts = st !== 'done' && L.acts ? '<div class="lp-acts" style="margin-top:4px">' + L.acts.map(function(a){ var d = LP_ACT[a]; return '<button type="button" class="sv-button" hidden></button>' + SC.html('Button', {variant:d[0], size:'medium', title:d[2], 'data-lp':a}, d[1]); }).join('') + '</div>' : '';
   host.innerHTML = SC.html('Drawer', {id:'lp-drw', title:L.n, description:LP_STEPS[L.t].join(' → ') + ' · ' + (st === 'you' ? 'needs you' : st === 'wait' ? 'waiting on ' + (L.fac || 'others') : 'closed'), secondaryAction:{label:'Close', id:'lp-close'}},
-    SC.raw(meta + '<ol class="lp-v">' + steps + '</ol>' + acts.replace(/<button type="button" class="sv-button" hidden><\/button>/g, '')));
+    SC.raw(SC.html('DrawerSection', {}, SC.raw(meta)) + SC.html('DrawerSection', {}, SC.raw('<ol class="lp-v">' + steps + '</ol>')) + acts.replace(/<button type="button" class="sv-button" hidden><\/button>/g, '')));
   var d = document.getElementById('lp-drw');
   d.addEventListener('click', function(e){
     if(e.target === d) return d.close();
@@ -31162,7 +31205,7 @@ function psGateClose(g){ var isRx = g.parentNode.id === 'rx-sheet'; g.removeAttr
     (window.TS_CLEAR = window.TS_CLEAR || {}).admin = function(){ Object.keys(made).forEach(function(k){ setText(made[k].S, ''); }); run(); };
   };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ init(); admin(); }); else { init(); admin(); }
-  if(typeof showScreen === 'function'){ var was = showScreen; window.showScreen = function(n){ Object.keys(window.TS_CLEAR || {}).forEach(function(k){ if(k !== n) window.TS_CLEAR[k](); }); var r = was.apply(this, arguments); if(n === 'inbox' && typeof riStick === 'function') riStick();   /* the pinned table head sits right under the filters */ return r; }; }
+  if(typeof showScreen === 'function'){ var was = showScreen; window.showScreen = function(n){ Object.keys(window.TS_CLEAR || {}).forEach(function(k){ if(k !== n) window.TS_CLEAR[k](); }); var r = was.apply(this, arguments); if(n === 'inbox' && typeof riStick === 'function'){ riStick(); riNewFade(); }   /* the pinned table head sits right under the filters */ return r; }; }
 })();
 </script>
 </body>
