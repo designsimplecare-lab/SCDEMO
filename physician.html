@@ -8565,6 +8565,7 @@ body.ad-ffs #brk-slot{display:none;}
 #screen-inbox #ri-root .ri-sub{padding-left:0;margin-left:0;}
 /* Ani, 28 Nov: under pinned tabs and headers the top bar is solid; its soft fade let rows show through */
 body:has(:is(#screen-inbox,#screen-admin,#screen-tasks,#screen-claims).active) .topbar{-webkit-mask-image:none;mask-image:none;}
+:root[data-theme="dark"] body:has(:is(#screen-inbox,#screen-admin,#screen-tasks,#screen-claims).active) .topbar{background:var(--paper) !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}   /* dark: rows no longer show through the top bar (workflow reviews, 29 Nov) */
 #ri-root .ri-acts > .sv-button{align-self:flex-start;}
 #ri-cedar{position:fixed;z-index:3000;max-width:400px;padding:16px 14px 12px;border-radius:var(--radius-xs);overflow:hidden;background:color-mix(in srgb, var(--color-brand-ai-start) 22%, var(--color-surface-card-white));box-shadow:var(--shadow-elevation-2);font-size:14px;line-height:20px;color:var(--ink);pointer-events:none;}
 #ri-cedar p{margin:0;}
@@ -8625,6 +8626,17 @@ body:has(:is(#screen-inbox,#screen-admin,#screen-tasks,#screen-claims).active) .
 #ri-root .ri-lab{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin:0 0 4px;font-size:14px;line-height:20px;color:var(--ink-soft);}
 #ri-root .ri-wrap{background:var(--panel);border-radius:var(--radius-sm);overflow:clip;}
 #ri-root .ri-wrap :is(.sv-table-container,.sv-scroll-area){overflow:visible !important;}
+/* Claims: the status tag sits on the first line of a longer note, not in its middle */
+#cl-list td .sv-table-cell-content[data-type="tags"]{align-items:flex-start;}
+#cl-list td .sv-table-cell-content[data-type="tags"] > :not(.sv-tag){margin-top:5px;}
+/* Tasks and Claims: tabs, filters and column headers stay pinned under the top bar, as in the Inbox (daily audit, 29 Nov). scPinLists measures
+   the bands; headers pin only while the table fits its card, because a pinned header needs overflow:clip and would hide columns otherwise */
+.sc-pin-tabs{position:sticky !important;top:var(--ri-tb, 78px);z-index:30;margin:-12px 0 0 !important;padding:12px 0 8px;background:var(--paper);}
+.sc-pin-bar{position:sticky !important;top:calc(var(--ri-tb, 78px) + var(--pin-t, 0px));z-index:29;margin:0 !important;padding:0 0 12px;background:var(--paper);}
+.sc-pin-tbl{overflow:clip !important;}
+.sc-pin-tbl thead th{position:sticky !important;top:calc(var(--ri-tb, 78px) + var(--pin-t, 0px) + var(--pin-b, 0px));z-index:20;background:var(--panel);}
+.sc-pin-tbl thead th:first-child{border-top-left-radius:var(--radius-sm);}
+.sc-pin-tbl thead th:last-child{border-top-right-radius:var(--radius-sm);}
 #ri-root .ri-head{position:sticky;top:var(--ri-tb, 78px);z-index:30;display:grid;gap:12px;margin:-12px 0 0;padding:12px 0;background:var(--paper);}
 #ri-root .ri-wrap thead th{position:sticky;top:calc(var(--ri-tb, 78px) + var(--ri-hh, 104px));z-index:20;background:var(--panel);}
 #ri-root .ri-wrap table{min-width:0;}   /* 29 Nov: was 1100px, which made the inbox scroll sideways below 1440 px; columns are now in proportion */
@@ -9786,7 +9798,7 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
               <span class="right cs-nh-r"><span class="cs-saved" id="cs-saved" aria-live="polite"></span>
                 <button type="button" class="cs-tb" id="cs-scribe-btn" onclick="scTurnOn()" title="Cedar listens to the call, drafts the note and proposes orders. Nothing goes in without you."><span class="cs-scdot" aria-hidden="true"></span>Cedar</button>
                 <button type="button" class="cs-tb" id="cs-dict-btn" aria-pressed="false" onclick="dictToggle()" title="Speak your note; the words go into the note box"><span class="ic" data-pdic="mic"></span><span class="cs-dict-l">Dictate</span></button>
-                <button type="button" class="cs-tb" id="vc-savedraft" title="Save draft" onclick="csDraft();toast('Draft saved')"><span class="ic" data-pdic="edit"></span>Save draft</button></span></div>
+                <button type="button" class="cs-tb" id="vc-savedraft" title="Save this note as a draft; nothing is signed" onclick="csDraft();toast('Draft saved')"><span class="ic" data-pdic="edit"></span>Save draft</button></span></div>
             <!-- v2.5 §7: AI text is visually distinct from chart facts until accepted -->
             <div id="cs-ai"></div>
             <div class="sc-block" id="sc-block" hidden>
@@ -11767,7 +11779,7 @@ document.addEventListener('DOMContentLoaded', function(){
   /* Ani, 29 Nov ("very heavy, too much going on"): on the visit's line Call is the one strong button; Chart, CareConnect and Save draft are the
      design system's quiet buttons, words kept (CareConnect stays one click: Daniel, 25 Nov), and Watch is its eye, lit while watching */
   if(typeof cv2DsBtn === 'function'){
-    [['v2t-chart', 'file', 'Chart: history, results, documents and messages'], ['v2t-cc', 'link', 'CareConnect: open this patient’s provincial record. Every opening is logged'], ['v2t-watch', 'eye-on'], ['vc-savedraft', 'edit', 'Save draft']].forEach(function(x){
+    [['v2t-chart', 'file', 'Chart: history, results, documents and messages'], ['v2t-cc', 'link', 'CareConnect: open this patient’s provincial record. Every opening is logged'], ['v2t-watch', 'eye-on'], ['vc-savedraft', 'edit', 'Save this note as a draft; nothing is signed']].forEach(function(x){
       var b = document.getElementById(x[0]); if(!b) return; cv2DsBtn(b, 'tertiary-main', x[1], 'medium'); b.classList.add('vq-btn');
       /* Ani, 29 Nov ("only have icons, hover explains"): the word stays for screen readers, the tooltip says what it does */
       [].slice.call(b.childNodes).forEach(function(n){ if(n.nodeType === 3 && n.textContent.trim()){ var w = document.createElement('span'); w.className = 'sr-only'; w.textContent = n.textContent.trim(); n.replaceWith(w); } });
@@ -12899,8 +12911,8 @@ function tkRow(t){
   var I = function(ic, label, act, aria){ return ['Button', {variant:'secondary-main', size:'medium', startIcon:ic, 'data-tkact':act, 'data-tkid':t.id, 'aria-label':aria, title:label}]; };
   var who = t.patient + ' (' + t.title + ')';
   var acts = done ? [B('secondary-main', 'refresh-undo', 'Reopen', 'reopen', 'Reopen: ' + who, 'Move this task back to the open list')]
-    : [I('user-assign', 'Reassign', 'reassign', 'Reassign: ' + who),
-       I('reload-reverse', 'Carry forward', 'carry', 'Carry forward: ' + who),
+    : [I('user-assign', 'Give this task to someone else', 'reassign', 'Reassign: ' + who),
+       I('reload-reverse', 'Keep this task on the list and mark it carried forward', 'carry', 'Carry forward: ' + who),
        B('secondary-main', 'check', 'Complete', 'complete', 'Complete: ' + who, 'Mark this task done')];
   return SC.html('TableRow', {'data-prio':t.prio, hidden:!TK_OPEN[t.prio] || undefined},
     ['TableCell', {}, ptCell(t.patient, (t.preferred && t.preferred !== t.patient.split(' ')[0] ? t.preferred + ' · ' : '') + t.chart)],
@@ -14483,9 +14495,20 @@ function scSyncCols(){
     th.forEach(function(h, i){ if(i < c.map.length) h.style.width = Math.round(edges[i + 1] - edges[i]) + 'px'; else if(i > c.map.length){ var room = T.getBoundingClientRect().width - edges[c.map.length]; h.style.width = (tight ? 48 : Math.ceil(Math.min(nat[i], Math.max(120, room - tagW - 40)))) + 'px'; } });   /* the column in between always fits its widest tag */
   });
 }
+function scPinLists(){
+  var tb = document.querySelector('.topbar');
+  [['screen-tasks', '#tk-filters', '#tk-list'], ['screen-claims', '.t23-tabsrow', '#cl-list']].forEach(function(L){
+    var S = document.getElementById(L[0]); if(!S || !S.offsetParent && !S.classList.contains('active')) return;
+    var T = S.querySelector(L[1]), B = [].filter.call(S.querySelectorAll('.ts-bar'), function(b){ return b.offsetParent; })[0], on = function(e){ return e && e.offsetParent; };
+    if(T) T.classList.toggle('sc-pin-tabs', !!on(T)); [].forEach.call(S.querySelectorAll('.sc-pin-bar'), function(b){ if(b !== B) b.classList.remove('sc-pin-bar'); }); if(B) B.classList.add('sc-pin-bar');
+    var set = function(k, v){ if(S.style.getPropertyValue(k) !== v) S.style.setProperty(k, v); };
+    set('--ri-tb', (tb ? tb.offsetHeight : 78) + 'px'); set('--pin-t', (on(T) ? T.offsetHeight : 0) + 'px'); set('--pin-b', (B ? B.offsetHeight : 0) + 'px');
+    [].forEach.call(S.querySelectorAll(L[2] + ' .sv-scroll-area'), function(a){ a.classList.toggle('sc-pin-tbl', a.scrollWidth <= a.clientWidth + 1); });
+  });
+}
 var scAlignQ = 0;
-if(window.MutationObserver) new MutationObserver(function(){ if(!scAlignQ) scAlignQ = setTimeout(function(){ scAlignQ = 0; scAlignActs(); scSyncCols(); }, 0); }).observe(document.documentElement, {childList:true, subtree:true});
-window.addEventListener('resize', function(){ scAlignActs(); scSyncCols(); });
+if(window.MutationObserver) new MutationObserver(function(){ if(!scAlignQ) scAlignQ = setTimeout(function(){ scAlignQ = 0; scAlignActs(); scSyncCols(); scPinLists(); }, 0); }).observe(document.documentElement, {childList:true, subtree:true});
+window.addEventListener('resize', function(){ scAlignActs(); scSyncCols(); scPinLists(); });
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ scAlignActs(); scSyncCols(); });   /* widths change once the web font arrives */
 window.addEventListener('load', function(){ setTimeout(scAlignActs, 300); });
 /* Ani, 29 Nov ("inconsistent use of buttons: one optimal component and logic"). THE RULE for any repeated item (table row, list row,

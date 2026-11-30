@@ -49,7 +49,7 @@
         var card = bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== pbg;
         var bordered = ['Top', 'Right', 'Bottom', 'Left'].every(function(s){ return parseFloat(cs['border' + s + 'Width']) > 0 && cs['border' + s + 'Style'] !== 'none' && !/rgba\(\d+, \d+, \d+, 0\)/.test(cs['border' + s + 'Color']); });
         if(card && bordered) add('outlined card', e, txt(e).slice(0, 40));
-        if(card && parseFloat(cs.borderTopLeftRadius) === 0 && !/sticky|fixed/.test(cs.position) && !e.closest('.topbar,.sidebar,nav,dialog,#sidebar') && e.parentElement && e.parentElement.tagName !== 'BODY') add('sharp corners', e, txt(e).slice(0, 40));
+        if(card && parseFloat(cs.borderTopLeftRadius) === 0 && !/sticky|fixed/.test(cs.position) && !e.closest('.topbar,.sidebar,nav,dialog,#sidebar') && !e.matches('.ri-head,.sc-pin-tabs,.sc-pin-bar') && e.parentElement && e.parentElement.tagName !== 'BODY') add('sharp corners', e, txt(e).slice(0, 40));
       }
       if(e.matches('h1 + p, .sub, .ia-note, .sched-note, .pc-intro') && txt(e).length > 30) add('explanation as a paragraph (use (i))', e);
     });
