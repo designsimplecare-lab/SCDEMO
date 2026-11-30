@@ -7179,7 +7179,8 @@ html body :is(#screen-inbox,#today-inbox-preview) .ix-find.lr-find{display:flex;
 #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2-na #vc-alerts .cs-group:first-child .vca-row:first-child{padding-top:11px;}
 #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2-na #vc-alerts .cs-relh + .vca-row.cs-rel{padding-top:9px;}
 #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2-na #vc-alerts .vca-row.cs-rel{padding-left:0;border-top:0;}
-#screen-patientchart #pcv-c.cs-v2.chart-v2 #v2-na #vc-alerts .cs-relh{margin:0;padding:2px 0 0 116px;border-top:0;font-size:14px;line-height:20px;color:var(--cv2-soft);}
+#screen-patientchart #pcv-c.cs-v2.chart-v2 #v2-na #vc-alerts .cs-relh.cs-sech{margin:0;padding:8px 0 0;border-top:0;font-size:14px;line-height:20px;font-weight:600;color:var(--cv2-ink);}
+#screen-patientchart #pcv-c.cs-v2.chart-v2 #v2-na #vc-alerts .cs-relh:not(.cs-sech){margin:0;padding:2px 0 0 116px;border-top:0;font-size:14px;line-height:20px;color:var(--cv2-soft);}
 #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2-na #vc-alerts .vca-ic,#screen-patientchart #pcv-c.cs-v2.chart-v2 #v2-na #vc-alerts .vca-ic svg{width:20px;height:20px;margin:1px 0 0;align-self:start;}
 #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2-na #vc-alerts .vca-row.cs-crit .vca-ic{color:var(--cv2-crit);}
 #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2-na #vc-alerts .vca-row.cs-todo .vca-ic{color:var(--cv2-warn);}
@@ -8471,6 +8472,10 @@ td .sc-dd .sv-dropdown__label{position:absolute;width:1px;height:1px;overflow:hi
 .ad-h3{margin:18px 0 8px;font-size:15px;line-height:22px;font-weight:700;color:var(--ink);}
 .ad-sub,.ad-p{margin:0;font-size:14px;line-height:20px;color:var(--ink-soft);}
 .ad-p{color:var(--ink);font-size:15px;line-height:22px;margin-top:16px;}
+.ad-f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+#crout-drw .sv-radio-group__legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+[data-theme=dark] #ri-root .ri-nwl,[data-theme=dark] .ri-cor{color:var(--color-text-tag-default-information-default);}
+[data-theme=dark] #ri-root .ri-nw{border-left-color:var(--color-text-tag-default-information-default);}
 .ad-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
 .ad-list{margin:0;padding-left:18px;font-size:14px;line-height:22px;color:var(--ink);}
 .brk-rows{display:grid;gap:10px;}
@@ -8656,6 +8661,16 @@ body:has(:is(#screen-inbox,#screen-admin,#screen-tasks,#screen-claims).active) .
 #screen-inbox #ri-root .ri-n1 .ri-why{flex:0 0 100%;display:flex;align-items:center;gap:8px;color:var(--ink-soft);}   /* level with line two of the report */
 #screen-inbox #ri-root .ri-n1 .ri-dob{flex:0 0 100%;}   /* Ani, 29 Nov: the date of birth is on line two, under the name */
 #ri-root .ri-dob{color:var(--ink-soft);white-space:nowrap;}
+#ri-root .ri-nb, #ri-root .ri-rg{white-space:nowrap;}
+#ri-root .ri-sg{gap:6px;}
+#ri-root .ri-sg > div, #ri-root .ri-v{min-width:0;}
+#ri-root .ri-sg .ri-v, #ri-root .ri-v:has(.ri-cor){white-space:normal;}   /* a narrow column moves the range to a second line; the value itself never splits */
+#ri-root .ri-v:has(.ri-cor) .ri-cor{white-space:normal;}
+.ri-cor{font-weight:600;color:var(--color-navy-700);white-space:nowrap;}
+.ri-dnext{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:8px 12px;border-radius:var(--radius-xs);background:var(--wash);font-size:14px;line-height:20px;color:var(--ink);}
+.ri-dnext .ri-stx{display:inline-flex;align-items:center;gap:8px;}
+.ri-dcor{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;font-size:14px;line-height:20px;color:var(--ink);}
+#ri-root td > div:has(> .ri-ftags), #ri-root .ri-ftags{display:flex;flex-direction:column;align-items:flex-start;gap:4px;}
 #ri-root .ri-eye{display:inline-flex;align-items:center;color:var(--ink-soft);}
 #ri-root .ri-tl{padding:0;min-width:0;gap:0 8px;}
 #screen-inbox #ri-root .ri-tl .ri-bn{margin:0;font-size:16px;line-height:20px;font-weight:700;color:var(--ink);text-transform:none;letter-spacing:0;}
@@ -11512,6 +11527,7 @@ function syncAttnFold(){
   var hidden = rows.length - ATTN_SHOW;
   /* more than ATTN_SHOW rows: the rest wait behind "N more" */
   rows.forEach(function(r, i){ r.hidden = !attnOpen && hidden > 0 && i >= ATTN_SHOW; });
+  box.querySelectorAll('.sv-table-group-row').forEach(function(g){ var n = g.nextElementSibling, any = false; while(n && !n.classList.contains('sv-table-group-row')){ if(!n.hidden) any = true; n = n.nextElementSibling; } g.hidden = !any; });   /* a section with nothing showing has no heading */
   if(handle){
     handle.hidden = hidden <= 0;
     handle.innerHTML = attnOpen ? '<span>Show less</span><span class="attn-chev up"></span>' : '<span>' + hidden + ' more</span><span class="attn-chev"></span>';
@@ -11557,17 +11573,19 @@ function renderCriticals(){
       sev:['DeadlineTag', {daysLeft:t23DaysLeft(cl)}]});
   }
   rows.sort(function(a, b){ return a.rank - b.rank; });
+  /* Daniel, 29 Nov (answer 8): Critical first, then Alert as its own section; they never mix */
+  var SEC = [['Critical', function(r){ return r.rank === 0; }], ['Alert', function(r){ return r.rank === 1; }], ['Other', function(r){ return r.rank > 1; }]].map(function(S){ return [S[0], rows.filter(S[1])]; }).filter(function(S){ return S[1].length; });
   var BTN = {result:['eye-on', 'Review result'], intake:['eye-on', 'Review intake'], claim:['file', 'Open in Claims']};
   box.innerHTML = rows.length ? SC.html('Table', {'aria-label':'Needs your attention', framed:false},
     ['TableHeader', {}, ['TableHeaderRow', {}, ['TableHead', {}, 'Patient'], ['TableHead', {}, 'What'], ['TableHead', {}, 'Result'], ['TableHead', {}, 'Severity'], ['TableHead', {type:'empty', 'aria-label':'Actions'}, '']]],
-    ['TableBody', {}].concat(rows.map(function(r){
+    ['TableBody', {}].concat(SEC.reduce(function(a, S){ return a.concat([['TableGroupRow', {colSpan:5, label:S[0], count:S[1].length}]], S[1].map(function(r){
       return ['TableRow', {tabIndex:0, 'data-attn':r.act, 'data-idx':r.idx != null ? String(r.idx) : '', 'data-who':r.who, 'data-claim':r.claim || '', 'aria-label':BTN[r.act][1] + ': ' + r.who},
         ['TableCell', {}, ptCell(r.who, r.sub)],
         ['TableCell', {}, ['TableCellContent', {label:r.what, secondary:r.whatSub || undefined}]],
         ['TableCell', {}, r.val ? ['TableCellContent', {strong:true, label:r.val + (r.dir || ''), secondary:r.ref || undefined}] : ['TableCellContent', {label:'—'}]],
         ['TableCell', r.why ? {title:r.why} : {}, ['TableCellContent', {type:'tags'}, r.sev]],
         ['TableCell', {}, ['TableCellContent', {type:'actions', revealOnHover:true}, ['Button', {variant:'secondary-main', size:'medium', startIcon:BTN[r.act][0], 'data-go':'1', title:BTN[r.act][1]}, BTN[r.act][1]]]]];   /* Ani, 14 Nov: shows on hover and keyboard focus, like the day sheet's row actions */
-    }))) : '';
+    })); }, []))) : '';
   var bx = document.getElementById('alerts-box'); if(bx) bx.hidden = !rows.length;
   syncAttnFold();
 }
@@ -11585,6 +11603,7 @@ function attnGo(tr){
 })();
 function ackCritical(i){
   var it = INBOX_ITEMS[i]; if(!it) return;
+  if(naNeedsOut(it)){ critOut(it.patient, naLead(it), function(t){ it.out = t; ackCritical(i); }); return; }
   it.status = 'reviewed';
   toast('Acknowledged \u00b7 ' + it.panel + ' for ' + it.patient + ' \u2014 moved to awaiting sign-off');
   renderCriticals(); renderAttnTasks(); renderInboxList(); renderInboxToday();
@@ -13403,33 +13422,33 @@ var INBOX_ITEMS = [
     status:'received', lab:'LifeLabs',
     tests:[ {n:'Potassium',v:'6.3',u:'mmol/L',ref:'3.5–5.1',f:'high',prior:'5.1'},
             {n:'Creatinine',v:'104',u:'µmol/L',ref:'45–90',f:'high',prior:'96'},
-            {n:'eGFR',v:'54',u:'mL/min',ref:'>60',f:'low',prior:'60'},
+            {n:'Estimated glomerular filtration rate',v:'54',u:'mL/min',ref:'>60',f:'low',prior:'60'},
             {n:'Urea',v:'9.1',u:'mmol/L',ref:'2.5–7.1',f:'high'} ] },
 
   { patient:'Manjit Dhaliwal', age:'58M', phn:'9650 293 478', dob:'20-05-1968', type:'Lab', panel:'Complete blood count', received:'Today, 6:05 AM', ago:'3h',
     status:'received', lab:'LifeLabs',
-    tests:[ {n:'Haemoglobin',v:'71',u:'g/L',ref:'130–175',f:'low',prior:'96'},
+    tests:[ {n:'Hemoglobin',v:'71',u:'g/L',ref:'130–175',f:'low',prior:'96'},
             {n:'MCV',v:'72',u:'fL',ref:'80–100',f:'low'},
-            {n:'Platelets',v:'244',u:'×10⁹/L',ref:'150–400',f:''},
-            {n:'White cells',v:'6.1',u:'×10⁹/L',ref:'4.0–11.0',f:''} ] },
+            {n:'Platelet count',v:'244',u:'×10⁹/L',ref:'150–400',f:''},
+            {n:'WBC',v:'6.1',u:'×10⁹/L',ref:'4.0–11.0',f:''} ] },
 
   { patient:'Gloria Mcdonald', age:'74F', phn:'9650 115 886', dob:'28-10-1951', type:'Lab', panel:'Cardiac markers', received:'Today, 7:50 AM', ago:'2h',
     status:'received', lab:'Eagle Ridge',
     tests:[ {n:'Troponin I',v:'0.42',u:'µg/L',ref:'<0.04',f:'high',hh:'HH'},
-            {n:'CK',v:'210',u:'U/L',ref:'30–200',f:'high'} ] },
+            {n:'Creatine kinase',v:'210',u:'U/L',ref:'30–200',f:'high'} ] },
 
   { patient:'Grace Lin', age:'52F', phn:'9650 654 746', dob:'17-07-1974', type:'Lab', panel:'Coagulation studies', received:'Today, 8:40 AM', ago:'1h',
     status:'received', lab:'LifeLabs', context:'On warfarin',
-    tests:[ {n:'INR',v:'3.8',u:'',ref:'2.0–3.0',f:'high',prior:'2.6'},
-            {n:'PT',v:'38',u:'sec',ref:'11–15',f:'high'},
-            {n:'APTT',v:'34',u:'sec',ref:'25–35',f:''} ] },
+    tests:[ {n:'Prothrombin time (INR)',v:'3.8',u:'',ref:'2.0–3.0',f:'high',prior:'2.6'},
+            {n:'Prothrombin time',v:'38',u:'sec',ref:'11–15',f:'high'},
+            {n:'Activated PTT',v:'34',u:'sec',ref:'25–35',f:''} ] },
 
   { patient:'Andrey Abushakhmanov', age:'24M', phn:'9650 724 614', dob:'20-03-2002', type:'Lab', panel:'Liver function', received:'Today, 9:14 AM', ago:'1h',
     status:'received', lab:'LifeLabs',
     tests:[ {n:'ALT',v:'88',u:'U/L',ref:'10–40',f:'high',prior:'34'},
             {n:'AST',v:'65',u:'U/L',ref:'10–35',f:'high'},
-            {n:'ALP',v:'96',u:'U/L',ref:'40–130',f:''},
-            {n:'Bilirubin',v:'14',u:'µmol/L',ref:'<21',f:''} ] },
+            {n:'Alkaline phosphatase',v:'96',u:'U/L',ref:'40–130',f:''},
+            {n:'Bilirubin total',v:'14',u:'µmol/L',ref:'<21',f:''} ] },
 
   { patient:'Priya Raman', age:'39F', phn:'9650 129 891', dob:'17-12-1986', type:'Lab', panel:'Thyroid function', received:'Today, 9:02 AM', ago:'1h',
     status:'received', lab:'LifeLabs',
@@ -13445,15 +13464,15 @@ var INBOX_ITEMS = [
 
   { patient:'K Arli Eyre', age:'41M', phn:'9650 912 170', dob:'23-05-1985', type:'Lab', panel:'Glycemic control', received:'Yesterday, 3:20 PM', ago:'1d',
     status:'received', lab:'LifeLabs',
-    tests:[ {n:'HbA1c',v:'7.1',u:'%',ref:'<7.0',f:'high',prior:'6.8'},
-            {n:'Fasting glucose',v:'7.8',u:'mmol/L',ref:'4.0–6.0',f:'high'} ] },
+    tests:[ {n:'Hemoglobin A1c',v:'7.1',u:'%',ref:'<7.0',f:'high',prior:'6.8'},
+            {n:'Glucose fasting',v:'7.8',u:'mmol/L',ref:'4.0–6.0',f:'high'} ] },
 
   { patient:'Greg Whitmore', age:'61M', phn:'9650 882 721', dob:'26-11-1964', type:'Lab', panel:'Lipid panel', received:'Yesterday, 2:05 PM', ago:'1d',
     status:'received', lab:'LifeLabs',
-    tests:[ {n:'LDL',v:'4.6',u:'mmol/L',ref:'<2.0',f:'high',prior:'4.1'},
-            {n:'HDL',v:'0.9',u:'mmol/L',ref:'>1.0',f:'low'},
+    tests:[ {n:'LDL cholesterol',v:'4.6',u:'mmol/L',ref:'<2.0',f:'high',prior:'4.1'},
+            {n:'HDL cholesterol',v:'0.9',u:'mmol/L',ref:'>1.0',f:'low'},
             {n:'Triglycerides',v:'2.8',u:'mmol/L',ref:'<1.7',f:'high'},
-            {n:'Total cholesterol',v:'6.4',u:'mmol/L',ref:'<5.2',f:'high'} ] },
+            {n:'Cholesterol',v:'6.4',u:'mmol/L',ref:'<5.2',f:'high'} ] },
 
   { patient:'Frank Delgado', age:'47M', phn:'9650 257 913', dob:'11-05-1979', type:'Lab', panel:'Electrolytes', received:'Today, 9:14 AM', ago:'1h',
     status:'received', lab:'LifeLabs',
@@ -13538,15 +13557,15 @@ var INBOX_ITEMS = [
    is the existing critical red on a critical value (and its icon). The critical / high / routine bands are unchanged.
    DEMO DATA: earlier values for results with no chart (invented). */
 var LR_HIST = {
-  'Manjit Dhaliwal|Haemoglobin': [['Aug 2', '118'], ['Oct 15', '96']],
+  'Manjit Dhaliwal|Hemoglobin': [['Aug 2', '118'], ['Oct 15', '96']],
   'Manjit Dhaliwal|MCV': [['Aug 2', '79'], ['Oct 15', '75']],
-  'Grace Lin|INR': [['Aug 12', '2.4'], ['Sep 9', '2.6']],
-  'Grace Lin|PT': [['Sep 9', '29']],
+  'Grace Lin|Prothrombin time (INR)': [['Aug 12', '2.4'], ['Sep 9', '2.6']],
+  'Grace Lin|Prothrombin time': [['Sep 9', '29']],
   'Priya Raman|TSH': [['Feb 20', '3.1'], ['Jun 2', '5.2']],
   'Priya Raman|Free T4': [['Jun 2', '12.0']],
-  'Greg Whitmore|LDL': [['Dec 2, 2025', '3.9'], ['Apr 14', '4.1']],
-  'Greg Whitmore|HDL': [['Apr 14', '1.0']],
-  'Greg Whitmore|Total cholesterol': [['Apr 14', '6.0']]
+  'Greg Whitmore|LDL cholesterol': [['Dec 2, 2025', '3.9'], ['Apr 14', '4.1']],
+  'Greg Whitmore|HDL cholesterol': [['Apr 14', '1.0']],
+  'Greg Whitmore|Cholesterol': [['Apr 14', '6.0']]
 };
 function lrFlag(f, v){
   f = f || ''; if(!f) return {out:false, crit:false, alert:false, word:'Within range'};
@@ -13639,7 +13658,7 @@ function inboxAbnormal(item){ return (item.tests||[]).filter(function(t){ return
 
 /* ===== Deterministic safety layer =====
    Source of truth: LifeLabs, "British Columbia Critical and Alert Laboratory
-   Test Results", Doc#56548. The list below is Ver 4.0 (Daniel, 29 Nov; his sheet says to check each value before production); the saved PDF is Ver 3.0 — saved at
+   Test Results", Doc#56548. The list below is Ver 4.0, checked by Daniel on 29 Nov; the saved PDF is Ver 3.0 — saved at
    reference/lifelabs-critical-results-bc.pdf and linked from Daniel's Notion.
 
    Two tiers, and LifeLabs defines them by how fast they must be phoned:
@@ -13652,11 +13671,8 @@ function inboxAbnormal(item){ return (item.tests||[]).filter(function(t){ return
    the point of a deterministic floor — the numbers decide, not the person
    who typed the mock data. AI never downgrades a hit here.
 
-   Deliberately NOT encoded: Digoxin. The published row extracts as "Less
-   than 3.5 nmol/L", which is the opposite of how digoxin toxicity presents,
-   so the direction is ambiguous in the copy I have. Guessing a direction on
-   a toxicity threshold is exactly the kind of thing this layer exists to
-   prevent. Confirm with Daniel before adding it. */
+   Daniel, 29 Nov (answers): every value checked by eye against document 56548, version 4.0; all match. The lab report is the source of truth
+   (flags, ranges, names, critical status); this list is the backup for what a report leaves out, and it only raises. */
 
 /* ===== SimpleCare escalation over the LifeLabs floor =====
    Notion, "Review Labwork" — Cardiac / perfusion:
@@ -13665,7 +13681,7 @@ function inboxAbnormal(item){ return (item.tests||[]).filter(function(t){ return
                | LifeLabs BC Alert -> Simple Care: escalated to URGENT
                | Acute myocardial injury
      Lactate   | >4.0 mmol/L
-               | LifeLabs BC Alert -> Simple Care: escalated to URGENT
+               | LifeLabs BC Alert, shown as Alert (Daniel, 29 Nov: "Not Critical"; replaces the Notion escalation)
                | Tissue hypoperfusion concern
 
    So the LifeLabs tier is a floor, not the answer: SimpleCare may raise it,
@@ -13679,7 +13695,7 @@ function inboxAbnormal(item){ return (item.tests||[]).filter(function(t){ return
 var SC_ESCALATE = {
   'Troponin':   {to:'critical', concern:'Acute myocardial injury'},
   'Troponin I': {to:'critical', concern:'Acute myocardial injury'},
-  'Lactate':    {to:'critical', concern:'Tissue hypoperfusion concern'}
+  'Lactate':    {concern:'Tissue hypoperfusion concern'}
 };
 var TIER_RANK = {alert:1, critical:2};
 function scEscalate(name, hit){
@@ -13705,15 +13721,18 @@ var LAB_RULES = {
   'CO2':            {u:'mmol/L', crit:{lo:10,   hi:40}},
   'Magnesium':      {u:'mmol/L', crit:{lo:0.3,  hi:3.0}},
   'Phosphate':      {u:'mmol/L', crit:{lo:0.32}},
-  'Lactate':        {u:'mmol/L', alert:{hi:4.00}},   /* Alert in Daniel's note; not in his sheet. SC_ESCALATE below raises it to Critical (Notion) */
-  'Glucose':        {u:'mmol/L', crit:{lo:2.5,  hi:30.0}, peds:{maxAge:16, crit:{lo:2.5, hi:11.1}}},
+  'Lactate':        {u:'mmol/L', alert:{hi:4.00}},
+  'Glucose':        {u:'mmol/L', bands:[{toY:17, crit:{lo:2.5, hi:11.1}}, {fromY:17, crit:{lo:2.5, hi:30.0}}]},
   'TSH':            {u:'mU/L',   alert:{hi:10.00}},
   'Troponin':       {u:'ng/L',   crit:{hi:50.0}},
   'Troponin I':     {u:'ng/L',   crit:{hi:50.0}},
-  'Haemoglobin':    {u:'g/L',    crit:{lo:60},  alert:{lo:80, hi:200}},
+  'Bilirubin':      {u:'µmol/L', bands:[{toD:4, crit:{hi:290}}, {fromD:4, toD:29, crit:{hi:300}}]},
+  'AM cortisol':    {u:'nmol/L', bands:[{toY:1, crit:{lo:100}}]},
+  'Hemoglobin':     {u:'g/L',    bands:[{fromD:1, toD:7, crit:{lo:80, hi:250}, alert:{lo:100}}, {fromD:7, toD:30, crit:{lo:80, hi:250}, alert:{lo:100, hi:230}}, {fromD:30, crit:{lo:60}, alert:{lo:80, hi:200}}]},
   'Platelets':      {u:'x10^9/L',crit:{lo:20},  alert:{lo:50}},
   'Neutrophils':    {u:'x10^9/L',crit:{lo:0.5, hi:100.0}, alert:{lo:1.0, hi:50.0}},
   'Lymphocytes':    {u:'x10^9/L',crit:{hi:250.0}},
+  'Joint fluid neutrophils':{u:'x10^6/L', crit:{hi:25000}},
   'Fibrinogen':     {u:'g/L',    crit:{lo:1.00}},
   'INR':            {u:'',       crit:{hi:6.0}, alert:{hi:4.5}},
   'aPTT':           {u:'sec',    crit:{hi:100}, alert:{hi:80}},
@@ -13721,20 +13740,22 @@ var LAB_RULES = {
   'Clozapine':      {u:'nmol/L', alert:{hi:3000}},
   'Olanzapine':     {u:'nmol/L', alert:{hi:480}},
   'Tacrolimus':     {u:'µg/L',   alert:{hi:16}},
-  'Lithium':        {u:'mmol/L', crit:{hi:2.0}, senior:{minAge:66, crit:{hi:1.5}}},
+  'Digoxin':        {u:'nmol/L', crit:{hi:3.5}},
+  'Lithium':        {u:'mmol/L', bands:[{toY:66, crit:{hi:2.0}}, {fromY:66, crit:{hi:1.5}}]},
   'Theophylline':   {u:'µmol/L', crit:{hi:165}},
-  'Valproic Acid':  {u:'',       crit:{hi:1000}},
-  'Phenytoin':      {u:'',       crit:{hi:120}},
-  'Phenobarbital':  {u:'',       crit:{hi:260}},
-  'Carbamazepine':  {u:'',       crit:{hi:65}}
+  'Valproic Acid':  {u:'µmol/L', crit:{hi:1000}},
+  'Phenytoin':      {u:'µmol/L', crit:{hi:120}},
+  'Phenobarbital':  {u:'µmol/L', crit:{hi:260}},
+  'Carbamazepine':  {u:'µmol/L', crit:{hi:65}}
 };
 /* the same test under the names our screens and the labs use */
-var LAB_ALIAS = {'Hemoglobin':'Haemoglobin', 'Calcium, Total':'Calcium', 'Platelet count':'Platelets', 'Absolute Neutrophil Count':'Neutrophils', 'Absolute Lymphocyte Count':'Lymphocytes',
-  'PT (INR)':'INR', 'International normalised ratio':'INR', 'PTT':'aPTT', 'APTT':'aPTT', 'Activated partial thromboplastin time':'aPTT', 'Thyroid-stimulating hormone':'TSH',
-  'Glucose, fasting':'Glucose', 'Fasting glucose':'Glucose', 'Bicarbonate':'CO2', 'Phosphorus':'Phosphate'};
+var LAB_ALIAS = {'Haemoglobin':'Hemoglobin', 'Calcium, Total':'Calcium', 'Calcium, total':'Calcium', 'Calcium, ionized':'Calcium, Ionized', 'Ionized calcium':'Calcium, Ionized', 'Platelet count':'Platelets', 'Absolute Neutrophil Count':'Neutrophils', 'Absolute neutrophil count':'Neutrophils',
+  'Absolute Lymphocyte Count':'Lymphocytes', 'Absolute lymphocyte count':'Lymphocytes', 'PT (INR)':'INR', 'Prothrombin time (INR)':'INR', 'International normalised ratio':'INR', 'PTT':'aPTT', 'APTT':'aPTT', 'Activated PTT':'aPTT', 'Activated partial thromboplastin time':'aPTT',
+  'Thyroid-stimulating hormone':'TSH', 'Glucose, fasting':'Glucose', 'Glucose fasting':'Glucose', 'Fasting glucose':'Glucose', 'Bicarbonate':'CO2', 'Carbon dioxide (bicarbonate)':'CO2', 'Phosphorus':'Phosphate', 'Plasma potassium':'Potassium',
+  'Troponin I HS':'Troponin I', 'Troponin I high sensitivity':'Troponin I', 'Bilirubin total':'Bilirubin', 'Bilirubin, total':'Bilirubin', 'Cortisol AM':'AM cortisol', 'AM Cortisol':'AM cortisol', 'Valproic acid':'Valproic Acid'};
 function labName(n){ return LAB_ALIAS[n] || n; }
 /* units compare by meaning: × and x, ⁹ and 9, mIU and mU, seconds and sec; a different unit is never compared */
-function labU(u){ return String(u || '').toLowerCase().replace(/×/g, 'x').replace(/⁹/g, '9').replace(/[\^\s]/g, '').replace('miu/', 'mu/').replace(/^seconds$/, 'sec').replace(/μ/g, 'µ'); }
+function labU(u){ return String(u || '').toLowerCase().replace(/×/g, 'x').replace(/⁹/g, '9').replace(/⁶/g, '6').replace(/[\^\s]/g, '').replace('miu/', 'mu/').replace(/^seconds$/, 'sec').replace(/μ/g, 'µ'); }
 
 /* the few unit mismatches between how a result is reported and how the
    standard states its limit */
@@ -13742,7 +13763,45 @@ function labToRuleUnits(name, v, u){
   if(/troponin/i.test(name) && /µg\/L|ug\/L/i.test(u||'')) return v * 1000;  /* µg/L -> ng/L */
   return v;
 }
-function ageYears(s){ var m = String(s||'').match(/(\d+)/); return m ? +m[1] : null; }
+/* exact age from the date of birth, on the day of collection: {d: whole days, y: birthdays passed}. Daniel's sheet counts a year as 365 days, which
+   would move a 66th birthday 17 days early, so a limit that changes on a birthday changes on the birthday itself. */
+function labAgeOn(dob, at){
+  var D = labDate(dob), T = at || new Date(); if(!D) return null;
+  var y = T.getFullYear() - D.getFullYear(); if(T.getMonth() < D.getMonth() || (T.getMonth() === D.getMonth() && T.getDate() < D.getDate())) y--;
+  return {d:Math.round((Date.UTC(T.getFullYear(), T.getMonth(), T.getDate()) - Date.UTC(D.getFullYear(), D.getMonth(), D.getDate())) / 864e5), y:y};
+}
+function labDate(t){   /* "28 October 1951" or "28-10-1951" */
+  var m = /^(\d{1,2})-(\d{1,2})-(\d{4})$/.exec(t || ''); if(m) return new Date(+m[3], +m[2] - 1, +m[1]);
+  m = /^(\d{1,2}) ([A-Z][a-z]+) (\d{4})$/.exec(t || ''); if(!m) return null;
+  var mo = ['January','February','March','April','May','June','July','August','September','October','November','December'].indexOf(m[2]); return mo < 0 ? null : new Date(+m[3], mo, +m[1]);
+}
+/* the limits for this age: the band it falls in; an unknown age uses the band with no upper limit (adults) */
+function labBand(r, age){
+  if(!r.bands) return r;
+  return r.bands.filter(function(b){ return age ? age.d >= (b.fromD || 0) && age.y >= (b.fromY || 0) && (b.toD == null || age.d < b.toD) && (b.toY == null || age.y < b.toY) : b.toD == null && b.toY == null; })[0] || {};
+}
+/* findings the lab phones that are words, not numbers: malaria, and the microbiology list. Document 56548 says "phoned" without Critical or Alert;
+   shown as Critical, the safer reading, until LifeLabs confirms (Daniel's checked sheet, 29 Nov). [finding, matches, where, under this age] */
+var LAB_TEXT = [
+  ['New finding of malaria', /malaria|plasmodium/, /blood film|smear|malaria/], ['Bioterrorism or biosafety level 3 organism', /bioterrorism|biosafety level 3/], ['Chlamydia trachomatis', /chlamydia trachomatis|^chlamydia/],
+  ['Clostridium difficile', /(clostridium|clostridioides|c\.) difficile/], ['Clostridium perfringens', /(clostridium|c\.) perfringens/], ['Corynebacterium diphtheriae from eye, nose or throat', /(corynebacterium|c\.) diphtheriae/, /eye|nose|nasal|throat/],
+  ['Group A streptococcus from throat', /group a strep|streptococcus pyogenes/, /throat/], ['Neisseria gonorrhoeae', /gonorrhoea/], ['Neisseria meningitidis from eye', /(neisseria|n\.) meningitidis/, /eye/], ['Trichomonas, under 13 years', /trichomonas/, null, 13],
+  ['Pseudomonas aeruginosa from eye', /(pseudomonas|p\.) aeruginosa/, /eye/], ['Salmonella typhi or paratyphi A or C', /salmonella (enterica serovar )?(typhi\b|paratyphi (a|c)\b)/], ['Sarcoptes scabiei', /sarcoptes scabiei|scabies mite/],
+  ['Strongyloides', /strongyloides/], ['Vibrio cholerae', /vibrio cholerae/], ['Vancomycin-resistant Staphylococcus aureus', /\bvrsa\b|vancomycin-resistant staphylococcus aureus/]];
+function labText(name, value, where, age, lab){
+  var v = String(value || '').toLowerCase(), n = String(name || '').toLowerCase(), w = String(where || '').toLowerCase(), hay = n + ' ' + v;
+  if(!v || /^(not |no |none|negative|susceptible|resistant|intermediate|pending|aborted)|not (isolated|detected|seen|found)|no growth|\bnegative\b/.test(v)) return null;
+  var hit = LAB_TEXT.filter(function(T){ return T[1].test(hay) && (!T[2] || T[2].test(w)) && (!T[3] || (age && age.y < T[3])); })[0];
+  if(!hit && /blood culture|joint fluid|synovial|cerebrospinal|csf|pleural|peritoneal|sterile/.test(w) && /organism|culture|gram/.test(n)) hit = ['Positive Gram stain or culture from a sterile site'];
+  return hit ? {tier:'critical', dir:'high', basis:(/^LifeLabs/.test(lab || '') ? 'LifeLabs phones this finding: ' : 'Simple default list, version 1: ') + hit[0] + '. LifeLabs BC document 56548, version 4.0, does not say Critical or Alert; shown as Critical until LifeLabs confirms.', text:true} : null;
+}
+/* urine glucose and ketones: both must be met, on the same urinalysis. [glucose, ketones] at or above */
+function labUrine(L, age, lab){
+  var num = function(re){ var x = L.filter(function(q){ return re.test(q[0]) && /^mmol\/L$/i.test(q[2] || ''); })[0]; return x ? parseFloat(String(x[1]).replace(/^[<>]\s*/, '')) : NaN; }, g = num(/glucose/i), k = num(/ketone/i);
+  if(isNaN(g) || isNaN(k)) return null;
+  var kid = age && age.y < 17, T = kid ? [['critical', 14, 1.5]] : [['critical', 55, 7.8], ['alert', 28, 3.9]], h = T.filter(function(t){ return g >= t[1] && k >= t[2]; })[0]; if(!h) return null;
+  var hit = {tier:h[0], dir:'high', at:'at ' + h[1] + ' mmol/L or more with ketones at ' + h[2] + ' mmol/L or more'}; hit.basis = labWhy(hit, 'Urine glucose', lab, ''); return hit;
+}
 
 /* Returns {tier:'critical'|'alert', basis:'...'} or null. */
 function labCheck(name, value, unit, age, lab, flag){
@@ -13754,9 +13813,7 @@ function labFloor(name, value, unit, age, lab, flag){
   if(isNaN(v)) return null;
   var k = labToRuleUnits(name, 1, unit), conv = (k && k !== 1);
   if(!conv && r.u && labU(unit) !== labU(r.u)) return null;
-  var crit = r.crit, alert = r.alert;
-  if(r.peds   && age !== null && age <= r.peds.maxAge)   crit = r.peds.crit;
-  if(r.senior && age !== null && age >= r.senior.minAge) crit = r.senior.crit;
+  var B = labBand(r, age), crit = B.crit, alert = B.alert;
   /* The limit is stated in the result's own unit (a troponin in µg/L gets 0.05 µg/L, not 50 ng/L) */
   var unitTxt = unit ? ' ' + unit : r.u ? ' ' + r.u : '', lim = function(x){ return conv ? +(x / k).toPrecision(3) : x; };
   var out = null;
@@ -13781,9 +13838,9 @@ function labWhy(hit, shown, lab, flag){
 function applyLabRules(){
   if(typeof INBOX_ITEMS === 'undefined') return;
   INBOX_ITEMS.forEach(function(it){
-    var age = ageYears(it.age);
+    var age = labAgeOn(it.dob), urine = /urin/i.test(it.panel || '');   /* a urine glucose is never measured against the blood limits */
     (it.tests||[]).forEach(function(t){
-      var hit = labCheck(t.n, t.v, t.u, age, it.lab, t.f ? (/high/.test(t.f) ? 'H' : 'L') : '');
+      var hit = urine ? null : labCheck(t.n, t.v, t.u, age, it.lab, t.f ? (/high/.test(t.f) ? 'H' : 'L') : '');
       if(t.hh) hit = {tier:'critical', dir:t.hh === 'LL' ? 'low' : 'high', basis:'The lab flagged it critical (' + t.hh + ').', concern:(SC_ESCALATE[labName(t.n)] || {}).concern};   /* the lab's own critical flag decides first */
       if(hit){
         t.f = (hit.tier === 'critical' ? 'crit-' : 'alert-') + hit.dir;
@@ -15041,6 +15098,7 @@ var RI_PT = {
   brandt:{n:'Michael Brandt', dob:'14 August 1964', sex:'Male', phn:'9652 447 109'},
   olsen:{n:'Ruth Olsen', dob:'2 February 1957', sex:'Female', phn:'9651 338 620'},
   mercer:{n:'Harold Mercer', dob:'9 September 1947', sex:'Male', phn:'9651 220 874'},
+  irene:{n:'Irene Castillo', dob:'17 May 1962', sex:'Female', phn:'9651 660 382'},
   ivan:{n:'Ivan Petrov', dob:'3 March 1944', sex:'Male', phn:'9650 418 293'},
   nadia:{n:'Nadia Okafor', dob:'14 April 1979', sex:'Female', phn:'9652 173 640'},
   priya:{n:'Priya Natarajan', dob:'14 March 1983', sex:'Female', phn:'9652 610 337'},
@@ -15060,36 +15118,36 @@ var RI_ROWS = [
   {id:'r3', pt:'fenwick', type:'Bloodwork', lab:'LifeLabs', via:'Fax', fax:true, pages:'4–5 of 11', by:'Dr. M. Osei, Emergency, Royal Jubilee', copy:true, acc:'L-26-448120', col:'21 November, 11:05 PM', rec:'22 November, 6:48 AM',
     bat:[{n:'Cardiac markers', r:[['Troponin I', '0.31', 'µg/L', 'HH', '<0.04']]}]},
   {id:'r4', why:'585 Kidney disease', pt:'behdis', type:'Bloodwork', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-447991', col:'22 November, 6:15 AM', rec:'22 November, 7:22 AM', ix:'Renal function panel',
-    bat:[{n:'Chemistry', r:[['Potassium', '6.3', 'mmol/L', 'H', '3.5–5.1'], ['Creatinine', '104', 'µmol/L', 'H', '45–90'], ['Estimated glomerular filtration rate', '54', 'mL/min', 'L', '>60'], ['Urea', '9.1', 'mmol/L', 'H', '2.5–7.1'], ['Sodium', '139', 'mmol/L', '', '135–145']],
+    bat:[{n:'Renal function panel', r:[['Potassium', '6.3', 'mmol/L', 'H', '3.5–5.1'], ['Creatinine', '104', 'µmol/L', 'H', '45–90'], ['Estimated glomerular filtration rate', '54', 'mL/min', 'L', '>60'], ['Urea', '9.1', 'mmol/L', 'H', '2.5–7.1'], ['Sodium', '139', 'mmol/L', '', '135–145']],
       canc:[['Magnesium', 'Insufficient sample']], com:'Sample haemolysed; potassium may be falsely raised.'}]},
   {id:'r5', why:'280 Iron deficiency', pt:'manjit', type:'Bloodwork', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-447650', col:'21 November, 4:20 PM', rec:'22 November, 6:05 AM', ix:'Complete blood count',
-    bat:[{n:'Haematology', r:[['Haemoglobin', '71', 'g/L', 'L', '130–175'], ['Mean cell volume', '72', 'fL', 'L', '80–100'], ['Platelets', '244', '×10⁹/L', '', '150–400'], ['White cells', '6.1', '×10⁹/L', '', '4.0–11.0']]}]},
+    bat:[{n:'Complete blood count', r:[['Hemoglobin', '71', 'g/L', 'L', '130–175'], ['MCV', '72', 'fL', 'L', '80–100'], ['Platelet count', '244', '×10⁹/L', '', '150–400'], ['WBC', '6.1', '×10⁹/L', '', '4.0–11.0']]}]},
   {id:'r6', why:'250 Diabetes', pt:'teresa', type:'Bloodwork', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-446120', req:'Requisition of 18 November 2026', col:'20 November, 8:10 AM', rec:'21 November, 2:30 PM', dup:true,
-    bat:[{n:'Chemistry', r:[['Glucose, fasting', '8.4', 'mmol/L', 'H', '3.6–6.0'], ['Haemoglobin A1c', '7.9', '%', 'H', '<6.0'], ['Creatinine', '71', 'µmol/L', '', '45–90'], ['Estimated glomerular filtration rate', '84', 'mL/min', '', '>60']]}]},
+    bat:[{n:'Glucose fasting', r:[['Glucose fasting', '8.4', 'mmol/L', 'H', '3.6–6.0']]}, {n:'Hemoglobin A1c', r:[['Hemoglobin A1c', '7.9', '%', 'H', '<6.0']]}, {n:'Renal function', r:[['Creatinine', '71', 'µmol/L', '', '45–90'], ['Estimated glomerular filtration rate', '84', 'mL/min', '', '>60']]}]},
   {id:'r7', pt:'teresa', type:'Urine', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-446121', req:'Requisition of 18 November 2026', col:'20 November, 8:10 AM', rec:'21 November, 3:05 PM', signs:[{at:'21 November, 4:10 PM', st:'Final', cov:'Urinalysis (3 results); urine albumin to creatinine ratio (1 result)'}],
     bat:[{n:'Urinalysis', r:[['Protein', 'Trace', '', 'H', 'Negative'], ['Glucose', 'Negative', '', '', 'Negative'], ['Blood', 'Negative', '', '', 'Negative']]}, {n:'Urine albumin to creatinine ratio', r:[['Albumin to creatinine ratio', '4.1', 'mg/mmol', 'H', '<2.0']]}]},
   {id:'r8', why:'V76 Cancer screening', pt:'teresa', type:'Screening', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-440882', col:'14 November, 9:00 AM', rec:'20 November, 11:12 AM', act:'referral',
     bat:[{n:'FIT', r:[['FIT', 'Positive', '', 'H', 'Negative']]}]},
   {id:'r9', why:'401 Hypertension', pt:'douglas', type:'Bloodwork', lab:'LifeLabs', via:'Fax', fax:true, pages:'6–8 of 11', by:'you', acc:'L-26-447302', col:'21 November, 7:45 AM', rec:'22 November, 6:48 AM',
-    bat:[{n:'Complete blood count', r:[['Haemoglobin', '128', 'g/L', 'L', '130–175'], ['White cells', '6.8', '×10⁹/L', '', '4.0–11.0'], ['Platelets', '310', '×10⁹/L', '', '150–400']]},
+    bat:[{n:'Complete blood count', r:[['Hemoglobin', '128', 'g/L', 'L', '130–175'], ['WBC', '6.8', '×10⁹/L', '', '4.0–11.0'], ['Platelet count', '310', '×10⁹/L', '', '150–400']]},
       {n:'Electrolytes', r:[['Sodium', '140', 'mmol/L', '', '135–145'], ['Potassium', '4.4', 'mmol/L', '', '3.5–5.1'], ['Chloride', '103', 'mmol/L', '', '98–107']]},
       {n:'Renal function', r:[['Creatinine', '118', 'µmol/L', 'H', '60–110'], ['Estimated glomerular filtration rate', '58', 'mL/min', 'L', '>60']]},
-      {n:'Liver function', r:[['Alanine aminotransferase', '28', 'U/L', '', '10–40'], ['Alkaline phosphatase', '82', 'U/L', '', '40–130'], ['Bilirubin', '11', 'µmol/L', '', '<21']]},
+      {n:'Liver function', r:[['ALT', '28', 'U/L', '', '10–40'], ['Alkaline phosphatase', '82', 'U/L', '', '40–130'], ['Bilirubin total', '11', 'µmol/L', '', '<21']]},
       {n:'Lipid panel', r:[['LDL cholesterol', '4.2', 'mmol/L', 'H', '<3.5'], ['HDL cholesterol', '1.1', 'mmol/L', '', '>1.0'], ['Triglycerides', '2.4', 'mmol/L', 'H', '<1.7']]},
-      {n:'Diabetes screen', r:[['Haemoglobin A1c', '6.3', '%', 'H', '<6.0']]},
-      {n:'Thyroid', r:[['Thyroid-stimulating hormone', '2.1', 'mU/L', '', '0.32–4.0']]},
+      {n:'Hemoglobin A1c', r:[['Hemoglobin A1c', '6.3', '%', 'H', '<6.0']]},
+      {n:'Thyroid', r:[['TSH', '2.1', 'mU/L', '', '0.32–4.0']]},
       {n:'Ferritin', r:[['Ferritin', '19', 'µg/L', 'L', '30–400']]},
       {n:'Urate', r:[['Urate', '492', 'µmol/L', 'H', '200–420']]}]},
-  {id:'r10', why:'V58 Blood thinner', pt:'grace', type:'Bloodwork', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-447840', col:'22 November, 7:30 AM', rec:'22 November, 8:40 AM', ix:'Coagulation studies',
-    bat:[{n:'Coagulation', r:[['International normalised ratio', '3.8', '', 'H', '2.0–3.0'], ['Prothrombin time', '38', 'seconds', 'H', '11–15'], ['Activated partial thromboplastin time', '34', 'seconds', '', '25–35']]}]},
-  {id:'r11', why:'794 Raised liver enzymes', pt:'andrey', type:'Bloodwork', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-447866', col:'22 November, 7:55 AM', rec:'22 November, 9:14 AM', ix:'Liver function',
-    bat:[{n:'Liver function', r:[['Alanine aminotransferase', '88', 'U/L', 'H', '10–40'], ['Aspartate aminotransferase', '65', 'U/L', 'H', '10–35'], ['Alkaline phosphatase', '96', 'U/L', '', '40–130'], ['Bilirubin', '14', 'µmol/L', '', '<21']]}]},
+  {id:'r10', pt:'grace', type:'Bloodwork', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-447840', col:'22 November, 7:30 AM', rec:'22 November, 8:40 AM', ix:'Coagulation studies',
+    bat:[{n:'Coagulation', r:[['Prothrombin time (INR)', '3.8', '', 'H', '2.0–3.0'], ['Prothrombin time', '38', 'seconds', 'H', '11–15'], ['Activated PTT', '34', 'seconds', '', '25–35']]}]},
+  {id:'r11', pt:'andrey', type:'Bloodwork', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-447866', col:'22 November, 7:55 AM', rec:'22 November, 9:14 AM', ix:'Liver function',
+    bat:[{n:'Liver function', r:[['ALT', '88', 'U/L', 'H', '10–40'], ['AST', '65', 'U/L', 'H', '10–35'], ['Alkaline phosphatase', '96', 'U/L', '', '40–130'], ['Bilirubin total', '14', 'µmol/L', '', '<21']]}]},
   /* RS-3: back from the lab with new results; earlier lines greyed with "Reviewed by you" */
   {id:'r12', why:'280 Iron deficiency', pt:'kathleen', type:'Bloodwork', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', req:'Requisition of 20 November 2026', acc:'L-26-445930', col:'20 November, 8:30 AM', rec:'22 November, 5:40 AM', upd:'new', ver:2,
-    bat:[{n:'Complete blood count', r:[['Haemoglobin', '112', 'g/L', 'L', '120–160'], ['Mean cell volume', '76', 'fL', 'L', '80–100']], seen:'21 November, 4:12 PM'},
+    bat:[{n:'Complete blood count', r:[['Hemoglobin', '112', 'g/L', 'L', '120–160'], ['MCV', '76', 'fL', 'L', '80–100']], seen:'21 November, 4:12 PM'},
       {n:'Ferritin', r:[['Ferritin', '6', 'µg/L', 'L', '15–200']], isNew:true}],
     signs:[{at:'21 November, 4:12 PM', st:'Partial', cov:'Complete blood count (2 results); ferritin pending'}]},
-  {id:'r13', why:'599 Urine infection', pt:'wei', type:'Urine', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-445711', col:'19 November, 10:20 AM', rec:'22 November, 6:10 AM', upd:'new', ver:2,
+  {id:'r13', pt:'wei', type:'Urine', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-445711', col:'19 November, 10:20 AM', rec:'22 November, 6:10 AM', upd:'new', ver:2,
     bat:[{n:'Urine culture', r:[['Culture', 'Mixed growth, identification to follow', '', '', '']], seen:'20 November, 5:30 PM', prelim:true},
       {n:'Urine culture', r:[['Organism', 'Escherichia coli, more than 100 million per litre', '', '', ''], ['Nitrofurantoin', 'Susceptible', '', '', ''], ['Ciprofloxacin', 'Resistant', '', '', '']], isNew:true}],
     signs:[{at:'20 November, 5:30 PM', st:'Partial', cov:'Preliminary culture (1 result)'}]},
@@ -15106,7 +15164,7 @@ var RI_ROWS = [
   /* Needs filing */
   {id:'r17', pt:'jennifer', type:'Bloodwork', lab:'Valley Medical Laboratories', via:'Fax', fax:true, pages:'2 of 3', by:'you', acc:'VM-55120', col:'21 November, 9:20 AM', rec:'22 November, 7:15 AM',
     ex:{k:'unmatched', name:'Jennifer Paterson', dob:'3 April 1980', phn:'unreadable', sug:'jennifer'},
-    bat:[{n:'Thyroid', r:[['Thyroid-stimulating hormone', '6.2', 'mU/L', 'H', '0.32–4.0'], ['Free thyroxine', '11', 'pmol/L', '', '9–19']]}]},
+    bat:[{n:'Thyroid', r:[['TSH', '6.2', 'mU/L', 'H', '0.32–4.0'], ['Free T4', '11', 'pmol/L', '', '9–19']]}]},
   {id:'r18', pt:null, type:'Pharmacy request', via:'Fax', from:'London Drugs, Fort Street', pages:'1 of 1', rec:'22 November, 8:02 AM', ex:{k:'notforme', to:'Dr. L. Moreau'},
     text:'Renewal request: amlodipine 5 mg daily, 90 days, for Harold Reyes. Addressed to Dr. L. Moreau.'},
   {id:'r19', pt:'peter', type:'Microbiology', lab:'unknown', via:'Fax', fax:true, pages:'1 of 2', by:'you', acc:'CD-20871', col:'20 November, 2:00 PM', rec:'22 November, 7:40 AM', ex:{k:'nolab', fax:'250 555 0147', letter:'Coastal Diagnostics'},
@@ -15114,11 +15172,11 @@ var RI_ROWS = [
   {id:'r20', pt:'hannah', type:'Bloodwork', lab:'Island Health laboratory', via:'Fax', fax:true, pages:'2 of 2', by:'you', acc:null, col:null, rec:'22 November, 8:20 AM', ex:{k:'noacc'},
     bat:[{n:'Ferritin', r:[['Ferritin', '24', 'µg/L', 'L', '30–400']]}]},
   /* Not flagged */
-  {id:'r21', why:'239 Skin lesion', pt:'anita', type:'Pathology', lab:'LifeLabs pathology', via:'Fax', fax:true, pages:'9–11 of 11', by:'you', acc:'LP-26-09931', col:'12 November, 10:00 AM', rec:'22 November, 6:48 AM', plan:'skin',
+  {id:'r21', pt:'anita', type:'Pathology', lab:'LifeLabs pathology', via:'Fax', fax:true, pages:'9–11 of 11', by:'you', acc:'LP-26-09931', col:'12 November, 10:00 AM', rec:'22 November, 6:48 AM', plan:'skin',
     bat:[{n:'Skin biopsy, left shoulder', r:[['Diagnosis', 'Basal cell carcinoma, nodular type; margins clear (closest 2 mm)', '', '', '']]}]},
-  {id:'r22', why:'789 Abdominal pain', pt:'anita', type:'Imaging', lab:'Island Health imaging', via:'Clinical Data Exchange', by:'you', acc:'IH-RAD-552013', col:'19 November, 1:30 PM', rec:'21 November, 10:05 AM',
+  {id:'r22', pt:'anita', type:'Imaging', lab:'Island Health imaging', via:'Clinical Data Exchange', by:'you', acc:'IH-RAD-552013', col:'19 November, 1:30 PM', rec:'21 November, 10:05 AM',
     bat:[{n:'Ultrasound abdomen', r:[['Impression', 'Fatty liver; gallbladder normal; no focal lesion', '', '', '']]}]},
-  {id:'r23', why:'785 Palpitations', pt:'peter', type:'ECG', lab:'Royal Jubilee cardiology', via:'Clinical Data Exchange', by:'you', acc:'RJ-ECG-77120', col:'21 November, 11:40 AM', rec:'21 November, 1:15 PM',
+  {id:'r23', pt:'peter', type:'ECG', lab:'Royal Jubilee cardiology', via:'Clinical Data Exchange', by:'you', acc:'RJ-ECG-77120', col:'21 November, 11:40 AM', rec:'21 November, 1:15 PM',
     nameAs:'Petr Novak',
     bat:[{n:'Electrocardiogram', r:[['Interpretation', 'Sinus rhythm, 72 per minute; no acute changes', '', '', '']]}]},
   /* Documents and requests */
@@ -15134,40 +15192,44 @@ var RI_ROWS = [
 var RI = {order:(function(){ try { return localStorage.getItem('sc.ri.order3') || 'old'; } catch(e){ return 'old'; } })(), tab:'review', type:'', st:{r48:'waiting', r28:'waiting', r29:'signed', r33:'waiting', r7:'signed', r35:'signed', r36:'signed'}, opened:{r5:'22 November, 7:10 AM'}, done:{}, signs:{}, unmask:{}, fix:{}, drw:null, book:{}, err:{}, failNext:false, recent:{}, showW:{}, plan:{}, planSaved:{}, last:'22 November, 9:14 AM',
   demo:(function(){ try { return new URLSearchParams(location.search).get('inbox') === 'states'; } catch(e){ return false; } })()};
 if(RI.demo) RI.failNext = true;
+RI.noMoa = (function(){ try { return new URLSearchParams(location.search).get('moa') === 'off'; } catch(e){ return false; } })();   /* nobody on duty: ?moa=off */
 RI_ROWS.push(
   /* Daniel, 29 Nov, 7:00 PM: a critical result always reaches the doctor, matched or not; the MOA matches it in parallel */
   {id:'r40', pt:null, type:'Bloodwork', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-448305', col:'22 November, 7:10 AM', rec:'22 November, 8:55 AM', ex:{k:'critunm', name:'Harold Mercer', dob:'9 September 1947', sug:'mercer'},
-    bat:[{n:'Chemistry', r:[['Sodium', '118', 'mmol/L', 'LL', '135–145'], ['Potassium', '3.9', 'mmol/L', '', '3.5–5.1']]}]},
+    bat:[{n:'Electrolytes', r:[['Sodium', '118', 'mmol/L', 'LL', '135–145'], ['Potassium', '3.9', 'mmol/L', '', '3.5–5.1']]}]},
+  /* Daniel, 29 Nov (answer 5): an unmatched Alert also reaches the doctor */
+  {id:'r51', pt:null, type:'Bloodwork', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-448162', col:'22 November, 6:50 AM', rec:'22 November, 8:30 AM', ex:{k:'critunm', name:'Irene Castillo', dob:'17 May 1962', sug:'irene'},
+    bat:[{n:'Complete blood count', r:[['Hemoglobin', '74', 'g/L', 'L', '115–155'], ['Platelet count', '231', '×10⁹/L', '', '150–400']]}]},
   /* Daniel, 29 Nov (Alert level): labs without their own list; Simple's default list raises the report, the lab's own flag stays as sent */
   {id:'r49', why:'780 Confusion', pt:'ivan', type:'Bloodwork', lab:'Royal Jubilee Hospital laboratory', via:'Electronic feed', by:'you', acc:'RJ-26-220417', col:'22 November, 6:30 AM', rec:'22 November, 7:40 AM',
-    bat:[{n:'Chemistry', r:[['Sodium', '119', 'mmol/L', 'L', '135–145'], ['Potassium', '4.1', 'mmol/L', '', '3.5–5.0']]}]},
+    bat:[{n:'Electrolytes', r:[['Sodium', '119', 'mmol/L', 'L', '135–145'], ['Potassium', '4.1', 'mmol/L', '', '3.5–5.0']]}]},
   {id:'r50', why:'401 Hypertension', pt:'nadia', type:'Bloodwork', lab:'Island Health laboratory', via:'Electronic feed', by:'you', acc:'IH-LAB-30288', col:'22 November, 5:50 AM', rec:'22 November, 7:05 AM',
-    bat:[{n:'Chemistry', r:[['Potassium', '2.7', 'mmol/L', 'L', '3.5–5.0'], ['Sodium', '137', 'mmol/L', '', '135–145'], ['Creatinine', '68', 'µmol/L', '', '45–90'], ['Estimated glomerular filtration rate', '98', 'mL/min', '', '>60']]}]},
+    bat:[{n:'Electrolytes', r:[['Potassium', '2.7', 'mmol/L', 'L', '3.5–5.0'], ['Sodium', '137', 'mmol/L', '', '135–145']]}, {n:'Renal function', r:[['Creatinine', '68', 'µmol/L', '', '45–90'], ['Estimated glomerular filtration rate', '98', 'mL/min', '', '>60']]}]},
   /* Daniel, 29 Nov (blood work): complete, all-normal and partly returned reports. Made-up patients. */
   {id:'r42', why:'780 Fatigue', pt:'priya', type:'Bloodwork', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-446702', col:'19 November, 9:10 AM', rec:'20 November, 6:30 AM',
-    bat:[{n:'Complete blood count', r:[['Haemoglobin', '104', 'g/L', 'L', '120–160'], ['Mean cell volume', '72', 'fL', 'L', '80–100'], ['Platelets', '412', '×10⁹/L', 'H', '150–400'], ['White cells', '6.2', '×10⁹/L', '', '4.0–11.0']]},
-      {n:'Ferritin', r:[['Ferritin', '8', 'µg/L', 'L', '15–200']]}, {n:'Thyroid', r:[['Thyroid-stimulating hormone', '6.8', 'mU/L', 'H', '0.32–5.04']]},
-      {n:'Electrolytes', r:[['Sodium', '139', 'mmol/L', '', '135–145'], ['Potassium', '4.1', 'mmol/L', '', '3.5–5.1']]}, {n:'Liver function', r:[['Alanine aminotransferase', '22', 'U/L', '', '<40']]}]},
+    bat:[{n:'Complete blood count', r:[['Hemoglobin', '104', 'g/L', 'L', '120–160'], ['MCV', '72', 'fL', 'L', '80–100'], ['Platelet count', '412', '×10⁹/L', 'H', '150–400'], ['WBC', '6.2', '×10⁹/L', '', '4.0–11.0']]},
+      {n:'Ferritin', r:[['Ferritin', '8', 'µg/L', 'L', '15–200']]}, {n:'Thyroid', r:[['TSH', '6.8', 'mU/L', 'H', '0.32–5.04']]},
+      {n:'Electrolytes', r:[['Sodium', '139', 'mmol/L', '', '135–145'], ['Potassium', '4.1', 'mmol/L', '', '3.5–5.1']]}, {n:'Liver function', r:[['ALT', '22', 'U/L', '', '<40']]}]},
   {id:'r43', why:'250 Diabetes', pt:'walter', type:'Bloodwork', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-446955', col:'20 November, 7:50 AM', rec:'21 November, 5:15 AM',
-    bat:[{n:'Glucose', r:[['Glucose, fasting', '11.2', 'mmol/L', 'H', '3.6–6.0']]}, {n:'Diabetes screen', r:[['Haemoglobin A1c', '8.9', '%', 'H', '<6.0']]},
+    bat:[{n:'Glucose fasting', r:[['Glucose fasting', '11.2', 'mmol/L', 'H', '3.6–6.0']]}, {n:'Hemoglobin A1c', r:[['Hemoglobin A1c', '8.9', '%', 'H', '<6.0']]},
       {n:'Renal function', r:[['Creatinine', '142', 'µmol/L', 'H', '60–110'], ['Estimated glomerular filtration rate', '44', 'mL/min', 'L', '>60']]},
       {n:'Electrolytes', r:[['Potassium', '5.4', 'mmol/L', 'H', '3.5–5.1'], ['Sodium', '137', 'mmol/L', '', '135–145']]}, {n:'Lipid panel', r:[['LDL cholesterol', '2.9', 'mmol/L', 'H', '<2.0'], ['HDL cholesterol', '1.1', 'mmol/L', '', '>1.0']]}]},
   {id:'r44', why:'780 Fatigue', pt:'sofia', type:'Bloodwork', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-446961', col:'20 November, 8:15 AM', rec:'21 November, 6:40 AM',
-    bat:[{n:'Complete blood count', r:[['Haemoglobin', '131', 'g/L', '', '120–160'], ['White cells', '5.8', '×10⁹/L', '', '4.0–11.0'], ['Platelets', '268', '×10⁹/L', '', '150–400']]}, {n:'Ferritin', r:[['Ferritin', '64', 'µg/L', '', '15–200']]},
-      {n:'Electrolytes', r:[['Sodium', '140', 'mmol/L', '', '135–145'], ['Potassium', '4.2', 'mmol/L', '', '3.5–5.1']]}, {n:'Thyroid', r:[['Thyroid-stimulating hormone', '1.9', 'mU/L', '', '0.32–5.04']]}]},
-  {id:'r45', why:'794 Raised liver enzymes', pt:'james', type:'Bloodwork', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-447410', col:'21 November, 8:00 AM', rec:'22 November, 5:20 AM',
-    bat:[{n:'Complete blood count', r:[['Platelets', '131', '×10⁹/L', 'L', '150–400'], ['Haemoglobin', '146', 'g/L', '', '130–175']]},
-      {n:'Liver function', r:[['Alanine aminotransferase', '142', 'U/L', 'H', '<40'], ['Aspartate aminotransferase', '98', 'U/L', 'H', '<35'], ['Bilirubin', '18', 'µmol/L', '', '<20']]}, {n:'Hepatitis serology', r:[], pend:['HBsAg', 'Anti-HCV']}]},
-  {id:'r46', why:'281 Low vitamin B12', pt:'linda', type:'Bloodwork', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-446310', col:'19 November, 7:40 AM', rec:'22 November, 6:05 AM', upd:'new', ver:2,
-    bat:[{n:'Vitamin B12', r:[['Vitamin B12', '118', 'pmol/L', 'L', '>220']], isNew:true}, {n:'Thyroid', r:[['Thyroid-stimulating hormone', '2.4', 'mU/L', '', '0.32–5.04']], isNew:true}, {n:'Lipid panel', r:[], pend:['LDL cholesterol', 'Triglycerides']},
-      {n:'Complete blood count', r:[['Haemoglobin', '109', 'g/L', 'L', '120–160'], ['Mean cell volume', '101', 'fL', 'H', '80–100']], seen:'20 November, 4:40 PM'}],
+    bat:[{n:'Complete blood count', r:[['Hemoglobin', '131', 'g/L', '', '120–160'], ['WBC', '5.8', '×10⁹/L', '', '4.0–11.0'], ['Platelet count', '268', '×10⁹/L', '', '150–400']]}, {n:'Ferritin', r:[['Ferritin', '64', 'µg/L', '', '15–200']]},
+      {n:'Electrolytes', r:[['Sodium', '140', 'mmol/L', '', '135–145'], ['Potassium', '4.2', 'mmol/L', '', '3.5–5.1']]}, {n:'Thyroid', r:[['TSH', '1.9', 'mU/L', '', '0.32–5.04']]}]},
+  {id:'r45', pt:'james', type:'Bloodwork', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-447410', col:'21 November, 8:00 AM', rec:'22 November, 5:20 AM',
+    bat:[{n:'Complete blood count', r:[['Platelet count', '131', '×10⁹/L', 'L', '150–400'], ['Hemoglobin', '146', 'g/L', '', '130–175']]},
+      {n:'Liver function', r:[['ALT', '142', 'U/L', 'H', '<40'], ['AST', '98', 'U/L', 'H', '<35'], ['Bilirubin total', '18', 'µmol/L', '', '<20']]}, {n:'Hepatitis serology', r:[], pend:['HBsAg', 'Anti-HCV']}]},
+  {id:'r46', pt:'linda', type:'Bloodwork', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-446310', col:'19 November, 7:40 AM', rec:'22 November, 6:05 AM', upd:'new', ver:2,
+    bat:[{n:'Vitamin B12', r:[['Vitamin B12', '118', 'pmol/L', 'L', '>220']], isNew:true}, {n:'Thyroid', r:[['TSH', '2.4', 'mU/L', '', '0.32–5.04']], isNew:true}, {n:'Lipid panel', r:[], pend:['LDL cholesterol', 'Triglycerides']},
+      {n:'Complete blood count', r:[['Hemoglobin', '109', 'g/L', 'L', '120–160'], ['MCV', '101', 'fL', 'H', '80–100']], seen:'20 November, 4:40 PM'}],
     signs:[{at:'20 November, 4:40 PM', st:'Partial', cov:'Complete blood count (2 results); vitamin B12, thyroid and lipid panel pending'}]},
   {id:'r47', why:'244 Hypothyroidism', pt:'omar', type:'Bloodwork', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-446588', col:'20 November, 8:45 AM', rec:'22 November, 6:25 AM', upd:'new', ver:2,
     bat:[{n:'Lipid panel', r:[['LDL cholesterol', '3.6', 'mmol/L', 'H', '<3.5'], ['HDL cholesterol', '1.3', 'mmol/L', '', '>1.0'], ['Triglycerides', '1.4', 'mmol/L', '', '<1.7']], isNew:true},
-      {n:'Thyroid', r:[['Thyroid-stimulating hormone', '9.4', 'mU/L', 'H', '0.32–5.04']], seen:'21 November, 5:15 PM'}],
+      {n:'Thyroid', r:[['TSH', '9.4', 'mU/L', 'H', '0.32–5.04']], seen:'21 November, 5:15 PM'}],
     signs:[{at:'21 November, 5:15 PM', st:'Partial', cov:'Thyroid (1 result); lipid panel pending'}]},
   /* an order not yet collected waits in Awaiting results, never in To review (To review holds only results) */
-  {id:'r48', why:'272 Cholesterol', pt:'hannah', type:'Bloodwork', order:true, oi:0, lab:'LifeLabs', via:'Order', by:'you', col:null, rec:'30 October, 9:00 AM', bat:[{n:'Lipid panel', r:[], pend:['Lipid panel']}]},
+  {id:'r48', pt:'hannah', type:'Bloodwork', order:true, oi:0, lab:'LifeLabs', via:'Order', by:'you', col:null, rec:'30 October, 9:00 AM', bat:[{n:'Lipid panel', r:[], pend:['Lipid panel']}]},
   /* Daniel, 28 Nov (further changes 5–7): pathology and procedure reports carry a suggested plan the doctor confirms on sign-off */
   {id:'r37', pt:'brandt', type:'Pathology', lab:'LifeLabs pathology', via:'Clinical Data Exchange', by:'Dr. K. Lam, Gastroenterology, Royal Jubilee', copy:true, acc:'LP-26-10214', col:'18 November, 10:40 AM', rec:'21 November, 4:15 PM', plan:'colon',
     bat:[{n:'Colon polyps, excision', r:[['Diagnosis', 'Tubular adenomas (3 polyps), low-grade dysplasia; no high-grade dysplasia or cancer', '', '', '']]}]},
@@ -15177,7 +15239,7 @@ RI_ROWS.push(
     bat:[{n:'Colon polyp, excision', r:[['Diagnosis', 'Tubular adenoma (1 polyp), low-grade dysplasia', '', '', '']]}]},
   /* 2. a protected result is a result: a normal row in Results showing only the collection date and the lab (LabTx7.12) */
   {id:'r41', pt:'prot', type:'Bloodwork', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-447120', col:'21 November, 8:30 AM', rec:'22 November, 6:20 AM',
-    bat:[{n:'Chemistry', r:[['Ferritin', '22', 'µg/L', '', '15–200']]}]},
+    bat:[{n:'Ferritin', r:[['Ferritin', '22', 'µg/L', '', '15–200']]}]},
   /* Daniel, 28 Nov video: everything on one lab requisition (blood work, urine, ECG, FIT); Kathleen's urinalysis and ECG are signed off */
   {id:'r35', pt:'kathleen', type:'Urine', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-445931', req:'Requisition of 20 November 2026', col:'20 November, 8:30 AM', rec:'20 November, 2:10 PM',
     bat:[{n:'Urinalysis', r:[['Protein', 'Negative', '', '', 'Negative'], ['Glucose', 'Negative', '', '', 'Negative'], ['Blood', 'Negative', '', '', 'Negative']]}], signs:[{at:'20 November, 5:05 PM', st:'Final', cov:'Urinalysis (3 results)'}]},
@@ -15189,9 +15251,9 @@ RI_ROWS.push(
   /* 8. Gary, on the watch list */
   {id:'r34', why:'600 Enlarged prostate', pt:'gary', type:'Bloodwork', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-446511', col:'20 November, 8:20 AM', rec:'21 November, 7:40 PM',
     bat:[{n:'Prostate-specific antigen', r:[['Prostate-specific antigen', '48', 'µg/L', 'H', '<4.0']]}]},
-  {id:'r31', why:'280 Iron deficiency', pt:'hannah', type:'Bloodwork', lab:'Island Health laboratory', via:'Fax', fax:true, pages:'1 of 2', by:'you', acc:'IH-LAB-30215', col:'21 November, 8:05 AM', rec:'22 November, 7:30 AM',
-    bat:[{n:'Complete blood count', r:[['Haemoglobin', '118', 'g/L', 'L', '120–160'], ['Mean cell volume', '79', 'fL', 'L', '80–100']]}, {n:'Ferritin', r:[], pend:['Ferritin']}]},
-  {id:'r32', why:'599 Urine infection', pt:'anita', type:'Urine', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-446990', col:'19 November, 9:15 AM', rec:'21 November, 8:40 AM',
+  {id:'r31', pt:'hannah', type:'Bloodwork', lab:'Island Health laboratory', via:'Fax', fax:true, pages:'1 of 2', by:'you', acc:'IH-LAB-30215', col:'21 November, 8:05 AM', rec:'22 November, 7:30 AM',
+    bat:[{n:'Complete blood count', r:[['Hemoglobin', '118', 'g/L', 'L', '120–160'], ['MCV', '79', 'fL', 'L', '80–100']]}, {n:'Ferritin', r:[], pend:['Ferritin']}]},
+  {id:'r32', pt:'anita', type:'Urine', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-446990', col:'19 November, 9:15 AM', rec:'21 November, 8:40 AM',
     bat:[{n:'Urine culture', r:[['Culture', 'No growth', '', '', '']]}]},
   {id:'r30', pt:null, type:'Unreadable fax', via:'Fax', from:'Fax from 604 555 0199', pages:'1–3 of 3', rec:'22 November, 8:47 AM', ex:{k:'unread', fax:'604 555 0199'},
     text:'3 pages received, none could be read: no patient, sender or report found.'},
@@ -15199,7 +15261,7 @@ RI_ROWS.push(
     bat:[{n:'Urinalysis', r:[['Protein', 'Negative', '', '', 'Negative'], ['Glucose', 'Negative', '', '', 'Negative']]}, {n:'Urine culture', r:[], pend:['Culture']}],
     signs:[{at:'22 November, 8:10 AM', st:'Partial', cov:'Urinalysis (2 results); urine culture pending'}]},
   {id:'r29', pt:'grace', type:'Bloodwork', lab:'LifeLabs', via:'Clinical Data Exchange', by:'you', acc:'L-26-441902', col:'15 November, 7:40 AM', rec:'15 November, 11:20 AM',
-    bat:[{n:'Coagulation', r:[['International normalised ratio', '2.6', '', '', '2.0–3.0']]}], signs:[{at:'15 November, 1:05 PM', st:'Final', cov:'Coagulation (1 result)'}]}
+    bat:[{n:'Coagulation', r:[['Prothrombin time (INR)', '2.6', '', '', '2.0–3.0']]}], signs:[{at:'15 November, 1:05 PM', st:'Final', cov:'Coagulation (1 result)'}]}
 );
 function riRow(id){ return RI_ROWS.filter(function(r){ return r.id === id; })[0]; }
 /* Daniel, 28 Nov (16): one date across the portal. The inbox data was written for 22 November; it moves to today's British Columbia date
@@ -15317,12 +15379,14 @@ function riStatus(r){ return !r.bat ? '' : riPending(r) ? 'Partial' : 'Final'; }
    Simple's lists only raise a level, never lower what the lab sent, and never add a flag: the lab's own arrow shows as sent.
    Limits: LAB_RULES, the one list the chart and Home read too (LifeLabs BC, document 56548, version 4.0). Other labs: Simple's default list,
    version 1, the same limits until those labs' lists are collected. */
-function riAge(r){ var m = /(\d{4})$/.exec((RI_PT[r.pt] || {}).dob || ''); return m ? 2026 - +m[1] : null; }
+function riAge(r){ var t = riTime(r.col || r.rec); return labAgeOn((RI_PT[r.pt] || r.ex || {}).dob, t ? new Date(t) : null); }
 /* {lv:'critical'|'alert'|'abnormal'|'', why: text for the hover} */
 function riLevel(r, x){
   if(/^(HH|LL|AA)$/.test(x[3])) return {lv:'critical', why:'The lab flagged it critical (' + x[3] + ')'};
-  var hit = labCheck(x[0], x[1], x[2], riAge(r), r.lab, x[3]);
-  if(hit) return {lv:hit.tier, why:hit.escalated ? hit.basis : labWhy(hit, (RI_TEST[x[0]] || [x[0]])[0], r.lab, x[3])};
+  var b = (r.bat || []).filter(function(q){ return q.r.indexOf(x) > -1; })[0] || {n:'', r:[]}, age = riAge(r), urine = r.type === 'Urine' || /urin/i.test(b.n);
+  var hit = urine ? (/glucose/i.test(x[0]) ? labUrine(b.r, age, r.lab) : null) : labCheck(x[0], x[1], x[2], age, r.lab, x[3]);
+  if(!hit) hit = labText(x[0], x[1], b.n, age, r.lab);
+  if(hit) return {lv:hit.tier, why:hit.escalated || hit.text ? hit.basis : labWhy(hit, x[0], r.lab, x[3])};
   return {lv:x[3] ? 'abnormal' : '', why:''};
 }
 /* the report's level is its worst result's */
@@ -15346,14 +15410,14 @@ function riSec(r){
    critical one, which always reaches the doctor (Daniel, 29 Nov, 7:00 PM).
    [key, name, (i)] */
 var RI_KINDS = [
-  ['critical', 'Critical', 'Results you ordered with a critical value. Always shown in full. The tag is solid red until you open the result. One that is not yet matched to a chart still comes to you; Dolly matches it in parallel. A text alert goes out when one arrives (no patient details).'],
-  ['alert', 'Alert', 'Past a limit the lab phones about only from 8:00 to 20:00. Act today. Always shown in full; the tag is solid amber until you open the result. Simple works Alert out from the lab\'s phone limits; the lab\'s own flag shows as sent.'],
+  ['critical', 'Critical', 'Results you ordered with a critical value. Always shown in full. The tag is solid red until you open the result. One that is not yet matched to a chart still comes to you; Dolly matches it in parallel. A text alert goes out when one arrives (no patient details); Dolly phones you after 30 minutes, then the covering doctor. When no medical office assistant is on duty, every result comes straight to you. Signing off asks what you did.'],
+  ['alert', 'Alert', 'Past a limit the lab phones about only from 8:00 to 20:00. Act today. Always shown in full; the tag is solid amber until you open the result. One that is not yet matched to a chart still comes to you, and you are notified. Simple works Alert out from the lab\'s phone limits; the lab\'s own flag shows as sent.'],
   ['rest', 'Results', 'Everything else you ordered, first come, first served. A protected result asks for the patient\'s access word.'],
   ['copies', 'Copies', ''], ['requests', 'Requests', ''], ['notices', 'Notices', '']];
 function riKind(r){
   if(r.type === 'Appointment notice' || r.act === 'summary') return 'notices';
-  if(r.ex && r.ex.k === 'critunm') return 'critical';
-  if(r.ex && !RI.fix[r.id]) return 'filing';
+  if(r.ex && r.ex.k === 'critunm' && !RI.fix[r.id]) return riFlag(r) === 'alert' ? 'alert' : 'critical';   /* Daniel, 29 Nov (answer 5): an unmatched Alert reaches the doctor too */
+  if(r.ex && !RI.fix[r.id]) return RI.noMoa ? 'rest' : 'filing';   /* answer 6: no MOA on duty, so it comes straight to the doctor */
   if(r.type === 'Pharmacy request') return 'requests';
   if(r.copy) return 'copies';
   var f = riFlag(r); return (f === 'critical' || f === 'alert') && !(r.pt && RI_PT[r.pt].protected && !RI.unmask[r.pt]) ? f : 'rest';
@@ -15370,6 +15434,11 @@ function riHM(t){ var m = /(\d{1,2}):(\d{2}) (AM|PM)/.exec(t || ''); if(!m) retu
 function riFlagCell(r, prot){
   if(prot || r.order) return '';
   if(r.withdrawn) return '<span class="ri-ab">Withdrawn</span>';
+  var c = riCorTag(r), l = riLvTag(r); return c ? '<div class="ri-ftags">' + l + c + '</div>' : l;
+}
+/* Daniel, 29 Nov (answer 20, LabTx6.1): the Corrected flag is shown distinctly and prominently, in every tab, beside the level */
+function riCorTag(r){ return r.upd === 'corrected' ? SC.html('Tag', {color:'information', contrast:true, startIcon:'edit'}, 'Corrected').replace('<span ', '<span data-tt="The lab corrected this report after it was first sent. The old value is beside the new one" ') : ''; }
+function riLvTag(r){
   var t = riTop(r), f = t.lv, o = !!RI.opened[r.id];
   if(f !== 'critical' && f !== 'alert') return f === 'abnormal' ? '<span class="ri-ab">Abnormal</span>' : '';
   var w = f === 'critical' ? 'Critical' : 'Alert';
@@ -15413,7 +15482,7 @@ var RI_ACT = {
   approve:['secondary-main', 'Approve', 'check', 'Approve the renewal; a signed fax goes back to the pharmacy'],
   referral:['secondary-main', 'Make referral', 'send', 'Start the referral this result calls for'],
   summary:['secondary-main', 'Send summary', 'send', 'Send the hospital a summary of this patient\'s care'],
-  critunm:['secondary-main', 'Match to chart', 'user-check', 'Find this patient\'s chart; Dolly is matching it too'],
+  critunm:['secondary-main', 'Match to chart', 'user-check', 'Find this patient\'s chart'],
   unmatched:['secondary-main', 'Match', 'user-check', 'File this report to the suggested patient'],
   notforme:['secondary-main', 'Return to sender', 'send', 'Fax it back to the sender with the standard note; it is never filed in a chart'],
   nolab:['secondary-main', 'Confirm lab', 'check', 'Add this sender to the lab directory and file the report'],
@@ -15428,31 +15497,27 @@ function riVal(x){ return x[1] + (x[2] ? ' ' + x[2] : ''); }
    bold, with arrow and range; then one grey line per battery, its name first, each value with its range (a value never splits). Bold means
    a title or an out-of-range result, nothing else. The lab's short forms, full name on hover. A report of one battery is titled by it.
    Still to come: one amber line in its section. In a partly signed-off report, new results have a blue bar, signed ones a grey brace. */
-var RI_TEST = {   /* lab name: [short form, full name on hover] */
-  'Haemoglobin':['Hb', 'Haemoglobin'], 'Mean cell volume':['MCV', 'Mean cell volume'], 'White cells':['WBC', 'White blood cells'], 'Platelets':['PLT', 'Platelets'],
-  'Sodium':['Na', 'Sodium'], 'Potassium':['K', 'Potassium'], 'Chloride':['Cl', 'Chloride'], 'Estimated glomerular filtration rate':['eGFR', 'Estimated glomerular filtration rate'],
-  'Glucose, fasting':['FBG', 'Fasting blood glucose'], 'Haemoglobin A1c':['HbA1c', 'Haemoglobin A1c'], 'LDL cholesterol':['LDL', 'Low-density lipoprotein cholesterol'], 'HDL cholesterol':['HDL', 'High-density lipoprotein cholesterol'],
-  'Thyroid-stimulating hormone':['TSH', 'Thyroid-stimulating hormone'], 'Alanine aminotransferase':['ALT', 'Alanine aminotransferase'], 'Aspartate aminotransferase':['AST', 'Aspartate aminotransferase'], 'Alkaline phosphatase':['ALP', 'Alkaline phosphatase'],
-  'Creatine kinase':['CK', 'Creatine kinase'], 'International normalised ratio':['INR', 'International normalised ratio'], 'Prothrombin time':['PT', 'Prothrombin time'], 'Activated partial thromboplastin time':['aPTT', 'Activated partial thromboplastin time'],
-  'Prostate-specific antigen':['PSA', 'Prostate-specific antigen'], 'Albumin to creatinine ratio':['ACR', 'Albumin to creatinine ratio'], 'HBsAg':['HBsAg', 'Hepatitis B surface antigen'], 'Anti-HCV':['Anti-HCV', 'Hepatitis C antibody'], 'FIT':['FIT', 'Fecal immunochemical test']};
-var RI_BNAME = {'Complete blood count':['CBC', 'Complete blood count'], 'Prostate-specific antigen':['PSA', 'Prostate-specific antigen'], 'Electrocardiogram':['ECG', 'Electrocardiogram'], 'FIT':['FIT', 'Fecal immunochemical test'], 'Diabetes screen':['HbA1c', 'Haemoglobin A1c'], 'Urine albumin to creatinine ratio':['ACR', 'Urine albumin to creatinine ratio']};
-var RI_HAEM = {'Complete blood count':1, 'Haematology':1, 'Ferritin':1, 'Coagulation':1};
+/* Daniel, 29 Nov (answer 18, LabTx9.5): the BC Display Name the lab sends, or the name in the message; no names made by Simple. The test names LifeLabs
+   uses are in his checked sheet (ALT, MCV, TSH); the full name of a lab's own abbreviation is on hover */
+var RI_TEST = {
+  'MCV':'Mean cell volume', 'WBC':'White blood cells', 'TSH':'Thyroid-stimulating hormone', 'Free T4':'Free thyroxine', 'ALT':'Alanine aminotransferase', 'AST':'Aspartate aminotransferase', 'Activated PTT':'Activated partial thromboplastin time',
+  'Prothrombin time (INR)':'International normalised ratio', 'HBsAg':'Hepatitis B surface antigen', 'Anti-HCV':'Hepatitis C antibody', 'FIT':'Fecal immunochemical test', 'LDL cholesterol':'Low-density lipoprotein cholesterol', 'HDL cholesterol':'High-density lipoprotein cholesterol'};
 var RI_UNITS = [['×10⁹/L', 'Billion per litre'], ['CFU/L', 'Colony-forming units per litre']];
-function riSect(b){ return RI_HAEM[b.n] ? 'Haematology' : /serology/i.test(b.n) ? 'Serology' : /culture/i.test(b.n) ? 'Microbiology' : 'Chemistry'; }
 function riAbb(short, full){ return full && full !== short ? '<abbr title="' + csEsc(full) + '">' + csEsc(short) + '</abbr>' : csEsc(short); }
 function riCase(n){ return String(n).replace(/(^|[\s,(])([a-z])/g, function(m, a, b){ return a + b.toUpperCase(); }); }
-function riBn(n){ return (RI_BNAME[n] || [riCase(n)])[0]; }
-function riBnHtml(n){ var B = RI_BNAME[n]; return B ? riAbb(B[0], B[1]) : csEsc(riCase(n)); }
+/* Daniel, 29 Nov (answer 19, LabTx12.1): the battery name, as the lab sends it, heads its results */
+function riBnHtml(n){ return riAbb(n, RI_TEST[n]); }
 function riUnit(u){ u = csEsc(u); RI_UNITS.forEach(function(x){ u = u.split(x[0]).join('<abbr title="' + x[1] + '">' + x[0] + '</abbr>'); }); return u; }
 /* one value with its range, never split: "Hb 104 g/L ↓ (120–160)" */
 function riOne(r, x, title){
-  if(x[0] === 'Organism'){ var o = x[1].replace('Escherichia coli', 'E. coli').replace(', more than 100 million per litre', ' >100 ×10⁶ CFU/L'); return '<span class="ri-v">' + riUnit(o).replace('E. coli', '<abbr title="Escherichia coli">E. coli</abbr>') + '</span>'; }
-  var T = RI_TEST[x[0]] || [x[0], ''], words = /^(Impression|Diagnosis|Interpretation|Culture)$/.test(x[0]);
-  var name = x[0] === title || T[0] === riBn(title) ? '' : words ? csEsc(x[0]) + ': ' : null, trend = riPriors(r, x[0]).length;
+  if(x[0] === 'Organism') return '<span class="ri-v ri-vw">' + riUnit(x[1].replace(', more than 100 million per litre', ' >100 ×10⁶ CFU/L')) + '</span>';
+  var T = [x[0], RI_TEST[x[0]] || ''], words = /^(Impression|Diagnosis|Interpretation|Culture)$/.test(x[0]);
+  var name = x[0] === title ? '' : words ? csEsc(x[0]) + ': ' : null, trend = riPriors(r, x[0]).length;
   if(name === null) name = (trend ? '<span class="ri-sh">' + csEsc(T[0]) + '</span>' : riAbb(T[0], T[1])) + ' ';
-  var val = words ? csEsc(x[1]) : csEsc(x[1]) + (x[2] ? ' ' + (trend ? csEsc(x[2]) : riUnit(x[2])) : '') + riArrow(x[3]);
+  var val = words ? csEsc(x[1]) : csEsc(x[1]) + (x[2] ? ' ' + (trend ? csEsc(x[2]) : riUnit(x[2])) : '') + riArrow(x[3]) + (x[5] ? ' <span class="ri-cor">corrected from ' + csEsc(x[5]) + '</span>' : '');
   var core = name + val, rg = x[4] && !words ? ' <span class="ri-rg">(' + csEsc(x[4]) + ')</span>' : '';
-  return '<span class="ri-v' + (words ? ' ri-vw' : '') + '">' + (trend ? '<span class="ri-tr" tabindex="0" role="button" aria-label="' + csEsc((T[1] || T[0]) + ' ' + riVal(x) + '. Show earlier values') + '" data-tr="' + r.id + '|' + csEsc(x[0]) + '">' + core + '</span>' : core) + rg + '</span>';
+  if(!words && x[0].length > 22){ core = core.slice(0, name.length) + '<span class="ri-nb">' + core.slice(name.length) + '</span>'; words = true; rg = rg || (x[4] ? ' <span class="ri-rg">(' + csEsc(x[4]) + ')</span>' : ''); }   /* a long name may take a second line; its value never splits */
+  return '<span class="ri-v' + (words ? ' ri-vw' : '') + '">' + (trend ? '<span class="ri-tr" tabindex="0" role="button" aria-label="' + csEsc(T[0] + ' ' + riVal(x) + '. Show earlier values') + '" data-tr="' + r.id + '|' + csEsc(x[0]) + '">' + core + '</span>' : core) + rg + '</span>';
 }
 /* the lines of some batteries: out of range one per line, then a grey line per battery */
 function riBatLines(r, L, title, multi, calm){
@@ -15462,13 +15527,12 @@ function riBatLines(r, L, title, multi, calm){
     var ok = b.r.filter(function(x){ return !riLevel(r, x).lv && !(/culture/i.test(b.n) && x[1] === 'Susceptible' || x[1] === 'Resistant'); }).map(function(x){ return riOne(r, x, title); })
       .concat((b.canc || []).map(function(c){ return '<span class="ri-v">' + csEsc(c[0]) + ' aborted (' + csEsc(c[1].toLowerCase()) + ')</span>'; }));
     if(!ok.length) return;
-    var lead = multi && b.r.every(function(x){ return x[0] !== b.n; }) && !/^(Chemistry|Haematology|Glucose|Diabetes screen)$/.test(b.n) ? '<span class="ri-bat">' + riBnHtml(b.n) + '</span> ' : '';
-    out.push('<div class="ri-k ri-g">' + lead + ok.join(' · ') + '</div>');
+    out.push('<div class="ri-k ri-g">' + (multi ? '<span class="ri-bat">' + riBnHtml(b.n) + '</span> ' : '') + ok.join(' · ') + '</div>');
   });
   return out;
 }
 function riRemain(L){ var P = L.reduce(function(a, b){ return a.concat(b.pend || []); }, []); if(!P.length) return '';
-  return '<div class="ri-k ri-rem"><b>Remaining:</b> ' + P.map(function(n){ var T = RI_TEST[n]; return T ? riAbb(T[0], T[1]) : csEsc(n); }).join(', ') + '</div>'; }
+  return '<div class="ri-k ri-rem"><b>Remaining:</b> ' + P.map(function(n){ return riAbb(n, RI_TEST[n]); }).join(', ') + '</div>'; }
 function riSigned(lines, when){
   var d = '<span class="ri-sd" data-tt="Signed off by you">✓ ' + csEsc(String(when).split(',')[0]) + '</span>';
   return '<div class="ri-sg"><div>' + lines.join('') + '</div>' + (lines.length > 1 ? '<svg class="ri-br" viewBox="0 0 8 40" preserveAspectRatio="none" aria-hidden="true"><path d="M1 1 Q4 1 4 5 V17 Q4 20 7 20 Q4 20 4 23 V35 Q4 39 1 39" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke"/></svg>' : '') + d + '</div>';
@@ -15477,25 +15541,29 @@ function riSigned(lines, when){
 function riTitle(html, r, first){ return '<div class="ri-l ri-tl"><span class="ri-bn">' + html + '</span>' + (first ? riFrom(r) : '') + '</div>'; }
 function riBody(r){
   var done = r.bat.filter(function(b){ return b.r.length && !b.prelim; }), prelim = r.bat.filter(function(b){ return b.prelim; }), pend = r.bat.filter(function(b){ return (b.pend || []).length; });
-  var secs = [], by = {}; done.concat(pend).forEach(function(b){ var k = riSect(b); if(!by[k]){ by[k] = []; secs.push(k); } if(by[k].indexOf(b) < 0) by[k].push(b); });
-  var lab = /^(Bloodwork)$/.test(r.type), multi = lab && (done.length > 1 || secs.length > 1), title = (done[0] || r.bat[0]).n, sgn = done.some(function(b){ return b.seen; });
+  /* one block per battery, in the lab's order; a battery sent in parts stays one block */
+  var secs = [], by = {}; done.concat(pend).forEach(function(b){ var k = b.n; if(!by[k]){ by[k] = []; secs.push(k); } if(by[k].indexOf(b) < 0) by[k].push(b); });
+  var lab = /^(Bloodwork)$/.test(r.type), multi = lab && secs.length > 1, title = (done[0] || r.bat[0]).n, sgn = done.some(function(b){ return b.seen; });
   if(!multi){ var one = riBatLines(r, done, title, !lab && done.length > 1, r.copy);
     return riTitle(riBnHtml(title), r, true) + one.join('') + riRemain(r.bat) + prelim.map(function(b){ return '<div class="ri-k ri-g">Preliminary, signed off ' + csEsc(b.seen.split(',')[0]) + ': ' + b.r.map(function(x){ return csEsc(x[0] + ': ' + x[1]); }).join(' · ') + '</div>'; }).join(''); }
   var isNew = function(b){ return sgn && !b.seen; };
-  secs.sort(function(x, y){ return (by[y].some(isNew) ? 1 : 0) - (by[x].some(isNew) ? 1 : 0); });   /* what is new comes first */
+  var out = function(k){ return by[k].some(function(b){ return b.r.some(function(x){ return riLevel(r, x).lv; }); }); }, rank = function(k){ return (by[k].some(isNew) ? 0 : 2) + (out(k) ? 0 : 1); };
+  secs = secs.map(function(k, i){ return [k, i]; }).sort(function(x, y){ return rank(x[0]) - rank(y[0]) || x[1] - y[1]; }).map(function(p){ return p[0]; });   /* what is new first, then batteries with something out of range */
   return secs.map(function(k, i){
-    var L = by[k], nw = L.filter(function(b){ return b.r.length && !b.seen; }), old = L.filter(function(b){ return b.seen; }), a = riBatLines(r, nw, '', true, r.copy), o = riBatLines(r, old, '', true, r.copy);
-    return '<div class="ri-sect">' + riTitle(k, r, !i) + (a.length ? (sgn ? '<div class="ri-nw"><span class="ri-nwl">New</span>' + a.join('') + '</div>' : a.join('')) : '') + riRemain(L) + (o.length ? riSigned(o, old[0].seen) : '') + '</div>';
+    var L = by[k], nw = L.filter(function(b){ return b.r.length && !b.seen; }), old = L.filter(function(b){ return b.seen; }), a = riBatLines(r, nw, k, false, r.copy), o = riBatLines(r, old, k, false, r.copy);
+    return '<div class="ri-sect">' + riTitle(riBnHtml(k), r, !i) + (a.length ? (sgn ? '<div class="ri-nw"><span class="ri-nwl">New</span>' + a.join('') + '</div>' : a.join('')) : '') + riRemain(L) + (o.length ? riSigned(o, old[0].seen) : '') + '</div>';
   }).join('');
 }
 function riDocTitle(r){ return r.type === 'Consult' ? 'Consult Report' : r.type === 'Referral response' ? 'Referral Returned' : r.type === 'Procedure' ? riCase((/^([A-Za-z ]+):/.exec(r.text || '') || ['', 'Procedure Report'])[1]) : r.type === 'Hospital document' ? 'Hospital Admission' : riCase(r.type); }
 function riDoctor(n){ var k = Object.keys(RI_DIR).filter(function(x){ return RI_DIR[x].doc && String(n).indexOf(RI_DIR[x].doc) > -1; })[0]; return k ? RI_DIR[k].doc + ' (' + RI_DIR[k].reg + ')' : ''; }
+/* Daniel, 29 Nov (answer 17): the exact words of LabTx7.9 (Volume 4E) */
+var RI_WD = ['The requested report has been withdrawn from the patient\'s health record by the reporting organization.', 'For more information contact the reporting laboratory.'];
 function riLines(r){
   if(r.order){ var o = r.recollOf && riRow(r.recollOf), dw = riDays((r.rec || '').split(',')[0]);
     return riTitle(riBnHtml(r.bat[0].n), r, true) + '<div class="ri-k ri-g">Ordered ' + csEsc((r.rec || '').split(',')[0]) + (dw ? ' · ' + dw + (dw === 1 ? ' day' : ' days') : '') + '</div>' +
       (o ? '<div class="ri-k">' + riB('link', 'Replaces the withdrawn report', 'riGoTo(\'' + o.id + '\',\'review\')', 'Go to the withdrawn report this repeat replaces', '') + '</div>' : ''); }
   if(r.withdrawn){ var rc = riRow(r.recoll);
-    return riTitle(riBnHtml(r.bat[0].n), r, true) + '<div class="ri-k">' + csEsc(r.withdrawn.why) + '</div><div class="ri-k ri-g">Disregard the result you signed off ' + csEsc(r.withdrawn.prev.split(',')[0]) + '</div>' +
+    return riTitle(riBnHtml(r.bat[0].n), r, true) + RI_WD.map(function(t){ return '<div class="ri-k">' + t + '</div>'; }).join('') + '<div class="ri-k ri-g">You signed off the earlier version ' + csEsc(r.withdrawn.prev.split(',')[0]) + '</div>' +
       (rc ? '<div class="ri-k">' + riB('link', 'Repeat ordered ' + (rc.rec || '').split(',')[0], 'riGoTo(\'' + rc.id + '\',\'' + riSt(rc) + '\')', 'Go to the repeat order', '') + '</div>' : ''); }
   if(!r.bat){ var au = riDoctor(r.from || ''), spec = String(r.from || '').split(',')[0];
     return riTitle(csEsc(riDocTitle(r)), r, false) + '<div class="ri-k ri-g">' + csEsc(au ? spec + ', ' + au : r.from || '') + '</div>' + (/^(Consult|Referral response|Procedure)$/.test(r.type) ? '' : '<div class="ri-k">' + csEsc(r.text) + '</div>') + riPlanDone(r); }
@@ -15514,18 +15582,18 @@ function riReqDrop(r){
    and closes on Escape or scroll. Earlier values come from the patient's other reports and, for this demo, from RI_TREND. LabTx14.1, 14.2:
    date, value, unit, range, flag and lab for each, in collection order; a different lab or range is named under its value. */
 var RI_TREND = {
-  manjit:{'Haemoglobin':[['2026/Aug/02', '118', 'L'], ['2026/Oct/15', '96', 'L', '130–175', 'Island Health']], 'Mean cell volume':[['2026/Aug/02', '79', 'L'], ['2026/Oct/15', '75', 'L', '80–100', 'Island Health']]},
+  manjit:{'Hemoglobin':[['2026/Aug/02', '118', 'L'], ['2026/Oct/15', '96', 'L', '130–175', 'Island Health']], 'MCV':[['2026/Aug/02', '79', 'L'], ['2026/Oct/15', '75', 'L', '80–100', 'Island Health']]},
   behdis:{'Potassium':[['2026/Mar/20', '4.6', ''], ['2026/Jun/25', '5.1', '']], 'Creatinine':[['2026/Mar/20', '88', ''], ['2026/Jun/25', '96', 'H']], 'Estimated glomerular filtration rate':[['2026/Mar/20', '72', ''], ['2026/Jun/25', '60', '']]},
-  priya:{'Haemoglobin':[['2026/Mar/04', '121', ''], ['2026/Jun/18', '113', 'L', '115–155', 'Island Health'], ['2026/Sep/09', '108', 'L']], 'Mean cell volume':[['2026/Mar/04', '81', ''], ['2026/Jun/18', '78', 'L', '80–100', 'Island Health'], ['2026/Sep/09', '75', 'L']], 'Ferritin':[['2026/Mar/04', '16', ''], ['2026/Sep/09', '11', 'L']], 'Thyroid-stimulating hormone':[['2026/Mar/04', '4.1', ''], ['2026/Sep/09', '5.6', 'H']]},
-  walter:{'Glucose, fasting':[['2025/Nov/20', '8.6', 'H'], ['2026/May/14', '9.9', 'H']], 'Haemoglobin A1c':[['2025/Nov/20', '7.4', 'H'], ['2026/May/14', '8.1', 'H']], 'Creatinine':[['2025/Nov/20', '118', 'H'], ['2026/May/14', '130', 'H']], 'Estimated glomerular filtration rate':[['2025/Nov/20', '55', 'L'], ['2026/May/14', '49', 'L']], 'LDL cholesterol':[['2025/Nov/20', '3.4', 'H'], ['2026/May/14', '3.1', 'H']]},
-  douglas:{'Haemoglobin':[['2025/Nov/12', '141', '']], 'Creatinine':[['2025/Nov/12', '102', '']], 'Estimated glomerular filtration rate':[['2025/Nov/12', '69', '']], 'Haemoglobin A1c':[['2025/Nov/12', '5.9', '']], 'LDL cholesterol':[['2025/Nov/12', '3.9', 'H']]},
+  priya:{'Hemoglobin':[['2026/Mar/04', '121', ''], ['2026/Jun/18', '113', 'L', '115–155', 'Island Health'], ['2026/Sep/09', '108', 'L']], 'MCV':[['2026/Mar/04', '81', ''], ['2026/Jun/18', '78', 'L', '80–100', 'Island Health'], ['2026/Sep/09', '75', 'L']], 'Ferritin':[['2026/Mar/04', '16', ''], ['2026/Sep/09', '11', 'L']], 'TSH':[['2026/Mar/04', '4.1', ''], ['2026/Sep/09', '5.6', 'H']]},
+  walter:{'Glucose fasting':[['2025/Nov/20', '8.6', 'H'], ['2026/May/14', '9.9', 'H']], 'Hemoglobin A1c':[['2025/Nov/20', '7.4', 'H'], ['2026/May/14', '8.1', 'H']], 'Creatinine':[['2025/Nov/20', '118', 'H'], ['2026/May/14', '130', 'H']], 'Estimated glomerular filtration rate':[['2025/Nov/20', '55', 'L'], ['2026/May/14', '49', 'L']], 'LDL cholesterol':[['2025/Nov/20', '3.4', 'H'], ['2026/May/14', '3.1', 'H']]},
+  douglas:{'Hemoglobin':[['2025/Nov/12', '141', '']], 'Creatinine':[['2025/Nov/12', '102', '']], 'Estimated glomerular filtration rate':[['2025/Nov/12', '69', '']], 'Hemoglobin A1c':[['2025/Nov/12', '5.9', '']], 'LDL cholesterol':[['2025/Nov/12', '3.9', 'H']]},
   gary:{'Prostate-specific antigen':[['2026/Feb/10', '12', 'H'], ['2026/Jul/22', '27', 'H']]},
-  kathleen:{'Haemoglobin':[['2026/Apr/16', '124', '']], 'Ferritin':[['2026/Apr/16', '14', 'L']]}, omar:{'LDL cholesterol':[['2026/May/05', '3.9', 'H']], 'Thyroid-stimulating hormone':[['2026/May/05', '6.2', 'H']]},
-  grace:{'International normalised ratio':[['2026/Aug/12', '2.4', ''], ['2026/Sep/09', '2.6', '']]}, teresa:{'Glucose, fasting':[['2026/May/21', '7.8', 'H']], 'Haemoglobin A1c':[['2026/May/21', '7.4', 'H']]}, andrey:{'Alanine aminotransferase':[['2025/Nov/18', '29', ''], ['2026/Mar/03', '34', '']]}
+  kathleen:{'Hemoglobin':[['2026/Apr/16', '124', '']], 'Ferritin':[['2026/Apr/16', '14', 'L']]}, omar:{'LDL cholesterol':[['2026/May/05', '3.9', 'H']], 'TSH':[['2026/May/05', '6.2', 'H']]},
+  grace:{'Prothrombin time (INR)':[['2026/Aug/12', '2.4', ''], ['2026/Sep/09', '2.6', '']]}, teresa:{'Glucose fasting':[['2026/May/21', '7.8', 'H']], 'Hemoglobin A1c':[['2026/May/21', '7.4', 'H']]}, andrey:{'ALT':[['2025/Nov/18', '29', ''], ['2026/Mar/03', '34', '']]}
 };
 function riEarlier(r){ var L = []; (r.bat || []).forEach(function(b){ b.r.forEach(function(x){ var P = riPriors(r, x[0]); if(P.length) L.push('<li><b>' + csEsc(x[0]) + '</b> · ' + P.map(function(v){ return v.d + ' ' + csEsc(v.v + (x[2] ? ' ' + x[2] : '')) + riArrow(v.f) + ' (' + csEsc(v.rg) + ', ' + csEsc(v.lab) + ')'; }).join(' · ') + '</li>'); }); });
   return L.length && !(r.withdrawn) ? '<h3 class="ri-bh">Earlier values</h3><ul class="ri-hist">' + L.join('') + '</ul>' : ''; }
-var RI_REL = [['Creatinine', 'Estimated glomerular filtration rate'], ['Haemoglobin', 'Mean cell volume', 'Ferritin'], ['Glucose, fasting', 'Haemoglobin A1c'], ['Alanine aminotransferase', 'Aspartate aminotransferase']];
+var RI_REL = [['Creatinine', 'Estimated glomerular filtration rate'], ['Hemoglobin', 'MCV', 'Ferritin'], ['Glucose fasting', 'Hemoglobin A1c'], ['ALT', 'AST']];
 function riKey(d){ var m = /^(\d{4})\/([A-Z][a-z]{2})\/(\d{2})/.exec(d) || []; return (+m[1] || 0) * 1e4 + (['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].indexOf(m[2]) + 1) * 100 + (+m[3] || 0); }
 function riDay(t){ return riDates(String(t || '').split(',')[0]); }
 function riFind(r, name){ var f = null; (r.bat || []).forEach(function(b){ b.r.forEach(function(x){ if(x[0] === name) f = x; }); }); return f; }
@@ -15541,8 +15609,8 @@ function riTrendHtml(r, name, max){
   rows.forEach(function(n){ riPriors(r, n).forEach(function(v){ if(days.indexOf(v.d) < 0) days.push(v.d); }); }); days.sort(function(a, b){ return riKey(a) - riKey(b); }); var all = days.length; days = days.slice(-(max || 3)); var labs = {}; rows.forEach(function(n){ riPriors(r, n).forEach(function(v){ if(v.lab !== r.lab) labs[v.d] = v.lab; }); });
   var cell = function(v, x, last){ if(!v) return '<td class="ri-g">–</td>'; var diff = !last && v.rg !== x[4];
     return '<td' + (last ? ' class="ri-tnow"' : '') + '>' + (v.f ? '<b class="' + (last ? {critical:'ri-fc', alert:'ri-fw'}[riLevel(r, x).lv] || '' : '') + '">' : '<span>') + csEsc(v.v) + riArrow(v.f) + (v.f ? '</b>' : '</span>') + (last && x[2] ? ' <span class="ri-g">' + csEsc(x[2]) + '</span>' : '') + (diff ? '<span class="ri-tdf">' + csEsc(v.rg) + '</span>' : '') + '</td>'; };
-  return '<table><thead><tr><td></td>' + days.concat(today).map(function(d, i){ return '<th scope="col"' + (i === days.length ? ' class="ri-tnow"' : '') + '>' + d + (labs[d] ? '<span class="ri-tdf">' + csEsc(labs[d]) + '</span>' : '') + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function(n){ var x = riFind(r, n), T = RI_TEST[n] || [n, ''], P = riPriors(r, n);
-    return '<tr><th scope="row">' + csEsc(T[0]) + '</th>' + days.map(function(d){ return cell(P.filter(function(v){ return v.d === d; })[0], x, false); }).join('') + cell({v:x[1], f:x[3], rg:x[4], lab:r.lab}, x, true) + '</tr>'; }).join('') + '</tbody></table><p class="ri-g">' + csEsc(((RI_TEST[name] || [])[1] || name) + ' · ' + r.lab + (all > days.length ? ' · ' + (all - days.length) + ' earlier in the report' : '')) + '</p>';
+  return '<table><thead><tr><td></td>' + days.concat(today).map(function(d, i){ return '<th scope="col"' + (i === days.length ? ' class="ri-tnow"' : '') + '>' + d + (labs[d] ? '<span class="ri-tdf">' + csEsc(labs[d]) + '</span>' : '') + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function(n){ var x = riFind(r, n), P = riPriors(r, n);
+    return '<tr><th scope="row">' + csEsc(n) + '</th>' + days.map(function(d){ return cell(P.filter(function(v){ return v.d === d; })[0], x, false); }).join('') + cell({v:x[1], f:x[3], rg:x[4], lab:r.lab}, x, true) + '</tr>'; }).join('') + '</tbody></table><p class="ri-g">' + csEsc((RI_TEST[name] || name) + ' · ' + r.lab + (all > days.length ? ' · ' + (all - days.length) + ' earlier in the report' : '')) + '</p>';
 }
 (function(){
   var box = null, cur = null, t = 0;
@@ -15586,11 +15654,12 @@ function riPlanSug(r){
   if(r.plan === 'colon'){
     var pr = RI_ROWS.filter(function(x){ return x.pt === r.pt && x.plan === 'colon' && x.proc; })[0], endo = (r.by || '').split(',')[0];
     S = {dx:'211.3', dxn:'Benign neoplasm of colon', by:endo + '\'s office', portal:true};
-    if(pr){ var hi = pr.proc.complete && (pr.proc.size >= 10 || pr.proc.n >= 3);
-      S.plan = 'Surveillance colonoscopy in ' + (hi ? 3 : 10) + ' years'; S.due = riDue(pr.col, hi ? 3 : 10);
-      S.why = 'BC Guidelines, Colorectal Cancer Part 2: ' + (hi ? 'surveillance colonoscopy in 3 years after complete removal of a high-risk precancerous lesion' : 'a low-risk lesion removed completely') + '. ' + endo + '\'s procedure report: ' + pr.proc.n + ' polyps, largest ' + pr.proc.size + ' mm as measured at excision, removed completely.'; }
+    /* Daniel, 29 Nov (answer 13): 3 years for a polyp of 10 mm or more, or 5 or more polyps; 3 to 5 years for 3 or 4 small ones */
+    if(pr){ var hi = pr.proc.complete && (pr.proc.size >= 10 || pr.proc.n >= 5), mid = !hi && pr.proc.complete && pr.proc.n >= 3, yrs = hi ? '3' : mid ? '3 to 5' : '10';
+      S.plan = 'Surveillance colonoscopy in ' + yrs + ' years'; S.due = riDue(pr.col, hi || mid ? 3 : 10);
+      S.why = 'BC Guidelines, Colorectal Cancer Part 2: ' + (hi ? 'surveillance colonoscopy in 3 years after a polyp of 10 mm or larger, or 5 or more polyps' : mid ? '3 to 5 years after 3 or 4 small polyps' : 'a low-risk lesion removed completely') + '. ' + endo + '\'s procedure report: ' + pr.proc.n + ' polyps, largest ' + pr.proc.size + ' mm as measured at excision, removed completely.'; }
     else { S.plan = 'Surveillance colonoscopy · confirm size and complete removal in the procedure report'; S.due = '';
-      S.why = 'Polyp size and complete removal come from the procedure report and decide 3 years versus 10 (BC Guidelines, Colorectal Cancer Part 2). ' + endo + '\'s procedure report has not arrived.'; }
+      S.why = 'Polyp size and complete removal come from the procedure report and decide the interval (BC Guidelines, Colorectal Cancer Part 2). ' + endo + '\'s procedure report has not arrived.'; }
   }
   if(r.plan === 'skin') S = {dx:'173.6', dxn:'Malignant neoplasm of skin of upper limb, including shoulder', plan:'Full skin check in 12 months', due:riDue(r.col, 1), by:'You', portal:true,
     why:'Basal cell carcinoma removed with clear margins (closest 2 mm): a yearly full skin check looks for new skin cancers.'};
@@ -15666,7 +15735,7 @@ function riMatchCrit(id){
 }
 function riCallLab(id){ var r = riRow(id); RI.called = RI.called || {}; RI.called[id] = riNow(); riRender(); toast('Calling ' + r.lab + '\'s critical results line, 604 555 0100 · call recorded'); }
 function riPtCell(r, first){
-  if(first && !r.pt && r.ex && r.ex.k === 'critunm') return '<div class="ri-pt"><div class="ri-who">' + SC.html('AvatarCircle', {name:r.ex.name, size:'medium'}) + '<span class="ri-n1"><b class="ri-nm">' + csEsc(r.ex.name) + '</b><span class="ri-dob">' + csEsc(r.ex.dob) + '</span><span class="ri-why" data-tt="Name and date of birth as written on the report. Dolly is matching it too' + (RI.called && RI.called[r.id] ? '. Lab called ' + riHM(RI.called[r.id]) : '') + '">Not yet matched</span></span></div></div>';
+  if(first && !r.pt && r.ex) return '<div class="ri-pt"><div class="ri-who">' + SC.html('AvatarCircle', {name:r.ex.name || 'Unknown', size:'medium'}) + '<span class="ri-n1"><b class="ri-nm">' + csEsc(r.ex.name || 'No patient yet') + '</b>' + (r.ex.dob ? '<span class="ri-dob">' + csEsc(r.ex.dob) + '</span>' : '') + '<span class="ri-why" data-tt="' + (r.ex.name ? 'Name and date of birth as written on the report. ' : 'The report does not name a patient Simple can read. ') + (RI.noMoa ? 'No medical office assistant is on duty' : 'Dolly is matching it too') + (RI.called && RI.called[r.id] ? '. Lab called ' + riHM(RI.called[r.id]) : '') + '">Not yet matched</span></span></div></div>';
   if(!first || !r.pt) return '';
   var P = RI_PT[r.pt], av = function(n){ return SC.html('AvatarCircle', {name:n, size:'medium'}); };
   if(P.protected && !RI.unmask[r.pt]) return '<div class="ri-pt"><div class="ri-who">' + av('Protected') + '<span class="ri-n1"><b class="ri-nm">Protected patient</b><span class="ri-why">Access word required</span></span></div></div>';
@@ -15714,10 +15783,10 @@ function riMore(html){ return scMore(html); }   /* the shared ••• menu */
 function riStx(icon, a, b){ return '<span class="ri-stx">' + SC.icon(icon, {size:16}) + '<span>' + a + '</span></span>' + (b ? '<span class="ri-g">' + b + '</span>' : ''); }
 function riActCell0(r){
   var st = riSt(r);
-  if(RI.tab === RI_HOME(r) && RI.recent[r.id]) return '<div class="ri-acts ri-acts-st">' + (RI.done[r.id] ? riStx('check', csEsc(RI.done[r.id])) : riStx('check', 'Signed off', csEsc(RI.signs[r.id] || '') + (st === 'waiting' ? ' · rest pending' : ''))) +
+  if(RI.tab === RI_HOME(r) && RI.recent[r.id]) return '<div class="ri-acts ri-acts-st">' + (RI.done[r.id] ? riStx('check', csEsc(RI.done[r.id])) : riStx('check', 'Signed off', csEsc(RI.signs[r.id] || '') + (st === 'waiting' ? ' · rest pending' : '') + (r.out ? ' · ' + csEsc(r.out) : ''))) +
     riB('link', 'Undo', 'riUndo(\'' + r.id + '\')', 'Take this back; the report returns to To review', '') + '</div>';
   if(RI.done[r.id]) return '<div class="ri-acts ri-acts-st">' + riStx('check', csEsc(RI.done[r.id])) + '</div>';
-  if(st === 'signed') return '<div class="ri-acts ri-acts-st">' + riStx('check', 'Signed off', csEsc(RI.signs[r.id] || ((r.signs || []).slice(-1)[0] || {}).at || '')) + '</div>';
+  if(st === 'signed') return '<div class="ri-acts ri-acts-st">' + riStx('check', 'Signed off', csEsc(RI.signs[r.id] || ((r.signs || []).slice(-1)[0] || {}).at || '') + (r.out ? ' · ' + csEsc(r.out) : '')) + '</div>';
   if(r.order && r.oi != null){ var od = RI.done[r.pt + 'o' + r.oi], of = RI_PT[r.pt].n.split(' ')[0]; return od ? '<div class="ri-acts ri-acts-st">' + riStx('check', csEsc(od)) + '</div>' : '<div class="ri-acts">' + riB('secondary-main', 'Remind patient', 'riRemind(\'' + r.pt + '\',' + r.oi + ',0)', 'Send ' + of + ' a reminder in the patient portal', 'notification') + '\u0003' + riB('tertiary-main', 'Task Dolly', 'riRemind(\'' + r.pt + '\',' + r.oi + ',1)', 'Ask Dolly to call ' + of, '') + '\u0004</div>'; }
   if(r.order) return '<div class="ri-acts ri-acts-st">' + riStx('clock-time', 'Not yet collected') + '</div>';
   if(st === 'waiting') return '<div class="ri-acts ri-acts-st">' + riStx('clock-time', 'Waiting for ' + csEsc((r.bat || []).reduce(function(a, b){ return a.concat(b.pend || []); }, []).join(', ').toLowerCase()), 'since ' + csEsc((r.col || '').split(',')[0])) + '</div>';
@@ -15734,7 +15803,7 @@ function riActCell0(r){
   if(k === 'noacc'){   /* 13. say which report to merge into */
     var T = riMergeTargets(r).filter(function(x){ return riPending(x); })[0];
     if(T){ var tp = T.bat.reduce(function(a, b){ return a.concat(b.pend || []); }, []).join(', ').toLowerCase();
-      more = vis; vis = riB('secondary-main', 'Merge into ' + (T.col || '').split(',')[0] + ' report', 'riDo(\'' + r.id + '\',\'merge1\')', 'Add to the ' + (T.col || '').split(',')[0] + ' ' + riBn(T.bat[0].n).toLowerCase() + ' report (waiting for ' + tp + ')', ''); }
+      more = vis; vis = riB('secondary-main', 'Merge into ' + (T.col || '').split(',')[0] + ' report', 'riDo(\'' + r.id + '\',\'merge1\')', 'Add to the ' + (T.col || '').split(',')[0] + ' ' + T.bat[0].n.toLowerCase() + ' report (waiting for ' + tp + ')', ''); }
     else if(riMergeTargets(r).length) more = riB('secondary-main', 'Merge', 'riMergePick(\'' + r.id + '\')', 'Add these results to an existing report for this patient', ''); }
   if(k === 'critunm') more += riB('tertiary-main', 'Call the lab', 'riCallLab(\'' + r.id + '\')', 'Call ' + r.lab + '\'s critical results line; the call is recorded', 'phone');
   if(k === 'unmatched') more += riB('link', 'Choose another', 'riChoose(\'' + r.id + '\')', 'Search for the right patient', '') + riB('link', 'Not my patient', 'riDone(\'' + r.id + '\',\'Returned as misdirected\')', 'Send it back to the lab as misdirected', '');
@@ -15839,12 +15908,41 @@ window.addEventListener('resize', function(){ if(typeof riStick === 'function') 
 function riTabClick(e){ var t = e.target.closest('[role=tab]'); if(!t) return; var v = t.id.split('-tab-').pop(); if(v && v !== RI.tab){ RI.tab = v; RI.type = ''; RI.recent = {}; riRender(); } }
 function riNow(){ return RI_TODAY + ', ' + csNow(); }
 function riSync(r){
-  var i = riIx(r); if(i > -1 && INBOX_ITEMS[i].status === 'received' && typeof naMarkRev === 'function'){ try { naMarkRev(i); } catch(e){} }
+  var i = riIx(r); if(i > -1 && INBOX_ITEMS[i].status === 'received' && typeof naMarkRev === 'function'){ if(r.out) INBOX_ITEMS[i].out = r.out; try { naMarkRev(i); } catch(e){} }
 }
 function riDone(id, label){ RI.done[id] = label; RI.recent[id] = 1; riRender(); var d = document.getElementById('ri-drw'); if(d && d.open) d.close(); toast(label); }
 /* Daniel, 29 Nov: every report's source document is opened before it is signed off, acknowledged or confirmed. Opening a report shows the source
    document first, so opening the report is opening the source; the time is kept. */
 var RI_NEEDSRC = {signoff:1, ack:1, confirm:1, ackplan:1, signplan:1, referral:1, critunm:1};
+/* Daniel, 29 Nov (answer 7): signing off a critical records what the doctor did. One question, four choices, wherever it is signed off:
+   the inbox, the chart, the review screen. It is kept with the sign-off; nothing is sent or booked from here. */
+var CR_OUT = [['called', 'Called the patient'], ['er', 'Sent to Emergency'], ['visit', 'Booked a visit'], ['none', 'Nothing needed']];
+function critOut(who, what, done){
+  var host = document.getElementById('crout-host'); if(!host){ host = document.createElement('div'); host.id = 'crout-host'; document.body.appendChild(host); }
+  host.innerHTML = SC.html('Drawer', {id:'crout-drw', title:'What did you do?', description:who + ' · ' + what + '. Recorded with your sign-off; nothing is sent or booked from here.', primaryAction:{label:'Sign off', id:'crout-go'}, secondaryAction:{label:'Cancel', id:'crout-x'}},
+    SC.raw('<div class="ri-aform">' + SC.html.apply(SC, ['RadioGroup', {name:'crout', label:'What you did about this critical result'}].concat(CR_OUT.map(function(o){ return ['Radio', {value:o[0], id:'crout-' + o[0], label:o[1]}]; }))) + '</div>'))
+    .replace(/(<button[^>]*id="crout-go")/, '$1 title="Sign off and record what you did"').replace(/(<button[^>]*id="crout-x")/, '$1 title="Go back without signing off"');
+  var d = document.getElementById('crout-drw');
+  d.addEventListener('click', function(e){
+    if(e.target === d) return d.close();
+    var b = e.target.closest('button'); if(!b) return;
+    if(b.id === 'crout-go'){ var c = d.querySelector('input[name="crout"]:checked'); if(!c){ toast('Choose what you did first'); d.querySelector('input').focus(); return; }
+      var t = CR_OUT.filter(function(o){ return o[0] === c.value; })[0][1]; d.close(); done(t); return; }
+    if(b.id === 'crout-x' || b.getAttribute('aria-label') === 'Close') d.close();
+  });
+  d.showModal();
+}
+function critLead(r){ var t = ''; (r.bat || []).forEach(function(b){ b.r.forEach(function(x){ if(!t && riLevel(r, x).lv === 'critical') t = x[0] + ' ' + riVal(x); }); }); return t; }
+/* 9 (answer 9): after a sign-off the next report opens by itself: an unopened critical first, else the next in the list, oldest first. It counts as
+   opened (and unlocks its sign-off) only when the doctor moves, scrolls or presses a key in it, so leaving the screen never stops Dolly's phone call. */
+function riNextOpen(id){
+  var scr = document.getElementById('screen-inbox'); if(!scr || !scr.classList.contains('active') || RI.tab !== 'review') return;
+  var r0 = riRow(id), K = function(r){ return [RI_KINDS.map(function(k){ return k[0]; }).indexOf(riKind(r)), riTime(r.rec)]; }, less = function(a, b){ return a[0] - b[0] || a[1] - b[1]; }, k0 = K(r0);
+  var L = RI_ROWS.filter(function(r){ return r.id !== id && !r.order && riSt(r) === 'review' && !RI.done[r.id] && riHome(r) === 'review' && !(r.pt && RI_PT[r.pt].protected && !RI.unmask[r.pt]) && (!RI.type || r.type === RI.type || /^(critical|alert)$/.test(riFlag(r))); })
+    .sort(function(a, b){ return less(K(a), K(b)); });
+  var n = L.filter(function(r){ return riKind(r) === 'critical' && !RI.opened[r.id]; })[0] || L.filter(function(r){ return less(K(r), k0) >= 0; })[0];
+  if(n) setTimeout(function(){ if(!document.querySelector('dialog[open]')) riOpen(n.id, id); }, 120);
+}
 function riSrcOk(r, k){ return !RI_NEEDSRC[k] || !!RI.opened[r.id]; }
 function riDo(id, k){
   var r = riRow(id); if(!r) return;
@@ -15853,15 +15951,16 @@ function riDo(id, k){
   if(k === 'access') return riAccess(r.pt);
   if(k === 'signoff'){
     if(RI.failNext){ RI.failNext = false; RI.err[id] = 1; riRender(); toast('Sign-off not saved: the connection dropped. Nothing was signed; try again.'); var d0 = document.getElementById('ri-drw'); if(d0 && d0.open) d0.close(); return; }
+    if(riFlag(r) === 'critical' && !r.out){ critOut(P ? P.n : r.ex.name, critLead(r), function(t){ r.out = t; riDo(id, 'signoff'); if(RI.afterOut){ var f = RI.afterOut; RI.afterOut = null; if(RI.signs[id]) f(); } }); return; }
     delete RI.err[id]; RI.signs[id] = riNow(); riSignRec(r);
     RI.st[id] = riPending(r) ? 'waiting' : 'signed'; RI.recent[id] = 1; riSync(r);
-    toast(riPending(r) ? first + '\'s report signed off as it is now · it moves to Awaiting results and comes back when the rest arrives' : first + '\'s report signed off');
-    riRender(); var d = document.getElementById('ri-drw'); if(d && d.open) d.close(); return;
+    toast(r.out ? first + '\'s report signed off · ' + r.out.toLowerCase() : riPending(r) ? first + '\'s report signed off as it is now · it moves to Awaiting results and comes back when the rest arrives' : first + '\'s report signed off');
+    riRender(); var d = document.getElementById('ri-drw'); if(d && d.open) d.close(); riNextOpen(id); return;
   }
   if(k === 'critunm') return riMatchCrit(id);
   if(k === 'confirm') return riConfirm(id);
   if(k === 'ackplan'){ var m1 = riPlanSave(r); riDone(id, 'Acknowledged · plan saved'); toast(first + '\'s report acknowledged · ' + m1); return; }
-  if(k === 'signplan'){ riDo(id, 'signoff'); if(!RI.err[id]){ var m2 = riPlanSave(r); riRender(); toast(first + '\'s report signed off · ' + m2); } return; }   /* workflow review, 29 Nov: never a plan without its sign-off */
+  if(k === 'signplan'){ var sv = function(){ if(!RI.err[id] && RI.signs[id]){ var m2 = riPlanSave(r); riRender(); toast(first + '\'s report signed off · ' + m2); } }; riDo(id, 'signoff'); if(!RI.signs[id] && !RI.err[id]) RI.afterOut = sv; else sv(); return; }   /* workflow review, 29 Nov: never a plan without its sign-off */
   if(k === 'merge1'){ var T1 = riMergeTargets(r).filter(function(x){ return riPending(x); })[0]; if(T1) return riMerge(id, T1.id); }
   var L = {ack:'Acknowledged ' + riNow(), approve:'Approved · signed fax sent to the pharmacy', decline:'Declined · signed fax sent to the pharmacy', referral:'Referral started for colonoscopy',
     summary:'Summary sent to Royal Jubilee', notforme:'Returned to sender with the standard note', unread:'Resend requested from 604 555 0199'}[k];
@@ -15873,10 +15972,10 @@ function riDo(id, k){
 function riUndo(id){
   var r = riRow(id); if(!r) return;
   if(RI.signs[id] && r.signs && r.signs.length) r.signs.pop();
-  delete RI.st[id]; delete RI.signs[id]; delete RI.done[id]; delete RI.recent[id];
+  delete RI.st[id]; delete RI.signs[id]; delete RI.done[id]; delete RI.recent[id]; delete r.out;
   var pk = riPlanKey(r); if(pk && RI.planSaved[pk] && RI.planSaved[pk].from === id){ var ptk = RI.planSaved[pk].task; delete RI.planSaved[pk];
     if(ptk && typeof DOC_TASKS !== 'undefined'){ DOC_TASKS = DOC_TASKS.filter(function(t){ return t.id !== ptk; }); if(typeof renderTasks === 'function') renderTasks(); } }
-  var i = riIx(r); if(i > -1){ var it = INBOX_ITEMS[i]; it.status = 'received'; delete it.reviewedAt; delete it.reviewedBy; delete it.disposition;
+  var i = riIx(r); if(i > -1){ var it = INBOX_ITEMS[i]; it.status = 'received'; delete it.reviewedAt; delete it.reviewedBy; delete it.disposition; delete it.out;
     ['renderInboxList', 'renderInboxToday', 'renderCriticals', 'renderAttnTasks', 'updateWorkCounts'].forEach(function(f){ if(typeof window[f] === 'function') try { window[f](); } catch(e){} }); if(typeof csRefresh === 'function') try { csRefresh(); } catch(e){} }
   riRender(); toast('Undone · back in To review');
 }
@@ -15924,10 +16023,11 @@ function riMerge(id, into){
   var d = document.getElementById('ri-mdrw'); if(d && d.open) d.close();
   riDone(id, 'Merged into ' + t.acc);
 }
-function riSignRec(r){ (r.signs = r.signs || []).push({at:riNow(), st:riStatus(r), cov:(r.bat || []).filter(function(b){ return !b.seen && b.r.length; }).map(function(b){ return b.n + ' (' + b.r.length + (b.r.length === 1 ? ' result)' : ' results)'); }).join('; ') + (riPending(r) ? '; pending results to follow' : '')}); }
+function riSignRec(r){ (r.signs = r.signs || []).push({did:r.out || '', at:riNow(), st:riStatus(r), cov:(r.bat || []).filter(function(b){ return !b.seen && b.r.length; }).map(function(b){ return b.n + ' (' + b.r.length + (b.r.length === 1 ? ' result)' : ' results)'); }).join('; ') + (riPending(r) ? '; pending results to follow' : '')}); }
 function riSignAll(pt){
   var L = RI_ROWS.filter(function(r){ return r.pt === pt && riSt(r) === 'review' && !RI.done[r.id] && riAct(r) === 'signoff'; });
   if(L.some(function(r){ return !RI.opened[r.id]; })){ toast('Open each report first'); return; }
+  var cr = L.filter(function(r){ return riFlag(r) === 'critical' && !r.out; })[0]; if(cr){ critOut(RI_PT[pt].n, critLead(cr), function(t){ cr.out = t; riSignAll(pt); }); return; }
   L.forEach(function(r){ RI.signs[r.id] = riNow(); riSignRec(r); RI.st[r.id] = riPending(r) ? 'waiting' : 'signed'; RI.recent[r.id] = 1; riSync(r); });
   toast(L.length + ' reports signed off for ' + RI_PT[pt].n.split(' ')[0] + ' · each sign-off recorded'); riRender();
 }
@@ -15999,11 +16099,11 @@ function drwSecs(h){
     return !body.trim() ? x : SC.html('DrawerSection', m ? {title:SC.raw(m[1])} : {}, SC.raw(body));
   }).join('');
 }
-function riOpen(id){
+function riOpen(id, from){
   var r = riRow(id); if(!r) return;
   if(r.order) return r.recollOf ? riOpen(r.recollOf) : undefined;   /* the recollection opens the report it replaces */
   if(r.pt && RI_PT[r.pt].protected && !RI.unmask[r.pt]) return riAccess(r.pt);   /* EX-7: nothing of a protected record without the access word */
-  if(!RI.opened[id]) RI.opened[id] = riNow();
+  if(!RI.opened[id] && !from) RI.opened[id] = riNow();
   var P = r.pt && RI_PT[r.pt], st = riSt(r), k = riActOpen(r), A = RI_ACT[k];
   var who = P ? P.n : (r.ex && r.ex.name) || 'Not for me';
   var facts = [['Label', riLabel(r).text], ['Patient', P ? P.n + ' · ' + P.dob + ' · PHN ' + P.phn : (r.ex && r.ex.k === 'critunm' ? r.ex.name + ' · ' + r.ex.dob + ' · as written, not yet matched' : r.ex && r.ex.k === 'unmatched' ? r.ex.name + ' · ' + r.ex.dob + ' · PHN unreadable' : '—')],
@@ -16011,25 +16111,25 @@ function riOpen(id){
     ['Lab', r.lab && r.lab !== 'unknown' ? r.lab : r.from || (r.ex && r.ex.letter) || '—'], ['Accession number', r.acc || 'Not found on the report'],
     ['Ordered by', r.by ? (r.by === 'you' ? 'You' : r.by) : '—'], r.copy ? ['Copy to', 'You · the ordering doctor is responsible for follow-up'] : null,
     ['Collected', r.col || (r.bat ? 'Not found on the report' : '—')], ['Received', r.rec + ' · ' + r.via + (r.dup ? ' · also received by fax, duplicate not stored' : '')], r.pages ? ['Fax pages', r.pages] : null,
-    ['Source opened', RI.opened[id]], ['Status', (riStatus(r) || r.type) + (r.withdrawn ? ' · withdrawn by the lab: ' + r.withdrawn.why : '')], r.why ? ['Ordered for', r.why + ' (ICD-9)'] : null, r.req ? ['Requisition', r.req + ' · ' + riReqProg(r)] : null, ['Version', String(r.ver || 1)]].filter(Boolean);
+    ['Source opened', RI.opened[id] || riNow()], ['Status', (riStatus(r) || r.type) + (r.withdrawn ? ' · withdrawn by the lab: ' + r.withdrawn.why : '')], r.why ? ['Ordered for', r.why + ' (ICD-9)'] : null, r.req ? ['Requisition', r.req + ' · ' + riReqProg(r)] : null, ['Version', String(r.ver || 1)]].filter(Boolean);
   var dl = '<dl class="ri-dl">' + facts.map(function(f){ return '<dt>' + f[0] + '</dt><dd>' + csEsc(f[1]) + '</dd>'; }).join('') + '</dl>';
   var hideW = r.withdrawn && !RI.showW[id];
-  var bats = hideW ? '<h3 class="ri-bh">' + csEsc(r.bat[0].n) + '</h3><p class="ri-txt">Values hidden · withdrawn by the lab: ' + csEsc(r.withdrawn.why) + '. You signed off the first version on ' + csEsc(r.withdrawn.prev) + '.</p><div class="ri-dbk">' +
+  var bats = hideW ? '<h3 class="ri-bh">' + csEsc(r.bat[0].n) + '</h3><p class="ri-txt">' + RI_WD.join(' ') + '</p><p class="ri-txt">You signed off the earlier version on ' + csEsc(r.withdrawn.prev) + '.</p><div class="ri-dbk">' +
       riB('link', 'Show withdrawn values', 'RI.showW[\'' + id + '\']=1;riOpen(\'' + id + '\')', 'Show the values the lab withdrew, struck through', '') + '</div>' : r.bat ? r.bat.map(function(b){
     var head = ['TableHeader', {}, ['TableHeaderRow', {}, ['TableHead', {}, 'Test'], ['TableHead', {}, 'Result'], ['TableHead', {}, 'Flag'], ['TableHead', {}, 'Reference']]];
     var body = b.r.map(function(x){ var lv = riLevel(r, x), crit = lv.lv === 'critical' || lv.lv === 'alert';
-      return SC.html('TableRow', {}, ['TableCell', {}, ['TableCellContent', {label:x[0]}]], ['TableCell', {}, SC.raw(r.withdrawn ? '<s>' + csEsc(riVal(x)) + '</s>' : (x[5] ? '<s>' + csEsc(x[5]) + '</s> ' : '') + '<b>' + csEsc(riVal(x)) + '</b>')],
+      return SC.html('TableRow', {}, ['TableCell', {}, ['TableCellContent', {label:x[0]}]], ['TableCell', {}, SC.raw(r.withdrawn ? '<s>' + csEsc(riVal(x)) + '</s>' : '<b>' + csEsc(riVal(x)) + '</b>' + (x[5] ? ' <span class="ri-cor">Corrected from ' + csEsc(x[5]) + '</span>' : ''))],
         ['TableCell', {}, SC.raw(crit ? SC.html('Tag', {color:lv.lv === 'critical' ? 'error' : 'warning'}, (lv.lv === 'critical' ? 'Critical' : 'Alert') + riArrow(x[3], x[1])).replace('<span ', '<span data-tt="' + csEsc(lv.why) + '" ') : x[3] ? 'Abnormal' + riArrow(x[3], x[1]) : '')], ['TableCell', {}, ['TableCellContent', {label:x[4] || '—'}]]); }).join('') +
       (b.pend || []).map(function(p){ return SC.html('TableRow', {}, ['TableCell', {}, ['TableCellContent', {label:p}]], ['TableCell', {colSpan:3}, ['TableCellContent', {label:'Pending'}]]); }).join('') +
       (b.canc || []).map(function(c){ return SC.html('TableRow', {}, ['TableCell', {}, ['TableCellContent', {label:c[0]}]], ['TableCell', {colSpan:3}, ['TableCellContent', {label:'Cancelled · ' + c[1]}]]); }).join('');
     return '<h3 class="ri-bh">' + csEsc(b.n) + (b.isNew ? ' · new' : '') + (b.seen ? ' · reviewed by you ' + csEsc(b.seen) : '') + '</h3><div class="ri-tw">' + SC.html('Table', {'aria-label':b.n, framed:false}, head, ['TableBody', {}, SC.raw(body)]) + '</div>' + (b.com ? '<p class="ri-cm">' + csEsc(b.com) + '</p>' : '');
   }).join('') : '<p class="ri-txt">' + csEsc(r.text) + '</p>';
   var hist = '<h3 class="ri-bh">Version history</h3><ul class="ri-hist">' + (r.ver > 1 ? '<li><b>Version ' + r.ver + '</b> · ' + csEsc(r.rec) + ' · ' + (r.upd === 'corrected' ? 'corrected value' : r.upd === 'withdrawn' ? 'withdrawn by the lab' : 'new results added') + '</li><li><b>Version 1</b> · ' + csEsc(r.col || r.rec) + ' · first report, kept as received</li>' : '<li><b>Version 1</b> · ' + csEsc(r.rec) + ' · as received</li>') + '</ul>' +
-    '<h3 class="ri-bh">Sign-offs</h3><ul class="ri-hist">' + ((r.signs || []).length ? r.signs.map(function(s){ return '<li><b>Dr. Pannozzo · ' + csEsc(s.at) + '</b> · covered ' + csEsc(s.cov) + (s.st ? ' · report <b>' + s.st + '</b>' : '') + '</li>'; }).join('') : '<li>None yet</li>') + '</ul>';
+    '<h3 class="ri-bh">Sign-offs</h3><ul class="ri-hist">' + ((r.signs || []).length ? r.signs.map(function(s){ return '<li><b>Dr. Pannozzo · ' + csEsc(s.at) + '</b> · covered ' + csEsc(s.cov) + (s.st ? ' · report <b>' + s.st + '</b>' : '') + (s.did ? ' · what you did: <b>' + csEsc(s.did.toLowerCase()) + '</b>' : '') + '</li>'; }).join('') : '<li>None yet</li>') + '</ul>';
   var pages = r.pages ? r.pages.replace(/ of .*/, '').split('–') : ['1'], tot = r.pages ? r.pages.replace(/.* of /, '') : '1', pg = [];
   for(var p = +pages[0]; p <= +(pages[1] || pages[0]); p++) pg.push(p);
-  var src = hideW ? '<h3 class="ri-bh">Source document</h3><div class="doc-sheet lab ri-page"><div class="doc-head"><div class="doc-brand">' + csEsc(r.lab) + '</div><div class="doc-hid">' + csEsc(r.acc || '') + '</div></div><p class="doc-narr">Report withdrawn by the laboratory: ' + csEsc(r.withdrawn.why) + '. Disregard all values on this report.</p></div>' : '<h3 class="ri-bh">Source document' + (pg.length > 1 ? ', ' + pg.length + ' pages' : '') + ' · ' + (r.via === 'Fax' ? 'fax, as received' : 'as received from ' + r.via) + '</h3>' + pg.map(function(p, i){
-    var tests = !i && r.bat ? '<table class="doc-tbl"><thead><tr><th>Test</th><th>Result</th><th>Units</th><th>Flag</th><th>Reference</th></tr></thead><tbody>' + r.bat.map(function(b){ return '<tr><td colspan="5"><b>' + csEsc(b.n.toUpperCase()) + '</b></td></tr>' + b.r.map(function(x){ return '<tr><td>' + csEsc(x[0]) + '</td><td class="num">' + csEsc(x[5] || x[1]) + '</td><td>' + csEsc(x[2]) + '</td><td class="fl">' + (x[3] === 'HH' ? 'H**' : x[3] === 'LL' ? 'L**' : x[3] ? x[3] + '*' : '') + '</td><td>' + csEsc(x[4]) + '</td></tr>'; }).join('') + (b.pend || []).map(function(q){ return '<tr><td>' + csEsc(q) + '</td><td>PENDING</td><td></td><td></td><td></td></tr>'; }).join('') + (b.canc || []).map(function(c){ return '<tr><td>' + csEsc(c[0]) + '</td><td>CANCELLED</td><td colspan="3">' + csEsc(c[1]) + '</td></tr>'; }).join('') + (b.com ? '<tr><td colspan="5">Comment: ' + csEsc(b.com) + '</td></tr>' : ''); }).join('') + '</tbody></table>' : '<p class="doc-narr">' + csEsc(r.text || 'Continued from the previous page.') + '</p>';
+  var src = hideW ? '<h3 class="ri-bh">Source document</h3><div class="doc-sheet lab ri-page"><div class="doc-head"><div class="doc-brand">' + csEsc(r.lab) + '</div><div class="doc-hid">' + csEsc(r.acc || '') + '</div></div><p class="doc-narr">' + RI_WD.join(' ') + '</p></div>' : '<h3 class="ri-bh">Source document' + (pg.length > 1 ? ', ' + pg.length + ' pages' : '') + ' · ' + (r.via === 'Fax' ? 'fax, as received' : 'as received from ' + r.via) + '</h3>' + pg.map(function(p, i){
+    var tests = !i && r.bat ? '<table class="doc-tbl"><thead><tr><th>Test</th><th>Result</th><th>Units</th><th>Flag</th><th>Reference</th></tr></thead><tbody>' + r.bat.map(function(b){ return '<tr><td colspan="5"><b>' + csEsc(b.n.toUpperCase()) + '</b></td></tr>' + b.r.map(function(x){ return '<tr><td>' + csEsc(x[0]) + '</td><td class="num">' + csEsc(x[1]) + (x[5] ? ' CORRECTED (was ' + csEsc(x[5]) + ')' : '') + '</td><td>' + csEsc(x[2]) + '</td><td class="fl">' + (x[3] === 'HH' ? 'H**' : x[3] === 'LL' ? 'L**' : x[3] ? x[3] + '*' : '') + '</td><td>' + csEsc(x[4]) + '</td></tr>'; }).join('') + (b.pend || []).map(function(q){ return '<tr><td>' + csEsc(q) + '</td><td>PENDING</td><td></td><td></td><td></td></tr>'; }).join('') + (b.canc || []).map(function(c){ return '<tr><td>' + csEsc(c[0]) + '</td><td>CANCELLED</td><td colspan="3">' + csEsc(c[1]) + '</td></tr>'; }).join('') + (b.com ? '<tr><td colspan="5">Comment: ' + csEsc(b.com) + '</td></tr>' : ''); }).join('') + '</tbody></table>' : '<p class="doc-narr">' + csEsc(r.text || 'Continued from the previous page.') + '</p>';
     return '<div class="doc-sheet lab ri-page"><div class="doc-head"><div class="doc-brand">' + csEsc(r.lab && r.lab !== 'unknown' ? r.lab : r.from || r.ex.letter) + '</div><div class="doc-hid">' + csEsc(r.acc || 'No accession number') + '</div></div>' +
       '<div class="doc-pt"><b>' + csEsc(r.nameAs || (r.ex && r.ex.name) || (P ? P.n : '')) + '</b><span>' + (P ? 'DOB ' + csEsc(P.dob) + ' &nbsp; PHN ' + (r.ex && r.ex.k === 'unmatched' && !RI.fix[r.id] ? '96▒▒ ▒▒▒ ▒▒2' : csEsc(P.phn)) : '') + '</span></div>' + tests +
       '<div class="doc-foot"><span>' + (r.via === 'Fax' ? 'Fax received ' + csEsc(r.rec) : 'Received ' + csEsc(r.rec)) + '</span><span>Page ' + p + ' of ' + tot + '</span></div></div>'; }).join('');
@@ -16041,7 +16141,7 @@ function riOpen(id){
     : k === 'noacc' && !RI.fix[id] && riMergeTargets(r).length ? riB('secondary-main', 'Merge into a report', 'riMergePick(\'' + id + '\')', 'Add these results to an existing report for this patient', '') : '';
   if(k === 'ackplan' || k === 'signplan') xa += riB('secondary-main', k === 'ackplan' ? 'Acknowledge only' : 'Sign off only', 'document.getElementById(\'ri-drw\').close();riDo(\'' + id + '\',\'' + (k === 'ackplan' ? 'ack' : 'signoff') + '\')', 'Without saving the plan', 'check');
   var bk = riPlanBox(r, 'd') + (xa ? '<div class="ri-dbk">' + xa + '</div>' : '') + (P && P.urgent ? '<div class="ri-dbk">' + riBookHtml(r.pt, [r]).replace(/onclick="(riBook|riUnbook)\(/g, 'onclick="document.getElementById(\'ri-drw\').close();$1(') + '</div>' : '');
-  host.innerHTML = riDates(SC.html('Drawer', opts, SC.raw('<div class="ri-dbody">' + src + bk + drwSecs(dl) + drwSecs(bats + riEarlier(r) + riReqDrop(r) + hist) + '</div>')));
+  host.innerHTML = riDates(SC.html('Drawer', opts, SC.raw('<div class="ri-dbody">' + (from ? '<div class="ri-dnext">' + riStx('check', 'Signed off: ' + csEsc((riRow(from).pt ? RI_PT[riRow(from).pt].n : riRow(from).ex.name) + (riRow(from).out ? ' · ' + riRow(from).out : ''))) + riB('link', 'Undo', 'document.getElementById(\'ri-drw\').close();riUndo(\'' + from + '\')', 'Take the last sign-off back; that report returns to To review', '') + '</div>' : '') + (r.upd === 'corrected' && !r.withdrawn ? '<div class="ri-dcor">' + riCorTag(r) + '<span>' + csEsc((r.bat || []).map(function(b){ return b.com || ''; }).filter(Boolean)[0] || 'The lab corrected this report.') + '</span></div>' : '') + src + bk + drwSecs(dl) + drwSecs(bats + riEarlier(r) + riReqDrop(r) + hist) + '</div>')));
   var d = document.getElementById('ri-drw');
   d.addEventListener('click', function(e){
     if(e.target === d) return d.close();
@@ -16050,6 +16150,8 @@ function riOpen(id){
     if(b.id === 'ri-close' || b.getAttribute('aria-label') === 'Close') d.close();
   });
   d.addEventListener('close', function(){ riRender(); });
+  if(from && !RI.opened[id]){ var t0 = Date.now(), seen = function(e){ if(e.type === 'pointermove' && Date.now() - t0 < 1000) return; RI.opened[id] = RI.opened[id] || riNow(); ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(function(n){ d.removeEventListener(n, seen, true); }); };
+    ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(function(n){ d.addEventListener(n, seen, true); }); }
   d.showModal();
 }
 /* a click anywhere on a row (not on its buttons), or Enter on a focused row, opens the full report */
@@ -16074,7 +16176,7 @@ window.addEventListener('load', function(){
 var RI_REQ = {
   gloria:{reqs:[
     {d:'22 November 2026', by:'you', why:'Chest pressure', rows:['r1'], notCol:[{n:'Troponin I, repeat', d:'22 November 2026', days:0}]},
-    {d:'10 March 2026', by:'you', why:'Diabetes and cholesterol follow-up', past:[{n:'Lipid panel', lab:'LifeLabs', st:'Final', signs:1, last:'11 March 2026'}, {n:'Haemoglobin A1c', lab:'LifeLabs', st:'Final', signs:1, last:'11 March 2026'}]}],
+    {d:'10 March 2026', by:'you', why:'Diabetes and cholesterol follow-up', past:[{n:'Lipid panel', lab:'LifeLabs', st:'Final', signs:1, last:'11 March 2026'}, {n:'Hemoglobin A1c', lab:'LifeLabs', st:'Final', signs:1, last:'11 March 2026'}]}],
     unlinked:[{n:'Troponin I', lab:'Royal Jubilee laboratory', via:'Fax', d:'3 November 2026', note:'Faxed without a requisition number; ordered at Royal Jubilee'}]},
   behdis:{reqs:[{d:'21 November 2026', by:'you', why:'Kidney function follow-up', rows:['r4'], notCol:[]}]},
   manjit:{reqs:[{d:'21 November 2026', by:'you', why:'Tiredness, low iron', rows:['r5'], notCol:[{n:'Ferritin', d:'21 November 2026', days:1}]}]},
@@ -16133,15 +16235,15 @@ function brkPaint(){
 }
 function brkToggle(){
   if(!BRK.on){ BRK.on = new Date(); brkPaint(); toast('Break started at ' + brkHM(BRK.on) + '. Nothing is counted until you end it.'); return; }
-  var a = BRK.on, b = new Date(), mins = Math.max(1, Math.round((b - a) / 60000)); BRK.on = null;
+  var a = BRK.on, b = new Date(), mins = Math.max(1, Math.ceil((b - a) / 60000)); BRK.on = null;   /* no break is too short to count */
   BRK.taken.unshift({a:brkHM(a), b:brkHM(b), min:mins}); brkPaint(); if(typeof adPaint === 'function' && AD.k === 'today') adPaint();
-  toast('Break recorded: ' + brkTxt(BRK.taken[0]) + ' · taken off today\'s time.');
+  toast('Break recorded: ' + brkTxt(BRK.taken[0]) + (AD.lock ? ' · today is signed off, so reopen it to take the break off.' : ' · taken off today\'s time.'));
 }
 /* Daniel, 28 Nov (19, 21, 22): critical result alerts. The alert says only that a critical result is waiting: no name, test or value. */
 var ALRT = {how:'text', mins:30, cover:[['Dec 24, 2026', 'Dr. L. Moreau'], ['Dec 25, 2026', 'Dr. L. Moreau'], ['Dec 31, 2026', 'Dr. K. Singh']]};
 function alrtCard(){
   var c = document.getElementById('alrt-card'); if(!c || !(window.SC && SC.html)) return;
-  c.innerHTML = '<div class="ad-hd"><h2 class="ad-h">Critical result alerts' + scInfoHtml('When a critical result you ordered arrives, you get an alert outside the portal. It says only that a critical result is waiting: no patient name, test or value; you see the details after signing in. If it is not opened in time, Dolly phones you; if you do not answer, she phones the covering doctor, and gives the patient\'s name only after confirming who she is speaking to.') + '</h2></div>' +
+  c.innerHTML = '<div class="ad-hd"><h2 class="ad-h">Critical result alerts' + scInfoHtml('When a critical result you ordered arrives, you get an alert outside the portal. It says only that a critical result is waiting: no patient name, test or value; you see the details after signing in. If it is not opened in time, Dolly phones you; if you do not answer, she phones the covering doctor, and gives the patient\'s name only after confirming who she is speaking to. When no medical office assistant is on duty, results go straight to you.') + '</h2></div>' +
     '<div class="alrt-f"><sc-toggle id="alrt-how" variant="inverse" label="Alert by" value="' + ALRT.how + '" items=\'[{"value":"app","label":"SimpleCare app"},{"value":"text","label":"Text message"}]\'></sc-toggle>' +
     SC.html('Input', {label:'Minutes before Dolly phones you', id:'alrt-mins', type:'number', value:String(ALRT.mins)}) + '</div>' +
     '<h3 class="ad-h3">Covering doctor on your days off</h3>' +
@@ -16188,7 +16290,7 @@ window.addEventListener('load', brkPaint);
    attachment and Set-up. Clinical administration pages that hold decisions run a timer: a decision counts toward the sitting, views do not,
    and 5 minutes with no activity are held out and asked about. Example data throughout.
    ========================================================================= */
-var AD = {k:'today', model:'lfp', roles:{md:true, po:true}, dec:{}, conf:false, t0:0, sit:0, idle:false, st:'first', focus:{'Colon screening':1, 'Diabetes: A1c in 6 months':1, 'Heart risk score':1}};
+var AD = {lock:null, sent:null, log:[], k:'today', model:'lfp', roles:{md:true, po:true}, dec:{}, conf:false, t0:0, sit:0, idle:false, st:'first', focus:{'Colon screening':1, 'Diabetes: A1c in 6 months':1, 'Heart risk score':1}};
 try { var adSv = JSON.parse(localStorage.getItem('sc.ad') || 'null'); if(adSv){ if(adSv.model) AD.model = adSv.model; if(adSv.roles) AD.roles = adSv.roles; } } catch(e){}
 /* Ani, 28 Nov ("add icons for each tab like Slack does"): an icon for every Admin page */
 var AD_ICON = {today:'clock-time', week:'calendar', overview:'dashboard', review:'user-check', quality:'chart-2', record:'folder-open', md:'doctor', po:'shield-check', how:'book',
@@ -16293,46 +16395,56 @@ var AD_DAY = [
   {id:'b9', a:'8:10 PM', b:'8:28 PM', kind:'indirect', sub:'Chart review, no changes made', what:'Gloria McDonald\'s chart: indirect care if it was for her care', ev:'Opened the cardiology letter and troponin result', min:18, ask:'chart'}
 ];
 var AD_KIND = {direct:'Direct care', indirect:'Indirect care', admin:'Clinical administration', travel:'Travel', break:'Break', decide:'Needs a decision'};
+/* Daniel, 29 Nov (answer 15; payment schedule of 1 September 2026): only full 15-minute units are paid, breaks never, and times cannot overlap. So every
+   break comes off where it falls, the day is added up, and only then rounded down. No break is too short; a break in lunch is not taken off twice. */
+function adMin(t){ var m = /^(\d{1,2}):(\d{2}) ?([AP]M)?$/.exec(String(t).trim()); return m ? (m[3] ? (+m[1] % 12) + (m[3] === 'PM' ? 12 : 0) : +m[1]) * 60 + +m[2] : 0; }
+function adOverlap(t, a, b){ var s = adMin(t.a); return Math.max(0, Math.min(s + t.min, adMin(b)) - Math.max(s, adMin(a))); }
+/* answer 16: a signed day is locked; what it was built from is kept, so a later break cannot change units already sent */
+function adTaken(){ return AD.lock ? AD.lock.taken : typeof BRK !== 'undefined' ? BRK.taken : []; }
+function adOff(){ var S = AD_SCHED; return adTaken().reduce(function(a, t){ return a + adOverlap(t, S.a, S.b) - adOverlap(t, S.brk.a + ' PM', S.brk.b); }, 0); }
 function adDayTotals(){
   var by = {direct:0, indirect:0, admin:0, travel:0};
   AD_DAY.forEach(function(r){ var d = AD.dec[r.id], m = r.min, k = r.kind;
     if(r.ask === 'call'){ if(d === 'assign') k = 'direct'; else return; }
     if(r.ask === 'chart'){ if(d === 'remove' || !d) return; if(d === 'shorten') m = 10; }
     if(by[k] != null) by[k] += m; });
-  by.direct -= (typeof BRK !== 'undefined' ? BRK.taken : []).reduce(function(a, t){ return a + (t.demo ? 0 : t.min); }, 0);
+  adTaken().forEach(function(t){ if(t.demo) return; AD_DAY.forEach(function(r){ var d = AD.dec[r.id]; if(by[r.kind] == null || (r.ask === 'chart' && (!d || d === 'remove'))) return; by[r.kind] = Math.max(0, by[r.kind] - adOverlap(t, r.a, r.b)); }); });   /* a break comes off the block it falls in */
   var u = {direct:Math.floor(by.direct / 15), indirect:Math.floor(by.indirect / 15), admin:2};
   return {by:by, u:u, held:2, sent:u.direct + u.indirect + u.admin, open:AD_DAY.filter(function(r){ return r.ask && !AD.dec[r.id]; }).length};
 }
 function adHM(m){ var h = Math.floor(m / 60), r = m % 60; return h + ' h ' + r + ' m'; }
 function adToday(){
   if(AD.model !== 'lfp') return adCard('Today\'s time', '', '<p class="ad-sub">Fee-for-service: no time is recorded. Switch the payment model in Set-up.</p>');
-  var T = adDayTotals();
+  var T = adDayTotals(), locked = !!AD.lock;
   var stats = adStats([['Direct care', adHM(T.by.direct), T.u.direct + ' units · patient present'], ['Indirect care', adHM(T.by.indirect), T.u.indirect + ' units' + (AD.dec.b9 ? '' : ' · 1 block to decide'), AD.dec.b9 ? '' : 'warning'],
     ['Clinical administration', adHM(T.by.admin), '2 units sent · 2 held'], ['Travel', '0 m', 'No travel between care sites']]);
-  var brk = (typeof BRK !== 'undefined' ? BRK.taken : []).map(function(t){ return [adRange(t.a.replace(/ (AM|PM)$/, function(m){ return t.b.slice(-3) === m ? '' : m; }), t.b), adTag('Break'), adM('Take a break', ''), '<span class="ad-s">Pressed in the top bar · taken off the base case</span>', '0', adTag('Not counted')]; });
+  var brk = adTaken().map(function(t){ return [adRange(t.a.replace(/ (AM|PM)$/, function(m){ return t.b.slice(-3) === m ? '' : m; }), t.b), adTag('Break'), adM('Take a break', ''), '<span class="ad-s">Pressed in the top bar · taken off the base case</span>', '0', adTag('Not counted')]; });
   var rows = AD_DAY.map(function(r){
     var d = AD.dec[r.id], dec;
-    if(r.ask === 'call') dec = d ? adTag(d === 'assign' ? 'Assigned · Carol-Anne Feldman' : 'Not work') + adB('link', 'Undo', 'adDec(\'' + r.id + '\',null)', 'Decide again', '') :
+    if(locked && r.ask) dec = adTag(r.ask === 'call' ? (d === 'assign' ? 'Assigned · Carol-Anne Feldman' : 'Not work') : {keep:'Kept', shorten:'Shortened to 10 minutes', remove:'Removed'}[d] || 'Keep');
+    else if(r.ask === 'call') dec = d ? adTag(d === 'assign' ? 'Assigned · Carol-Anne Feldman' : 'Not work') + adB('link', 'Undo', 'adDec(\'' + r.id + '\',null)', 'Decide again', '') :
       adB('secondary-main', 'Assign patient', 'adDec(\'b5\',\'assign\',\'Call matched to Carol-Anne Feldman (callback at 5:20 PM) · direct care\')', 'Match this call to a patient; it counts as direct care', 'user-check') + adB('link', 'Not work', 'adDec(\'b5\',\'not\',\'Call left out: not work\')', 'Leave this call out; it is not counted', '');
     else if(r.ask === 'chart') dec = d ? adTag({keep:'Kept', shorten:'Shortened to 10 minutes', remove:'Removed'}[d]) + adB('link', 'Undo', 'adDec(\'' + r.id + '\',null)', 'Decide again', '') :
       adB('secondary-main', 'Keep', 'adDec(\'b9\',\'keep\',\'Kept as indirect care for Gloria McDonald\')', 'Keep the 18 minutes as indirect care', 'check') + adB('link', 'Shorten', 'adDec(\'b9\',\'shorten\',\'Shortened to 10 minutes\')', 'Count fewer minutes; you can shorten a block, never lengthen it', '') + adB('link', 'Remove', 'adDec(\'b9\',\'remove\',\'Removed from today\\\'s time\')', 'Leave this block out', '');
     else dec = adTag(r.kind === 'break' ? 'Not counted' : 'Keep');
     return [adRange(r.a, r.b), adTag(AD_KIND[r.kind]) + (r.sub ? '<span class="ad-s">' + csEsc(r.sub) + '</span>' : ''), adM(csEsc(r.what), ''), '<span class="ad-s">' + csEsc(r.ev) + '</span>', String(r.min), dec];
   }).concat(brk);
-  var blocks = adCard('Blocks', 'Units are counted per kind of time per day, in full 15 minutes. Breaks are never counted. You can shorten any block, never lengthen it.',
+  var blocks = adCard('Blocks', 'Every break comes off, the day is added up for each kind of time, and only then rounded down to full 15-minute units. No break is too short to count. You can shorten any block, never lengthen it.',
     adTable('Today\'s blocks', ['Start to end', 'Kind', 'What', 'Evidence', 'Minutes', 'Your decision'], rows) +
     '<div class="ad-note">' + adM('Suggested, not yet added', 'Clinic meeting 3:20\u00a0to\u00a04:00\u00a0PM, from your calendar (medical director)') + adB('link', 'Review on Overview', 'adOpen(\'overview\')', 'Add or dismiss it on the clinical administration overview', '') + '</div>');
   var how = adCard('How Simple built this day', 'Unknown time is never counted. You sign that the time was spent providing care, so every block carries its evidence. Simple never sees your computer, phone or location; work done outside Simple is added by you with a reason.',
     '<ul class="ad-list">' + ['<b>Calls:</b> the call log gives the exact minutes a patient was on the line (272 minutes today).', '<b>Chart work:</b> every chart action, signed result, note and refill has its time; work between patients inside the clinic day is direct care.',
       '<b>Base case:</b> your booked hours, 9:00\u00a0AM\u00a0to\u00a05:00\u00a0PM, less the scheduled break.', '<b>Scheduled breaks:</b> lunch, 12:00\u00a0to\u00a01:00\u00a0PM, never counted.', '<b>Idle gaps:</b> 5 minutes or more with no activity is held out and you are asked (one today, 5:47\u00a0to\u00a05:53\u00a0PM, not counted).',
-      '<b>Take a break:</b> ' + (typeof BRK !== 'undefined' && BRK.taken.length ? BRK.taken.length + ' taken with the button today, ' + BRK.taken.reduce(function(a, t){ return a + t.min; }, 0) + ' minutes taken off the base case.' : 'none taken with the button today.')].map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>');
+      '<b>Take a break:</b> ' + (adTaken().length ? adTaken().length + ' taken with the button today, ' + adOff() + ' minutes taken off the base case.' : 'none taken with the button today.')].map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>');
   var base = '<div class="ad-pair">' + adBase() + adOutside(T) + '</div>';
   var lim = adCard('Limits today', 'Hours billed through other systems are added when their payment statement arrives.',
     adBar('Clinic time today', '7 h 48 m of 14 h', 56) + adBar('Last 14 days', '71 h 30 m of 120 h', 60) + adBar('Visits today', '19 of 50', 38) + adBar('Travel today', '0 of 60 minutes', 0));
-  var conf = AD.conf ? '<div class="ad-done">' + SC.icon('check-circle', {size:18}) + '<span>Signed off. ' + T.sent + ' units sent as time claims under LFP Time; 2 clinical administration units held until the Medical Services Plan says how to place stretches shorter than 15 minutes.</span></div>'
+  var conf = AD.conf ? '<div class="ad-done">' + SC.icon('check-circle', {size:18}) + '<span>Signed off. ' + T.sent + ' units sent as time claims under LFP Time; 2 clinical administration units held until the Medical Services Plan says how to place stretches shorter than 15 minutes.</span></div>' +
+      '<p class="ad-sub" style="margin-top:10px">The day is locked. Only you can reopen it, with a reason; what you change then goes to the Medical Services Plan as a correction.</p>' + adLogHtml() +
+      '<div class="ad-acts">' + adB('secondary-main', 'Reopen the day', 'adReopen()', 'Unlock this day so you can change it. You give a reason, and it is recorded', 'edit') + '</div>'
     : '<p class="ad-p" style="margin-top:0">' + (T.open ? T.open + (T.open === 1 ? ' block needs' : ' blocks need') + ' your decision first. ' : '') + 'When you confirm, Simple sends ' + T.sent + ' units (direct care ' + T.u.direct + ', indirect care ' + T.u.indirect + ', clinical administration ' + T.u.admin + '). Visit claims already went when you signed each note.</p>' +
       '<p class="ad-sub" style="margin-top:10px">I confirm the time above was spent by me providing the services described, with the start and end times shown.</p>' +
-      '<div class="ad-acts">' + SC.html('Button', {variant:'primary', size:'medium', startIcon:'check', disabled:T.open ? true : undefined, title:T.open ? 'Decide the open blocks first' : 'Send today\'s time claims'}, 'Sign off and send time claims').replace('<button ', '<button onclick="adConfirm()" ') + '</div>';
+      '<div class="ad-acts">' + SC.html('Button', {variant:'primary', size:'medium', startIcon:'check', disabled:T.open ? true : undefined, title:T.open ? 'Decide the open blocks first' : AD.log.length ? 'Lock the day again and send what changed as a correction' : 'Lock the day and send its time claims'}, AD.log.length ? 'Sign off and send correction' : 'Sign off and send time claims').replace('<button ', '<button onclick="adConfirm()" ') + '</div>' + (AD.log.length ? adLogHtml() : '');
   return '<p class="ad-day">' + adDateNow() + ' ' + adTag(AD.conf ? 'Signed off' : 'To sign off', AD.conf ? 'check' : 'clock-time') + '</p>' + base + blocks + '<div class="ad-cols">' + how + '<div class="ad-stack">' + lim + adCard('Sign off today', '', conf) + '</div></div>';
 }
 /* Daniel, 29 Nov (LFP only; FFS has no time): the base case is the booked hours less the scheduled break, in 15-minute units at the
@@ -16342,7 +16454,7 @@ function adHm(m){ var h = Math.floor(m / 60), r = m % 60; return h ? h + ' h' + 
 function adLr(when, what, sub, val, cls){ return '<div class="ad-lr' + (cls ? ' ' + cls : '') + '">' + (when != null ? '<span class="t">' + when + '</span>' : '') + '<span class="w">' + adM(what, sub) + '</span><span class="m">' + val + '</span></div>'; }
 /* the time you work outside the booked hours, in the same ledger: it is counted from the blocks below */
 function adOutside(T){
-  var base = AD_SCHED.mins - AD_SCHED.brk.mins - (typeof BRK !== 'undefined' ? BRK.taken : []).reduce(function(a, t){ return a + t.min; }, 0);
+  var base = AD_SCHED.mins - AD_SCHED.brk.mins - adOff();
   var dx = Math.max(0, T.by.direct - base), tot = dx + T.by.indirect + T.by.admin + (T.by.travel || 0);
   var rows = (dx ? adLr(null, 'Direct care', 'Outside the booked hours', adHm(dx)) : '') +
     adLr(null, 'Indirect care', T.u.indirect + ' units' + (AD.dec.b9 ? '' : ' · 1 block to decide'), adHm(T.by.indirect)) +
@@ -16353,7 +16465,7 @@ function adOutside(T){
 /* Ani, 29 Nov ("I do not like the UI of the top panel and table"): one compact ledger that reads like a sum, no stat strip repeating it:
    when, what, minutes; the total and the payment at the foot */
 function adBase(){
-  var S = AD_SCHED, taken = (typeof BRK !== 'undefined' ? BRK.taken : []), off = taken.reduce(function(a, t){ return a + t.min; }, 0);
+  var S = AD_SCHED, off = adOff(), taken = adTaken().map(function(t){ return {a:t.a, b:t.b, min:adOverlap(t, S.a, S.b) - adOverlap(t, S.brk.a + ' PM', S.brk.b)}; }).filter(function(t){ return t.min; });
   var mins = S.mins - S.brk.mins - off, units = Math.floor(mins / 15);
   var row = function(when, what, sub, m, neg){ return adLr(when, what, sub, (neg ? '− ' : '') + adHm(m)); };
   return adCard('Base case', 'Your booked hours, less the scheduled break, are your time. A break you take with the Take a break button, or time Simple sees you not working inside those hours, comes off. Counted in full 15-minute units at $' + LFP_RATE.toFixed(2) + ' each; you sign off below.',
@@ -16361,7 +16473,32 @@ function adBase(){
       taken.map(function(t){ return row(adRange(t.a, t.b), 'Take a break', '', t.min, true); }).join('') +
       adLr('', 'Your time', units + ' units × $' + LFP_RATE.toFixed(2), adHm(mins) + '<span class="ad-s">$' + (units * LFP_RATE).toFixed(2) + '</span>', 'tot') + '</div>');
 }
-function adConfirm(){ if(adDayTotals().open) return; AD.conf = true; if(typeof LFP_DAYS !== 'undefined'){ var th = LFP_DAYS.filter(function(x){ return /^Thursday/.test(x.d); })[0]; if(th) th.appr = true; } adPaint(); adSay('Today\'s time signed off · ' + adDayTotals().sent + ' units sent as time claims'); }
+/* Daniel, 29 Nov (answer 16): daily sign-off locks the day. Only the doctor can reopen it, and the reason is recorded; after sending, a change goes as a correction. */
+function adConfirm(){
+  if(AD.lock) return; var T = adDayTotals(); if(T.open) return;
+  var was = AD.sent, what = was == null ? T.sent + ' units sent' : T.sent === was ? 'Nothing changed; no correction sent' : 'Correction sent: ' + was + ' units to ' + T.sent;
+  AD.conf = true; AD.sent = T.sent; AD.lock = {taken:(typeof BRK !== 'undefined' ? BRK.taken : []).map(function(t){ return Object.assign({}, t); })};
+  AD.log.push({at:adAt(), what:'Signed off', sub:what});
+  if(typeof LFP_DAYS !== 'undefined'){ var th = LFP_DAYS.filter(function(x){ return /^Thursday/.test(x.d); })[0]; if(th) th.appr = true; }
+  adPaint(); adSay('Today signed off and locked · ' + what.charAt(0).toLowerCase() + what.slice(1));
+}
+function adAt(){ var m = /(\d{1,2}):(\d{2}) (AM|PM)/.exec(csNow()), h = m ? (+m[1] % 12) + (m[3] === 'PM' ? 12 : 0) : 0; return lfpYmd(lfpToday()) + (m ? ' ' + (h < 10 ? '0' : '') + h + ':' + m[2] : ''); }
+function adLogHtml(){ return AD.log.length ? '<h3 class="ad-h3">Record of this day</h3><ul class="ad-list">' + AD.log.map(function(x){ return '<li><b>' + csEsc(x.at) + ' · ' + x.what + '</b> · ' + csEsc(x.sub) + ' · Dr. Pannozzo</li>'; }).join('') + '</ul>' : ''; }
+/* one drawer for Today and for a day in This week */
+function adReopenAsk(day, done){
+  var host = document.getElementById('ad-host'); if(!host){ host = document.createElement('div'); host.id = 'ad-host'; document.body.appendChild(host); }
+  host.innerHTML = SC.html('Drawer', {id:'ad-ro', title:'Reopen ' + day, description:'The day unlocks for you only. The reason is recorded, and what you change goes as a correction.', primaryAction:{label:'Reopen', id:'ad-ro-go'}, secondaryAction:{label:'Cancel', id:'ad-ro-x'}},
+    SC.raw('<div class="ri-aform">' + SC.html('Input', {label:'Reason', id:'ad-ro-why', placeholder:'For example: a break was not taken off'}) + '</div>'));
+  var d = document.getElementById('ad-ro');
+  d.addEventListener('click', function(e){ var b = e.target.closest('button'); if(e.target === d) return d.close(); if(!b) return;
+    if(b.id === 'ad-ro-go'){ var w = document.getElementById('ad-ro-why').value.trim(); if(!w){ adSay('Write the reason first'); document.getElementById('ad-ro-why').focus(); return; } d.close(); done(w); }
+    else if(b.id === 'ad-ro-x' || b.getAttribute('aria-label') === 'Close') d.close(); });
+  d.showModal();
+}
+function adReopen(){ adReopenAsk('today', function(w){ AD.lock = null; AD.conf = false; AD.log.push({at:adAt(), what:'Reopened', sub:'Reason: ' + w}); var th = LFP_DAYS.filter(function(x){ return /^Thursday/.test(x.d); })[0]; if(th) th.appr = false; adPaint(); adSay('Today reopened · the reason is recorded'); }); }
+function lfpReopen(i){ var D = LFP_DAYS[i]; adReopenAsk(D.d, function(w){ D.appr = false; (D.log = D.log || []).push({at:adAt(), what:'Reopened', sub:'Reason: ' + w}); lfpRender(); adSay(D.d + ' reopened · the reason is recorded'); }); }
+function lfpApprove(i){ var D = LFP_DAYS[i], again = !!D.log; D.appr = true; (D.log = D.log || []).push({at:adAt(), what:'Signed off', sub:again ? 'Changes sent as a correction' : lfpDay(i).units + ' units, time claims prepared'}); lfpRender(); adSay(D.d + (again ? ' signed off and locked · changes sent as a correction' : ' signed off and locked · time claims prepared under LFP Time')); }
+function lfpLogHtml(D){ return (D.log || []).length ? '<ul class="ad-list" style="margin-top:12px">' + D.log.map(function(x){ return '<li><b>' + csEsc(x.at) + ' · ' + x.what + '</b> · ' + csEsc(x.sub) + '</li>'; }).join('') + '</ul>' : ''; }
 
 /* ---------- Clinical administration: Overview ---------- */
 var AD_FOUND = [{id:'f1', at:'3:20 to 4:00 PM', what:'Calendar: "Clinic meeting, referral delays"', sub:'You are the medical director', sug:'Suggested: 4 · Medical director', min:40},
@@ -16589,8 +16726,8 @@ function adSignOff(){
   d.showModal();
 }
 function adPay(){
-  var stats = adStats([['Time', '$180,039', '5,392 units of 15 minutes'], ['Visits and other interactions', '$61,328', '2,384 claims'], ['Panel payment', '3 of 4 paid', 'Next Nov 30 · amount set by the Ministry'], ['On hold', 'None', 'Payments stop if re-enrolment is missed by Mar 31']]);
-  return '<p class="ad-day">Longitudinal Family Physician payments, this year to date' + scInfoHtml('The schedule prints $32.50 per 15 minutes. The agreement adds 2.75% from April 1, 2025 and 1.0% from April 1, 2026; Simple shows $33.39 (worked out, not published) and applies the 1.0% and its back pay when the Medical Services Plan does. The 2.75% back pay was paid on the Nov 13, 2026 remittance; panel payment back pay is still to come. Example data.') + '</p>' + stats;
+  var stats = adStats([['Time', lfpMoney(5392 * LFP_RATE).replace(/\.\d\d$/, ''), '5,392 units of 15 minutes'], ['Visits and other interactions', '$61,328', '2,384 claims'], ['Panel payment', '3 of 4 paid', 'Next Nov 30 · amount set by the Ministry'], ['On hold', 'None', 'Payments stop if re-enrolment is missed by Mar 31']]);
+  return '<p class="ad-day">Longitudinal Family Physician payments, this year to date' + scInfoHtml('The rate comes from Set-up, where you enter the latest rate British Columbia publishes: now ' + lfpMoney(LFP_RATE) + ' for each 15 minutes, from ' + lfpYmd(lfpRateOn(lfpToday()).from) + '. Earlier days keep the rate of their day. The 2.75% back pay was paid on the Nov 13, 2026 remittance; panel payment back pay is still to come. Example data.') + '</p>' + stats;
 }
 
 /* ---------- Set-up ---------- */
@@ -16601,6 +16738,12 @@ function adSetup(){
     SC.html('Checkbox', {label:'Doctor', id:'ad-r-doc', checked:true, disabled:true}) + SC.html('Checkbox', {label:'Medical director', id:'ad-r-md', checked:!!AD.roles.md}) + SC.html('Checkbox', {label:'Privacy officer', id:'ad-r-po', checked:!!AD.roles.po}) + '</div>');
   var res = adResults();
   if(AD.model !== 'lfp') return model + res;
+  var R = lfpRateOn(lfpToday());
+  var rate = adCard('Payment rates', 'Enter the latest Longitudinal Family Physician rate British Columbia publishes, and the day it starts. Time before that day keeps the rate it had. Every amount in Simple reads from here.',
+    '<div class="ad-f3">' + SC.html('Input', {label:'Each 15 minutes, in dollars', id:'lr-unit', type:'number', value:R.unit.toFixed(2)}) + SC.html('Input', {label:'Each visit, in dollars', id:'lr-visit', type:'number', value:R.visit.toFixed(2)}) + SC.html('Input', {label:'Starts on', id:'lr-from', type:'date', value:R.from}) + '</div>' +
+    '<div class="ad-acts">' + adB('secondary-main', 'Save', 'lfpRateSave()', 'Save this rate from the day it starts', 'check') + '</div>' +
+    (LFP_RATES.length > 1 ? '<h3 class="ad-h3">Rates</h3>' + adTable('Rates', ['Starts on', 'Each 15 minutes', 'Each visit'], LFP_RATES.slice().sort(function(a, b){ return a.from < b.from ? 1 : -1; }).map(function(x){ return [lfpYmd(x.from), lfpMoney(x.unit), lfpMoney(x.visit)]; })) : ''));
+  model += rate;
   var enr = adCard('Longitudinal Family Physician set-up and yearly tasks', 'Dr. Pannozzo · Lakeview Family Practice (example clinic).', adStats([['Enrolment (98000)', 'Active for 2026', 'Submitted Jan 12 · effective Jan 13'], ['Renewal for 2027', 'Opens Jan 1', 'Due by Mar 31, with each setting registration'], ['Facility number', '00K12', 'On every claim'], ['Panel payment claim form', 'Filed 2026', 'Next: instructions from January']]));
   var set = adCard('Service settings you bill under the model', 'Registration claims go on the registration placeholder patient. Once you bill under the model at a location you stay on it there until you withdraw. Hospital work billed fee-for-service is routed there automatically and never timed here.',
     adTable('Service settings', ['Setting', 'Code', 'Status', 'Effective', 'Where', ''], [['Clinic-based services', '98002', 'Registered', 'Jan 13, 2026', 'Lakeview Family Practice', ''], ['Long-term care and palliative', '98003', 'Registered', 'Feb 2, 2026', 'All facilities', ''],
@@ -16612,6 +16755,15 @@ function adSetup(){
   var chg = adCard('If something changes', 'Each opens a checklist with the forms it needs: Practice Change Declaration, Panel Transfer Declaration, Withdrawal Form 2981, facility number changes.',
     '<p class="ad-p" style="margin:0 0 10px">1 form pending: Practice Change Declaration for August leave.</p><div class="ad-chips">' + ['Going on leave', 'Moving clinics', 'New payee number', 'Taking over a panel', 'Leaving the model'].map(function(c){ return SC.html('Chip', {title:'Open the checklist for ' + c.toLowerCase()}, c).replace('<button ', '<button onclick="adSay(\'Checklist: ' + c + '\')" '); }).join('') + '</div>');
   return model + res + enr + set + req + chg;
+}
+function lfpRateSave(){
+  var g = function(id){ return document.getElementById(id).value.trim(); }, u = +g('lr-unit'), v = +g('lr-visit'), f = g('lr-from');
+  if(!(u > 0) || !(v > 0)){ adSay('Enter both rates in dollars'); return; }
+  if(!/^\d{4}-\d\d-\d\d$/.test(f)){ adSay('Enter the day the rate starts'); return; }
+  LFP_RATES = LFP_RATES.filter(function(x){ return x.from !== f; }).concat([{from:f, unit:Math.round(u * 100) / 100, visit:Math.round(v * 100) / 100}]);
+  try { localStorage.setItem('sc.lfp.rates', JSON.stringify(LFP_RATES)); } catch(e){}
+  lfpRateSync(); adPaint(); if(typeof renderClaims === 'function') try { renderClaims(); } catch(e){}
+  adSay('Rate saved: ' + lfpMoney(u) + ' for each 15 minutes from ' + lfpYmd(f));
 }
 var AD_STATES = [['first', 'First set-up'], ['w8', '8% warning'], ['w10', '10% reached'], ['hold', 'Payments on hold'], ['ref', 'Refused claims'], ['locum', 'Locum'], ['moa', 'Assistant\'s tasks'], ['empty', 'Nothing yet']];
 function adStates(){
@@ -16769,12 +16921,12 @@ var RI_CEDAR = {
   gloria:'Troponin 0.42 with chest pressure fits an acute coronary syndrome. She was directed to the Emergency Department today; a repeat troponin is due.',
   fenwick:'A copy of an emergency troponin. Dr. M. Osei ordered it and is responsible for follow-up; a repeat troponin was ordered today.',
   behdis:'Potassium 6.3 on a sample the lab calls haemolysed: repeat potassium on a fresh sample today before acting on it.',
-  manjit:'Haemoglobin 71 with a low mean cell volume fits iron deficiency; look for bleeding and arrange an urgent assessment.',
+  manjit:'Hemoglobin 71 with a low mean cell volume fits iron deficiency; look for bleeding and arrange an urgent assessment.',
   teresa:'Positive faecal immunochemical test: BC Guidelines recommend a colonoscopy referral within 8 weeks. Her A1c of 7.9% is above target.',
-  kathleen:'Low ferritin with low haemoglobin fits iron deficiency anaemia; consider oral iron and look for a cause.',
+  kathleen:'Low ferritin with low hemoglobin fits iron deficiency anaemia; consider oral iron and look for a cause.',
   grace:'INR 3.8 on warfarin: consider holding a dose and repeating the INR in 3 to 5 days.',
   andrey:'Alanine and aspartate aminotransferase both raised: repeat liver tests in 4 to 6 weeks; ask about alcohol and medicines.',
-  douglas:'Several abnormal batteries: ferritin 19 with haemoglobin 128, LDL 4.2, A1c 6.3. A visit to go over them together would help.',
+  douglas:'Several abnormal batteries: ferritin 19 with hemoglobin 128, LDL 4.2, A1c 6.3. A visit to go over them together would help.',
   gary:'Prostate-specific antigen 48 with known metastatic disease: the urgent CT and urology referral are not booked yet.'
 };
 /* Daniel, 28 Nov: pointing at the patient, Cedar gives a short summary as far as the results are concerned: what they are on, what you
@@ -16783,7 +16935,7 @@ var RI_SUM = {
   gloria:{on:'Amlodipine 5 mg daily · metformin 500 mg twice daily · denosumab every 6 months', last:'Nov 20 video visit: chest pressure on exertion; referred to cardiology (Dr. S. Rao)', work:'Possible unstable angina', hosp:'Nov 3 · Royal Jubilee Emergency: chest pressure, troponin normal, sent home'},
   fenwick:{on:'Apixaban 5 mg twice daily · metoprolol 25 mg twice daily', last:'Oct 2 visit: atrial fibrillation, rate controlled', work:'Atrial fibrillation', hosp:'Nov 21 · Royal Jubilee Emergency: chest pain, seen by Dr. M. Osei'},
   behdis:{on:'Ferrous fumarate 300 mg daily', last:'Aug 4 visit: iron deficiency follow-up; repeat ferritin and blood count, abdominal ultrasound', work:'Iron deficiency; kidney follow-up'},
-  manjit:{on:'Naproxen 500 mg twice daily', last:'Nov 18 visit: tired, short of breath on stairs; blood count ordered', work:'Tiredness and low haemoglobin'},
+  manjit:{on:'Naproxen 500 mg twice daily', last:'Nov 18 visit: tired, short of breath on stairs; blood count ordered', work:'Tiredness and low hemoglobin'},
   teresa:{on:'Metformin 1000 mg twice daily', last:'Nov 18 visit: diabetes review; A1c and bowel screening ordered', work:'Diabetes control · bowel screening'},
   kathleen:{on:'No regular medicines', last:'Nov 12 visit: heavy periods and tiredness', work:'Heavy periods with tiredness'},
   grace:{on:'Warfarin 5 mg daily (mechanical heart valve)', last:'Nov 15: INR 2.9, dose kept the same', work:'INR control on warfarin'},
@@ -16929,12 +17081,20 @@ window.addEventListener('load', function(){ if(typeof baWrap === 'function') baW
    Simple sorts the doctor's own time into the four LFP types: direct care (98010; patient present, and chart work between patients
    inside the clinic day, which runs from the first to the last patient interaction), indirect care (98011; for one patient, outside the
    clinic day), clinical administration (98012; panel-wide, at most 10% of time a year) and travel (98119; between care sites, up to 1 hour
-   a day). 15-minute units at $33.39; visits $25.69 each on top. Work by the MOA or software is never the doctor's time. The doctor
+   a day). 15-minute units and visits at the rates in Set-up. Work by the MOA or software is never the doctor's time. The doctor
    checks each day, changes a type if Simple got it wrong, and approves it; approved time is prepared as claims under the placeholder
    patient LFP Time with diagnostic code L23. Limits: 14 hours a day, 120 hours in any 14 days, 50 clinic visits a day.
    ========================================================================= */
 var LFP_T = {direct:['Direct care', '98010'], indirect:['Indirect care', '98011'], admin:['Clinical administration', '98012'], travel:['Travel', '98119']};
-var LFP_RATE = 33.39, LFP_VISIT = 25.69;
+/* Daniel, 29 Nov (answer 14): the rate is a setting (Admin, Set-up), never written into the product. Each change keeps the date it starts, so a past
+   day is always counted at the rate of that day. */
+var LFP_RATES = [{from:'2026-04-01', unit:33.39, visit:25.69}], LFP_RATE, LFP_VISIT;
+try { var lrSv = JSON.parse(localStorage.getItem('sc.lfp.rates') || 'null'); if(lrSv && lrSv.length) LFP_RATES = lrSv; } catch(e){}
+function lfpRateOn(d){ var L = LFP_RATES.slice().sort(function(a, b){ return a.from < b.from ? -1 : 1; }), o = L.filter(function(x){ return x.from <= d; }); return o[o.length - 1] || L[0]; }
+function lfpToday(){ try { return new Intl.DateTimeFormat('en-CA', {timeZone:'America/Vancouver', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date()); } catch(e){ return new Date().toISOString().slice(0, 10); } }
+function lfpYmd(d){ var p = d.split('-'); return p[0] + '/' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+p[1] - 1] + '/' + p[2]; }
+function lfpRateSync(){ var R = lfpRateOn(lfpToday()); LFP_RATE = R.unit; LFP_VISIT = R.visit; }
+lfpRateSync();
 /* the week, Monday 16 to Friday 20 November 2026: [start, end, type, what, detail]; type 'none' is someone else's work */
 var LFP_DAYS = [
   {d:'Monday 16 November', s:'Mon 16', visits:17, appr:true, e:[['7:30', '8:00', 'indirect', 'Results and messages', 'Before the first patient · 6 results, 4 messages'], ['8:00', '12:00', 'direct', 'Clinic: 9 video visits', 'First patient 8:00'], ['12:00', '12:30', 'direct', 'Charting between patients', 'Inside the clinic day, so direct care'], ['13:00', '17:00', 'direct', 'Clinic: 8 video visits', 'Last patient 16:50'], ['17:00', '17:45', 'indirect', 'Charting and refills after clinic', '5 notes, 3 refills'], ['10:00', '11:00', 'none', 'Dolly: requisitions and faxes', 'MOA work, not your time']]},
@@ -16950,7 +17110,7 @@ function lfpDay(di){
   var D = LFP_DAYS[di], by = {direct:0, indirect:0, admin:0, travel:0};
   D.e.forEach(function(x, i){ var t = lfpType(di, i); if(by[t] != null) by[t] += (x[5] != null ? x[5] : lfpMin(x[1]) - lfpMin(x[0])); });   /* x[5]: minutes counted when a gap was held out */
   var mins = by.direct + by.indirect + by.admin + by.travel;
-  return {by:by, mins:mins, units:Math.floor(mins / 15), pay:Math.floor(mins / 15) * LFP_RATE, visitsPay:D.visits * LFP_VISIT};
+  return {by:by, mins:mins, units:Math.floor(mins / 15), pay:Math.floor(mins / 15) * lfpRateOn(LFPC_DATE[di]).unit, visitsPay:D.visits * lfpRateOn(LFPC_DATE[di]).visit, rate:lfpRateOn(LFPC_DATE[di])};
 }
 function lfpHM(m){ var h = Math.floor(m / 60), r = m % 60; return (h ? h + ' h' : '') + (h && r ? ' ' : '') + (r ? r + ' min' : '') || '0 min'; }
 function lfpMoney(n){ return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
@@ -16961,10 +17121,10 @@ function lfpRender(){
   var adminYear = 7.6;   /* % of this year's time, from approved days */
   var open = LFP_DAYS.filter(function(x){ return !x.appr; }).length;
   var fl = document.getElementById('lfp-nav-flag'); if(fl){ fl.style.display = open ? '' : 'none'; fl.textContent = open; }
-  var stats = SC.html('StatGroup', {}, ['Stat', {label:'Your time', value:lfpHM(week), detail:'5 days'}], ['Stat', {label:'To approve', value:String(open), detail:open ? 'Days waiting for you' : 'All approved', tone:open ? 'warning' : undefined}],
-    ['Stat', {label:'Time payment this week', value:lfpMoney(LFP_DAYS.reduce(function(a, x, i){ return a + lfpDay(i).pay; }, 0)), detail:'15-minute units at $33.39'}], ['Stat', {label:'Clinical administration this year', value:adminYear + '%', detail:'Limit 10% of your time'}]);
+  var stats = SC.html('StatGroup', {}, ['Stat', {label:'Your time', value:lfpHM(week), detail:'5 days'}], ['Stat', {label:'To sign off', value:String(open), detail:open ? 'Days waiting for you' : 'All signed off', tone:open ? 'warning' : undefined}],
+    ['Stat', {label:'Time payment this week', value:lfpMoney(LFP_DAYS.reduce(function(a, x, i){ return a + lfpDay(i).pay; }, 0)), detail:'15-minute units at ' + lfpMoney(S.rate.unit)}], ['Stat', {label:'Clinical administration this year', value:adminYear + '%', detail:'Limit 10% of your time'}]);
   var days = '<div class="lfp-days" role="group" aria-label="Day">' + LFP_DAYS.map(function(x, i){ var t = lfpDay(i);
-    return SC.html('Chip', {selected:i === di, title:'Show ' + x.d}, SC.raw(x.s + '<small>' + lfpHM(t.mins) + ' · ' + (x.appr ? 'approved' : 'to approve') + '</small>')).replace('<button ', '<button onclick="LFP.sel=' + i + ';lfpRender()" '); }).join('') + '</div>';
+    return SC.html('Chip', {selected:i === di, title:'Show ' + x.d}, SC.raw(x.s + '<small>' + lfpHM(t.mins) + ' · ' + (x.appr ? 'signed off' : 'to sign off') + '</small>')).replace('<button ', '<button onclick="LFP.sel=' + i + ';lfpRender()" '); }).join('') + '</div>';
   /* the day's timeline, 7:00 to 19:30, with the clinic day (first to last patient) dashed */
   var t0 = 7 * 60, t1 = 19.5 * 60, X = function(m){ return ((m - t0) / (t1 - t0) * 100).toFixed(2) + '%'; };
   var dir = D.e.filter(function(x, i){ return lfpType(di, i) === 'direct' && /Clinic|rounds/i.test(x[3]); });
@@ -16985,15 +17145,15 @@ function lfpRender(){
   }).join('');
   var sum = '<div class="lfp-sum">' + ['direct', 'indirect', 'admin', 'travel'].filter(function(k){ return S.by[k]; }).map(function(k){
       return '<div><i class="t-' + k + '"></i>' + LFP_T[k][0] + '<span class="v">' + lfpHM(S.by[k]) + '<small>' + LFP_T[k][1] + ' · ' + Math.floor(S.by[k] / 15) + ' units</small></span></div>'; }).join('') +
-    '<div class="tot">Time<span class="v">' + lfpMoney(S.pay) + '<small>' + S.units + ' units at $33.39</small></span></div><div class="tot">Visits<span class="v">' + lfpMoney(S.visitsPay) + '<small>' + D.visits + ' at $25.69</small></span></div></div>';
+    '<div class="tot">Time<span class="v">' + lfpMoney(S.pay) + '<small>' + S.units + ' units at ' + lfpMoney(S.rate.unit) + '</small></span></div><div class="tot">Visits<span class="v">' + lfpMoney(S.visitsPay) + '<small>' + D.visits + ' at ' + lfpMoney(S.rate.visit) + '</small></span></div></div>';
   var prog = function(label, v, max, unit){ var pct = Math.min(100, v / max * 100); return '<div><p class="l">' + label + '<span>' + v + ' of ' + max + ' ' + unit + '</span></p>' + SC.html('Progress', {value:Math.round(pct), label:label}) + '</div>'; };
   var lim = '<div class="lfp-lim">' + prog('Today\'s time', +(S.mins / 60).toFixed(1), 14, 'hours') + prog('Last 14 days', Math.round(fortnight / 60), 120, 'hours') + prog('Clinic visits today', D.visits, 50, 'visits') + prog('Clinical administration, this year', adminYear, 10, '%') + '</div>';
   root.innerHTML = stats +
-    '<section class="lfp-card"><div class="lfp-hd"><h2>' + csEsc(D.d) + '</h2>' + SC.html('Tag', {color:D.appr ? 'success' : 'warning', startIcon:D.appr ? 'check' : 'clock-time'}, D.appr ? 'Approved' : 'To approve') + '<span class="sp"></span>' + days + '</div>' + bar + key + '</section>' +
+    '<section class="lfp-card"><div class="lfp-hd"><h2>' + csEsc(D.d) + '</h2>' + SC.html('Tag', {color:D.appr ? 'success' : 'warning', startIcon:D.appr ? 'check' : 'clock-time'}, D.appr ? 'Signed off' : 'To sign off') + '<span class="sp"></span>' + days + '</div>' + bar + key + '</section>' +
     '<div class="lfp-cols"><section class="lfp-card"><div class="lfp-hd"><h2>What you did</h2><span class="lfp-sub">' + D.e.filter(function(x, i){ return lfpType(di, i) !== 'none'; }).length + ' blocks · your own time only</span></div><div class="lfp-rows">' + rows + '</div></section>' +
     '<div style="display:grid;gap:16px"><section class="lfp-card"><div class="lfp-hd"><h2>The day</h2><span class="sp"></span><span class="lfp-sub">' + lfpHM(S.mins) + '</span></div>' + sum +
-      (D.appr ? '<div class="lfp-done">' + SC.icon('check-circle', {size:18}) + '<span>Approved by you. Time claims prepared under LFP Time · L23; ' + D.visits + ' visit claims under each patient.</span></div><div class="lfp-acts">' + SC.html('Button', {variant:'secondary-main', size:'medium', startIcon:'nav-claims', title:'Open the LFP time claims in Claims'}, 'Open time claims').replace('<button ', '<button onclick="T23.view=\'lfp\';showScreen(\'claims\');renderClaims()" ') + '</div>'
-        : '<div class="lfp-acts">' + SC.html('Button', {variant:'primary', size:'medium', startIcon:'check', title:'Approve this day: its time becomes claims under LFP Time (L23) for your MOA to submit'}, 'Approve ' + D.s).replace('<button ', '<button onclick="LFP_DAYS[' + di + '].appr=true;lfpRender();toast(\'' + D.d + ' approved · time claims prepared under LFP Time\')" ') + '</div>') + '</section>' +
+      (D.appr ? '<div class="lfp-done">' + SC.icon('check-circle', {size:18}) + '<span>Signed off by you and locked. Time claims prepared under LFP Time · L23; ' + D.visits + ' visit claims under each patient.</span></div><div class="lfp-acts">' + SC.html('Button', {variant:'secondary-main', size:'medium', startIcon:'nav-claims', title:'Open the LFP time claims in Claims'}, 'Open time claims').replace('<button ', '<button onclick="T23.view=\'lfp\';showScreen(\'claims\');renderClaims()" ') + caBtn('tertiary-main', 'Reopen', 'lfpReopen(' + di + ')', 'Unlock this day so you can change it. You give a reason, and it is recorded', 'edit') + '</div>' + lfpLogHtml(D)
+        : '<div class="lfp-acts">' + SC.html('Button', {variant:'primary', size:'medium', startIcon:'check', title:D.log ? 'Lock this day again; what changed goes as a correction' : 'Lock this day: its time becomes claims under LFP Time (L23) for your MOA to submit'}, (D.log ? 'Sign off correction, ' : 'Sign off ') + D.s).replace('<button ', '<button onclick="lfpApprove(' + di + ')" ') + '</div>' + lfpLogHtml(D)) + '</section>' +
     '<section class="lfp-card"><div class="lfp-hd"><h2>Limits' + scInfoHtml('At most 14 hours a day, 120 hours in any 14 days and 50 clinic visits a day; clinical administration at most 10% of your time a year. Travel counts up to 1 hour a day. Claims must be submitted within 90 days.') + '</h2></div>' + lim + '</section></div></div>';
 }
 /* ============================================================================
@@ -17137,7 +17297,7 @@ function lfpcUnits(c){ return Math.floor((lfpMin(c.b) - lfpMin(c.a)) / 15); }
 function lfpcLeft(c){ var p = c.d.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); d.setDate(d.getDate() + 90); var t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((d - t) / 864e5); }
 var LFPC_TAG = {prep:['warning', 'To submit'], submitted:['information', 'Submitted'], paid:['success', 'Paid'], refused:['error', 'Refused']};
 function lfpcStats(){
-  var A = lfpcAll(), sum = function(L){ return L.reduce(function(t, c){ return t + lfpcUnits(c) * LFP_RATE; }, 0); };
+  var A = lfpcAll(), sum = function(L){ return L.reduce(function(t, c){ return t + lfpcUnits(c) * lfpRateOn(c.d || lfpToday()).unit; }, 0); };
   var g = function(s){ return A.filter(function(c){ return c.st === s; }); };
   var st = function(k, L, tone){ var p = {label:k, value:String(L.length), detail:lfpMoney(sum(L))}; if(tone && L.length) p.tone = tone; return ['Stat', p]; };
   return SC.html('StatGroup', {}, st('Refused', g('refused'), 'critical'), st('To submit', g('prep'), 'warning'), st('Submitted', g('submitted')), st('Paid', g('paid')));
@@ -17155,12 +17315,12 @@ function lfpcHtml(){
   var rows = [];
   days.forEach(function(dy){
     var L = A.filter(function(c){ return c.day === dy && c.st !== 'withdrawn'; }).sort(function(a, b){ return lfpMin(a.a) - lfpMin(b.a); }); if(!L.length) return;
-    rows.push(['TableGroupRow', {colSpan:6, label:dy, meta:L.length + ' claim' + (L.length > 1 ? 's' : '') + ' · ' + lfpMoney(L.reduce(function(t, c){ return t + lfpcUnits(c) * LFP_RATE; }, 0))}]);
+    rows.push(['TableGroupRow', {colSpan:6, label:dy, meta:L.length + ' claim' + (L.length > 1 ? 's' : '') + ' · ' + lfpMoney(L.reduce(function(t, c){ return t + lfpcUnits(c) * lfpRateOn(c.d || lfpToday()).unit; }, 0))}]);
     L.forEach(function(c){ var tg = LFPC_TAG[c.st] || ['neutral', c.st], left = lfpcLeft(c);
       rows.push(['TableRow', {}, ['TableCell', {}, ['TableCellContent', {label:c.a, secondary:'to ' + c.b + ' · ' + lfpcUnits(c) + ' units'}]],
         ['TableCell', {}, ['TableCellContent', {label:LFP_T[c.t][1] + ' · ' + LFP_T[c.t][0], secondary:c.what || ''}]],
         ['TableCell', {}, ['TableCellContent', {label:'LFP Time', secondary:'L23'}]],
-        ['TableCell', {}, ['TableCellContent', {type:'number', label:lfpMoney(lfpcUnits(c) * LFP_RATE)}]],
+        ['TableCell', {}, ['TableCellContent', {type:'number', label:lfpMoney(lfpcUnits(c) * lfpRateOn(c.d || lfpToday()).unit)}]],
         ['TableCell', {}, SC.raw(SC.html('Tag', {color:tg[0], title:c.why || ''}, tg[1]) + (c.st === 'prep' ? '<span class="lfpc-q" style="display:block;margin-top:2px">' + left + ' days left</span>' : ''))],
         ['TableCell', {}, SC.raw(c.st === 'prep' ? t23DsBtn('secondary-main', 'Submit', 'LFPC.st[\'' + c.id + '\']=\'submitted\';renderClaims();toast(\'Time claim sent to MSP\')', 'upload') : '')]]); });
   });
@@ -17264,7 +17424,7 @@ var LAB_ORDERS = [
     fulfilment:'Delivered electronically', fulfilmentTone:'ok', validUntil:'Feb 2, 2027',
     window:'Collection window Aug 2 – Aug 16',
     tests:[ {n:'Potassium', st:'await_review'}, {n:'Creatinine', st:'await_review'},
-            {n:'eGFR', st:'await_review'}, {n:'Urea', st:'await_review'} ],
+            {n:'Estimated glomerular filtration rate', st:'await_review'}, {n:'Urea', st:'await_review'} ],
     unmapped:[{n:'Magnesium', why:'not an ordered item on this order'}] },
 
   { id:'o2', patient:'Behdis Maleki, 35F', label:'Diabetes monitoring', ordered:'Mar 1, 2026',
@@ -17272,7 +17432,7 @@ var LAB_ORDERS = [
     fulfilment:'Provided to patient', fulfilmentTone:'warn', validUntil:'Mar 1, 2027',
     window:'Collection window Aug 20 – Sep 3',
     note:'Requisition held by the patient. Simple Care cannot confirm laboratory receipt.',
-    tests:[ {n:'HbA1c', st:'expected'}, {n:'Creatinine', st:'expected'}, {n:'eGFR', st:'expected'},
+    tests:[ {n:'Hemoglobin A1c', st:'expected'}, {n:'Creatinine', st:'expected'}, {n:'Estimated glomerular filtration rate', st:'expected'},
             {n:'Albumin/creatinine ratio', st:'not_due'}, {n:'Lipid panel', st:'receipt_unconf'} ] },
 
   { id:'o3', patient:'Manjit Dhaliwal, 58M', label:'Anaemia workup', ordered:'Aug 4, 2026',
@@ -17282,7 +17442,7 @@ var LAB_ORDERS = [
 
   { id:'o4', patient:'Gloria Mcdonald, 74F', label:'Cardiac markers', ordered:'Aug 6, 2026',
     fulfilment:'Delivered electronically', fulfilmentTone:'ok', validUntil:'Feb 6, 2027',
-    tests:[ {n:'Troponin I', st:'reviewed_act'}, {n:'CK', st:'reviewed'},
+    tests:[ {n:'Troponin I', st:'reviewed_act'}, {n:'Creatine kinase', st:'reviewed'},
             {n:'D-dimer', st:'not_performed', why:'Haemolysed specimen — repeat required'} ] },
 
   { id:'o5', patient:'Priya Raman, 39F', label:'Thyroid function', ordered:'Jul 2, 2026',
@@ -17292,8 +17452,8 @@ var LAB_ORDERS = [
 
   { id:'o6', patient:'Grace Lin, 52F', label:'Warfarin monitoring', ordered:'Aug 1, 2026',
     fulfilment:'Delivered electronically', fulfilmentTone:'ok', validUntil:'Feb 1, 2027',
-    tests:[ {n:'INR', st:'corrected'}, {n:'PT', st:'prelim_rev'},
-            {n:'APTT', st:'reviewed'}, {n:'Fibrinogen', st:'not_required', why:'No longer required — clinical picture resolved'} ] }
+    tests:[ {n:'Prothrombin time (INR)', st:'corrected'}, {n:'Prothrombin time', st:'prelim_rev'},
+            {n:'Activated PTT', st:'reviewed'}, {n:'Fibrinogen', st:'not_required', why:'No longer required — clinical picture resolved'} ] }
 ];
 
 
@@ -17691,6 +17851,7 @@ function rvAccept(){
   var prio = d.tier === 'critical' ? 'urgent' : 'high';
 
   if(it.actioned){ toast('Already assigned to ' + rvPairedMoa()); return; }
+  if(naNeedsOut(it)){ critOut(it.patient, naLead(it), function(t){ it.out = t; rvAccept(); }); return; }
   it.status = 'reviewed';
   it.actioned = true;
   it.disposition = 'Assigned to ' + rvPairedMoa() + ' · ' + action;
@@ -17825,6 +17986,7 @@ function rvCommit(){
 function rvDone(next){
   if(RV_FOLLOW === null){ toast('Choose whether follow-up is required first'); return; }
   var it = INBOX_ITEMS[RV_I];
+  if(naNeedsOut(it)){ critOut(it.patient, naLead(it), function(t){ it.out = t; rvDone(next); }); return; }
   it.status = 'reviewed';
   if(RV_FOLLOW){
     var picks=[...document.querySelectorAll('#rv-picks input:checked')].map(function(c){ return it.tests[c.dataset.t].n; });
@@ -18383,13 +18545,13 @@ var LAB_PANELS = [
       {n:'Sodium', v:'139', u:'mmol/L', ref:'135\u2013145', f:''},
       {n:'Potassium', v:'6.3', u:'mmol/L', ref:'3.5\u20135.1', f:'alert'},
       {n:'Creatinine', v:'104', u:'\u00b5mol/L', ref:'45\u201390', f:'high'},
-      {n:'eGFR', v:'54', u:'mL/min', ref:'>60', f:'low'}
+      {n:'Estimated glomerular filtration rate', v:'54', u:'mL/min', ref:'>60', f:'low'}
     ]},
   { panel:'Complete blood count', collected:'Jun 25, 2026 08:40', received:'Jun 25, 2026 14:02', reported:'Jun 25, 2026 14:10',
     lab:'LifeLabs', analytes:[
-      {n:'Haemoglobin', v:'134', u:'g/L', ref:'120\u2013160', f:''},
+      {n:'Hemoglobin', v:'134', u:'g/L', ref:'120\u2013160', f:''},
       {n:'White cell count', v:'6.8', u:'x10\u2079/L', ref:'4.0\u201311.0', f:''},
-      {n:'Platelets', v:'242', u:'x10\u2079/L', ref:'150\u2013400', f:''}
+      {n:'Platelet count', v:'242', u:'x10\u2079/L', ref:'150\u2013400', f:''}
     ]},
   { panel:'Haematology', collected:'Jun 25, 2026 08:40', received:'Jun 25, 2026 14:02', reported:'Jun 25, 2026 15:31',
     lab:'LifeLabs', analytes:[
@@ -18398,7 +18560,7 @@ var LAB_PANELS = [
     ]},
   { panel:'Glycemic control', collected:'Mar 12, 2026 09:15', received:'Mar 12, 2026 16:40', reported:'Mar 12, 2026 16:45',
     lab:'LifeLabs', analytes:[
-      {n:'HbA1c', v:'7.1', u:'%', ref:'<7.0', f:'high'}
+      {n:'Hemoglobin A1c', v:'7.1', u:'%', ref:'<7.0', f:'high'}
     ]}
 ];
 
@@ -19459,7 +19621,7 @@ function rxAgeTxt(d){
 function rxKidney(name){
   var T = PT_RESULTS[name] || [], f = function(n){ return T.filter(function(t){ return t.n === n; })[0]; };
   var ag = function(d){ var a = rxAgeTxt(d); return a && a !== 'today' ? d + ', ' + a : d; };
-  var g = f('eGFR'); if(g){ var p = rsLast(g); return {t:'eGFR ' + p[1] + ' ' + g.u + ' · ' + ag(p[0]), egfr:+p[1], ok:true}; }
+  var g = f('Estimated glomerular filtration rate'); if(g){ var p = rsLast(g); return {t:'eGFR ' + p[1] + ' ' + g.u + ' · ' + ag(p[0]), egfr:+p[1], ok:true}; }
   var c = f('Creatinine'); if(c){ var q = rsLast(c); return {t:'Creatinine ' + q[1] + ' ' + c.u + ' · ' + ag(q[0]), egfr:null, ok:true}; }
   return {t:'Not on file', egfr:null, ok:false};
 }
@@ -21195,33 +21357,33 @@ function prSave(){
 var PT_RESULTS = {
   'Gloria Mcdonald, 74F': [
     {n:'Troponin I', u:'µg/L', ref:'<0.04', pts:[['Today','0.42','crit-high','Eagle Ridge']]},
-    {n:'CK', u:'U/L', ref:'30–200', pts:[['Today','210','high','Eagle Ridge']]},
+    {n:'Creatine kinase', u:'U/L', ref:'30–200', pts:[['Today','210','high','Eagle Ridge']]},
     {n:'Ferritin', u:'µg/L', ref:'30–300', pts:[['Mar 12','22','low','LifeLabs'],['Jun 25','18','low','LifeLabs']]},
-    {n:'HbA1c', u:'%', ref:'<7.0', pts:[['Sep 2, 2025','6.6','','LifeLabs'],['Dec 4, 2025','6.9','','patient'],['Mar 12','7.1','high','LifeLabs']]},
-    {n:'Haemoglobin', u:'g/L', ref:'120–160', pts:[['Mar 12','131','','LifeLabs'],['Jun 25','134','','LifeLabs']]},
+    {n:'Hemoglobin A1c', u:'%', ref:'<7.0', pts:[['Sep 2, 2025','6.6','','LifeLabs'],['Dec 4, 2025','6.9','','patient'],['Mar 12','7.1','high','LifeLabs']]},
+    {n:'Hemoglobin', u:'g/L', ref:'120–160', pts:[['Mar 12','131','','LifeLabs'],['Jun 25','134','','LifeLabs']]},
     /* physician pass (Ani, 4 Nov: chart Version 2, physician pass, A2): the problem-list suggestion cites "eGFR 52 on Aug 3 and 49 on Feb 11" (COND_SUGGESTIONS)
        while Prescribe said "Kidney function: Not on file". The same two results now live here, so every screen reads one source. DEMO DATA. */
-    {n:'eGFR', u:'mL/min', ref:'>60', pts:[['Feb 11','49','low','LifeLabs'],['Aug 3','52','low','LifeLabs']]}],
+    {n:'Estimated glomerular filtration rate', u:'mL/min', ref:'>60', pts:[['Feb 11','49','low','LifeLabs'],['Aug 3','52','low','LifeLabs']]}],
   'Andrey Abushakhmanov, 24M': [
     {n:'ALT', u:'U/L', ref:'10–40', pts:[['Nov 18, 2025','29','','LifeLabs'],['Mar 3','34','','LifeLabs'],['Today','88','high','LifeLabs']]},
     {n:'AST', u:'U/L', ref:'10–35', pts:[['Today','65','high','LifeLabs']]},
-    {n:'ALP', u:'U/L', ref:'40–130', pts:[['Today','96','','LifeLabs']]},
-    {n:'Bilirubin', u:'µmol/L', ref:'<21', pts:[['Today','14','','LifeLabs']]}],
+    {n:'Alkaline phosphatase', u:'U/L', ref:'40–130', pts:[['Today','96','','LifeLabs']]},
+    {n:'Bilirubin total', u:'µmol/L', ref:'<21', pts:[['Today','14','','LifeLabs']]}],
   'Behdis Maleki, 35F': [
     {n:'Potassium', u:'mmol/L', ref:'3.5–5.1', pts:[['Mar 20','4.6','','LifeLabs'],['Jun 25','5.1','','LifeLabs'],['Today','6.3','high','LifeLabs']]},
     {n:'Creatinine', u:'µmol/L', ref:'45–90', pts:[['Mar 20','88','','LifeLabs'],['Jun 25','96','high','LifeLabs'],['Today','104','high','LifeLabs']]},
-    {n:'eGFR', u:'mL/min', ref:'>60', pts:[['Mar 20','72','','LifeLabs'],['Jun 25','60','','LifeLabs'],['Today','54','low','LifeLabs']]},
+    {n:'Estimated glomerular filtration rate', u:'mL/min', ref:'>60', pts:[['Mar 20','72','','LifeLabs'],['Jun 25','60','','LifeLabs'],['Today','54','low','LifeLabs']]},
     {n:'Urea', u:'mmol/L', ref:'2.5\u20137.1', pts:[['Today','9.1','high','LifeLabs']]},
     {n:'Ferritin', u:'µg/L', ref:'30–300', pts:[['Mar 20','12','low','patient'],['Jun 25','18','low','LifeLabs']]},
-    {n:'Haemoglobin', u:'g/L', ref:'120–160', pts:[['Mar 20','121','','patient'],['Jun 25','124','','LifeLabs']]}],
+    {n:'Hemoglobin', u:'g/L', ref:'120–160', pts:[['Mar 20','121','','patient'],['Jun 25','124','','LifeLabs']]}],
   'K Arli Eyre, 41': [
-    {n:'HbA1c', u:'%', ref:'<7.0', pts:[['Sep 9, 2025','6.5','','LifeLabs'],['Mar 12','6.8','','LifeLabs'],['Yesterday','7.1','high','LifeLabs']]},
-    {n:'Fasting glucose', u:'mmol/L', ref:'4.0–6.0', pts:[['Aug 19, 2025','6.9','high','patient'],['Yesterday','7.8','high','LifeLabs']]}],
+    {n:'Hemoglobin A1c', u:'%', ref:'<7.0', pts:[['Sep 9, 2025','6.5','','LifeLabs'],['Mar 12','6.8','','LifeLabs'],['Yesterday','7.1','high','LifeLabs']]},
+    {n:'Glucose fasting', u:'mmol/L', ref:'4.0–6.0', pts:[['Aug 19, 2025','6.9','high','patient'],['Yesterday','7.8','high','LifeLabs']]}],
   'Greg': [
     {n:'LDL cholesterol', u:'mmol/L', ref:'<2.0', pts:[['Jan 9','2.4','high','patient']]},
     {n:'Potassium', u:'mmol/L', ref:'3.5–5.1', pts:[['Mar 18','4.4','','LifeLabs'],['Jun 24','4.6','','LifeLabs']]},
     {n:'Creatinine', u:'µmol/L', ref:'60–110', pts:[['Mar 18','88','','LifeLabs'],['Jun 24','92','','LifeLabs']]},
-    {n:'eGFR', u:'mL/min', ref:'>60', pts:[['Mar 18','84','','LifeLabs'],['Jun 24','79','','LifeLabs']]}],
+    {n:'Estimated glomerular filtration rate', u:'mL/min', ref:'>60', pts:[['Mar 18','84','','LifeLabs'],['Jun 24','79','','LifeLabs']]}],
   'Manjit': [
     {n:'TSH', u:'mIU/L', ref:'0.4–4.0', pts:[['May 2','8.1','high','patient'],['Jun 18','6.8','high','LifeLabs'],['Jul 30','5.2','high','LifeLabs']]},
     {n:'Free T4', u:'pmol/L', ref:'10–22', pts:[['Jul 30','12.4','','LifeLabs']]}]
@@ -21779,7 +21941,7 @@ function naDrwOpen(i){
   /* Daniel, 4 Nov call 00:12:29: "I clear it, which means I'm looking at the results, and review means I've reviewed with the patient." Two
      separate acts, each stamped: Clear, then Reviewed with patient (which also clears). */
   var cleared = it.reviewedAt || it.status === 'reviewed';
-  var rev = (cleared ? '<p class="cv2-stamp" id="na-d-st" tabindex="-1">' + csIc('complete') + 'Signed off' + (it.reviewedAt ? ' ' + csEsc(it.reviewedAt) + ' · ' + csEsc(it.reviewedBy || 'Dr. Pannozzo') : '') + '</p>' : '') +
+  var rev = (cleared ? '<p class="cv2-stamp" id="na-d-st" tabindex="-1">' + csIc('complete') + 'Signed off' + (it.reviewedAt ? ' ' + csEsc(it.reviewedAt) + ' · ' + csEsc(it.reviewedBy || 'Dr. Pannozzo') : '') + (it.out ? ' · ' + csEsc(it.out) : '') + '</p>' : '') +
     (it.ptReviewedAt ? '<p class="cv2-stamp" id="na-d-pt" tabindex="-1">' + csIc('complete') + 'Reviewed with patient ' + csEsc(it.ptReviewedAt) + '</p>'
       : caBtn(cleared ? 'primary' : 'secondary-main', 'Reviewed with patient', 'naPtRev(' + i + ')', 'Stamp that you went over these results with the patient; this also signs them off', 'phone')) +
     (cleared ? '' : caBtn('primary', 'Sign off', 'naMarkRev(' + i + ')', 'Sign off these results as they are now; the patient review stays to do', 'check'));
@@ -21816,7 +21978,7 @@ function naTrack(it){
 }
 function naPtRev(i){
   var it = INBOX_ITEMS[i]; if(!it) return;
-  if(!(it.reviewedAt || it.status === 'reviewed')) naMarkRev(i);
+  if(!(it.reviewedAt || it.status === 'reviewed')){ if(naNeedsOut(it)){ critOut(it.patient, naLead(it), function(t){ it.out = t; naPtRev(i); }); return; } naMarkRev(i); }
   it.ptReviewedAt = csNow();
   if(CS.naDrw === i){ naDrwOpen(i); var st = document.getElementById('na-d-pt'); if(st) st.focus({preventScroll:true}); }
   csSay('Reviewed with patient ' + it.ptReviewedAt);
@@ -21832,14 +21994,18 @@ function naSrcBtn(shown){
     .replace('<button ', '<button id="na-d-srcbtn" aria-controls="na-d-doc" aria-expanded="' + shown + '" ');
 }
 function naDrwClose(){ var o = document.getElementById('na-drw'); if(o) o.classList.remove('show'); CS.naDrw = null; }
+function naNeedsOut(it){ return labTier(it) === 'critical' && !it.out; }
+function naLead(it){ var t = (it.tests || []).filter(function(x){ return /^crit/.test(x.f || ''); })[0]; return t ? t.n + ' ' + t.v + (t.u ? ' ' + t.u : '') : it.panel; }
 function naMarkRev(i){
   var it = INBOX_ITEMS[i]; if(!it) return;
+  if(naNeedsOut(it)){ critOut(it.patient, naLead(it), function(t){ it.out = t; naMarkRev(i); }); return; }
   it.status = 'reviewed'; it.reviewedAt = csNow(); it.reviewedBy = 'Dr. Pannozzo';
-  if(!it.disposition) it.disposition = 'Signed off on the chart';
+  if(!it.disposition) it.disposition = 'Signed off on the chart' + (it.out ? ' · ' + it.out : '');
+  if(it.out){ var rq = RI_ROWS.filter(function(q){ return riIx(q) === i; })[0]; if(rq) rq.out = it.out; }
   ['renderInboxList', 'renderInboxToday', 'renderCriticals', 'renderAttnTasks', 'updateWorkCounts'].forEach(function(f){ if(typeof window[f] === 'function') try { window[f](); } catch(e){} });
   csRefresh();
   if(CS.naDrw === i){ naDrwOpen(i); var st = document.getElementById('na-d-st'); if(st) st.focus({preventScroll:true}); }
-  csSay('Signed off ' + it.reviewedAt + ' · Dr. Pannozzo');
+  csSay('Signed off ' + it.reviewedAt + ' · Dr. Pannozzo' + (it.out ? ' · ' + it.out : ''));
 }
 function csNARow(x, related, also){
   if(CS.layout === 'v2') return csNARowV2(x, related, also);
@@ -21890,7 +22056,11 @@ function renderChartAlerts(name){
       (rel.length ? '<p class="cs-relh">Related</p>' + rel.map(function(x){ return csNARow(x, true, infoOf(x.it)); }).join('') : '') + '</div>');
     heads = heads.filter(function(x){ return x !== lead && rel.indexOf(x) === -1; });
   }
-  heads.forEach(function(x){ groups.push('<div class="cs-group">' + csNARow(x, false, infoOf(x.it)) + '</div>'); });
+  /* Daniel, 29 Nov (answer 8): Critical first, then Alert as its own section below; they never mix */
+  var isAl = function(x){ return x.lv === 'alert'; }, al = heads.filter(isAl), both = !!(lead && (isAl(lead) ? al.length < heads.filter(function(x){ return x.tier === 'crit'; }).length : al.length));
+  heads.filter(function(x){ return !isAl(x); }).forEach(function(x){ groups.push('<div class="cs-group">' + csNARow(x, false, infoOf(x.it)) + '</div>'); });
+  if(both) groups.unshift('<p class="cs-relh cs-sech">Critical</p>');
+  if(al.length){ if(both) groups.push('<p class="cs-relh cs-sech">Alert</p>'); al.forEach(function(x){ groups.push('<div class="cs-group">' + csNARow(x, false, infoOf(x.it)) + '</div>'); }); }
   el.innerHTML = '<h3 class="cs-h3" id="cs-na-h">Needs attention</h3>' + groups.join('');
   paintPd(el);
   naAllSync(name);
@@ -28781,7 +28951,7 @@ function imResDate(d){
   if(x > n) x.setFullYear(x.getFullYear() - 1); return x;
 }
 function imLabFrom(name, n){
-  var T = (PT_RESULTS[name] || []).filter(function(t){ return t.n === n; })[0], u = {eGFR:'mL/min', Creatinine:'µmol/L', INR:'', Platelets:'×10⁹/L'}[n];
+  var T = (PT_RESULTS[name] || []).filter(function(t){ return t.n === ({eGFR:'Estimated glomerular filtration rate', INR:'Prothrombin time (INR)', Platelets:'Platelet count'}[n] || n); })[0], u = {eGFR:'mL/min', Creatinine:'µmol/L', INR:'', Platelets:'×10⁹/L'}[n];
   if(!T) return {v:'', u:u, d:'', from:''};
   var p = rsLast(T), dt = imResDate(p[0]);
   return {v:p[1], u:T.u || u, d:dt ? rxIso(dt) : '', from:'From Results, ' + p[0]};

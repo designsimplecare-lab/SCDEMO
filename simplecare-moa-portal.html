@@ -536,6 +536,7 @@ var CALLBACKS = [
 var FAXES = [
   /* Daniel, 29 Nov, 7:00 PM: a critical result always reaches the doctor, matched or not; the MOA matches it in parallel, so it is first here */
   {id:'f10', crit:true, from:'LifeLabs', doc:'Lab report · critical sodium 118 mmol/L', pages:1, matched:'', hint:'Harold Mercer, born 9 September 1947.', ok:false, at:'Today, 8:55 AM'},
+  {id:'f11', alert:true, from:'LifeLabs', doc:'Lab report · hemoglobin 74 g/L', pages:1, matched:'', hint:'Irene Castillo, born 17 May 1962.', ok:false, at:'Today, 8:30 AM'},   /* Daniel, 29 Nov (answer 5): an unmatched Alert reaches the doctor too */
   {id:'f1', from:'LifeLabs', doc:'Lab report', pages:3, matched:'Behdis Maleki', ok:true, at:'Today, 7:22 AM'},
   {id:'f2', from:'Eagle Ridge Imaging', doc:'Imaging report', pages:2, matched:'', ok:false, at:'Today, 9:04 AM'},
   {id:'f4', from:'Royal Columbian Hospital', doc:'Consult note', pages:2, matched:'', hint:'Frank D.', ok:false, at:'Today, 6:51 AM'},
@@ -904,7 +905,7 @@ function logCall(id){
 function renderFaxes(){
   document.getElementById('fax-list').innerHTML = FAXES.map(function(f){
     return '<div class="card"><div class="chead"><b>' + f.doc + '</b><span class="vd">' + f.from + ' · ' + f.pages + (f.pages === 1 ? ' page' : ' pages') + '</span><span class="chips">' +
-      (f.ok ? '<span class="tag ok">' + ic('complete') + esc(f.done || 'Filed · ' + f.matched) + '</span>' : '<span class="tag warn">' + ic('alert') + (f.k ? FAX_K[f.k][0] : f.crit ? 'Critical · match now' : 'Needs a patient match') + '</span>') + '</span></div>' +
+      (f.ok ? '<span class="tag ok">' + ic('complete') + esc(f.done || 'Filed · ' + f.matched) + '</span>' : '<span class="tag warn">' + ic('alert') + (f.k ? FAX_K[f.k][0] : f.crit ? 'Critical · match now' : f.alert ? 'Alert · match today' : 'Needs a patient match') + '</span>') + '</span></div>' +
       '<p class="meta">' + f.at + '</p><div class="acts">' + (!f.ok && f.k ? '<button type="button" class="btn pri" title="' + FAX_K[f.k][1] + '" onclick="faxFix(\'' + f.id + '\')">' + FAX_K[f.k][1] + '</button>' :
       '<button type="button" class="btn' + (f.ok ? '' : ' pri') + '" onclick="openFax(\'' + f.id + '\')">' + (f.ok ? 'View' : 'Match patient') + '</button>') + '</div></div>';
   }).join('');
@@ -927,7 +928,7 @@ function faxFix(id){ var x = byId(FAXES, id); if(!x) return; x.ok = true; x.done
 function fileFax(id){
   var x = byId(FAXES, id), i = document.getElementById('fx-pt'), v = (i.value || '').trim();
   if(!v){ document.getElementById('fx-fld').classList.add('bad'); i.focus(); return; }
-  x.ok = true; x.matched = v; drwClose('drw-main'); renderFaxes(); toast('Filed to ' + v + '’s chart' + (x.crit ? '. Dr. Pannozzo already has it in Critical' : /^Lab report/.test(x.doc) ? ', now in Dr. Pannozzo’s inbox' : ''));
+  x.ok = true; x.matched = v; drwClose('drw-main'); renderFaxes(); toast('Filed to ' + v + '’s chart' + (x.crit || x.alert ? '. Dr. Pannozzo already has it in ' + (x.crit ? 'Critical' : 'Alert') : /^Lab report/.test(x.doc) ? ', now in Dr. Pannozzo’s inbox' : ''));
 }
 
 /* ============================================================ directory ============================================================ */
