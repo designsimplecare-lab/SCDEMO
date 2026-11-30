@@ -9025,9 +9025,7 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
   .ts-menu .sv-menu-item__target:not(:has(.sv-menu-item__start)){padding-left:44px;}
   .ts-menu .sv-menu-item__target > span:last-child{flex-direction:row;align-items:center;gap:16px;}
   .ts-menu .ri-cnt{margin-left:auto;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
-  #screen-today .q-toolbar > .ts-slot{order:3;margin-left:-2px;--search-width:200px;}
   #screen-today .q-toolbar.q-toolbar-top{justify-content:flex-start;}
-  @media (max-width:1400px){ #screen-today.ts-open #qf-row:not(:has([data-qfclear])){display:none;} }   /* the open search takes the idle filters' place, so the line never wraps */
   @media (max-width:1100px){ #ri-root .ri-tabs .sv-tab{padding-left:8px;padding-right:8px;} #ri-root .ri-tabs{gap:4px;} }
   #attn-clip .sv-tag{flex:none;max-width:none;}   /* never squeezed, so its width can be measured */
   #attn-clip .sc-tight :is(th,td):last-child{padding-left:4px;padding-right:8px;}
@@ -9042,7 +9040,7 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
   .ad-tw tr.ts-info > td{padding-left:0 !important;}
   div.ts-info{padding:8px 0;font-size:14px;line-height:20px;color:var(--color-text-default-caption);}
   div.ts-info .ts-l{display:flex;align-items:center;gap:8px;}
-  tr.ts-on,#queue-mount #queue-body tr.ts-on[hidden],#queue-body tr.ts-on[hidden]{display:table-row !important;}
+  tr.ts-on{display:table-row !important;}
   tr.ts-info > td{padding:8px 16px !important;font-size:14px;line-height:20px;color:var(--color-text-default-caption);background:var(--color-surface-card-white);}
   tr.ts-info .ts-l{display:flex;align-items:center;gap:8px;}
   tr.ts-info b{color:var(--color-text-default-body,var(--ink));}
@@ -9271,7 +9269,6 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
             </div>
             <div class="qwin" id="qwin"></div>
             <div class="qf-row" id="qf-row" onclick="qfClick(event)"></div>
-            <span class="ts-slot" data-ts="today"></span>
             <div class="q-tbacts"><sc-button id="np-btn" variant="secondary-main" size="medium" start-icon="user-add" onclick="npOpen()" title="Register a new patient and add them to today’s day sheet">New patient</sc-button>
               <sc-button variant="primary" size="medium" start-icon="user-assign" onclick="openTaskMoa()" title="Send a task to your MOA">Task MOA</sc-button></div>
           </div>
@@ -18220,9 +18217,8 @@ function cdrFull(){
     nb.textContent = 'New patient'; nb.removeAttribute('label');
     var kids = [].filter.call(tb.children, function(c){ return c.offsetParent; }), t0 = kids.length ? kids[0].getBoundingClientRect().top : 0;
     var wraps = kids.some(function(c){ return Math.abs(c.getBoundingClientRect().top - t0) > 6; });
-    if(wraps || (document.getElementById('screen-today') || nb).classList.contains('ts-open')){ nb.textContent = ''; nb.setAttribute('label', 'New patient'); }
+    if(wraps){ nb.textContent = ''; nb.setAttribute('label', 'New patient'); }
   };
-  window.npFit = fit;   /* opening the table's search can make the line wrap too */
   new ResizeObserver(function(){ requestAnimationFrame(fit); }).observe(tb);
 })();
 var vdInt=null, vdSecs=0, vdMuted=false;
@@ -30915,12 +30911,12 @@ function psGateClose(g){ var isRx = g.parentNode.id === 'rx-sheet'; g.removeAttr
 <script>
 /* Ani, 29 Nov ("search close to each table, a quick search"): every table's own search beside its filters. It hides rows in place (folded
    sections open while searching), says how many are shown and how many urgent ones are not, and clears on another tab or page.
-   Tasks (type) and Claims (month) get one filter here, read from the rows; Home and Inbox keep theirs. */
+   Tasks (type) and Claims (month) get one filter here, read from the rows; Inbox keeps its own. */
 (function(){
-  /* THE RULE (Ani, 29 Nov): a table has a search only when its list has more than 15 rows. Counted per tab, on every page. */
+  /* Home has none, however long the day: the top search already lists today's patients first (Ani, 29 Nov; one search, 5 Nov).
+     THE RULE (Ani, 29 Nov): a table has a search only when its list has more than 15 rows. Counted per tab, on every page. */
   var TS_MIN = 15;
   var DEF = {
-    today:{label:'Search the day sheet', table:'#queue-mount table'},
     inbox:{label:'Search this inbox tab', table:'#ri-root .ri-wrap table'},
     claims:{label:'Search claims', table:'#cl-list table', all:'All months', name:'Month of visit', of:function(tr){ var m = /\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/.exec(tr.cells[0].textContent); return m ? m[1] : ''; }},
     tasks:{label:'Search tasks', table:'#tk-list table', all:'All types', name:'Type', of:function(tr){ var t = tr.cells[2] && tr.cells[2].querySelector('.sv-tag'); return t ? t.textContent.trim() : ''; }}
@@ -31003,7 +30999,7 @@ function psGateClose(g){ var isRx = g.parentNode.id === 'rx-sheet'; g.removeAttr
     S.addEventListener('change', function(){ run(); });
     /* the field's own clear and Escape set the value after the key */
     /* open once the field itself is there: reacting to the icon's focus moved it from under the mouse before the click landed */
-    var seen = function(){ var o = !!S.shadowRoot.querySelector('.sv-field'); if(o !== root.classList.contains('ts-open')){ root.classList.toggle('ts-open', o); if(window.npFit) npFit(); } };
+    var seen = function(){ var o = !!S.shadowRoot.querySelector('.sv-field'); if(o !== root.classList.contains('ts-open')){ root.classList.toggle('ts-open', o); } };
     S.addEventListener('keyup', function(){ run(); });
     root.addEventListener('click', function(e){
       if(e.target.closest('[data-tsclear]')){ e.stopPropagation(); clear(); run(); return; }
