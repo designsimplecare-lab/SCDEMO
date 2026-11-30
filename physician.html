@@ -8639,12 +8639,14 @@ body:has(:is(#screen-inbox,#screen-admin,#screen-tasks,#screen-claims).active) .
    the bands; headers pin only while the table fits its card, because a pinned header needs overflow:clip and would hide columns otherwise */
 .sc-pin-tabs{position:sticky !important;top:var(--ri-tb, 78px);z-index:30;margin:-12px 0 0 !important;padding:12px 0 8px;background:var(--paper);}
 .sc-pin-bar{position:sticky !important;top:calc(var(--ri-tb, 78px) + var(--pin-t, 0px));z-index:29;margin:0 !important;padding:0 0 12px;background:var(--paper);}
-.sc-pin-tbl{overflow:clip !important;}
+.sc-pin-tbl{overflow:clip !important;border-width:0 !important;}   /* the see-through 1px edge showed the white card beside the pinned header's round corner */
 .sc-pin-tbl thead th{position:sticky !important;top:calc(var(--ri-tb, 78px) + var(--pin-t, 0px) + var(--pin-b, 0px));z-index:20;background:var(--panel);}
-.sc-pin-tbl thead th:first-child{border-top-left-radius:var(--radius-sm);}
-.sc-pin-tbl thead th:last-child{border-top-right-radius:var(--radius-sm);}
 #ri-root .ri-head{position:sticky;top:var(--ri-tb, 78px);z-index:30;display:grid;gap:12px;margin:-12px 0 0;padding:12px 0;background:var(--paper);}
 #ri-root .ri-wrap thead th{position:sticky;top:calc(var(--ri-tb, 78px) + var(--ri-hh, 104px));z-index:20;background:var(--panel);}
+/* Ani, 30 Nov ("when I scroll this table becomes sharper"): a pinned header keeps its round top corners. Outside the curve it paints the page's
+   colour, so the rows passing under it never show in the corner */
+.sc-pin-tbl thead th:first-child, #ri-root .ri-wrap thead th:first-child{background:radial-gradient(circle at 100% 100%, transparent calc(var(--radius-sm) - .5px), var(--paper) var(--radius-sm)) 0 0 / var(--radius-sm) var(--radius-sm) no-repeat, var(--panel);}
+.sc-pin-tbl thead th:last-child, #ri-root .ri-wrap thead th:last-child{background:radial-gradient(circle at 0 100%, transparent calc(var(--radius-sm) - .5px), var(--paper) var(--radius-sm)) 100% 0 / var(--radius-sm) var(--radius-sm) no-repeat, var(--panel);}
 #ri-root .ri-wrap table{min-width:0;}   /* 29 Nov: was 1100px, which made the inbox scroll sideways below 1440 px; columns are now in proportion */
 #ri-root .ri-wrap :is(td,th){padding-left:10px;padding-right:10px;}
 /* Ani, 29 Nov: a header starts where its column starts: the cells' padding is overridden above, so the design system's header inner padding goes */
