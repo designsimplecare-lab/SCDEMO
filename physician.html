@@ -8997,7 +8997,10 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
   .ts-bar{margin:0 0 12px;min-height:36px;}
   .ts-bar #tk-new{margin-left:auto;}
   .ts-slot{display:inline-flex;flex:0 0 auto;}
-  .ts-slot sc-search{display:inline-block;--color-border-secondary-main-default:transparent;--color-border-secondary-main-hovered:transparent;--color-border-secondary-main-pressed:transparent;}
+  .ts-slot[hidden],.ts-bar.ts-none{display:none !important;}
+  #screen-claims .t23-tabsrow:has(+ .ts-none){margin-bottom:12px;}
+  .ts-slot sc-search{display:inline-block;}
+  .ts-slot:not(.ts-card) sc-search{--color-border-secondary-main-default:transparent;--color-border-secondary-main-hovered:transparent;--color-border-secondary-main-pressed:transparent;}
   .ts-bar .sv-filter__bar,#ri-root .ri-fwrap .sv-filter__bar,#screen-today .q-toolbar-top .qf-wrap .sv-filter__bar{background-color:var(--color-surface-card-white);border-color:transparent !important;}
   .ts-filter{position:relative;display:inline-flex;}
   .ts-filter:empty{display:none;}
@@ -9013,7 +9016,16 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
   #attn-clip .sv-tag{flex:none;max-width:none;}   /* never squeezed, so its width can be measured */
   #attn-clip .sc-tight :is(th,td):last-child{padding-left:4px;padding-right:8px;}
   #attn-clip .sc-tight td:last-child .sv-button{width:36px;min-width:36px !important;padding:0;gap:0;font-size:0;}
-  tr.ts-off{display:none !important;}
+  .ts-slot.ts-card{margin:-6px 0;flex-shrink:0;--search-width:200px;}   /* the header keeps its height, so titles side by side stay level */
+  .ts-slot.ts-card:has(+ *){margin-right:-8px;}   /* 8 to the button beside it */
+  .lfpc-hd > .ts-slot.ts-card:has(+ *){margin-right:0;}
+  @media (max-width:1400px){ #screen-claims.ts-open .lfpc-hd:has(> .ts-slot) > .lfpc-q{display:none;} }   /* the open search takes the note's place, so the buttons stay on the line */
+  .ts-slot.ts-card.ts-end{margin-left:auto;}
+  tr.ts-off,.pnl-row.ts-off,.pnl-grp.ts-off{display:none !important;}
+  .ad-card .ad-hd:has(> .ts-card) > .ad-h,.lfp-hd:has(> .ts-card) > h2{min-width:0;}
+  .ad-tw tr.ts-info > td{padding-left:0 !important;}
+  div.ts-info{padding:8px 0;font-size:14px;line-height:20px;color:var(--color-text-default-caption);}
+  div.ts-info .ts-l{display:flex;align-items:center;gap:8px;}
   tr.ts-on,#queue-mount #queue-body tr.ts-on[hidden],#queue-body tr.ts-on[hidden]{display:table-row !important;}
   tr.ts-info > td{padding:8px 16px !important;font-size:14px;line-height:20px;color:var(--color-text-default-caption);background:var(--color-surface-card-white);}
   tr.ts-info .ts-l{display:flex;align-items:center;gap:8px;}
@@ -17027,7 +17039,7 @@ function lfpcHtml(){
   });
   var table = SC.html.apply(SC, ['Table', {'aria-label':'LFP time claims'}, t23Head(['Time', 'Fee code', 'Patient and diagnosis', 'Amount', 'Status', '']), ['TableBody', {}].concat(rows)]);
   return '<div class="lfpc">' + report +
-    '<section class="lfpc-card"><div class="lfpc-hd"><h2>Time claims</h2><span class="lfpc-q">From the days you approved in Time' + (oldest != null ? ' · oldest unsubmitted: ' + oldest + ' days left of 90' : '') + '</span><span class="sp"></span>' +
+    '<section class="lfpc-card"><div class="lfpc-hd"><h2>Time claims</h2><span class="lfpc-q">From the days you approved in Time' + (oldest != null ? ' · oldest unsubmitted: ' + oldest + ' days left of 90' : '') + '</span><span class="sp"></span><span class="ts-slot ts-card"></span>' +
       (prep.length ? t23DsBtn('primary', 'Submit ' + prep.length + ' to MSP', 'lfpcAll().forEach(function(c){if(c.st===\'prep\')LFPC.st[c.id]=\'submitted\'});renderClaims();toast(\'' + prep.length + ' time claims sent to MSP\')', 'upload') : '') +
       t23DsBtn('secondary-main', 'Open Time', 'showScreen(\'time\');lfpRender()', 'clock-time') + '</div>' +
       '<div class="lfpc-pt"><span>Billed under</span><b>LFP Time</b><span>· PHN 9646 191 917 · born 1 January 2005 · diagnostic code</span><b>L23</b><span>· visits are claimed under each patient in MSP</span></div>' +
@@ -30879,6 +30891,8 @@ function psGateClose(g){ var isRx = g.parentNode.id === 'rx-sheet'; g.removeAttr
    sections open while searching), says how many are shown and how many urgent ones are not, and clears on another tab or page.
    Tasks (type) and Claims (month) get one filter here, read from the rows; Home and Inbox keep theirs. */
 (function(){
+  /* THE RULE (Ani, 29 Nov): a table has a search only when its list has more than 15 rows. Counted per tab, on every page. */
+  var TS_MIN = 15;
   var DEF = {
     today:{label:'Search the day sheet', table:'#queue-mount table'},
     inbox:{label:'Search this inbox tab', table:'#ri-root .ri-wrap table'},
@@ -30907,7 +30921,13 @@ function psGateClose(g){ var isRx = g.parentNode.id === 'rx-sheet'; g.removeAttr
         if(tab !== null && now !== tab) clear();
         tab = now;
         if(sl && S.parentNode !== sl){ sl.appendChild(S); sl.appendChild(live); if(!S._seen && S.shadowRoot){ S._seen = 1; new MutationObserver(function(){ seen(); }).observe(S.shadowRoot, {childList:true, subtree:true}); } }
+        if(sl){
+          var n = t ? [].filter.call(t.tBodies[0].rows, function(r){ return !r.matches('.sv-table-group-row,.ts-info,.t23-qrow'); }).length : 0;
+          sl.hidden = n <= TS_MIN && !S.value;
+        }
         if(t) paint(t);
+        var bar = root.querySelector('.ts-bar');   /* nothing in the row: no row */
+        if(bar) bar.classList.toggle('ts-none', !!sl && sl.hidden && !bar.querySelector('.ts-filter:not(:empty), #tk-new:not(:empty)'));
       } finally { if(mo) mo.observe(root, {childList:true, subtree:true}); }
     };
     var paint = function(t){
@@ -30970,7 +30990,70 @@ function psGateClose(g){ var isRx = g.parentNode.id === 'rx-sheet'; g.removeAttr
     run();
     (window.TS_CLEAR = window.TS_CLEAR || {})[k] = function(){ if(S.value || pick){ clear(); run(); } };
   }); };
-  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+
+  /* Admin (Ani, 29 Nov: "add the table search to admin too"): each card's own table, or list of patients, gets its search in the card's
+     header, by the same rule (more than 15 rows): rows hide in place, the line says how many. */
+  var admin = function(){
+    var root = document.getElementById('screen-admin'); if(!root) return;
+    var made = {}, page = null, mo;
+    var pageName = function(){ var h = root.querySelector('.ad-pt'); return h ? h.textContent.trim() : ''; };
+    var setText = function(S, v){ if((S.value || '') !== v) S.value = v; };
+    var paint = function(M){
+      var tbl = M.tbl, body = tbl ? tbl.tBodies[0] : M.card, kids = [].slice.call(body.children), recs = [], groups = [], g = null;
+      kids.forEach(function(x){
+        if(x.matches('.ts-info')) return;
+        if(x.matches(tbl ? '.sv-table-group-row' : '.pnl-grp')){ g = {el:x, recs:[]}; groups.push(g); }
+        else if(tbl || x.matches('.pnl-row')){ var r = {el:x, g:g}; recs.push(r); if(g) g.recs.push(r); }
+      });
+      var q = norm(String(M.S.value || '').trim()).split(/\s+/).filter(Boolean), on = q.length > 0, shown = 0, urgent = 0;
+      if(tbl && tbl.tHead) [].slice.call(tbl.tHead.rows[0].cells).forEach(function(c){ if(!on){ if(c._w){ c.style.width = c._w0; c._w = 0; } } else if(!c._w){ c._w0 = c.style.width; c._w = c.getBoundingClientRect().width; } });
+      if(tbl && tbl.tHead && on) [].slice.call(tbl.tHead.rows[0].cells).forEach(function(c){ c.style.width = c._w + 'px'; });
+      recs.forEach(function(r){
+        var w = on ? words(r.el) : ''; r.ok = !on || q.every(function(x){ return w.indexOf(x) > -1; }); if(r.ok) shown++;
+        else if([].some.call(r.el.querySelectorAll('.sv-tag'), function(t){ return /act today|overdue|urgent|critical/i.test(t.textContent); })) urgent++;
+        r.el.classList.toggle('ts-off', !r.ok);
+      });
+      groups.forEach(function(x){ x.el.classList.toggle('ts-off', on && !x.recs.some(function(r){ return r.ok; })); });
+      var say = on ? (shown ? shown + ' of ' + recs.length : 'No matches in ' + recs.length) + (urgent ? ', ' + urgent + ' urgent not shown' : '') : '';
+      var info = kids.filter(function(x){ return x.matches('.ts-info'); })[0];
+      if(info && info._say === say) return;   /* a page with a running timer repaints every second: the line and its button stay put */
+      if(info) info.remove();
+      if(on){
+        var html = '<div class="ts-l"><b>' + say.split(', ')[0] + '</b>' + (urgent ? '<span>' + urgent + ' urgent not shown</span>' : '') + SC.html('Button', {variant:'link', size:'medium', 'data-tsall':'1'}, 'Show all') + '</div>', n;
+        if(tbl){ n = document.createElement('tr'); n.innerHTML = '<td colspan="' + (tbl.tHead ? tbl.tHead.rows[0].cells.length : 6) + '">' + html + '</td>'; } else { n = document.createElement('div'); n.innerHTML = html; }
+        n.className = 'ts-info'; n._say = say; n._m = M; var first = (groups[0] || recs[0]); first = groups[0] && (!recs[0] || groups[0].el.compareDocumentPosition(recs[0].el) & 4) ? groups[0].el : recs[0].el;
+        body.insertBefore(n, first);
+      }
+      if(M.live.textContent !== say) M.live.textContent = say;
+    };
+    var run = function(){
+      if(mo) mo.disconnect();
+      try {
+        var pn = pageName(); if(pn !== page){ Object.keys(made).forEach(function(k){ setText(made[k].S, ''); }); page = pn; }
+        var seen = {};
+        [].slice.call(root.querySelectorAll('.ad-card .ad-tw table, .lfp-card')).forEach(function(x){
+          if(x.closest('[hidden]') || x.closest('#ad-hold')) return;
+          var tbl = x.tagName === 'TABLE' ? x : null, card = x.closest('.ad-card,.lfp-card'), hd = card && card.querySelector('.ad-hd,.lfp-hd'); if(!hd) return;
+          var n = tbl ? [].filter.call(tbl.tBodies[0].rows, function(r){ return !r.matches('.sv-table-group-row,.ts-info'); }).length : card.querySelectorAll(':scope > .pnl-row').length;
+          var h = hd.querySelector('h2,h3'), name = ((h && h.firstChild && h.firstChild.textContent) || (tbl && tbl.getAttribute('aria-label')) || 'this list').trim(), key = pn + '|' + (tbl ? tbl.getAttribute('aria-label') : name);
+          var M = made[key]; if(seen[key]) return; if(n <= TS_MIN && !(M && M.S.value)){ if(M && M.slot.parentNode) M.slot.remove(); return; } seen[key] = 1;
+          if(!M){
+            M = made[key] = {S:document.createElement('sc-search'), live:document.createElement('span'), slot:document.createElement('span')};
+            M.S.setAttribute('label', 'Search ' + name.split(' · ')[0]); M.S.setAttribute('collapsible', ''); M.S.setAttribute('clearable', '');
+            M.live.className = 'sr-only'; M.live.setAttribute('aria-live', 'polite'); M.slot.className = 'ts-slot ts-card'; M.slot.appendChild(M.S); M.slot.appendChild(M.live);
+            ['input', 'change', 'keyup'].forEach(function(ev){ M.S.addEventListener(ev, run); });
+          }
+          M.tbl = tbl; M.card = card;
+          if(M.slot.parentNode !== hd){ var sp = hd.querySelector(':scope > .ad-sp, :scope > .sp'); if(sp) sp.after(M.slot); else hd.appendChild(M.slot); M.slot.classList.toggle('ts-end', !sp); }
+          paint(M);
+        });
+      } finally { if(mo) mo.observe(root, {childList:true, subtree:true}); }
+    };
+    root.addEventListener('click', function(e){ var b = e.target.closest('[data-tsall]'); if(!b) return; e.stopPropagation(); b.closest('.ts-info')._m.S.value = ''; run(); });
+    mo = new MutationObserver(run); run();
+    (window.TS_CLEAR = window.TS_CLEAR || {}).admin = function(){ Object.keys(made).forEach(function(k){ setText(made[k].S, ''); }); run(); };
+  };
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ init(); admin(); }); else { init(); admin(); }
   if(typeof showScreen === 'function'){ var was = showScreen; window.showScreen = function(n){ Object.keys(window.TS_CLEAR || {}).forEach(function(k){ if(k !== n) window.TS_CLEAR[k](); }); var r = was.apply(this, arguments); if(n === 'inbox' && typeof riStick === 'function') riStick();   /* the pinned table head sits right under the filters */ return r; }; }
 })();
 </script>
