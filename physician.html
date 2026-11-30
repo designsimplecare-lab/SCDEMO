@@ -9009,8 +9009,9 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
   #screen-today .q-toolbar.q-toolbar-top{justify-content:flex-start;}
   @media (max-width:1400px){ #screen-today.ts-open #qf-row:not(:has([data-qfclear])){display:none;} }   /* the open search takes the idle filters' place, so the line never wraps */
   @media (max-width:1100px){ #ri-root .ri-tabs .sv-tab{padding-left:8px;padding-right:8px;} #ri-root .ri-tabs{gap:4px;} }
-  #attn-clip th:nth-child(4),#attn-clip th:nth-child(4) *{overflow:visible !important;text-overflow:clip !important;}
-  #attn-clip .sv-table-body td:nth-child(4) > *{min-width:96px;}   /* Severity keeps room for its tag when a draft tag widens the day sheet below */
+  #attn-clip .sv-tag{flex:none;max-width:none;}   /* never squeezed, so its width can be measured */
+  #attn-clip .sc-tight :is(th,td):last-child{padding-left:4px;padding-right:8px;}
+  #attn-clip .sc-tight td:last-child .sv-button{width:36px;min-width:36px !important;padding:0;gap:0;font-size:0;}
   tr.ts-off{display:none !important;}
   tr.ts-on,#queue-mount #queue-body tr.ts-on[hidden],#queue-body tr.ts-on[hidden]{display:table-row !important;}
   tr.ts-info > td{padding:8px 16px !important;font-size:14px;line-height:20px;color:var(--color-text-default-caption);background:var(--color-surface-card-white);}
@@ -11511,7 +11512,7 @@ function renderCriticals(){
         ['TableCell', {}, ['TableCellContent', {label:r.what, secondary:r.whatSub || undefined}]],
         ['TableCell', {}, r.val ? ['TableCellContent', {strong:true, label:r.val + (r.dir || ''), secondary:r.ref || undefined}] : ['TableCellContent', {label:'—'}]],
         ['TableCell', r.why ? {title:r.why} : {}, ['TableCellContent', {type:'tags'}, r.sev]],
-        ['TableCell', {}, ['TableCellContent', {type:'actions', revealOnHover:true}, ['Button', {variant:'secondary-main', size:'medium', startIcon:BTN[r.act][0], 'data-go':'1'}, BTN[r.act][1]]]]];   /* Ani, 14 Nov: shows on hover and keyboard focus, like the day sheet's row actions */
+        ['TableCell', {}, ['TableCellContent', {type:'actions', revealOnHover:true}, ['Button', {variant:'secondary-main', size:'medium', startIcon:BTN[r.act][0], 'data-go':'1', title:BTN[r.act][1]}, BTN[r.act][1]]]]];   /* Ani, 14 Nov: shows on hover and keyboard focus, like the day sheet's row actions */
     }))) : '';
   var bx = document.getElementById('alerts-box'); if(bx) bx.hidden = !rows.length;
   syncAttnFold();
@@ -14442,12 +14443,16 @@ function scSyncCols(){
   SC_COL_SYNC.forEach(function(c){
     var T = document.querySelector(c.top), B = document.querySelector(c.base); if(!T || !B || !T.offsetParent || !B.offsetParent) return;
     var th = [].slice.call(T.querySelectorAll('thead th')), bh = [].slice.call(B.querySelectorAll('thead th')); if(th.length <= c.map.length) return;
-    T.style.tableLayout = ''; th.forEach(function(h){ h.style.width = ''; });
+    T.classList.remove('sc-tight'); T.style.minWidth = ''; T.style.tableLayout = ''; th.forEach(function(h){ h.style.width = ''; });
     var nat = th.map(function(h){ return h.getBoundingClientRect().width; }), bl = B.getBoundingClientRect().left;
     var edges = [0].concat(c.map.map(function(m){ return bh[m] ? bh[m].getBoundingClientRect().left - bl : 0; }));
     var tagW = Math.max.apply(null, [0].concat([].slice.call(T.querySelectorAll('tbody .sv-tag')).map(function(g){ return g.scrollWidth; })));
+    /* too little room for the tag and a worded button: the row's hover button shows its icon only, so the tag and its heading stay whole */
+    var lastW = T.getBoundingClientRect().width - edges[c.map.length], tight = !!T.closest('#alerts-box') && lastW - tagW - 40 < 120;
+    T.classList.toggle('sc-tight', tight);
+    if(tight) T.style.minWidth = Math.ceil(edges[c.map.length] + tagW + 20 + 48) + 'px';   /* narrower than that, the table scrolls like the one below it */
     T.style.tableLayout = 'fixed'; T.style.width = '100%';
-    th.forEach(function(h, i){ if(i < c.map.length) h.style.width = Math.round(edges[i + 1] - edges[i]) + 'px'; else if(i > c.map.length){ var room = T.getBoundingClientRect().width - edges[c.map.length]; h.style.width = Math.ceil(Math.min(nat[i], Math.max(120, room - tagW - 40))) + 'px'; } });   /* the column in between always fits its widest tag */
+    th.forEach(function(h, i){ if(i < c.map.length) h.style.width = Math.round(edges[i + 1] - edges[i]) + 'px'; else if(i > c.map.length){ var room = T.getBoundingClientRect().width - edges[c.map.length]; h.style.width = (tight ? 48 : Math.ceil(Math.min(nat[i], Math.max(120, room - tagW - 40)))) + 'px'; } });   /* the column in between always fits its widest tag */
   });
 }
 var scAlignQ = 0;
