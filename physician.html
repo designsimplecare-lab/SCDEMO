@@ -5391,10 +5391,11 @@
      flow, so the button never widens (the 6 Oct black-slice bug came from the label widening it) and the active
      highlight stays the 46 px circle. ===== */
   #sidebar .nav-rb{display:none;}
-  #sidebar.collapsed .nav-rb:not([hidden]){display:inline-flex;position:absolute;top:-6px;right:-8px;z-index:2;box-sizing:border-box;
-    min-width:22px;height:22px;padding:0 6px;border-radius:11px;align-items:center;justify-content:center;
-    background:var(--badge);color:#fff;font-size:14px;font-weight:700;line-height:1;box-shadow:0 0 0 2px var(--paper);pointer-events:none;}
-  #sidebar.collapsed .nav-rb.nav-rb-dot:not([hidden]){min-width:12px;width:12px;height:12px;padding:0;top:-1px;right:-1px;}
+  /* Ani, 29 Nov: the count is the design system's BadgeCount (small, 18px, 12px number); this only places it. Anchored on
+     the left, at the icon's top-right corner, so 1, 13 and 99+ all start on the same line. */
+  #sidebar.collapsed .nav-rb:not([hidden]){display:inline-flex;position:absolute;top:-2px;left:calc(50% + 8px);z-index:2;
+    border-radius:999px;pointer-events:none;}
+  #sidebar.collapsed .nav-rb.nav-rb-dot:not([hidden]){width:12px;height:12px;background:var(--badge);}
   #nav-tip{position:fixed;left:0;top:0;z-index:250;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;
     background:var(--ink-dark);color:#fff;font-size:14px;font-weight:600;line-height:1.2;white-space:nowrap;pointer-events:none;
     box-shadow:0 6px 16px rgba(23,24,28,.22);transform:translateY(-50%);opacity:0;visibility:hidden;transition:opacity .12s ease-out;}
@@ -8948,7 +8949,6 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
   #sidebar.rail .nav-btn.active{color:#fff !important;}
   #sidebar.rail .nav-btn.active .nav-label{font-weight:700;}
   #sidebar.rail .nav-btn .nav-label .nav-flag{display:none !important;}
-  #sidebar.rail .nav-rb:not([hidden]){top:-6px;right:2px;}
   #sidebar.rail .nav-btn:focus-visible{outline:none !important;}
   #sidebar.rail .nav-btn:focus-visible .nav-icon{outline:2px solid #fff;outline-offset:2px;}
   #sidebar.rail .nav-sep{width:40px;margin:2px 0 !important;}
@@ -8983,11 +8983,11 @@ dialog#ri-drw{width:min(900px,94vw);max-width:none;}
   :root:not([data-theme="dark"]) #sidebar.sidebar.rail .nav-btn.active .nav-icon{background:var(--color-navy-900) !important;color:#fff !important;}
 </style>
 <!-- SimpleCare design system: tokens + Lato, then the bridge that maps this page onto them (assets/design-system/). Keep these two links last in <head>. -->
-<link rel="stylesheet" href="assets/design-system/simplecare-tokens.css?v=2026-11-29d">
-<link rel="stylesheet" href="assets/design-system/portal-bridge.css?v=2026-11-29d">
-<link rel="stylesheet" href="assets/design-system/simplecare-ui.css?v=2026-11-29d">
-<script src="assets/design-system/simplecare-icons.js?v=2026-11-29d"></script>
-<script src="assets/design-system/simplecare-ui.js?v=2026-11-29d" defer></script>
+<link rel="stylesheet" href="assets/design-system/simplecare-tokens.css?v=2026-11-29e">
+<link rel="stylesheet" href="assets/design-system/portal-bridge.css?v=2026-11-29e">
+<link rel="stylesheet" href="assets/design-system/simplecare-ui.css?v=2026-11-29e">
+<script src="assets/design-system/simplecare-icons.js?v=2026-11-29e"></script>
+<script src="assets/design-system/simplecare-ui.js?v=2026-11-29e" defer></script>
 
 <style id="ui-audit-28nov">
 /* Portal-wide audit (Ani, 28 Nov: "audit everywhere and find similar issues"). Text at least 14px everywhere */
@@ -26870,7 +26870,8 @@ function navRail(){
     if(f){
       if(!rb){ rb = document.createElement('span'); rb.className = 'nav-rb'; rb.setAttribute('aria-hidden', 'true'); n.appendChild(rb); }
       var txt = f.textContent.trim();
-      rb.textContent = txt; rb.hidden = !navFlagShown(f); rb.classList.toggle('nav-rb-dot', !txt);
+      var bh = txt && window.SC && SC.html ? SC.html('BadgeCount', {count:+txt, size:'small'}) : txt;
+      if(rb._h !== bh){ rb._h = bh; rb.innerHTML = bh; } rb.hidden = !navFlagShown(f); rb.classList.toggle('nav-rb-dot', !txt);
     } else if(rb) rb.remove();
     if(col && name){
       var cnt = f && navFlagShown(f) ? f.textContent.trim() : '';
