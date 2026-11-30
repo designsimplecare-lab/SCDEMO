@@ -8247,7 +8247,7 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
   .lr-find .lr-res .lr-v{font-weight:700;}
   .lr-find .lr-res .lr-u{color:var(--color-text-default-caption);}
   .lr-find .lr-it2{font-size:var(--text-body-3);line-height:18px;color:var(--color-text-default-caption);font-variant-numeric:tabular-nums;}
-  #tk-list th:nth-child(3){width:150px;}
+  #tk-list th:nth-child(3){width:176px;}   /* Ani, 30 Nov: room for "Carried forward ×10" with the tag's own padding; at 150px the text touched its edges */
   #tk-list td:nth-child(3) :is(div,span):has(> .sv-tag){flex-wrap:wrap;white-space:normal;row-gap:4px;}   /* Type and Carried forward stack instead of widening the table */
   /* the hosts of a design-system AvatarCircle draw nothing of their own */
   #pcv-c .cs-photo,.ds-av-host{background:none !important;border:0 !important;border-radius:0 !important;width:auto !important;height:auto !important;padding:0 !important;display:inline-flex;flex:none;}
@@ -8655,6 +8655,7 @@ body:has(:is(#screen-inbox,#screen-admin,#screen-tasks,#screen-claims).active) .
 #ri-root .ri-wrap table{table-layout:fixed;width:100%;}
 #ri-root .ri-wrap th:nth-child(1){width:25%;}   /* in proportion, so Report keeps its room on narrower windows */
 #ri-root .ri-wrap th:nth-child(3){width:9%;}
+@media (max-width:1240px){ #ri-root .ri-wrap th:nth-child(3){width:104px;} #tk-list th:nth-child(5){width:134px;} }   /* a tag keeps its own padding on a narrower window */
 #ri-root .ri-wrap th:nth-child(4){width:13%;}
 #ri-root .ri-wrap th:nth-child(5){width:286px;}
 /* Daniel, 29 Nov (how blood work displays): one idea per line; bold only for a title or an out-of-range result */
@@ -15439,7 +15440,7 @@ function riFlagCell(r, prot){
   var c = riCorTag(r), l = riLvTag(r); return c ? '<div class="ri-ftags">' + l + c + '</div>' : l;
 }
 /* Daniel, 29 Nov (answer 20, LabTx6.1): the Corrected flag is shown distinctly and prominently, in every tab, beside the level */
-function riCorTag(r){ return r.upd === 'corrected' ? SC.html('Tag', {color:'information', contrast:true, startIcon:'edit'}, 'Corrected').replace('<span ', '<span data-tt="The lab corrected this report after it was first sent. The old value is beside the new one" ') : ''; }
+function riCorTag(r){ return r.upd === 'corrected' ? SC.html('Tag', {color:'information', contrast:true}, 'Corrected').replace('<span ', '<span data-tt="The lab corrected this report after it was first sent. The old value is beside the new one" ') : ''; }
 function riLvTag(r){
   var t = riTop(r), f = t.lv, o = !!RI.opened[r.id];
   if(f !== 'critical' && f !== 'alert') return f === 'abnormal' ? '<span class="ri-ab">Abnormal</span>' : '';

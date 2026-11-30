@@ -31,6 +31,8 @@
       if(e.matches('.ri-fv')){ var bn = e.closest('td') && e.closest('td').querySelector('.ri-bn'); if(bn && Math.abs(bn.getBoundingClientRect().top - e.getBoundingClientRect().top) < 6) add('result values beside the title (values go on line two)', e); }
       /* Ani, 29 Nov: a tag or button never cuts its text with "…" (Safari then shows its own tooltip, not ours) */
       if(e.matches('.sv-tag .truncate, .sv-button .truncate, .sv-tag, .sv-button') && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).textOverflow === 'ellipsis') add('text cut off with … in a tag or button', e);
+      /* Ani, 30 Nov ("why is this tag so close to the text"): a tag squeezed by its column loses its padding */
+      if(e.classList.contains('sv-tag') && txt(e)){ var tR = document.createRange(); tR.selectNodeContents(e.querySelector('.truncate') || e); var tq = tR.getBoundingClientRect(), eq = e.getBoundingClientRect(); if(tq.width && (eq.right - tq.right < 5 || tq.left - eq.left < 5)) add('tag text touches its edge (column too narrow)', e); }
       if(e.matches('td .sv-dropdown__label') && e.getBoundingClientRect().width > 2) add('label noise on a control', e, 'dropdown in a row shows its label: ' + txt(e));
       /* Ani, 29 Nov: any repeated item (a table row, or one of several siblings of the same kind) uses scRowActs: no filled, plain or link
          action buttons in it; a link may only move you somewhere (open, go to, show more); Undo beside a status is allowed */
