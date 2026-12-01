@@ -16,10 +16,10 @@
 <link rel="stylesheet" href="assets/design-system/simplecare-tokens.css?v=2026-11-30">
 <link rel="stylesheet" href="assets/design-system/portal-bridge.css?v=2026-11-30">
 <link rel="stylesheet" href="assets/design-system/simplecare-ui.css?v=2026-11-30">
-<link rel="stylesheet" href="assets/portal-kit/portal-kit.css?v=2026-11-30">
+<link rel="stylesheet" href="assets/portal-kit/portal-kit.css?v=2026-11-30f">
 <script src="assets/design-system/simplecare-icons.js?v=2026-11-30"></script>
 <script src="assets/design-system/simplecare-ui.js?v=2026-11-30" defer></script>
-<script src="assets/portal-kit/portal-kit.js?v=2026-11-30" defer></script>
+<script src="assets/portal-kit/portal-kit.js?v=2026-11-30f" defer></script>
 <style>
   .mx-chart{display:grid;gap:4px;margin:0;padding:0;border:0;}
   .mx-row{display:flex;align-items:flex-start;gap:12px;padding:10px 12px;border-radius:var(--radius-xs);background:var(--wash);}
@@ -329,7 +329,7 @@ function renderImaging(){
 function openImg(id){
   var x = byId(IMAGING, id); if(!x) return;
   var b = pkSec('', pkDl([['Test', x.test], ['Area', x.area], ['Status', scEsc(x.note)]])), f;
-  if(x.status === 'booked') f = [{label:'Resend confirmation', js:"toast('Confirmation sent to " + scJs(x.patient) + "')", icon:'send', title:'Send the patient the booking again'}];
+  if(x.status === 'booked') f = [{label:'Resend confirmation', js:"toast('Confirmation sent to " + scJs(x.patient) + "')", icon:'send', title:'Send the patient the booking again', quiet:true}];
   else {
     b += pkSec('Booking', '<div class="pk-form">' + pkInput({label:'Facility, date and time', id:'im-where', placeholder:'Eagle Ridge, Thu 2026/Oct/08, 9:30 AM'}) + '</div>', 'The patient gets it by text, and ' + DOC + ' sees it in the chart.');
     f = (x.status === 'blocked' ? [{label:'Ask in chat', js:"askDoc('chat')", icon:'chat-message', title:'Ask Dr. Pannozzo about alternatives'}] : []).concat([{label:'Save', js:"saveImg('" + x.id + "')", icon:'check', title:'Save the booking and tell the patient'}]);
@@ -427,7 +427,7 @@ function charts(q){
 function sameName(p, ex){ return !!ex && !ex.partial && norm(p.n) === norm(ex.name); }
 function openFax(id){
   var x = byId(FAXES, id); if(!x) return;
-  var open = {label:'Open document', js:"toast('Opened " + scJs(x.doc) + " from " + scJs(x.from) + "','information')", icon:'file', title:'Open the document as it was received'}, E = x.ex;
+  var open = {label:'Open document', js:"toast('Opened " + scJs(x.doc) + " from " + scJs(x.from) + "','information')", icon:'file', title:'Open the document as it was received', quiet:true}, E = x.ex;
   var b = pkSec('', pkDl([['From', scEsc(x.from)], ['Document', scEsc(x.doc) + ' · ' + pages(x)], ['Received', x.on + ', ' + x.at], x.ok && x.matched && ['Filed to', scEsc(x.matched)], x.ok && x.done && ['What happened', scEsc(x.done)], !x.ok && x.k && x.matched && ['Patient', scEsc(x.matched)], x.to && ['Addressed to', scEsc(x.to)], !x.ok && x.k && ['Problem', FAX_K[x.k][0]], (x.crit || x.alert) && !x.ok && ['Dr. Pannozzo', 'Already has it in ' + (x.crit ? 'Critical' : 'Alert')]])), f = [open];
   if(!x.ok && x.k) f.push({label:FAX_K[x.k][1], js:"pkClose();faxFix('" + x.id + "')", icon:FAX_K[x.k][3], title:FAX_K[x.k][4]});
   if(!x.ok && !x.k){

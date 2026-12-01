@@ -152,6 +152,7 @@ function pkDialogHost(id){ var h = document.getElementById(id + '-host'); if(!h)
 function pkDrawer(o){
   var id = o.id || 'pk-drawer', host = pkDialogHost(id), F = o.foot || [], n = F.length, slots = ['primaryAction', 'secondaryAction', 'tertiaryAction'], p = {id:id, title:o.title, className:'pk-drw' + (n ? '' : ' nofoot')};
   if(o.description) p.description = o.description;
+  if(n === 1 && F[0].quiet) slots = slots.slice(1);   /* a lone Cancel or Open is never the filled button */
   F.slice().reverse().forEach(function(a, i){ p[slots[i]] = {label:a.label}; if(a.icon) p[slots[i]].startIcon = scIc(a.icon); });
   var html = SC.html('Drawer', p, SC.raw(o.body)), d = document.getElementById(id), open = d && d.open;
   if(open){ var t = document.createElement('template'); t.innerHTML = html; d.className = t.content.querySelector('dialog').className; d.innerHTML = t.content.querySelector('dialog').innerHTML; }
@@ -165,8 +166,8 @@ function pkDrawer(o){
   return d;
 }
 function pkClose(id){ var d = document.getElementById(id || 'pk-drawer'); if(d && d.open) d.close(); }
-function pkConfirm(title, text, label, fn){
-  var host = pkDialogHost('pk-dialog'); host.innerHTML = SC.html('Dialog', {id:'pk-dialog', title:title, primaryAction:{label:label}, secondaryAction:{label:'Cancel'}}, text);
+function pkConfirm(title, text, label, fn, keep){
+  var host = pkDialogHost('pk-dialog'); host.innerHTML = SC.html('Dialog', {id:'pk-dialog', title:title, primaryAction:{label:label}, secondaryAction:{label:keep || 'Cancel'}}, text);
   var d = document.getElementById('pk-dialog'), B = [].slice.call(d.querySelectorAll('footer button'));
   B[0].title = 'Close without doing anything'; B[1].title = label;
   B[0].onclick = function(){ d.close(); }; B[1].onclick = function(){ d.close(); fn(); };
@@ -203,7 +204,7 @@ function pkTable(label, cols, groups, o){
   o = o || {};
   var head = ['TableHeader', {}, ['TableHeaderRow', {}].concat(cols.map(function(c){ var p = c[0] ? {} : {type:'empty', 'aria-label':'Actions'}; if(c[1]) p.style = {width:c[1]}; return ['TableHead', p, c[0] || '']; }))];
   var body = groups.filter(function(g){ return g.rows.length; }).map(function(g){
-    var k = label + '|' + g.label, shut = !!PK_SHUT[k], h = g.label ? SC.html('TableGroupRow', {colSpan:cols.length, label:g.info ? SC.raw(scEsc(g.label)) : g.label, count:g.rows.length, expanded:o.toggle === false ? undefined : !shut, 'data-pkg':k}) : '';
+    var k = label + '|' + g.label, shut = !!PK_SHUT[k], h = g.label ? SC.html('TableGroupRow', {colSpan:cols.length, label:g.info ? SC.raw(scEsc(g.label)) : g.label, count:g.n == null ? g.rows.length : g.n || undefined, expanded:o.toggle === false ? undefined : !shut, 'data-pkg':k}) : '';
     if(g.info) h = h.replace(/(<span[^>]*tabular-nums[^>]*>\d+<\/span>)/, '$1' + scInfoHtml(g.info));
     return h + g.rows.map(function(r){ return SC.html.apply(SC, ['TableRow', {hidden:shut || undefined}].concat(r.map(function(c){ return ['TableCell', {}, c]; }))); }).join(''); }).join('');
   return '<div class="pk-tw"' + (o.pin ? ' data-pin' : '') + '>' + SC.html('Table', {'aria-label':label, layout:'fixed'}, head, ['TableBody', {}, SC.raw(body)]) + '</div>';
