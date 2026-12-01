@@ -7,8 +7,10 @@ function scJs(t){ return String(t == null ? '' : t).replace(/\\/g, '\\\\').repla
 /* in the design system's icons "x" is the X (Twitter) logo; a close or reject cross is "clear-close-cross" */
 function scIc(icon){ return icon === 'x' ? 'clear-close-cross' : icon; }
 function pkIcon(n, s){ return SC.icon(scIc(n), {size:s || 20}); }
+var SC_FWD = /^arrow-(direction|expand|dropdown)-(right|down)$/;
 function caBtn(v, label, js, title, icon, extra){
-  icon = scIc(icon); var p = {variant:v, size:'medium', title:title}; if(icon) p.startIcon = icon; for(var k in (extra || {})) p[k] = extra[k];
+  icon = scIc(icon); var p = {variant:v, size:'medium', title:title}; if(icon) p[SC_FWD.test(icon) ? 'endIcon' : 'startIcon'] = icon;   /* Ani, 1 Dec: an arrow that takes you on, or opens more, follows the text; a back arrow comes before it */
+  for(var k in (extra || {})) p[k] = extra[k];
   return SC.html('Button', p, label).replace('<button ', '<button onclick="' + scEsc(js) + '" ' + (icon ? 'data-ic="' + icon + '" ' : ''));
 }
 function scIconBtn(o){ return SC.html('ActionButton', {icon:scIc(o.icon), label:o.title, variant:o.variant || 'secondary-main', size:o.size || 'medium'}).replace('<button ', '<button title="' + scEsc(o.title) + '" onclick="' + scEsc(o.js) + '" '); }
@@ -285,6 +287,8 @@ function pkSwitch(cur){
   return '<p class="pk-k" id="pk-sw">Switch portal</p><div role="group" aria-labelledby="pk-sw">' + [['Doctor', 'physician.html'], ['MOA', 'simplecare-moa-portal.html'], ['Billing', 'simplecare-billing-portal.html'], ['Patient', 'simplecare-patient-portal-v2.html']].map(function(x){
     return x[0] === cur ? pkMenuItem({label:x[0], icon:'check', current:true}) : pkMenuItem({label:x[0], href:x[1], indent:true, title:'Go to the ' + x[0].replace('Doctor', 'doctor').replace('Billing', 'billing').replace('Patient', 'patient') + ' portal'}); }).join('') + '</div>';
 }
+/* the logo takes you home (Ani, 1 Dec) */
+function pkLogo(id, label, js, h){ $(id).innerHTML = '<button type="button" class="pk-logo" title="Go to ' + label + '" aria-label="SimpleCare, go to ' + label + '" onclick="' + scEsc(js) + '">' + SC.html('Logo', {variant:'mark', lockup:'mark', height:h || 44}) + '</button>'; }
 /* the rail: [{k, label, icon, js, title}] */
 function pkNavBtn(x, cur){
   return '<button type="button" class="nav-btn' + (x.k === cur ? ' active' : '') + '" data-screen="' + x.k + '" title="' + scEsc(x.title) + '" onclick="' + scEsc(x.js) + '"' + (x.k === cur ? ' aria-current="page"' : '') + (x.hidden ? ' hidden' : '') + '><span class="nav-icon">' + pkIcon(x.icon, 22) + '<span class="nav-flag" id="flag-' + x.k + '"></span></span><span class="nav-label">' + x.label + '</span></button>';
