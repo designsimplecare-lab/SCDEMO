@@ -6637,6 +6637,8 @@ body:has(#callw:not([hidden])) #op-panel .op-sheet{height:calc(100% - 84px);}
 #op-panel .op-att .op-sgw .ic,#op-panel .op-att .op-sgw svg{width:16px;height:16px;color:var(--brand);flex:none;}
 #op-panel .op-t:has(input:disabled){cursor:not-allowed;opacity:.6;}
 #op-panel .op-types{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;}
+#op-panel .op-types{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+.cs-doc-dt{display:block;padding-top:4px;line-height:22px;white-space:nowrap;}
 #op-panel .op-type{display:grid;gap:4px;align-content:start;min-height:96px;padding:14px 16px;border:0;border-radius:14px;background:var(--panel);font:inherit;text-align:left;color:var(--ink);cursor:pointer;}
 #op-panel .op-type:hover{background:var(--brand-wash);}
 #op-panel .op-type b{display:flex;align-items:center;gap:8px;font-size:16px;line-height:24px;font-weight:700;}
@@ -12479,6 +12481,10 @@ var TASK_PRIO = {
 var PRIO_ORDER = ['urgent','high','routine'];
 
 var DOC_TASKS = [
+  /* SC-LAB-001 v2.0: a Received Form gives the doctor a task; it closes when the form is signed and sent to the patient */
+  { id:'tf1', formId:'fi1', formChart:'Carol-Anne Feldman, 44F', title:'Complete form: Short Term Disability', type:'Documents', prio:'routine', age:0,
+    to:'Dr. D. Pannozzo', role:'Physician', patient:'Carol-Anne Feldman', preferred:'Carol', chart:'#2251',
+    verified:true, status:'open', carried:0, due:'This week', dueIn:7, note:'Received today from the patient. Sign it and send it to the patient to complete it.' },
   { id:'t1', title:'Referral for HSAT', type:'Referrals', prio:'routine', age:0,
     to:'Amrisha Singh', role:'MOA',
     patient:'Lorraine Anne Verville', preferred:'Lori (Lorraine) Verville', chart:'#6448',
@@ -12958,7 +12964,8 @@ function tkRow(t){
   var acts = done ? [B('secondary-main', 'refresh-undo', 'Reopen', 'reopen', 'Reopen: ' + who, 'Move this task back to the open list')]
     : [I('user-assign', 'Give this task to someone else', 'reassign', 'Reassign: ' + who),
        I('reload-reverse', 'Keep this task on the list and mark it carried forward', 'carry', 'Carry forward: ' + who),
-       B('secondary-main', 'check', 'Complete', 'complete', 'Complete: ' + who, 'Mark this task done')];
+       t.formId ? B('secondary-main', 'edit', 'Open form', 'complete', 'Open form: ' + who, 'Open the form in the chart. Signing it and sending it to the patient closes this task')
+        : B('secondary-main', 'check', 'Complete', 'complete', 'Complete: ' + who, 'Mark this task done')];
   return SC.html('TableRow', {'data-prio':t.prio, hidden:!TK_OPEN[t.prio] || undefined},
     ['TableCell', {}, ptCell(t.patient, (t.preferred && t.preferred !== t.patient.split(' ')[0] ? t.preferred + ' · ' : '') + t.chart)],
     ['TableCell', {}, ['TableCellContent', {label:t.title, strong:true, secondary:t.note, wrap:true}]],
@@ -13406,7 +13413,9 @@ function taskCarry(id){
 }
 function taskComplete(id){
   var t = taskFind(id); if(!t) return;
-  t.status='complete'; renderTasks(); toast('Completed');
+  if(t.formId && t.status !== 'complete') return formTaskOpen(t);   /* a form is completed by signing it and sending it to the patient, never by a tick */
+  t.status='complete'; Object.keys(SD.out).forEach(function(n){ ((SD.out[n] || {}).docs || []).forEach(function(e){ if(e.k === 'form' && e.task === id) formAfter(n, e); }); });   /* the MOA sent a signed form: it is completed */
+  renderTasks(); toast('Completed');
 }
 function taskReopen(id){
   var t = taskFind(id); if(!t) return;
@@ -15318,14 +15327,14 @@ function riIsNew(r){ return !!r.rec && riTime(r.rec) > riTime(RI_LASTVISIT); }
 function riDays(d){ var m = /(\d{1,2}) (\w+)( \d{4})?/.exec(d || ''); if(!m) return null; var t = /(\d{1,2}) (\w+)/.exec(RI_TODAY);
   return Math.round((Date.UTC(2026, RI_MONTHS.indexOf(t[2]), +t[1]) - Date.UTC(m[3] ? +m[3] : 2026, RI_MONTHS.indexOf(m[2]), +m[1])) / 864e5); }
 /* ============================================================================
-   Document labels (Simple Care Labelling Standard SC-LAB-001 v1.9, 12 Nov 2026; brought in from Daniel's v4, 24 Nov).
+   Document labels (Simple Care Labelling Standard SC-LAB-001 v2.0, 30 Nov 2026; forms and medical notes are in Chart > Documents, dcLabel).
    Label: Document Type — Description / Panel Name — Source — Date — Remaining (when verified) — source-identified amendment.
    Built from approved fields only; the original document is never changed. No patient names, health numbers, birth dates,
    results, diagnoses, internal identifiers or medication names in a label. Fields that are not available are left out, never guessed.
    ========================================================================= */
 var RI_DIR = {
   'LifeLabs':{name:'LifeLabs', short:'LifeLabs'}, 'LifeLabs pathology':{name:'LifeLabs Pathology'}, 'Eagle Ridge Hospital laboratory':{name:'Eagle Ridge Hospital Laboratory'},
-  'Island Health laboratory':{name:'Island Health Laboratory'}, 'Island Health imaging':{name:'Island Health Medical Imaging'},
+  'Royal Jubilee Hospital laboratory':{name:'Royal Jubilee Hospital Laboratory'}, 'Island Health laboratory':{name:'Island Health Laboratory'}, 'Island Health imaging':{name:'Island Health Medical Imaging'},
   'Royal Jubilee cardiology':{name:'Royal Jubilee Hospital Cardiology', short:'RJH Cardiology'}, 'Royal Jubilee Hospital':{name:'Royal Jubilee Hospital', short:'RJH'},
   'Valley Medical Laboratories':{name:'Valley Medical Laboratories'}, 'Coastal Diagnostics':{name:'Coastal Diagnostics'},
   'London Drugs, Fort Street':{name:'London Drugs, Fort Street', short:'London Drugs Fort St'}, 'Shoppers Drug Mart, Douglas Street':{name:'Shoppers Drug Mart, Douglas Street', short:'Shoppers Douglas St'},
@@ -16920,7 +16929,7 @@ function riNoticeToLoop(pt, a, at){
 function riNoticeDocs(name){
   var k = null; for(var x in RI_PT) if(RI_PT[x].chart === name) k = x;
   if(!k || !(RI.noticeDone || {})[k] || typeof csDocRow !== 'function') return '';
-  return csDocRow({title:'Correspondence – Appointment notice', date:'Nov 21', tags:[['neutral', 'link', 'Linked to the cardiology referral']],
+  return csDocRow({title:riLabel(riRow('r2')).text, date:'Nov 21', tags:[['neutral', 'link', 'Linked to the cardiology referral']],
     body:'<dl class="cs-kv"><dt>From</dt><dd>Cardiology, Dr. S. Rao, Royal Jubilee</dd><dt>Appointment</dt><dd>Tuesday Dec 3, 2026, 10:30 AM</dd><dt>Referral</dt><dd>Nov 20, 2026 · Cardiology card in the patient summary</dd></dl>',
     acts:riB('link', 'Open the fax', 'riOpen(\'r2\')', 'Open the notice as received', '')});
 }
@@ -20321,7 +20330,7 @@ function rxDocsHtml(name){
   /* 16 Nov: a row of Chart > Documents' design system table (csDocRow); the transmission status is its tag */
   return st.status.map(function(e){
     var stat = e.route === 'moa' ? (e.state === 'done' ? 'picked up by ' + MOA_ON_SERVICE : 'sent to ' + MOA_ON_SERVICE + ', waiting') : (e.state === 'done' ? 'delivered, ' + e.doneAt : 'sending');
-    return csDocRow({title:'Prescription', date:rxIso(new Date()), tags:[csSendTag(stat)], sub:'Signed by ' + RX_DR + ', ' + e.signedAt + ' · to ' + e.pharm,
+    return csDocRow({title:dcJoin('Prescription', (RI_DIR[e.pharm] || {}).short || (RI_DIR[e.pharm] || {}).name, dcIso(rxIso(new Date()))), date:rxIso(new Date()), tags:[csSendTag(stat)], sub:'Signed by ' + RX_DR + ', ' + e.signedAt + ' · to ' + e.pharm,
       body:'<ul class="cs-list">' + e.orders.map(function(o){ return '<li>' + csEsc(o.drug + ' ' + o.strength + ', quantity ' + o.qty + ', ' + rxRepText(o.repeats)) + '</li>'; }).join('') + '</ul>'});
   }).join('');
 }
@@ -22898,7 +22907,7 @@ function csSendTag(text){
 }
 /* Documents: the record, its date, where it stands, its action */
 function csDocRow(o){
-  return csTRow([csRawCell(csWhat(o)), csTextCell(o.date), csTagCell(o.tags), csRawCell('<div class="cs-row-acts">' + (o.acts || '') + '</div>')]);
+  return csTRow([csRawCell(csWhat(o)), csRawCell('<span class="cs-doc-dt">' + csEsc(/^\d{4}-\d\d-\d\d$/.test(o.date || '') ? lfpYmd(o.date) : o.date || '') + '</span>'), csTagCell(o.tags), csRawCell('<div class="cs-row-acts">' + (o.acts || '') + '</div>')]);
 }
 function csRenderConsults(name){
   var el = document.getElementById('cs-consults'); if(!el || !(window.SC && SC.html)) return;
@@ -23484,7 +23493,7 @@ var CLAIMS = [
   /* Private pay (its own view; never mixed with MSP). how: 'card' = card on file, charged after the visit;
      'link' = payment link sent; a form is released once it's paid. All demo values. */
   {id:'c19', who:'Greg', date:'2026-09-30', win:'2-5', st:'pri-due', payer:'private', item:'visit', how:'link', sent:'30 Sep'},
-  {id:'c24', who:'K Arli Eyre', date:'2026-09-29', win:'2-5', st:'pri-due', payer:'private', item:'form', how:'link', sent:'29 Sep', moaAsked:'2 Oct, 10:05 AM'},
+  {id:'c24', who:'K Arli Eyre', date:'2026-09-29', win:'2-5', st:'pri-due', payer:'private', item:'form', form:'Short Term Disability', how:'link', sent:'29 Sep', moaAsked:'2 Oct, 10:05 AM'},
   {id:'c23', who:'Owen Brady', date:'2026-09-28', win:'8-10', st:'pri-paid', payer:'private', item:'form', how:'link', sent:'28 Sep', paidOn:'29 Sep'},
   {id:'c20', who:'Manjit', date:'2026-10-03', win:'5-7', st:'pri-paid', payer:'private', item:'visit', how:'card', paidOn:'3 Oct', queue:'Manjit'}
 ];
@@ -23668,7 +23677,7 @@ function t23Stats(){
    StatusTag (CLAIM_KEY), the days left keep the page's own chip, and actions are design-system Buttons named by data-act. */
 function t23Who(c, extra){ return ptCell(c.who, t23F(c.date) + ' · ' + winLabel(c.win) + (extra ? ' · ' + extra : '')); }
 function t23FeeCell(c){
-  if(c.payer === 'private') return ['TableCellContent', {label:c.item === 'form' ? 'Form' : 'Private visit fee', secondary:t23HowLine(c), wrap:true}];
+  if(c.payer === 'private') return ['TableCellContent', {label:c.item === 'form' ? (c.form ? c.form + ' form' : 'Form') : 'Private visit fee', secondary:t23HowLine(c), wrap:true}];
   return ['TableCellContent', {label:c.fee ? t23FeeTxt(c.fee) : 'No fee code', secondary:(c.dx ? c.dx + ' · ' + t23DxName(c.dx) : 'Diagnosis not set') + (c.payer === 'recip' ? ' · Reciprocal · ' + c.prov : ''), wrap:true}];
 }
 function t23AmtCell(c){ var b = t23Basis(c); return b ? ['TableCellContent', {type:'number', label:t23Money(b[0]), secondary:b[1]}] : ['TableCellContent', {type:'number', label:'No amount'}]; }
@@ -27982,12 +27991,13 @@ function sdDocsHtml(name){
     var e = x.e, kind, list, cap;
     if(x.k === 'order'){
       var g = e.items.map(function(t){ return t.g; }).filter(function(v, i, a){ return a.indexOf(v) === i; });
-      kind = e.kind === 'lab' ? 'Lab requisition' : e.kind === 'img' ? 'Imaging requisition' : g.length === 1 && g[0] === 'Blood tests' ? 'Lab requisition' : g.length === 1 && g[0] === 'Imaging' ? 'Imaging requisition' : 'Requisition';   /* T-028: e.kind from the new forms */
+      kind = dcJoin(e.kind === 'lab' || (g.length === 1 && g[0] === 'Blood tests') ? 'Lab Requisition' : e.kind === 'img' || (g.length === 1 && g[0] === 'Imaging') ? 'Imaging Requisition' : 'Diagnostic Requisition', riUpTo3(e.items.map(function(t){ return t.n; })), dcIso(e.iso));   /* T-028: e.kind from the new forms */
       list = e.items.map(function(t){ return '<li>' + csEsc(t.n) + '</li>'; }).join('');
       cap = (e.ind ? (e.kind === 'lab' ? 'Diagnosis: ' : 'Reason: ') + e.ind + ' \u00b7 ' : '') + (e.stat ? 'STAT' : e.prio === 'stat' ? 'Stat' : e.urgent ? 'Urgent' : 'Routine');
     } else {
-      kind = 'Referral \u00b7 ' + e.spec + (e.to ? ' \u00b7 ' + e.to : '');   /* T-029: the specialist's name too */
-      list = '<li>Reason: ' + csEsc(e.reason) + '</li>' + (e.att.length ? '<li>Attached: ' + csEsc(e.att.join(', ')) + '</li>' : '');
+      var rd = Object.keys(RI_DIR).filter(function(k){ return RI_DIR[k].doc && e.to && e.to.indexOf(RI_DIR[k].doc) > -1; })[0];
+      kind = dcJoin('Referral', e.spec, rd ? RI_DIR[rd].doc + ' (' + RI_DIR[rd].college + ' ' + RI_DIR[rd].reg + ')' : '', dcIso(e.iso));   /* a specialist not in the directory is left out of the label; their name is in the row (T-029) */
+      list = (e.to ? '<li>To: ' + csEsc(e.to) + '</li>' : '') + '<li>Reason: ' + csEsc(e.reason) + '</li>' + (e.att.length ? '<li>Attached: ' + csEsc(e.att.join(', ')) + '</li>' : '');
       cap = e.urgent ? 'Urgent' : 'Routine';
     }
     /* 16 Nov: a row of Chart > Documents' design system table (csDocRow); who sent it is its tag */
@@ -29489,20 +29499,48 @@ function rfOpen(){ refOpen(); }   /* the older callers' name */
    The drafts never name a diagnosis in a note for an employer or school (privacy by default); anything the AI cannot know is left in
    [square brackets], and signing waits until those are filled. The portal notice is the generic one (no health information in email or text).
    ============================================================ */
+/* Labelling Standard SC-LAB-001 v2.0 (Daniel, 30 Nov). Every item a patient can ask for is either a Form or a Medical Note.
+   A Form has two statuses: Received (the blank form arrived; it stays in the chart unchanged and gives the doctor a task) and Completed (signed AND sent to
+   the patient, by payment link or free; whether it is paid is billing's). Signed but not sent, it keeps only its Received Form label.
+   A Medical Note is written by SimpleCare: no status, nothing to open or close, dated the day it is signed. */
+var MD_NOTES = ['Sick', 'Return to Work', 'Massage', 'Physiotherapy', 'Orthotics', 'Chiropractic'];
+var MD_FORMS = ['Employment Insurance', 'Functional Abilities', 'Short Term Disability', 'Driver\'s Medical', 'Disability Tax Credit', 'School or Camp', 'Long Term Care'];
 var DC_TYPES = [
-  {k:'work', n:'Work or school note', d:'Confirms the visit and the time off, without a diagnosis.', send:'portal'},
+  {k:'work', n:'Medical note', d:'A sick, return to work, massage, physiotherapy, orthotics or chiropractic note, without a diagnosis.', send:'portal'},
+  {k:'form', n:'Form', d:'Complete a form, such as Short Term Disability or Employment Insurance.', send:'link'},
   {k:'twimc', n:'To whom it may concern letter', d:'A letter for an employer, a school or an agency.', send:'fax'},
-  {k:'patient', n:'Patient letter', d:'A letter to the patient, such as a summary of today’s plan.', send:'portal'},
-  {k:'form', n:'Form', d:'The clinical part of a form, such as an insurance or disability form.', send:'fax'}
+  {k:'patient', n:'Patient letter', d:'A letter to the patient, such as a summary of today’s plan.', send:'portal'}
 ];
+var DC_SEND_FORM = [['link', 'Payment link'], ['email', 'Email, free'], ['portal', 'Patient’s portal, free'], ['print', 'Print'], ['save', 'Sign only, send later']];
+/* ways that put the form in the patient's hands; only then is it Completed */
+var DC_TO_PT = {link:'sent to the patient with a payment link', email:'emailed to the patient, free', portal:'in the patient’s portal', print:'printed and mailed to the patient', other:'given to the patient another way'};
+function dcIso(iso){ return String(iso || '').replace(/-/g, '.'); }
+function dcJoin(){ return [].slice.call(arguments).filter(Boolean).join(' — '); }
+/* the forms that arrived blank, per chart. Example data: one waiting, one completed */
+var FORMS_IN = (function(){ var t = rxIso(new Date());
+  return {'Carol-Anne Feldman, 44F':[{id:'fi1', form:'Short Term Disability', iso:t, from:'Added by the patient in the patient portal'}],
+    'K Arli Eyre, 41':[{id:'fi2', form:'Short Term Disability', iso:'2026-09-25', from:'Emailed by the patient; filed by Dolly', pre:{iso:'2026-09-29', how:'link'}}]}; })();
+function formsFor(n){ return FORMS_IN[n] || []; }
+function formIn(n, id){ return formsFor(n).filter(function(f){ return f.id === id; })[0]; }
+function formDoc(n, f){ return f && f.pre ? {iso:f.pre.iso, sent:f.pre.how, at:'', form:f.form} : ((SD.out[n] || {}).docs || []).filter(function(e){ return e.rcv && f && e.rcv === f.id; })[0]; }
+/* a form counts as sent to the patient when the doctor sent it, or when the MOA's sending task is done */
+function formSent(e){ if(!e) return ''; if(e.sent) return e.sent; var tk = e.task && typeof taskFind === 'function' ? taskFind(e.task) : null; if(e.route === 'moa' && tk && tk.status === 'complete') return e.send; return ''; }
+/* the label, built from the document's own fields: never a patient name, result, diagnosis or medication */
+function dcLabel(e){
+  if(e.k === 'work') return dcJoin('Medical Note', e.form, dcIso(e.iso));
+  if(e.k === 'form') return formSent(e) ? dcJoin('Completed Form', e.form, dcIso(e.iso)) : e.rcv ? '' : e.form + ', signed, not sent to the patient';
+  return dcJoin('Clinical Correspondence', dcIso(e.iso));
+}
 var DC_SEND = [['fax', 'Fax'], ['portal', 'Patient’s portal'], ['print', 'Print'], ['save', 'Save in the chart only']];
 function dcType(k){ return DC_TYPES.filter(function(t){ return t.k === k; })[0] || null; }
 function dcNote(){ return typeof nsGet === 'function' ? nsGet() : {}; }
 function dcDraft(k, name){
   var r = sdRow(), d = sdDate(), legal = opLegal(), pref = sdPref(), n = dcNote(), plan = (n.plan || '').trim(), asmt = (n.assessment || '').trim();
   var concern = (r && r.concern ? r.concern : 'today’s concern').replace(/^./, function(c){ return c.toLowerCase(); });
-  if(k === 'work') return {t:'To whom it may concern,\n\n' + legal + ' was seen by me in a virtual visit on ' + d + '. For medical reasons, they should be excused from work or school from ' + d + ' until [return date].\n\nPlease contact SimpleCare if you need more information.',
-    src:['Today’s visit (date only; no diagnosis is shared)']};
+  if(k === 'work'){ var pu = (OP.st && OP.st.form) || 'Sick', hd = 'To whom it may concern,\n\n' + legal + ' was seen by me in a virtual visit on ' + d + '. ', ft = '\n\nPlease contact SimpleCare if you need more information.';
+    var md = pu === 'Sick' ? 'For medical reasons, they should be excused from work or school from ' + d + ' until [return date].' : pu === 'Return to Work' ? 'They may return to work on [return date]. [Any restrictions, or "without restrictions".]'
+      : 'I recommend ' + {Massage:'massage therapy', Physiotherapy:'physiotherapy', Orthotics:'custom orthotics', Chiropractic:'chiropractic care'}[pu] + ' for this patient. [Number of visits or duration, if it applies.]';
+    return {t:hd + md + ft, src:['Today’s visit (date only; no diagnosis is shared)']}; }
   if(k === 'twimc') return {t:'To whom it may concern,\n\nI am the family physician for ' + legal + ', whom I saw in a virtual visit on ' + d + '. [Write the purpose of this letter.]\n\nPlease contact SimpleCare if you need more information.',
     src:['Today’s visit']};
   if(k === 'patient') return {t:'Dear ' + pref + ',\n\nThank you for speaking with me today about ' + concern + '. Here is what we agreed:\n\n' + (plan || '[Add the plan from today’s visit]') + '\n\nIf anything changes or you have questions, please book a visit or message the office.',
@@ -29511,11 +29549,15 @@ function dcDraft(k, name){
     src:[asmt ? 'Today’s note, Assessment' : 'Today’s concern', 'Medication list', 'Allergies']};
 }
 function dcFresh(name, type){
-  var s = {type:'', text:'', src:[], textSt:'draft', send:'', to:'', fax:'', form:'', note:true};
+  var s = {type:'', text:'', src:[], textSt:'draft', send:'', to:'', fax:'', form:'', note:true, rcv:''}, f0 = null;
+  if(/^fi/.test(type || '')){ f0 = formIn(name, type); type = 'form'; }   /* opened from a Received Form */
   if(type) dcSetType(s, type, name);
+  if(f0){ s.rcv = f0.id; s.form = f0.form; }
   return s;
 }
 function dcSetType(s, k, name){
+  if(s.type !== k){ s.form = k === 'work' ? 'Sick' : ''; s.rcv = ''; }
+  if(OP.st && OP.st !== s) OP.st = s;
   var t = dcType(k), dr = dcDraft(k, name);
   s.type = k; s.text = dr.t; s.src = dr.src; s.textSt = 'draft'; s.send = t.send;
   dcCdSync(s);
@@ -29528,6 +29570,20 @@ function dcCdSync(s){
   else if(cdOn('docs') && s.textSt === 'man' && !s.text.trim()){ var dr = dcDraft(s.type, PC_CURRENT); s.text = dr.t; s.src = dr.src; s.textSt = 'draft'; }
 }
 function dcPick(k){ dcSetType(OP.st, k, PC_CURRENT); OP.focusNext = 'dctext'; opRender(); }
+/* which note, or which form; a form that is waiting in the chart is joined to it */
+function dcName(v){
+  var s = OP.st; s.form = v;
+  if(s.type === 'work' && s.textSt === 'draft'){ var dr = dcDraft('work', PC_CURRENT); s.text = dr.t; s.src = dr.src; }
+  if(s.type === 'form'){ var f = formsFor(PC_CURRENT).filter(function(x){ return x.form === v && !formDoc(PC_CURRENT, x); })[0]; s.rcv = f ? f.id : ''; }
+  OP.focusNext = 'nm-' + v; opRender();
+}
+function dcNames(L, other){
+  var s = OP.st, isO = other && s.form && L.indexOf(s.form) < 0 || s.form === ' ';
+  return '<div class="op-seg" role="group" aria-label="' + (s.type === 'work' ? 'Which note' : 'Which form') + '" style="margin-bottom:12px">' + L.map(function(n){
+    return '<button type="button" class="op-sb" data-fk="nm-' + csEsc(n) + '" title="' + (s.type === 'work' ? 'Write a ' : 'Complete the ') + csEsc(n) + (s.type === 'work' ? ' note' : ' form') + '" aria-pressed="' + (s.form === n) + '" onclick="dcName(\'' + n.replace(/'/g, '\\\'') + '\')">' + csEsc(n) + '</button>'; }).join('') +
+    (other ? '<button type="button" class="op-sb" data-fk="nm- " title="A form that is not in the list" aria-pressed="' + !!isO + '" onclick="dcName(\' \')">Another form</button>' : '') + '</div>' +
+    (isO ? '<div class="op-f" style="margin-bottom:12px"><label for="dc-form">Name of the form, without the word “form”</label><input type="text" id="dc-form" data-fk="dcform" value="' + csEsc(s.form.trim()) + '" oninput="dcIn(\'form\', this.value)"></div>' : '');
+}
 function dcChange(){ var s = OP.st; s.type = ''; OP.focusNext = 'type-work'; opRender(); }
 function dcRedraft(){ var s = OP.st, dr = dcDraft(s.type, PC_CURRENT); s.text = dr.t; s.src = dr.src; s.textSt = 'draft'; OP.focusNext = 'dctext'; opRender(); }
 function dcIn(k, v){
@@ -29541,7 +29597,7 @@ function dcMissing(){
   dcCdSync(OP.st);
   var s = OP.st, out = [];
   if(!s.type) return ['Choose a document type.'];
-  if(s.type === 'form' && !s.form.trim()) out.push('Write the name of the form.');
+  if(s.type === 'form' && !s.form.trim()) out.push(s.form === ' ' ? 'Write the name of the form.' : 'Choose the form.');
   if(!s.text.trim()) out.push('Write the document.');
   else if(s.textSt === 'draft') out.push('Accept or edit the AI draft.');
   var br = opBrackets(s.text); if(br.length) out.push('Fill in the parts in square brackets: ' + br.join(', ') + '.');
@@ -29560,19 +29616,22 @@ function dcMain(){
   }
   var t = dcType(s.type);
   h += '<section class="op-card" aria-labelledby="dc-tx-h"><div class="op-hrow"><h3 id="dc-tx-h">' + csEsc(t.n) + '</h3><button type="button" class="btn op-q" data-fk="dcchg" onclick="dcChange()">' + rxIc('edit') + 'Change type</button></div>';
-  if(s.type === 'form') h += '<div class="op-f" style="margin-bottom:12px"><label for="dc-form">Name of the form</label><input type="text" id="dc-form" data-fk="dcform" placeholder="For example, an insurance claim form" value="' + csEsc(s.form) + '" oninput="dcIn(\'form\', this.value)"></div>';
+  if(s.type === 'work') h += dcNames(MD_NOTES);
+  if(s.type === 'form'){ h += dcNames(MD_FORMS, true); var fi = s.rcv && formIn(PC_CURRENT, s.rcv); if(fi) h += '<p class="op-note" style="margin:-4px 0 12px">' + csEsc(dcJoin('Received Form', fi.form, dcIso(fi.iso))) + '. The blank form stays in the chart unchanged.</p>'; }
   h += '<div class="op-f"><div class="op-lrow"><label for="dc-text">The document</label><span id="dc-mk" class="op-lrow">' + opAiMk(s.textSt, 'dcok', 'dcOk()') + '</span></div>' +
     (s.textSt === 'man' ? cdOffLine('docs') : '') +
     '<textarea id="dc-text" rows="12" data-fk="dctext" oninput="dcIn(\'text\', this.value)">' + csEsc(s.text) + '</textarea>' +
     (s.textSt === 'man' ? '' : '<p class="op-src">Sources the AI used: ' + csEsc(s.src.join('; ')) + '</p>' +
     '<div><button type="button" class="btn op-q" data-fk="redraft" onclick="dcRedraft()">' + rxIc('copilot') + 'Draft again from today’s visit</button></div>') + '</div></section>';
-  h += '<section class="op-card" aria-labelledby="dc-sd-h"><h3 id="dc-sd-h">Send by</h3><div class="op-seg" role="group" aria-labelledby="dc-sd-h">' + DC_SEND.map(function(o){
+  h += '<section class="op-card" aria-labelledby="dc-sd-h"><h3 id="dc-sd-h">Send by</h3><div class="op-seg" role="group" aria-labelledby="dc-sd-h">' + (s.type === 'form' ? DC_SEND_FORM : DC_SEND).map(function(o){
       return '<button type="button" class="op-sb" data-fk="send-' + o[0] + '" aria-pressed="' + (s.send === o[0]) + '" onclick="dcSend(\'' + o[0] + '\')">' + csEsc(o[1]) + '</button>'; }).join('') + '</div>';
   if(s.send === 'fax') h += '<div class="op-grid" style="margin-top:12px"><div class="op-f"><label for="dc-to">To</label><input type="text" id="dc-to" data-fk="dcto" placeholder="Name and organization" value="' + csEsc(s.to) + '" oninput="dcIn(\'to\', this.value)"></div>' +
     '<div class="op-f"><label for="dc-fax">Fax number</label><input type="tel" id="dc-fax" data-fk="dcfax" value="' + csEsc(s.fax) + '" oninput="dcIn(\'fax\', this.value)"></div></div>';
   if(s.send === 'portal') h += '<p class="op-note" style="margin-top:10px">It appears in ' + csEsc(sdPref()) + '’s portal. The email and the text say only: ' + csEsc(typeof MS_NOTICE !== 'undefined' ? MS_NOTICE : 'You have a new message from your care team') + '.</p>';
   if(s.send === 'print') h += '<p class="op-note" style="margin-top:10px">It goes to your printer when you sign. A copy stays in Chart > Documents.</p>';
-  if(s.send === 'save') h += '<p class="op-note" style="margin-top:10px">Signed and kept in Chart > Documents. Nothing is sent.</p>';
+  if(s.send === 'link') h += '<p class="op-note" style="margin-top:10px">The patient gets a payment link for the form. It counts as completed when the link is sent; payment is followed up in Claims.</p>';
+  if(s.send === 'email') h += '<p class="op-note" style="margin-top:10px">The patient gets the form by email, free of charge.</p>';
+  if(s.send === 'save') h += '<p class="op-note" style="margin-top:10px">' + (s.type === 'form' ? 'Signed and kept. The form keeps its Received Form label until it is sent to the patient.' : 'Signed and kept in Chart > Documents. Nothing is sent.') + '</p>';
   h += '</section>';
   return h;
 }
@@ -29582,7 +29641,7 @@ function dcLetter(forPaper){
   var paras = s.text.split(/\n{2,}/).map(function(p){ return '<p>' + csEsc(p).replace(/\[[^\]]+\]/g, function(m){ return '<span class="op-ph">' + m + '</span>'; }) + '</p>'; }).join('');
   return '<article class="op-letter" aria-label="' + csEsc(t.n) + (forPaper ? '' : ', live preview') + '">' +
     '<div class="op-lh"><div><b>SimpleCare</b><span>' + OP_DR_FULL + ' · Family physician · Virtual care</span></div><span>' + csEsc(sdDate()) + '</span></div>' +
-    (s.type === 'form' ? '<p><b>Form:</b> ' + csEsc(s.form || '—') + '</p>' : '') +
+    (s.type === 'form' ? '<p><b>Form:</b> ' + csEsc(s.form.trim() || '—') + '</p>' : '') +
     (s.type !== 'patient' ? '<p><b>Re:</b> ' + csEsc(opLegal()) + (s.type === 'form' ? ' · PHN ' + csEsc(ch.phn || '—') : '') + '</p>' : '') +
     (s.send === 'fax' && s.to ? '<p><b>To:</b> ' + csEsc(s.to) + (s.fax ? ' · fax ' + csEsc(s.fax) : '') + '</p>' : '') +
     paras + '<p>Sincerely,\n' + OP_DR_FULL + '\nSimpleCare</p><p class="op-ph">Signed with the time when you press a sign button.</p></article>';
@@ -29595,13 +29654,14 @@ OP_K.doc = {
   noun:function(){ return 'the document'; },
   railLabel:function(){ return 'Preview'; },
   fresh:function(name, type){ return dcFresh(name, type); },
-  selfLabel:function(){ var v = OP.st.send; return v === 'portal' ? 'Sign and send to the patient’s portal' : v === 'print' ? 'Sign and print' : v === 'save' ? 'Sign and save' : 'Sign and fax'; },
+  selfLabel:function(){ var v = OP.st.send; return v === 'link' ? 'Sign and send payment link' : v === 'email' ? 'Sign and email' : v === 'portal' ? 'Sign and send to the patient’s portal' : v === 'print' ? 'Sign and print' : v === 'save' ? 'Sign and save' : 'Sign and fax'; },
   okLine:function(){ return OP.st.send === 'save' ? 'Signing saves it in the chart. Nothing is sent.' : 'Both buttons sign it. You choose who sends it.'; },
   pvNote:function(){ return 'The document exactly as it will be sent.'; },
   valid:function(){
     var m = dcMissing(), s = OP.st; if(m.length) return {why:m.length > 1 ? m[0].replace(/\.$/, '') + ' (and ' + (m.length - 1) + ' more).' : m[0]};
     var r = {};
     if(s.send === 'fax' && !s.fax.trim()) r.selfWhy = 'Add the fax number to fax it yourself. ' + sdMoa() + ' can still send it.';
+    if(s.send === 'link' || s.send === 'email') r.moaWhy = 'It is sent at once: there is nothing for the MOA to send.';
     if(s.send === 'portal' || s.send === 'save') r.moaWhy = s.send === 'save' ? 'Saved only: there is nothing for the MOA to send.' : 'The portal sends at once: there is nothing for the MOA to send.';
     return r;
   },
@@ -29609,51 +29669,85 @@ OP_K.doc = {
   rail:function(){ return '<p class="op-gl">Preview</p>' + dcLetter(false); },
   paper:function(){ return OP.st.type ? '<div style="max-width:860px;margin:0 auto;width:100%">' + dcLetter(true) + '</div>' : '<p class="op-note">Choose a document type first.</p>'; },
   sign:function(route, name, at){
-    var s = OP.st, t = dcType(s.type), moa = sdMoa(), title = t.n + (s.type === 'form' && s.form.trim() ? ': ' + s.form.trim() : '');
+    var s = OP.st, t = dcType(s.type), moa = sdMoa(), title = (s.type === 'work' ? s.form + ' note' : s.type === 'form' ? s.form.trim() + ' form' : t.n);
     var how = route === 'moa' ? (s.send === 'print' ? 'with ' + moa + ' to print and mail' : 'with ' + moa + ' to fax') :
-      s.send === 'fax' ? 'faxed to ' + s.to : s.send === 'portal' ? 'in the patient’s portal' : s.send === 'print' ? 'printed' : 'saved in the chart';
-    var e = {id:'dc' + Date.now(), kind:'doc', ts:Date.now(), pt:name, type:t.n, title:title, text:s.text, send:s.send, to:s.to, fax:s.fax, route:route, at:at, iso:rxIso(new Date()), how:how};
+      s.send === 'fax' ? 'faxed to ' + s.to : s.send === 'portal' ? 'in the patient’s portal' : s.send === 'link' ? 'payment link sent' : s.send === 'email' ? 'emailed, free' : s.send === 'print' ? 'printed' : s.type === 'form' ? 'signed, not sent' : 'saved in the chart';
+    var e = {id:'dc' + Date.now(), kind:'doc', ts:Date.now(), pt:name, type:t.n, title:title, text:s.text, send:s.send, to:s.to, fax:s.fax, route:route, at:at, iso:rxIso(new Date()), how:how, k:s.type, form:s.form.trim(), rcv:s.rcv, sent:s.type === 'form' && route !== 'moa' && /^(link|email|portal)$/.test(s.send) ? s.send : ''};
     if(route === 'moa'){
       var tk = opMoaTask({patient:name, type:'Documents', prio:'routine', title:(s.send === 'print' ? 'Print and mail: ' : 'Fax document: ') + title,
         note:(s.send === 'print' ? 'Print the signed ' + t.n.toLowerCase() + ' and mail it to the patient.' : 'Fax the signed ' + t.n.toLowerCase() + ' to ' + (s.to || 'the recipient') + (s.fax ? ' (fax ' + s.fax + ')' : ' (no fax number; please find it)') + '.') + ' Signed by ' + RX_DR + ' ' + at + '.'});
       e.task = tk.id;
     }
     var o = sdOut(name); (o.docs = o.docs || []).unshift(e);
+    if(s.type === 'form') formAfter(name, e);
     e.noteLine = 'Document: ' + title + ', ' + how + '. Signed by ' + RX_DR + ' ' + at + '.';
-    e.toast = route === 'moa' ? 'Signed · sent to ' + moa : s.send === 'fax' ? 'Signed · document faxed' : s.send === 'portal' ? 'Signed · in the patient’s portal' : s.send === 'print' ? 'Signed · sent to your printer' : 'Signed · saved in the chart';
+    e.toast = route === 'moa' ? 'Signed · sent to ' + moa : s.send === 'fax' ? 'Signed · document faxed' : s.send === 'link' ? 'Signed · payment link sent' : s.send === 'email' ? 'Signed · emailed to the patient' : s.send === 'portal' ? 'Signed · in the patient’s portal' : s.send === 'print' ? 'Signed · sent to your printer' : 'Signed · saved in the chart';
     return e;
   },
   doneHtml:function(e){
     var moa = sdMoa();
-    return opDoneHtml(e.route === 'moa' ? 'Signed and sent to ' + moa : e.send === 'fax' ? 'Signed and faxed' : e.send === 'portal' ? 'Signed and sent to the patient’s portal' : e.send === 'print' ? 'Signed and sent to your printer' : 'Signed and saved',
+    return opDoneHtml(e.route === 'moa' ? 'Signed and sent to ' + moa : e.send === 'fax' ? 'Signed and faxed' : e.send === 'link' ? 'Signed, payment link sent' : e.send === 'email' ? 'Signed and emailed to the patient' : e.send === 'portal' ? 'Signed and sent to the patient’s portal' : e.send === 'print' ? 'Signed and sent to your printer' : 'Signed and saved',
       [e.title + '.',
        e.route === 'moa' ? moa + ' has a task to ' + (e.send === 'print' ? 'print and mail it' : 'fax it') + '. You can follow it in Tasks.' :
          e.send === 'portal' ? 'The email and the text say only: ' + (typeof MS_NOTICE !== 'undefined' ? MS_NOTICE : 'You have a new message from your care team') + '.' :
-         e.send === 'print' ? 'In this demo nothing prints.' : '',
-       'Filed in Chart > Documents.'], e);
+         e.send === 'print' ? 'In this demo nothing prints.' : e.k === 'form' && !formSent(e) ? 'It keeps its Received Form label until it is sent to the patient.' : '',
+       dcLabel(e) && (e.k !== 'form' || formSent(e)) ? 'Filed as ' + dcLabel(e) + '.' : '',
+       'In Chart > Documents.'], e);
   }
 };
-function docOpen(type){ opOpen('doc', type); }
+function docOpen(type){ if(/^fi/.test(type || '') && OP.saved[PC_CURRENT]) delete OP.saved[PC_CURRENT].doc; opOpen('doc', type); }
+/* signed and sent: the doctor's task closes, and a payment link becomes a private claim that billing follows. Signed only: the task stays open. */
+function formAfter(name, e){
+  if(!formSent(e)) return;
+  DOC_TASKS.forEach(function(t){ if(t.formId && t.formId === e.rcv) t.status = 'complete'; });
+  if(formSent(e) === 'link' && !e.claim){ var dm = sdDate().replace(/^([A-Z][a-z]{2})[a-z]* (\d+),.*$/, '$2 $1'); e.claim = 'cf' + e.id; CLAIMS.push({id:e.claim, who:String(name).split(',')[0], date:e.iso, win:'8-10', st:'pri-due', payer:'private', item:'form', form:e.form, how:'link', sent:dm}); }
+  if(typeof renderTasks === 'function') renderTasks(); if(typeof renderClaims === 'function') try { renderClaims(); } catch(x){}
+}
+/* a signed form that has not gone out yet: how it was sent to the patient */
+function formSendAsk(eid){
+  var e = ((SD.out[PC_CURRENT] || {}).docs || []).filter(function(x){ return x.id === eid; })[0]; if(!e) return;
+  var host = document.getElementById('fs-host'); if(!host){ host = document.createElement('div'); host.id = 'fs-host'; document.body.appendChild(host); }
+  var O = [['link', 'Payment link'], ['email', 'Email, free'], ['portal', 'Patient’s portal, free'], ['other', 'Another way, already done']];
+  host.innerHTML = SC.html('Drawer', {id:'fs-drw', title:'Send the form to the patient', description:e.form + ' · signed ' + e.at + '. It becomes a Completed Form, dated the day you signed it.', primaryAction:{label:'Send', id:'fs-go'}, secondaryAction:{label:'Cancel', id:'fs-x'}},
+    SC.raw('<div class="ri-aform">' + SC.html.apply(SC, ['RadioGroup', {name:'fs-how', label:'How'}].concat(O.map(function(o){ return ['Radio', {value:o[0], id:'fs-' + o[0], label:o[1]}]; }))) + '</div>'));
+  var d = document.getElementById('fs-drw');
+  d.addEventListener('click', function(ev){ if(ev.target === d) return d.close(); var b = ev.target.closest('button'); if(!b) return;
+    if(b.id === 'fs-go'){ var c = d.querySelector('input:checked'); if(!c){ toast('Choose how the form goes to the patient'); d.querySelector('input').focus(); return; }
+      e.sent = c.value; e.how = {link:'payment link sent', email:'emailed, free', portal:'in the patient’s portal', other:'given to the patient'}[c.value]; formAfter(PC_CURRENT, e); d.close(); csRenderDocs(PC_CURRENT); toast(dcLabel(e)); return; }
+    if(b.id === 'fs-x' || b.getAttribute('aria-label') === 'Close') d.close(); });
+  d.showModal();
+}
+/* opened from Tasks: the form's chart, with the form ready to complete */
+function formTaskOpen(t){ openChart(t.formChart); setTimeout(function(){ docOpen(t.formId); }, 400); }
 /* Chart > Documents: the "Documents and letters" heading with Create a document and Upload, then what was created or uploaded */
 /* 16 Nov (Ani, "not using proper UI components"): the header is the chart's design system header (csHd) with design system Buttons; Upload opens
    a hidden file field. The rows (opDocsRows) are rows of Chart > Documents' table (csDocRow). */
 function opDocsHead(name){
   var o = SD.out[name] || {}, n = (o.docs || []).length;
   return csHd('Documents and letters', n ? n + ' created or uploaded here' : '',
-    cpBtn('primary', 'Create a document', 'docOpen()', 'Write a letter or form for this patient. You check and sign it before it goes anywhere.', 'add').replace('<button ', '<button id="dl-create" ') +
+    cpBtn('primary', 'Create a document', 'docOpen()', 'Write a note, form or letter for this patient. You check and sign it before it goes anywhere.', 'add').replace('<button ', '<button id="dl-create" ') +
     cpBtn('secondary-main', 'Upload', 'document.getElementById(&#39;dl-file&#39;).click()', 'Add a PDF or an image from your computer to this chart', 'upload').replace('<button ', '<button id="dl-upbtn" ') +
     '<input type="file" id="dl-file" hidden aria-label="Upload a document" accept=".pdf,image/*" onchange="opUpload(this)">');
 }
 function opDocsRows(name){
-  var o = SD.out[name] || {}, L = o.docs || [];
+  var o = SD.out[name] || {}, L = o.docs || [], blank = formsFor(name);
+  var rcv = blank.map(function(f){
+    var e = formDoc(name, f), st = !e ? ['warning', 'clock-time', 'To complete'] : formSent(e) ? ['success', 'check-circle', 'Completed'] : ['warning', 'clock-time', e.route === 'moa' ? 'Signed, with ' + sdMoa() + ' to send' : 'Signed, not sent'];
+    return csDocRow({title:dcJoin('Received Form', f.form, dcIso(f.iso)), info:'The blank form, kept as it arrived. It becomes a Completed Form when you have signed it and it has been sent to the patient.', date:f.iso, tags:[st], sub:f.from,
+      acts:!e ? caBtn('secondary-main', 'Complete form', 'docOpen(\'' + f.id + '\')', 'Open this form, complete it and sign it', 'edit') : !formSent(e) && e.route !== 'moa' ? caBtn('secondary-main', 'Send to patient', 'formSendAsk(\'' + e.id + '\')', 'Choose how the signed form goes to the patient; it is then completed', 'send') : ''});
+  }).join('');
+  var pre = blank.filter(function(f){ return f.pre; }).map(function(f){ return csDocRow({title:dcJoin('Completed Form', f.form, dcIso(f.pre.iso)), date:f.pre.iso, tags:[csSendTag('payment link sent')], sub:'Signed by ' + RX_DR + '. Payment is followed up in Claims.'}); }).join('');
   return L.map(function(e){
     if(e.kind === 'upload') return csDocRow({title:e.n, sub:'Added by ' + RX_DR + ', ' + e.at + '. Not signed.', date:e.iso, tags:[['neutral', 'upload', 'Uploaded']]});
     var tk = e.task && typeof taskFind === 'function' ? taskFind(e.task) : null, how = e.how;
     if(e.route === 'moa' && tk && tk.status === 'complete') how = 'sent by ' + sdMoa();
-    return csDocRow({title:e.title, date:e.iso, tags:[csSendTag(how)],
+    if(e.k === 'form' && e.rcv && !formSent(e)) return '';   /* signed, not sent: it keeps only its Received Form label */
+    var unsent = e.k === 'form' && !formSent(e);
+    return csDocRow({title:dcLabel(e), date:e.iso, tags:[unsent ? ['warning', 'clock-time', e.route === 'moa' ? 'With ' + sdMoa() + ' to send' : 'Not sent'] : csSendTag(how)],
       body:'<p class="dl-txt">' + csEsc(e.text.length > 220 ? e.text.slice(0, 220).replace(/\s+\S*$/, '') + '…' : e.text) + '</p>' +
-        '<p class="cs-what-sub">' + csEsc('Signed by ' + RX_DR + ', ' + e.at) + '</p>'});
-  }).join('');
+        '<p class="cs-what-sub">' + csEsc((/^(twimc|patient)$/.test(e.k) ? e.type + '. ' : '') + 'Signed by ' + RX_DR + ', ' + e.at) + '</p>',
+      acts:unsent && e.route !== 'moa' ? caBtn('secondary-main', 'Send to patient', 'formSendAsk(\'' + e.id + '\')', 'Choose how the signed form goes to the patient; it is then completed', 'send') : ''});
+  }).join('') + pre + rcv;
 }
 function opUpload(inp){
   var name = PC_CURRENT; if(!name || !inp.files || !inp.files.length) return;

@@ -535,22 +535,25 @@ var CALLBACKS = [
 ];
 var FAXES = [
   /* Daniel, 29 Nov, 7:00 PM: a critical result always reaches the doctor, matched or not; the MOA matches it in parallel, so it is first here */
-  {id:'f10', crit:true, from:'LifeLabs', doc:'Lab report · critical sodium 118 mmol/L', pages:1, matched:'', hint:'Harold Mercer, born 9 September 1947.', ok:false, at:'Today, 8:55 AM'},
-  {id:'f11', alert:true, from:'LifeLabs', doc:'Lab report · hemoglobin 74 g/L', pages:1, matched:'', hint:'Irene Castillo, born 17 May 1962.', ok:false, at:'Today, 8:30 AM'},   /* Daniel, 29 Nov (answer 5): an unmatched Alert reaches the doctor too */
-  {id:'f1', from:'LifeLabs', doc:'Lab report', pages:3, matched:'Behdis Maleki', ok:true, at:'Today, 7:22 AM'},
-  {id:'f2', from:'Eagle Ridge Imaging', doc:'Imaging report', pages:2, matched:'', ok:false, at:'Today, 9:04 AM'},
-  {id:'f4', from:'Royal Columbian Hospital', doc:'Consult note', pages:2, matched:'', hint:'Frank D.', ok:false, at:'Today, 6:51 AM'},
-  {id:'f3', from:'Dr. Okafor (endocrinology)', doc:'Consult note', pages:4, matched:'Grace Lin', ok:true, at:'Yesterday, 4:40 PM'},
+  {id:'f10', crit:true, from:'LifeLabs', doc:'Lab Report — Electrolytes — LifeLabs — 2026.10.06', pages:1, matched:'', hint:'Harold Mercer, born 9 September 1947.', ok:false, at:'Today, 8:55 AM'},
+  {id:'f11', alert:true, from:'LifeLabs', doc:'Lab Report — Complete blood count — LifeLabs — 2026.10.06', pages:1, matched:'', hint:'Irene Castillo, born 17 May 1962.', ok:false, at:'Today, 8:30 AM'},   /* Daniel, 29 Nov (answer 5): an unmatched Alert reaches the doctor too */
+  {id:'f1', from:'LifeLabs', doc:'Lab Report — Renal function panel — LifeLabs — 2026.10.06', pages:3, matched:'Behdis Maleki', ok:true, at:'Today, 7:22 AM'},
+  {id:'f2', from:'Eagle Ridge Imaging', doc:'Imaging Report — Received 2026.10.06', pages:2, matched:'', ok:false, at:'Today, 9:04 AM'},
+  {id:'f4', from:'Royal Columbian Hospital', doc:'Consult Report — Royal Columbian Hospital — Received 2026.10.06', pages:2, matched:'', hint:'Frank D.', ok:false, at:'Today, 6:51 AM'},
+  {id:'f3', from:'Dr. Okafor (endocrinology)', doc:'Consult Report — Endocrinology — Dr. P. Okafor (CPSBC 40217) — Received 2026.10.05', pages:4, matched:'Grace Lin', ok:true, at:'Yesterday, 4:40 PM'},
   /* Daniel, 28 Nov (results inbox, further changes 9): filing is clerical, so it left the doctor's results inbox and lives here. A result
      reaches the doctor only once it is attached to a chart; a critical result is the exception and goes to the doctor straight away. */
-  {id:'f5', from:'Valley Medical Laboratories', doc:'Lab report · thyroid', pages:1, matched:'', hint:'Jennifer Paterson, born 3 April 1980 (health number unreadable). Closest chart: Jennifer Patterson, same date of birth.', ok:false, at:'Today, 7:15 AM'},
-  {id:'f6', from:'Coastal Diagnostics · fax 250 555 0147', doc:'Lab report · throat swab culture', pages:2, k:'nolab', matched:'Peter Novak', ok:false, at:'Today, 7:40 AM'},
-  {id:'f7', from:'London Drugs, Fort Street', doc:'Renewal request', pages:1, k:'notforme', to:'Dr. L. Moreau', ok:false, at:'Today, 8:02 AM'},
-  {id:'f8', from:'Fax from 604 555 0199', doc:'Unreadable fax', pages:3, k:'unread', ok:false, at:'Today, 8:47 AM'},
-  {id:'f9', from:'Island Health laboratory', doc:'Lab report · ferritin', pages:2, k:'noacc', matched:'Hannah Lee', ok:false, at:'Today, 8:20 AM'}
+  {id:'f5', from:'Valley Medical Laboratories', doc:'Lab Report — Thyroid — Valley Medical Laboratories — Received 2026.10.06', pages:1, matched:'', hint:'Jennifer Paterson, born 3 April 1980 (health number unreadable). Closest chart: Jennifer Patterson, same date of birth.', ok:false, at:'Today, 7:15 AM'},
+  {id:'f6', from:'Coastal Diagnostics · fax 250 555 0147', doc:'Microbiology Report — Throat swab culture — Received 2026.10.06', pages:2, k:'nolab', matched:'Peter Novak', ok:false, at:'Today, 7:40 AM'},
+  {id:'f7', from:'London Drugs, Fort Street', doc:'Pharmacy Request — Renewal — London Drugs Fort St — 2026.10.06', pages:1, k:'notforme', to:'Dr. L. Moreau', ok:false, at:'Today, 8:02 AM'},
+  {id:'f8', from:'Fax from 604 555 0199', doc:'Unlabelled Clinical Document — Received 2026.10.06', pages:3, k:'unread', ok:false, at:'Today, 8:47 AM'},
+  {id:'f9', from:'Island Health laboratory', doc:'Lab Report — Ferritin — Island Health Laboratory — Received 2026.10.06', pages:2, k:'noacc', matched:'Hannah Lee', ok:false, at:'Today, 8:20 AM'},
+  /* Labelling Standard SC-LAB-001 v2.0: a blank form is labelled Received Form, filed to the chart, and gives the doctor a task. Labels never carry a result. */
+  {id:'f12', from:'Emailed by the patient', doc:'Received Form — Functional Abilities — 2026.10.06', pages:3, k:'form', matched:'Andrey Abushakhmanov', ok:false, at:'Today, 8:35 AM'}
 ];
 /* what each kind of filing problem needs: the tag, the one action, and what happens */
 var FAX_K = {
+  form:['Blank form', 'File and task Dr. Pannozzo', function(x){ return 'Filed to ' + x.matched + '’s chart · Dr. Pannozzo has a task to complete it'; }],
   nolab:['Lab not recognised', 'Confirm lab', function(x){ return 'Coastal Diagnostics added to the lab directory · filed to ' + x.matched + '’s chart, now in Dr. Pannozzo’s inbox'; }],
   notforme:['Not for this clinic', 'Return to sender', function(x){ return 'Returned to ' + x.from + ' with the standard note · addressed to ' + x.to; }],
   unread:['Could not be read', 'Ask to resend', function(x){ return 'Resend requested from 604 555 0199'; }],
@@ -915,11 +918,11 @@ function renderFaxes(){
 function openFax(id){
   var x = byId(FAXES, id); if(!x) return;
   var b = '<div class="blk">' + row('From', x.from) + row('Document', x.doc + ' · ' + x.pages + (x.pages === 1 ? ' page' : ' pages')) + row('Received', x.at) + (x.ok ? row('Filed to', esc(x.matched)) : '') + '</div>', f;
-  if(x.ok) f = '<button type="button" class="btn" onclick="toast(\'Opened ' + x.doc.toLowerCase() + ' from ' + esc(x.from) + '\')">' + ic('file') + 'Open</button><button type="button" class="btn pri" onclick="drwClose(\'drw-main\')">Close</button>';
+  if(x.ok) f = '<button type="button" class="btn" onclick="toast(\'Opened ' + x.doc + ' from ' + esc(x.from) + '\')">' + ic('file') + 'Open</button><button type="button" class="btn pri" onclick="drwClose(\'drw-main\')">Close</button>';
   else {
     b += '<div class="fld" id="fx-fld"><label for="fx-pt">Patient</label><span class="hint">' + (x.hint ? 'Cover page names ' + esc(x.hint) + ' Confirm a second identifier before filing.' : 'No name on the cover page. Confirm a second identifier before filing.') + '</span>' +
       '<input type="text" id="fx-pt" placeholder="Search by name"><p class="err">Choose a patient.</p></div>';
-    f = '<button type="button" class="btn" onclick="toast(\'Opened ' + x.doc.toLowerCase() + ' from ' + esc(x.from) + '\')">' + ic('file') + 'Open</button>' +
+    f = '<button type="button" class="btn" onclick="toast(\'Opened ' + x.doc + ' from ' + esc(x.from) + '\')">' + ic('file') + 'Open</button>' +
       '<button type="button" class="btn pri" onclick="fileFax(\'' + x.id + '\')">Match and file</button>';
   }
   drw('Fax', x.doc, '<span>From ' + x.from + ' · ' + x.at + '</span>', b, f, x.ok ? null : '#fx-pt');
@@ -928,7 +931,7 @@ function faxFix(id){ var x = byId(FAXES, id); if(!x) return; x.ok = true; x.done
 function fileFax(id){
   var x = byId(FAXES, id), i = document.getElementById('fx-pt'), v = (i.value || '').trim();
   if(!v){ document.getElementById('fx-fld').classList.add('bad'); i.focus(); return; }
-  x.ok = true; x.matched = v; drwClose('drw-main'); renderFaxes(); toast('Filed to ' + v + '’s chart' + (x.crit || x.alert ? '. Dr. Pannozzo already has it in ' + (x.crit ? 'Critical' : 'Alert') : /^Lab report/.test(x.doc) ? ', now in Dr. Pannozzo’s inbox' : ''));
+  x.ok = true; x.matched = v; drwClose('drw-main'); renderFaxes(); toast('Filed to ' + v + '’s chart' + (x.crit || x.alert ? '. Dr. Pannozzo already has it in ' + (x.crit ? 'Critical' : 'Alert') : /^(Lab|Microbiology) Report/.test(x.doc) ? ', now in Dr. Pannozzo’s inbox' : ''));
 }
 
 /* ============================================================ directory ============================================================ */
