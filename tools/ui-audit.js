@@ -8,6 +8,18 @@
     for(var n = e; n && n !== document.body; n = n.parentElement){ var cs = getComputedStyle(n); if(cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return false; } return true; };
   var path = function(e){ var p = []; for(var n = e; n && n !== document.body && p.length < 4; n = n.parentElement){ p.unshift(n.tagName.toLowerCase() + (n.id ? '#' + n.id : '') + (n.className && typeof n.className === 'string' ? '.' + n.className.trim().split(/\s+/).slice(0, 2).join('.') : '')); } return p.join(' > '); };
   var txt = function(e){ return (e.innerText || e.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 70); };
+  /* Ani, 1 Dec: text on a tag, badge or button must be readable (WCAG AA, 4.5 to 1). Colours are read through a canvas, so any colour space works;
+     a gradient behind the text is skipped, and so is a disabled control */
+  var cx = document.createElement('canvas').getContext('2d', {willReadFrequently:true});
+  var seenC = {}, rgba = function(c){ if(seenC[c]) return seenC[c]; cx.clearRect(0, 0, 1, 1); cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); var d = cx.getImageData(0, 0, 1, 1).data; return seenC[c] = [d[0], d[1], d[2], d[3] / 255]; };
+  var mix = function(a, b){ return [0, 1, 2].map(function(i){ return a[i] * a[3] + b[i] * (1 - a[3]); }).concat(1); };
+  var lum = function(c){ var f = c.slice(0, 3).map(function(v){ v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; };
+  var contrast = function(e){
+    var S = [], x = e; for(; x; x = x.parentElement){ var c = getComputedStyle(x); if(x !== document.body && x !== document.documentElement && /gradient|url/.test(c.backgroundImage)) return 21; var q = rgba(c.backgroundColor); if(q[3] > 0){ S.push(q); if(q[3] === 1) break; } }
+    if(!x) return 21;   /* nothing solid behind it: cannot be judged */
+    var b = S.reverse().reduce(function(p, q){ return mix(q, p); }, [255, 255, 255, 1]), t = [].slice.call(e.querySelectorAll('*')).filter(function(n){ return [].slice.call(n.childNodes).some(function(k){ return k.nodeType === 3 && k.data.trim(); }); })[0] || e;
+    var A = lum(mix(rgba(getComputedStyle(t).color), b)), B = lum(b); return (Math.max(A, B) + .05) / (Math.min(A, B) + .05);
+  };
   window.scAudit = function(root){
     var out = [], add = function(rule, e, what){ out.push({rule:rule, what:what || txt(e), where:path(e)}); };
     var all = [].slice.call(root.querySelectorAll('*')).filter(vis);
@@ -32,6 +44,7 @@
       /* Ani, 29 Nov: a tag or button never cuts its text with "…" (Safari then shows its own tooltip, not ours) */
       if(e.matches('.sv-tag .truncate, .sv-button .truncate, .sv-tag, .sv-button') && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).textOverflow === 'ellipsis') add('text cut off with … in a tag or button', e);
       /* Ani, 30 Nov ("why is this tag so close to the text"): a tag squeezed by its column loses its padding */
+      if(e.matches('.sv-tag, .sv-badge-count, .sv-button') && txt(e) && !e.disabled && e.getAttribute('aria-disabled') !== 'true'){ var cr = contrast(e); if(cr < 4.5) add('text hard to read on its background (contrast under 4.5 to 1)', e, cr.toFixed(2) + ' · ' + txt(e)); }
       if(e.classList.contains('sv-tag') && txt(e)){ var tR = document.createRange(); tR.selectNodeContents(e.querySelector('.truncate') || e); var tq = tR.getBoundingClientRect(), eq = e.getBoundingClientRect(); if(tq.width && (eq.right - tq.right < 5 || tq.left - eq.left < 5)) add('tag text touches its edge (column too narrow)', e); }
       if(e.matches('td .sv-dropdown__label') && e.getBoundingClientRect().width > 2) add('label noise on a control', e, 'dropdown in a row shows its label: ' + txt(e));
       /* Ani, 29 Nov: any repeated item (a table row, or one of several siblings of the same kind) uses scRowActs: no filled, plain or link
