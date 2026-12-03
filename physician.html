@@ -8698,7 +8698,7 @@ body:has(:is(#screen-inbox,#screen-admin,#screen-tasks,#screen-claims).active) .
 #ri-root .ri-wrap th .sv-table-head__inner{padding-left:0;padding-right:0;}
 /* UI review, 29 Nov: the columns keep their place when you switch tabs; Report takes what is left */
 #ri-root .ri-wrap table{table-layout:fixed;width:100%;}
-#ri-root .ri-wrap th:nth-child(1){width:25%;}   /* in proportion, so Report keeps its room on narrower windows */
+#ri-root .ri-wrap th:nth-child(1){width:20%;}   /* 3 Dec: more room for the results' own column */   /* in proportion, so Report keeps its room on narrower windows */
 #ri-root .ri-wrap th:nth-child(3){width:9%;}
 @media (max-width:1240px){ #ri-root .ri-wrap:not(.ri-noflag) th:nth-child(3){width:104px;} }   /* a tag keeps its own padding on a narrower window */
 #ri-root .ri-wrap th:nth-child(4){width:13%;}
@@ -8733,6 +8733,10 @@ body:has(:is(#screen-inbox,#screen-admin,#screen-tasks,#screen-claims).active) .
 /* Ani, 1 Dec ("what is this?"): on a new row the design system paints every blue tag with the pale unread blue, also the solid one, whose light text
    then cannot be read. The solid tag (Corrected, which LabTx6.1 wants prominent) keeps its own fill. Proper fix: Simple - master, table.css */
 #ri-root .sv-table-row[data-unread] .sv-tag[data-color="information"][data-contrast]{background-color:var(--color-surface-tag-contrast-info-default);}
+#ri-root .ri-vg{display:grid;grid-template-columns:minmax(0,54%) minmax(0,1fr);column-gap:16px;align-items:baseline;white-space:normal !important;}
+#ri-root .ri-vg .ri-vn{min-width:0;}
+#ri-root .ri-vg .ri-vv{min-width:0;}
+#ri-root .ri-vg .ri-rg{white-space:nowrap;}
 #ri-root .ri-cat{margin:0 0 2px;font-size:14px;line-height:20px;font-weight:600;color:var(--ink);}   /* Ani, 2 Dec: black, not grey */   /* Ani, 2 Dec: no line under the heading */
 #ri-root .ri-when .ri-by{white-space:normal;color:var(--ink-soft);}
 #ri-root .ri-noflag th:nth-child(3){width:15%;}
@@ -8750,7 +8754,7 @@ body:has(:is(#screen-inbox,#screen-admin,#screen-tasks,#screen-claims).active) .
 #ri-root .ri-nw{position:relative;margin-left:-10px;padding-left:8px;border-left:2px solid var(--color-navy-700);}
 #ri-root .ri-nwl{position:absolute;right:100%;top:50%;margin-right:6px;transform:translateY(-50%);font-size:14px;line-height:20px;font-weight:600;color:var(--color-navy-700);}
 #ri-root .ri-sg{display:flex;flex-wrap:wrap;align-items:stretch;gap:2px 8px;max-width:100%;}   /* Seen goes under the values when the column is narrow; it never covers a range */
-#ri-root .ri-sg > div{flex:0 0 auto;max-width:100%;}
+#ri-root .ri-sg > div{flex:1 1 100%;min-width:0;}
 #ri-root .ri-sg .ri-o{color:var(--ink-soft);}
 #ri-root .ri-br{flex:none;width:8px;height:auto;align-self:stretch;color:var(--ink-soft);}
 #ri-root .ri-sd{display:flex;align-items:center;padding-left:10px;border-left:1px solid var(--line-strong);font-size:14px;line-height:20px;color:var(--ink-soft);white-space:nowrap;}
@@ -15636,6 +15640,8 @@ var RI_NAMES = {
 function riFull(n){ return (RI_NAMES[n] || [n])[0]; }
 /* "Glucose fasting (FBG)": for the inbox row only */
 function riWithShort(n){ var x = RI_NAMES[n]; return x && x[1] && x[1] !== x[0] ? x[0] + ' (' + x[1] + ')' : riFull(n); }
+/* the same, as HTML: the shorthand never breaks inside ("Anti-HCV" stays whole) */
+function riWithShortHtml(n){ var x = RI_NAMES[n]; return x && x[1] && x[1] !== x[0] ? csEsc(x[0]) + ' <span class="ri-nb">(' + csEsc(x[1]) + ')</span>' : csEsc(riFull(n)); }
 function riCase(n){ return String(n).replace(/(^|[\s,(])([a-z])/g, function(m, a, b){ return a + b.toUpperCase(); }); }
 /* Daniel, 29 Nov (answer 19, LabTx12.1): the battery name, as the lab sends it, heads its results */
 function riBnHtml(n){ return riAbb(n, RI_TEST[n]); }
@@ -15653,10 +15659,12 @@ function riOne(r, x, b){
   if(x[0] === 'Organism') return '<span class="ri-v ri-vw">' + csEsc(riWithShort(b.n)) + ': ' + csEsc(x[1].replace(', more than 100 million per litre', '')) + ' ' + '<span class="ri-nb">' + bold('&gt;100 ×10⁶ CFU/L') + '</span></span>';
   if(/^(Impression|Diagnosis|Culture)$/.test(x[0])) return '<span class="ri-v ri-vw">' + csEsc(riWithShort(b.n)) + ': ' + bold(csEsc(x[1])) + '</span>';
   if(x[0] === 'Interpretation') return '<span class="ri-v ri-vw">' + bold(csEsc(x[1])) + '</span>';
-  var trend = riPriors(r, x[0]).length, name = csEsc(riWithShort(x[0])) + ' ', rg = x[4] ? ' <span class="ri-rg">(' + csEsc(x[4]) + ')</span>' : '', long = x[0].length > 22;
-  var val = bold(csEsc(x[1]) + (x[2] ? ' ' + csEsc(x[2]) : '') + riArrow(x[3])) + (x[5] ? ' <span class="ri-cor">corrected from ' + csEsc(x[5]) + '</span>' : '');
-  var core = name + (long ? '<span class="ri-nb">' + val + '</span>' : val);   /* a long name may take a second line; its value never splits */
-  return '<span class="ri-v' + (long ? ' ri-vw' : '') + '">' + (trend ? '<span class="ri-tr" tabindex="0" role="button" aria-label="' + csEsc(riFull(x[0]) + ' ' + riVal(x) + '. Show earlier values') + '" data-tr="' + r.id + '|' + csEsc(x[0]) + '">' + core + '</span>' : core) + rg + '</span>';
+  /* Daniel, 3 Dec ("align results separate from the tests, so my eye can track it"): the test name on the left, the result in its own column, the
+     same column in every row; a long name wraps, the value never splits */
+  var trend = riPriors(r, x[0]).length, rg = x[4] ? ' <span class="ri-rg">(' + csEsc(x[4]) + ')</span>' : '';
+  var val = '<span class="ri-nb">' + bold(csEsc(x[1]) + (x[2] ? ' ' + csEsc(x[2]) : '') + riArrow(x[3])) + '</span>' + (x[5] ? ' <span class="ri-cor">corrected from ' + csEsc(x[5]) + '</span>' : '');
+  if(trend) val = '<span class="ri-tr" tabindex="0" role="button" aria-label="' + csEsc(riFull(x[0]) + ' ' + riVal(x) + '. Show earlier values') + '" data-tr="' + r.id + '|' + csEsc(x[0]) + '">' + val + '</span>';
+  return '<span class="ri-v ri-vg"><span class="ri-vn">' + riWithShortHtml(x[0]) + '</span><span class="ri-vv">' + val + rg + '</span></span>';
 }
 /* the lines of some batteries, each battery together: out of range one per line, then its normal results on one grey line */
 function riBatLines(r, L, calm){
@@ -15670,7 +15678,7 @@ function riBatLines(r, L, calm){
 }
 /* Daniel, 1 Dec (9): a one-test panel still to come is named once. Daniel, 2 Dec: the word is "Pending", one test per line, where its value will be */
 function riRemain(L){ var P = L.reduce(function(a, b){ return a.concat(b.pend || []); }, []); if(!P.length) return '';
-  return P.map(function(n){ return '<div class="ri-k ri-rem">' + csEsc(riWithShort(n)) + ' <span class="ri-pnd">Pending</span></div>'; }).join(''); }
+  return P.map(function(n){ return '<div class="ri-k ri-rem"><span class="ri-v ri-vg"><span class="ri-vn">' + riWithShortHtml(n) + '</span><span class="ri-vv ri-pnd">Pending</span></span></div>'; }).join(''); }
 /* Daniel, 1 Dec (8): the requisition is signed off once, so an earlier report reads Seen, never a tick */
 function riSeen(when){ return 'Seen ' + csEsc(String(when).split(',')[0]); }
 function riSigned(lines, when){
