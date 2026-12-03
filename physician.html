@@ -8733,7 +8733,7 @@ body:has(:is(#screen-inbox,#screen-admin,#screen-tasks,#screen-claims).active) .
 /* Ani, 1 Dec ("what is this?"): on a new row the design system paints every blue tag with the pale unread blue, also the solid one, whose light text
    then cannot be read. The solid tag (Corrected, which LabTx6.1 wants prominent) keeps its own fill. Proper fix: Simple - master, table.css */
 #ri-root .sv-table-row[data-unread] .sv-tag[data-color="information"][data-contrast]{background-color:var(--color-surface-tag-contrast-info-default);}
-#ri-root .ri-cat{margin:0 0 4px;padding-bottom:2px;border-bottom:1px solid var(--line);font-size:14px;line-height:20px;font-weight:600;color:var(--ink-soft);}
+#ri-root .ri-cat{margin:0 0 2px;font-size:14px;line-height:20px;font-weight:600;color:var(--ink-soft);}   /* Ani, 2 Dec: no line under the heading */
 #ri-root .ri-when .ri-by{white-space:normal;color:var(--ink-soft);}
 #ri-root .ri-noflag th:nth-child(3){width:15%;}
 #ri-root .ri-noflag th:nth-child(4){width:286px;}
@@ -8746,6 +8746,7 @@ body:has(:is(#screen-inbox,#screen-admin,#screen-tasks,#screen-claims).active) .
 #ri-trend b.ri-fw{color:var(--sc-alert);}
 #ri-root tr.ri-seen :is(.ri-o.ri-fa,.ri-ab){color:var(--ink-soft);}   /* an abnormal result, once opened: bold, a shade lighter */
 #ri-root .ri-rem{color:var(--ink-soft);}
+#ri-root .ri-rem .ri-pnd{color:var(--ink);}   /* plain words: amber is for Alert only */
 #ri-root .ri-nw{position:relative;margin-left:-10px;padding-left:8px;border-left:2px solid var(--color-navy-700);}
 #ri-root .ri-nwl{position:absolute;right:100%;top:50%;margin-right:6px;transform:translateY(-50%);font-size:14px;line-height:20px;font-weight:600;color:var(--color-navy-700);}
 #ri-root .ri-sg{display:flex;flex-wrap:wrap;align-items:stretch;gap:2px 8px;max-width:100%;}   /* Seen goes under the values when the column is narrow; it never covers a range */
@@ -15392,8 +15393,8 @@ function riUnread(r){ return riIsNew(r) && !RI.opened[r.id] && riSt(r) !== 'sign
    first on screen; a redraw of the list doesn't start it again */
 var RI_NEWAT = {}, RI_NEWMS = 5000;
 function riNewTag(r, h){
-  if(!riUnread(r) || (RI_NEWAT[r.id] && Date.now() - RI_NEWAT[r.id] > RI_NEWMS)) return h;
-  return h.replace(/<(b|button)\b[^>]*class="ri-nmb?"[\s\S]*?<\/\1>/, function(m){ return '<span class="ri-nl">' + m + '<span class="ri-new" aria-hidden="true" data-nw="' + r.id + '">' + SC.html('Tag', {color:'information'}, 'New') + '</span></span>'; });
+  if(!riUnread(r)) return h;
+  return h.replace(/<(b|button)\b[^>]*class="ri-nmb?"[\s\S]*?<\/\1>/, function(m){ return '<span class="ri-nl">' + m + '<span class="ri-new" aria-hidden="true" data-nw="' + r.id + '">' + SC.html('Tag', {color:'information', contrast:true}, 'New') + '</span></span>'; });
 }
 function riNewFade(){
   if(riNewFade.io) riNewFade.io.disconnect();
@@ -15407,7 +15408,7 @@ function riNewFade(){
   var h1 = all.map(nm); all.forEach(function(x){ x.style.display = 'none'; });
   var h0 = all.map(nm); all.forEach(function(x){ x.style.display = ''; });
   all.filter(function(x, i){ var t = x.closest('td').getBoundingClientRect(); return t.width && (h1[i] > h0[i] || x.getBoundingClientRect().right > t.right - 8); }).forEach(function(x){ x.remove(); });
-  document.querySelectorAll('#ri-root .ri-new').forEach(function(x){ io.observe(x); });
+  /* Ani, 2 Dec ("like Google"): the New tag stays until the report is opened; it no longer fades */
 }
 function riIsNew(r){ return !!r.rec && riTime(r.rec) > riTime(RI_LASTVISIT); }
 function riDays(d){ var m = /(\d{1,2}) (\w+)( \d{4})?/.exec(d || ''); if(!m) return null; var t = /(\d{1,2}) (\w+)/.exec(RI_TODAY);
@@ -15552,7 +15553,9 @@ function riLvTag(r){
   var w = f === 'critical' ? 'Critical' : 'Alert';
   if(r.copy) return '<span class="ri-ab">' + w + '</span>';
   /* Daniel, 2 Dec ("more aesthetically pleasing, but also alarming"): the row has a coloured edge; the tag itself is unchanged */
-  return SC.html('Tag', o ? {color:f === 'critical' ? 'error' : 'warning'} : {color:f === 'critical' ? 'error' : 'warning', contrast:true}, w).replace('<span ', '<span data-tt="' + csEsc(t.why) + '" ');   /* Ani, 2 Dec: the tags stay as they were */
+  /* Ani, 2 Dec ("make tags how we had originally; add a New tag like Google does instead of making tags dark"): always the soft tag; an
+     unopened report says so with the New tag by the name, which stays until it is opened */
+  return SC.html('Tag', {color:f === 'critical' ? 'error' : 'warning'}, w).replace('<span ', '<span data-tt="' + csEsc(t.why) + '" ');
 }
 /* 12. a critical result another doctor ordered: record who you or Dolly reached, and when */
 function riConfirm(id){
@@ -15660,12 +15663,13 @@ function riBatLines(r, L, calm){
     var o = b.r.filter(function(x){ return riLevel(r, x).lv; }).map(function(x){ var lv = riLevel(r, x).lv; return '<div class="ri-o ' + (calm ? 'ri-fa' : lv === 'critical' ? 'ri-fc' : lv === 'alert' ? 'ri-fw' : 'ri-fa') + '">' + riOne(r, x, b) + '</div>'; }).join('');
     var ok = b.r.filter(function(x){ return !riLevel(r, x).lv && !(/culture/i.test(b.n) && (x[1] === 'Susceptible' || x[1] === 'Resistant')); }).map(function(x){ return riOne(r, x, b); })
       .concat((b.canc || []).map(function(c){ return '<span class="ri-v">' + csEsc(c[0]) + ' aborted (' + csEsc(c[1].toLowerCase()) + ')</span>'; }));
-    return o || ok.length ? '<div class="ri-bt">' + o + (ok.length ? '<div class="ri-k ri-g">' + ok.join(' · ') + '</div>' : '') + '</div>' : '';
+    /* Daniel, 2 Dec ("stack the results vertical"): every result on its own line; out of range first, then the normal ones in grey */
+    return o || ok.length ? '<div class="ri-bt">' + o + ok.map(function(v){ return '<div class="ri-k ri-g">' + v + '</div>'; }).join('') + '</div>' : '';
   }).filter(Boolean);
 }
-/* Daniel, 1 Dec (9): a one-test panel still to come is named once */
+/* Daniel, 1 Dec (9): a one-test panel still to come is named once. Daniel, 2 Dec: the word is "Pending", one test per line, where its value will be */
 function riRemain(L){ var P = L.reduce(function(a, b){ return a.concat(b.pend || []); }, []); if(!P.length) return '';
-  return '<div class="ri-k ri-rem">' + (P.length === 1 ? csEsc(riWithShort(P[0])) + ' still to come' : 'Still to come: ' + csEsc(P.map(riWithShort).join(', '))) + '</div>'; }
+  return P.map(function(n){ return '<div class="ri-k ri-rem">' + csEsc(riWithShort(n)) + ' <span class="ri-pnd">Pending</span></div>'; }).join(''); }
 /* Daniel, 1 Dec (8): the requisition is signed off once, so an earlier report reads Seen, never a tick */
 function riSeen(when){ return 'Seen ' + csEsc(String(when).split(',')[0]); }
 function riSigned(lines, when){
@@ -17341,7 +17345,7 @@ function riWlCard(w, pt){
   /* the key results: whatever is out of range now, newest report first */
   var keys = []; rows.slice().sort(function(a, b){ return riTime(b.rec) - riTime(a.rec); }).forEach(function(r){ r.bat.forEach(function(b){ b.r.forEach(function(x){ if(riLevel(r, x).lv && !keys.some(function(k){ return k.x[0] === x[0]; })) keys.push({r:r, x:x}); }); }); });
   var trend = keys.slice(0, 4).map(function(k){ var V = riPriors(k.r, k.x[0]).map(function(v){ return parseFloat(v.v); }).concat(parseFloat(k.x[1])), lv = riLevel(k.r, k.x).lv;
-    return '<div class="ri-wct"><span>' + csEsc(k.x[0]) + '</span>' + riSpark(V, k.x[4]) + '<span class="ri-wcv"><b class="' + (lv === 'critical' ? 'ri-wcr' : lv === 'alert' ? 'ri-wca' : '') + '">' + csEsc(k.x[1]) + riArrow(k.x[3]) + '</b><span class="ri-g">' + csEsc(k.x[4] + ' ' + k.x[2]) + '</span></span></div>'; }).join('') + (pt === 'gary' ? '<div class="ri-wct"><span>Testosterone</span><span class="ri-g">To come</span><span></span></div>' : '');
+    return '<div class="ri-wct"><span>' + csEsc(riFull(k.x[0])) + '</span>' + riSpark(V, k.x[4]) + '<span class="ri-wcv"><b class="' + (lv === 'critical' ? 'ri-wcr' : lv === 'alert' ? 'ri-wca' : '') + '">' + csEsc(k.x[1]) + riArrow(k.x[3]) + '</b><span class="ri-g">' + csEsc(k.x[4] + ' ' + k.x[2]) + '</span></span></div>'; }).join('') + (pt === 'gary' ? '<div class="ri-wct"><span>Testosterone</span><span class="ri-g">Pending</span><span></span></div>' : '');
   var main = cr ? {label:'Open critical result', js:'riOpen(\'' + cr.id + '\')', title:'Open ' + f + '\'s critical result', icon:'eye-on'} : due ? {label:'Keep 2 more weeks', js:'riWlKeep(\'' + w.id + '\',\'' + pt + '\')', title:'Keep watching and set the review date 2 weeks from today', icon:'clock-time'}
     : open[0] ? {label:'Open new result', js:'riOpen(\'' + open[0].id + '\')', title:'Open ' + f + '\'s new result', icon:'eye-on'} : {label:'Send task', js:'riWlTask(\'' + pt + '\')', title:'Send a task about ' + f + ' to the office', icon:'send'};
   var col = function(t, h){ return '<div class="ri-wcc"><h3 class="ri-wch">' + t + '</h3>' + h + '</div>'; }, li = function(L, c){ return L.map(function(t){ return '<div' + (c ? ' class="' + c + '"' : '') + '>' + csEsc(t) + '</div>'; }).join(''); };
