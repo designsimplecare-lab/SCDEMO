@@ -8870,9 +8870,13 @@ body:has(:is(#screen-inbox,#screen-admin,#screen-tasks,#screen-claims).active) .
 #ri-mdrw .ri-g{font-size:14px;line-height:20px;color:var(--ink-soft);}
 
 /* Daniel, 2 Dec: Critical and Alert, calmer but alarming: the design system's tag with its icon, and a coloured edge on the row */
+/* Ani, 2 Dec ("change the blue background to grey"): a new, unopened row is grey instead of blue */
+#ri-root .sv-table-body > .sv-table-row[data-unread]{--tr-bg:var(--color-grey-100);}
+#ri-root .sv-table-body > .sv-table-row[data-unread]:hover{--tr-bg:var(--color-grey-200);}
+[data-theme=dark] #ri-root .sv-table-body > .sv-table-row[data-unread]{--tr-bg:var(--color-grey-900);}
+[data-theme=dark] #ri-root .sv-table-body > .sv-table-row[data-unread]:hover{--tr-bg:var(--color-grey-800);}
 #ri-root tr.ri-row.ri-lvc > td:first-child{box-shadow:inset 4px 0 0 var(--color-text-tag-default-error-default);}
 #ri-root tr.ri-row.ri-lva > td:first-child{box-shadow:inset 4px 0 0 var(--sc-alert);}
-#ri-root .ri-lvt{border-radius:999px;}
 /* the opened report: the source full width, then the action center */
 dialog#ri-drw{width:min(1080px,96vw);}
 #ri-drw .ri-earl{margin:8px 0 0;font-size:14px;line-height:20px;}
@@ -15547,9 +15551,8 @@ function riLvTag(r){
   if(f !== 'critical' && f !== 'alert') return f === 'abnormal' ? '<span class="ri-ab">Abnormal</span>' : '';
   var w = f === 'critical' ? 'Critical' : 'Alert';
   if(r.copy) return '<span class="ri-ab">' + w + '</span>';
-  /* Daniel, 2 Dec ("more aesthetically pleasing, but also alarming"): the design system's tag with its icon; solid until the result is opened,
-     then the soft one. The row has a coloured edge, so a critical stays visible in a long list without a heavy block of colour */
-  return SC.html('Tag', Object.assign({color:f === 'critical' ? 'error' : 'warning', startIcon:f === 'critical' ? 'urgent' : 'warning'}, o ? {} : {contrast:true}), w).replace('class="', 'class="ri-lvt ').replace('<span ', '<span data-tt="' + csEsc(t.why) + '" ');
+  /* Daniel, 2 Dec ("more aesthetically pleasing, but also alarming"): the row has a coloured edge; the tag itself is unchanged */
+  return SC.html('Tag', o ? {color:f === 'critical' ? 'error' : 'warning'} : {color:f === 'critical' ? 'error' : 'warning', contrast:true}, w).replace('<span ', '<span data-tt="' + csEsc(t.why) + '" ');   /* Ani, 2 Dec: the tags stay as they were */
 }
 /* 12. a critical result another doctor ordered: record who you or Dolly reached, and when */
 function riConfirm(id){
@@ -28800,7 +28803,7 @@ function opBox(on, label){ return '<span class="op-pi"><span class="op-box' + (o
 })();
 
 /* ============================================================
-   LAB REQUISITION (T-028). The Ministry's standard outpatient laboratory requisition, every section and field verbatim from Daniel's
+   LAB REQUISITION (T-028). The Ministry's standard outpatient laboratory requisition (HLTH 1901 2026/05/15, checked 2 Dec), every section and field verbatim from Daniel's
    current screen (spec 1a), presented our way (spec 2): Suggested for today, order panels and favourites, search any test, then the form in
    one column of sections (open when they hold a choice, closed with a count otherwise). "Choose up to one" groups act as single choice and a
    second press clears. Follow-up questions appear only when needed. The rail lists the requisition and what is still needed.
@@ -28811,9 +28814,9 @@ function opBox(on, label){ return '<span class="op-pi"><span class="op-box' + (o
 var LR_SECS = [
   {id:'hem', t:'Hematology', groups:[
     {items:[{id:'hem-prof', n:'Hematology profile', k:'cbc complete blood count hemoglobin haemoglobin'}, {id:'hem-inr', n:'INR', f:['anticoag'], k:'warfarin coagulation'}, {id:'hem-fer', n:'Ferritin (query iron deficiency)', s:'Ferritin', k:'iron'}]},
-    {t:'HFE – Hemochromatosis (check ONE only)', one:true, items:[{id:'hfe-conf', n:'Confirm diagnosis (ferritin first, + TS, + DNA testing)', s:'HFE – confirm diagnosis', k:'hfe hemochromatosis'}, {id:'hfe-rel', n:'Screen relatives (First-degree living relative available for testing)', s:'HFE – screen relatives', k:'hfe hemochromatosis'}]}]},
+    {t:'HFE – Hemochromatosis (check ONE only)', one:true, items:[{id:'hfe-conf', n:'Confirm diagnosis (ferritin first, + TS, + DNA testing)', s:'HFE – confirm diagnosis', k:'hfe hemochromatosis'}, {id:'hfe-rel', n:'Sibling/parent is C282Y/C282Y homozygote (DNA testing)', s:'HFE – sibling or parent is C282Y homozygote', k:'hfe hemochromatosis relative family'}]}]},
   {id:'mic', t:'Microbiology', note:'Label all specimens with patient’s first & last name, DOB, PHN & site', groups:[
-    {t:'Routine culture', one:true, items:[{id:'rc-thr', n:'Throat', s:'Throat culture', f:['pen'], k:'culture swab'}, {id:'rc-spu', n:'Sputum', s:'Sputum culture', f:['pen'], k:'culture'}, {id:'rc-bld', n:'Blood', s:'Blood culture', f:['pen'], k:'culture'},
+    {t:'Routine culture', items:[{id:'rc-thr', n:'Throat', s:'Throat culture', f:['pen'], k:'culture swab'}, {id:'rc-spu', n:'Sputum', s:'Sputum culture', f:['pen'], k:'culture'}, {id:'rc-bld', n:'Blood', s:'Blood culture', f:['pen'], k:'culture'},
       {id:'rc-oth', n:'Other', s:'Other culture', f:['pen', 'site'], k:'culture'}, {id:'rc-dw', n:'Deep Wound', s:'Deep wound culture', f:['pen', 'site'], site:'Site**', k:'culture'}, {id:'rc-sw', n:'Superficial Wound', s:'Superficial wound culture', f:['pen', 'site'], k:'culture'}]},
     {t:'**Clinical information required', items:[{id:'gen', n:'Genital Culture', f:['site', 'genhist'], k:'culture swab'}]},
     {items:[{id:'gbs', n:'Group B Strep Pregnancy Screen (vagino-anorectal swab)', s:'Group B Strep pregnancy screen', f:['pen'], k:'gbs strep pregnancy'}]},
@@ -28823,11 +28826,11 @@ var LR_SECS = [
     {t:'Mycology', items:[{id:'myc-y', n:'Yeast', s:'Mycology – yeast', f:['myc'], k:'fungal candida'}, {id:'myc-f', n:'Fungus', s:'Mycology – fungus', f:['myc'], k:'fungal'}]}]},
   {id:'uri', t:'Urine tests', groups:[
     {items:[{id:'uri-d', n:'Dipstick (routine screening, or atypical symptoms)', s:'Urine dipstick', k:'urinalysis ua'}, {id:'uri-dc', n:'Dipstick + Culture if indicated (e.g., risk of resistant uropathogen)', s:'Urine dipstick + culture if indicated', k:'urinalysis ua uti'},
-      {id:'uri-m', n:'Microscopy (requires with ua / suspected pediatric UTI)', s:'Urine microscopy', k:'urinalysis'}, {id:'uri-c', n:'Culture (Symptomatic UTI, pregnancy, pre-urological procedure)', s:'Urine culture', k:'uti'}]}]},
+      {id:'uri-m', n:'Microscopy (nephritis work up / suspected pediatric UTI)', s:'Urine microscopy', k:'urinalysis'}, {id:'uri-c', n:'Culture (Symptomatic UTI, pregnancy, pre-urological procedure)', s:'Urine culture', k:'uti'}]}]},
   {id:'ser', t:'Serology tests', groups:[
-    {t:'Hepatitis', items:[{id:'hep-a', n:'Acute viral hepatitis undefined etiology', d:'Hepatitis A (anti-HAV IgM), Hepatitis B (HBsAg & anti-HBc), Hepatitis C (anti-HCV)', k:'hepatitis liver'},
+    {t:'Hepatitis', items:[{id:'hep-a', n:'Acute viral hepatitis undefined etiology', d:'Hepatitis A (anti-HAV IgM), Hepatitis B (HBsAg + anti-HBc), Hepatitis C (anti-HCV)', k:'hepatitis liver'},
       {id:'hep-c', n:'Chronic viral hepatitis undefined etiology', d:'Hepatitis B (HBsAg; anti-HBc; anti-HBs), Hepatitis C (anti-HCV)', k:'hepatitis liver'}]},
-    {t:'Investigation of hepatitis immune status', items:[{id:'hi-a', n:'Hepatitis A (anti-HAV)', k:'immunity hepatitis'}, {id:'hi-b', n:'Hepatitis B (anti-HBs)', k:'immunity hepatitis'}]},
+    {t:'Investigation of hepatitis immune status', items:[{id:'hi-a', n:'Hepatitis A (anti-HAV, total)', k:'immunity hepatitis'}, {id:'hi-b', n:'Hepatitis B (anti-HBs)', k:'immunity hepatitis'}]},
     {t:'Hepatitis marker(s)', note:'For other hepatitis markers, please order specific test(s) below', items:[{id:'hm-s', n:'HBsAg', k:'hepatitis b surface'}]},
     {items:[{id:'hiv', n:'HIV Serology', k:'hiv sti'}, {id:'syp', n:'Syphilis Screening', k:'syphilis sti'}]}]},
   {id:'sto', t:'Stool tests', groups:[
@@ -28838,8 +28841,8 @@ var LR_SECS = [
    other:true},
   {id:'che', t:'Chemistry', groups:[
     {items:[{id:'glu-f', n:'Glucose – fasting (fasting a minimum of 8 hours)', s:'Glucose – fasting', k:'sugar fbs'}, {id:'glu-r', n:'Glucose – random', k:'sugar'},
-      {id:'gtt-c', n:'GTT – gestational diabetes confirmatory (75 g load, fasting, 1 hour test)', s:'GTT – gestational confirmatory', k:'glucose tolerance pregnancy'}, {id:'gtt-s', n:'GTT – gestational diabetes screen (50 g load, 1 hour post-load)', s:'GTT – gestational screen', k:'glucose tolerance pregnancy'},
-      {id:'gtt-n', n:'GTT – non-gestational diabetes (impaired fasting glucose)', s:'GTT – non-gestational', k:'glucose tolerance'}, {id:'a1c', n:'HbA1C/A1C', k:'a1c hba1c diabetes sugar'}, {id:'acr', n:'Albumin/microalbumin ratio (ACR) – Urine', s:'Urine ACR', k:'acr microalbumin kidney diabetes'}]}]},
+      {id:'gtt-c', n:'GTT – gestational diabetes confirmation (75 g load, fasting, 1 hour & 2 hour test)', s:'GTT – gestational confirmation', k:'glucose tolerance pregnancy'}, {id:'gtt-s', n:'GTT – gestational diabetes screen (50 g load, 1 hour post-load)', s:'GTT – gestational screen', k:'glucose tolerance pregnancy'},
+      {id:'gtt-n', n:'GTT – non-gestational diabetes (75 g load, fasting, 2-hour test)', s:'GTT – non-gestational', k:'glucose tolerance'}, {id:'a1c', n:'Hemoglobin A1c', k:'a1c hba1c diabetes sugar'}, {id:'acr', n:'Albumin/creatinine ratio (ACR) – Urine', s:'Urine ACR', k:'acr microalbumin kidney diabetes'}]}]},
   {id:'lip', t:'Lipids', groups:[
     {one:true, oneNote:'Check one only', note:'Fasting is not required for any of the panels but clinician may specifically instruct patient to fast for 10 hours in select circumstances.', items:[
       {id:'lip-f', n:'Full Lipid Profile – Total, HDL, non-HDL, LDL cholesterol, & triglycerides (Baseline or Follow-up of complex dyslipidemia)', s:'Full lipid profile', k:'cholesterol lipid ldl'},
@@ -28851,9 +28854,9 @@ var LR_SECS = [
       {id:'thy-o', n:'Suspected Hypothyroidism (TSH first, fT4 if indicated)', s:'TSH (suspected hypothyroidism)', k:'tsh thyroid t4'},
       {id:'thy-r', n:'Suspected Hyperthyroidism (TSH first, fT4 & fT3 if indicated)', s:'TSH (suspected hyperthyroidism)', k:'tsh thyroid t4 t3'}]}]},
   {id:'och', t:'Other chemistry tests', groups:[
-    {items:[{id:'na', n:'Sodium', k:'electrolytes lytes'}, {id:'k', n:'Potassium', k:'electrolytes lytes'}, {id:'alb', n:'Albumin', k:'liver protein'}, {id:'alp', n:'Alk phos', k:'alkaline phosphatase liver alp'}, {id:'alt', n:'Alt', k:'liver alt'},
+    {items:[{id:'na', n:'Sodium', k:'electrolytes lytes'}, {id:'k', n:'Potassium', k:'electrolytes lytes'}, {id:'alb', n:'Albumin', k:'liver protein'}, {id:'alp', n:'Alk phos', k:'alkaline phosphatase liver alp'}, {id:'alt', n:'ALT', k:'liver alt'},
       {id:'bili', n:'Bilirubin', k:'liver'}, {id:'ggt', n:'GGT', k:'liver'}, {id:'tp', n:'T. Protein', k:'total protein'}, {id:'cr', n:'Creatinine / eGFR', k:'kidney renal egfr'}, {id:'ca', n:'Calcium', k:'calcium'},
-      {id:'ck', n:'Creatine kinase (CK)', k:'ck muscle'}, {id:'psa-k', n:'PSA (Known cancer)', k:'prostate psa'}, {id:'psa-s', n:'PSA screening', k:'prostate psa'}, {id:'preg', n:'Pregnancy test', k:'hcg pregnancy'}, {id:'bhcg', n:'B-HCG – quantitative', k:'hcg pregnancy beta'}]}]}
+      {id:'ck', n:'Creatine kinase (CK)', k:'ck muscle'}, {id:'psa-k', n:'PSA – Known or suspected prostate cancer (MSP billable)', s:'PSA – known or suspected cancer', k:'prostate psa'}, {id:'psa-s', n:'PSA screening (self-pay)', s:'PSA screening (self-pay)', k:'prostate psa'}, {id:'preg', n:'Pregnancy test', k:'hcg pregnancy'}, {id:'bhcg', n:'ß-HCG – quantitative', k:'hcg pregnancy beta'}]}]}
 ];
 var LR_IT = {};   /* id -> {item, sec, grp} */
 LR_SECS.forEach(function(s){ s.groups.forEach(function(g){ g.items.forEach(function(it){ LR_IT[it.id] = {it:it, sec:s, grp:g}; }); }); });
@@ -29188,7 +29191,8 @@ function lrRail(){
 }
 /* the filled form, every field of the provincial requisition, as it will be faxed */
 function lrPaper(){
-  var s = OP.st, a = s.ans, h = '<article class="op-paper" aria-label="Lab requisition preview">' + opPaperHead('Laboratory requisition');
+  /* Daniel, 2 Dec: BC's current form, Standard Out-Patient Laboratory Requisition, HLTH 1901 2026/05/15 */
+  var s = OP.st, a = s.ans, h = '<article class="op-paper" aria-label="Lab requisition preview">' + opPaperHead('Standard Out-Patient Laboratory Requisition').replace('</h4>', '</h4><p>HLTH 1901 2026/05/15</p>');
   LR_SECS.forEach(function(sec){
     h += '<h5>' + csEsc(sec.t) + '</h5>' + (sec.note ? '<p>' + csEsc(sec.note) + '</p>' : '');
     sec.groups.forEach(function(g){
