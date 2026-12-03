@@ -8868,9 +8868,39 @@ body:has(:is(#screen-inbox,#screen-admin,#screen-tasks,#screen-claims).active) .
 #ri-mdrw .ri-mrow:first-child{border-top:0;}
 #ri-mdrw .ri-mrow > span{flex:1;display:grid;gap:2px;font-size:15px;line-height:22px;color:var(--ink);}
 #ri-mdrw .ri-g{font-size:14px;line-height:20px;color:var(--ink-soft);}
+
+/* Daniel, 2 Dec: Critical and Alert, calmer but alarming: the design system's tag with its icon, and a coloured edge on the row */
+#ri-root tr.ri-row.ri-lvc > td:first-child{box-shadow:inset 4px 0 0 var(--color-text-tag-default-error-default);}
+#ri-root tr.ri-row.ri-lva > td:first-child{box-shadow:inset 4px 0 0 var(--sc-alert);}
+#ri-root .ri-lvt{border-radius:999px;}
+/* the opened report: the source full width, then the action center */
+dialog#ri-drw{width:min(1080px,96vw);}
+#ri-drw .ri-earl{margin:8px 0 0;font-size:14px;line-height:20px;}
+#ri-drw .ri-earl > summary, #ri-drw .ri-more-d > summary{display:inline-flex;align-items:center;gap:6px;min-height:36px;cursor:pointer;color:var(--accent);font-weight:600;list-style:none;}
+#ri-drw .ri-earl > summary::-webkit-details-marker, #ri-drw .ri-more-d > summary::-webkit-details-marker{display:none;}
+#ri-drw .ri-earl > summary::after, #ri-drw .ri-more-d > summary::after{content:"";width:8px;height:8px;margin-left:2px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);}
+#ri-drw .ri-earl[open] > summary::after, #ri-drw .ri-more-d[open] > summary::after{transform:rotate(45deg);}
+#ri-drw .ri-more-d{margin-top:16px;padding-top:8px;border-top:1px solid var(--line);}
+#ri-drw .ri-more-d > summary{color:var(--ink);}
+#ri-drw .ri-ac{margin:16px 0 0;padding:16px;border-radius:var(--radius-sm);background:var(--wash);}
+#ri-drw .ri-ach{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:16px;line-height:22px;font-weight:700;color:var(--ink);}
+#ri-drw .ri-acr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+#ri-drw .ri-acb[aria-pressed="true"]{background:var(--color-navy-700);border-color:var(--color-navy-700);color:#fff;}
+#ri-drw .ri-acb[aria-pressed="true"] .sv-icon{color:#fff;}
+[data-theme=dark] #ri-drw .ri-acb[aria-pressed="true"]{background:var(--color-navy-300);border-color:var(--color-navy-300);color:var(--color-navy-900);}
+[data-theme=dark] #ri-drw .ri-acb[aria-pressed="true"] .sv-icon{color:var(--color-navy-900);}
+#ri-drw .ri-acm{display:grid;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);}
+#ri-drw .ri-acg{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:8px 12px;}
+#ri-drw .ri-acgl{font-size:14px;line-height:20px;font-weight:600;color:var(--ink-soft);}
+#ri-drw .ri-acl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px;}
+#ri-drw .ri-acq{display:grid;grid-template-columns:200px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--radius-xs);background:var(--panel);}
+#ri-drw .ri-acqn{display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;color:var(--ink);}
+#ri-drw .ri-acqf{min-width:0;font-size:14px;}
+#ri-drw .ri-acqf label, #ri-drw .ri-acqf .sv-input__label{position:absolute !important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+@media (max-width:900px){ #ri-drw .ri-acq{grid-template-columns:1fr auto;} #ri-drw .ri-acqf{grid-column:1 / -1;grid-row:2;} #ri-drw .ri-acg{grid-template-columns:1fr;} }
 #ri-drw .ri-dbk{margin-top:16px;}
 #ri-drw .ri-dbk .ri-bk{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;}
-dialog#ri-drw{width:min(900px,94vw);max-width:none;}
+dialog#ri-drw{max-width:none;}
 #ri-drw .ri-dl{display:grid;grid-template-columns:170px minmax(0,1fr);gap:8px 16px;margin:16px 0 0;font-size:14px;line-height:20px;}
 #ri-drw .ri-dl dt{color:var(--ink-soft);}
 #ri-drw .ri-dl dd{margin:0;color:var(--ink);}
@@ -15517,7 +15547,9 @@ function riLvTag(r){
   if(f !== 'critical' && f !== 'alert') return f === 'abnormal' ? '<span class="ri-ab">Abnormal</span>' : '';
   var w = f === 'critical' ? 'Critical' : 'Alert';
   if(r.copy) return '<span class="ri-ab">' + w + '</span>';
-  return SC.html('Tag', o ? {color:f === 'critical' ? 'error' : 'warning'} : {color:f === 'critical' ? 'error' : 'warning', contrast:true}, w).replace('<span ', '<span data-tt="' + csEsc(t.why) + '" ');
+  /* Daniel, 2 Dec ("more aesthetically pleasing, but also alarming"): the design system's tag with its icon; solid until the result is opened,
+     then the soft one. The row has a coloured edge, so a critical stays visible in a long list without a heavy block of colour */
+  return SC.html('Tag', Object.assign({color:f === 'critical' ? 'error' : 'warning', startIcon:f === 'critical' ? 'urgent' : 'warning'}, o ? {} : {contrast:true}), w).replace('class="', 'class="ri-lvt ').replace('<span ', '<span data-tt="' + csEsc(t.why) + '" ');
 }
 /* 12. a critical result another doctor ordered: record who you or Dolly reached, and when */
 function riConfirm(id){
@@ -15579,7 +15611,24 @@ var RI_TEST = {
   'Prothrombin time (INR)':'International normalised ratio', 'HBsAg':'Hepatitis B surface antigen', 'Anti-HCV':'Hepatitis C antibody', 'FIT':'Fecal immunochemical test', 'LDL cholesterol':'Low-density lipoprotein cholesterol', 'HDL cholesterol':'High-density lipoprotein cholesterol'};
 
 /* Daniel, 1 Dec (2): the lab's own short form as sent, with no pop-up and no dotted underline */
-function riAbb(short){ return csEsc(short); }
+function riAbb(short){ return csEsc(riFull(short)); }
+/* Daniel, 2 Dec (Lab and Test Shorthand, version 3; "the ministry wants the tests written out in full"): the lab's full test name always comes
+   first; the shorthand follows in brackets, in the inbox row only. The opened report, the source and the trends use the full name alone
+   (LabTx9.5, LabTx14.1). In the demo the data's own key stands in for the test code a real lab message carries (the list is matched on
+   the code, never on the words); a test that is not on the list shows its name with no shorthand. */
+var RI_NAMES = {
+  'Hemoglobin':['Hemoglobin', 'Hgb'], 'MCV':['Mean corpuscular volume', 'MCV'], 'WBC':['White blood cell count', 'WBC'], 'Platelet count':['Platelet count', 'Plt'],
+  'Prothrombin time (INR)':['International normalized ratio', 'INR'], 'Prothrombin time':['Prothrombin time', 'PT'], 'Activated PTT':['Partial thromboplastin time', 'PTT'],
+  'Creatinine':['Creatinine', 'Cr'], 'Estimated glomerular filtration rate':['Estimated glomerular filtration rate', 'eGFR'], 'Sodium':['Sodium', 'Na'], 'Potassium':['Potassium', 'K'],
+  'Chloride':['Chloride', 'Cl'], 'Magnesium':['Magnesium', 'Mg'], 'ALT':['Alanine aminotransferase', 'ALT'], 'AST':['Aspartate aminotransferase', 'AST'], 'Alkaline phosphatase':['Alkaline phosphatase', 'ALP'],
+  'Bilirubin total':['Bilirubin total', 'T Bili'], 'Creatine kinase':['Creatine kinase', 'CK'], 'Glucose fasting':['Glucose fasting', 'FBG'], 'Hemoglobin A1c':['Hemoglobin A1c', 'A1c'],
+  'Albumin to creatinine ratio':['Urine albumin-to-creatinine ratio', 'ACR'], 'LDL cholesterol':['Low-density lipoprotein cholesterol', 'LDL'], 'HDL cholesterol':['High-density lipoprotein cholesterol', 'HDL'],
+  'Triglycerides':['Triglycerides', 'TG'], 'TSH':['Thyroid-stimulating hormone', 'TSH'], 'Free T4':['Free thyroxine', 'fT4'], 'Prostate-specific antigen':['Prostate-specific antigen', 'PSA'],
+  'Vitamin B12':['Vitamin B12', 'B12'], 'Urate':['Uric acid', 'Urate'], 'HBsAg':['Hepatitis B surface antigen', 'HBsAg'], 'Anti-HCV':['Hepatitis C antibody', 'Anti-HCV'], 'FIT':['Fecal immunochemical test', 'FIT'],
+  'Urine culture':['Urine culture', 'Urine C & S'], 'Ultrasound abdomen':['Ultrasound abdomen', 'US Abd'], 'Electrocardiogram':['Electrocardiogram', 'ECG'], 'Lipid panel':['Full lipid profile', 'Lipids'], 'Complete blood count':['Complete blood count', 'CBC'], 'Urinalysis':['Urinalysis', 'Urine dip']};
+function riFull(n){ return (RI_NAMES[n] || [n])[0]; }
+/* "Glucose fasting (FBG)": for the inbox row only */
+function riWithShort(n){ var x = RI_NAMES[n]; return x && x[1] && x[1] !== x[0] ? x[0] + ' (' + x[1] + ')' : riFull(n); }
 function riCase(n){ return String(n).replace(/(^|[\s,(])([a-z])/g, function(m, a, b){ return a + b.toUpperCase(); }); }
 /* Daniel, 29 Nov (answer 19, LabTx12.1): the battery name, as the lab sends it, heads its results */
 function riBnHtml(n){ return riAbb(n, RI_TEST[n]); }
@@ -15594,13 +15643,13 @@ function riCatOf(r, n){ if(/^(Imaging|Pathology|Microbiology)$/.test(r.type)) re
 /* one value with its range, never split: "Hemoglobin 104 g/L ↓ (120–160)" */
 function riOne(r, x, b){
   var bold = function(h){ return riLevel(r, x).lv ? '<b class="ri-b">' + h + '</b>' : h; };
-  if(x[0] === 'Organism') return '<span class="ri-v ri-vw">' + csEsc(b.n) + ': ' + csEsc(x[1].replace(', more than 100 million per litre', '')) + ' ' + '<span class="ri-nb">' + bold('&gt;100 ×10⁶ CFU/L') + '</span></span>';
-  if(/^(Impression|Diagnosis|Culture)$/.test(x[0])) return '<span class="ri-v ri-vw">' + csEsc(b.n) + ': ' + bold(csEsc(x[1])) + '</span>';
+  if(x[0] === 'Organism') return '<span class="ri-v ri-vw">' + csEsc(riWithShort(b.n)) + ': ' + csEsc(x[1].replace(', more than 100 million per litre', '')) + ' ' + '<span class="ri-nb">' + bold('&gt;100 ×10⁶ CFU/L') + '</span></span>';
+  if(/^(Impression|Diagnosis|Culture)$/.test(x[0])) return '<span class="ri-v ri-vw">' + csEsc(riWithShort(b.n)) + ': ' + bold(csEsc(x[1])) + '</span>';
   if(x[0] === 'Interpretation') return '<span class="ri-v ri-vw">' + bold(csEsc(x[1])) + '</span>';
-  var trend = riPriors(r, x[0]).length, name = csEsc(x[0]) + ' ', rg = x[4] ? ' <span class="ri-rg">(' + csEsc(x[4]) + ')</span>' : '', long = x[0].length > 22;
+  var trend = riPriors(r, x[0]).length, name = csEsc(riWithShort(x[0])) + ' ', rg = x[4] ? ' <span class="ri-rg">(' + csEsc(x[4]) + ')</span>' : '', long = x[0].length > 22;
   var val = bold(csEsc(x[1]) + (x[2] ? ' ' + csEsc(x[2]) : '') + riArrow(x[3])) + (x[5] ? ' <span class="ri-cor">corrected from ' + csEsc(x[5]) + '</span>' : '');
   var core = name + (long ? '<span class="ri-nb">' + val + '</span>' : val);   /* a long name may take a second line; its value never splits */
-  return '<span class="ri-v' + (long ? ' ri-vw' : '') + '">' + (trend ? '<span class="ri-tr" tabindex="0" role="button" aria-label="' + csEsc(x[0] + ' ' + riVal(x) + '. Show earlier values') + '" data-tr="' + r.id + '|' + csEsc(x[0]) + '">' + core + '</span>' : core) + rg + '</span>';
+  return '<span class="ri-v' + (long ? ' ri-vw' : '') + '">' + (trend ? '<span class="ri-tr" tabindex="0" role="button" aria-label="' + csEsc(riFull(x[0]) + ' ' + riVal(x) + '. Show earlier values') + '" data-tr="' + r.id + '|' + csEsc(x[0]) + '">' + core + '</span>' : core) + rg + '</span>';
 }
 /* the lines of some batteries, each battery together: out of range one per line, then its normal results on one grey line */
 function riBatLines(r, L, calm){
@@ -15613,7 +15662,7 @@ function riBatLines(r, L, calm){
 }
 /* Daniel, 1 Dec (9): a one-test panel still to come is named once */
 function riRemain(L){ var P = L.reduce(function(a, b){ return a.concat(b.pend || []); }, []); if(!P.length) return '';
-  return '<div class="ri-k ri-rem">' + (P.length === 1 ? csEsc(P[0]) + ' still to come' : 'Still to come: ' + csEsc(P.join(', '))) + '</div>'; }
+  return '<div class="ri-k ri-rem">' + (P.length === 1 ? csEsc(riWithShort(P[0])) + ' still to come' : 'Still to come: ' + csEsc(P.map(riWithShort).join(', '))) + '</div>'; }
 /* Daniel, 1 Dec (8): the requisition is signed off once, so an earlier report reads Seen, never a tick */
 function riSeen(when){ return 'Seen ' + csEsc(String(when).split(',')[0]); }
 function riSigned(lines, when){
@@ -15684,7 +15733,7 @@ var RI_TREND = {
   kathleen:{'Hemoglobin':[['2026/Apr/16', '124', '']], 'Ferritin':[['2026/Apr/16', '14', 'L']]}, omar:{'LDL cholesterol':[['2026/May/05', '3.9', 'H']], 'TSH':[['2026/May/05', '6.2', 'H']]},
   grace:{'Prothrombin time (INR)':[['2026/Aug/12', '2.4', ''], ['2026/Sep/09', '2.6', '']]}, teresa:{'Glucose fasting':[['2026/May/21', '7.8', 'H']], 'Hemoglobin A1c':[['2026/May/21', '7.4', 'H']]}, andrey:{'ALT':[['2025/Nov/18', '29', ''], ['2026/Mar/03', '34', '']]}
 };
-function riEarlier(r){ var L = []; (r.bat || []).forEach(function(b){ b.r.forEach(function(x){ var P = riPriors(r, x[0]); if(P.length) L.push('<li><b>' + csEsc(x[0]) + '</b> · ' + P.slice().reverse().map(function(v){ return v.d + ' ' + csEsc(v.v + (x[2] ? ' ' + x[2] : '')) + riArrow(v.f) + ' (' + csEsc(v.rg) + ', ' + csEsc(v.lab) + ')'; }).join(' · ') + '</li>'); }); });
+function riEarlier(r){ var L = []; (r.bat || []).forEach(function(b){ b.r.forEach(function(x){ var P = riPriors(r, x[0]); if(P.length) L.push('<li><b>' + csEsc(riFull(x[0])) + '</b> · ' + P.slice().reverse().map(function(v){ return v.d + ' ' + csEsc(v.v + (x[2] ? ' ' + x[2] : '')) + riArrow(v.f) + ' (' + csEsc(v.rg) + ', ' + csEsc(v.lab) + ')'; }).join(' · ') + '</li>'); }); });
   return L.length && !(r.withdrawn) ? '<h3 class="ri-bh">Earlier values</h3><ul class="ri-hist">' + L.join('') + '</ul>' : ''; }
 var RI_REL = [['Creatinine', 'Estimated glomerular filtration rate'], ['Hemoglobin', 'MCV', 'Ferritin'], ['Glucose fasting', 'Hemoglobin A1c'], ['ALT', 'AST']];
 function riKey(d){ var m = /^(\d{4})\/([A-Z][a-z]{2})\/(\d{2})/.exec(d) || []; return (+m[1] || 0) * 1e4 + (['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].indexOf(m[2]) + 1) * 100 + (+m[3] || 0); }
@@ -15703,7 +15752,7 @@ function riTrendHtml(r, name, max){
   var cell = function(v, x, last){ if(!v) return '<td class="ri-g">–</td>'; var diff = !last && v.rg !== x[4];
     return '<td' + (last ? ' class="ri-tnow"' : '') + '>' + (v.f ? '<b class="' + (last ? {critical:'ri-fc', alert:'ri-fw'}[riLevel(r, x).lv] || '' : '') + '">' : '<span>') + csEsc(v.v) + riArrow(v.f) + (v.f ? '</b>' : '</span>') + (last && x[2] ? ' <span class="ri-g">' + csEsc(x[2]) + '</span>' : '') + (diff ? '<span class="ri-tdf">' + csEsc(v.rg) + '</span>' : '') + '</td>'; };
   return '<table><thead><tr><td></td>' + [today].concat(days).map(function(d, i){ return '<th scope="col"' + (i === 0 ? ' class="ri-tnow"' : '') + '>' + d + (labs[d] ? '<span class="ri-tdf">' + csEsc(labs[d]) + '</span>' : '') + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function(n){ var x = riFind(r, n), P = riPriors(r, n);
-    return '<tr><th scope="row">' + csEsc(n) + '</th>' + cell({v:x[1], f:x[3], rg:x[4], lab:r.lab}, x, true) + days.map(function(d){ return cell(P.filter(function(v){ return v.d === d; })[0], x, false); }).join('') + '</tr>'; }).join('') + '</tbody></table><p class="ri-g">' + csEsc(name + ' · ' + r.lab + (all > days.length ? ' · ' + (all - days.length) + ' earlier in the report' : '')) + '</p>';
+    return '<tr><th scope="row">' + csEsc(riFull(n)) + '</th>' + cell({v:x[1], f:x[3], rg:x[4], lab:r.lab}, x, true) + days.map(function(d){ return cell(P.filter(function(v){ return v.d === d; })[0], x, false); }).join('') + '</tr>'; }).join('') + '</tbody></table><p class="ri-g">' + csEsc(riFull(name) + ' · ' + r.lab + (all > days.length ? ' · ' + (all - days.length) + ' earlier in the report' : '')) + '</p>';
 }
 (function(){
   var box = null, cur = null, t = 0;
@@ -15833,7 +15882,7 @@ function riPtCell(r, first){
   var P = RI_PT[r.pt], av = function(n){ return SC.html('AvatarCircle', {name:n, size:'medium'}); };
   if(P.protected && !RI.unmask[r.pt]) return '<div class="ri-pt"><div class="ri-who">' + av('Protected') + '<span class="ri-n1"><b class="ri-nm">Protected patient</b><span class="ri-why">Access word required</span></span></div></div>';
   var tip = 'PHN ' + P.phn + ' · ' + P.sex + (r.nameAs ? ' · the report says ' + r.nameAs + ', filed by PHN and date of birth' : '');
-  var card = RI_CEDAR[r.pt] || RI_SUM[r.pt];   /* these patients have Cedar's hover card, which starts with the PHN */
+  var card = null;   /* Daniel, 2 Dec: no Cedar card on the name in the inbox; Cedar works in the chart. The name shows the PHN on hover */
   var nm = P.chart ? '<button type="button" class="ri-nmb" onclick="openChart(\'' + P.chart.replace(/'/g, '\\\'') + '\')" aria-label="Open ' + csEsc(P.n) + '\'s chart. ' + csEsc(tip) + '"' + (card ? '' : ' title="' + csEsc(tip) + '"') + '>' + csEsc(P.n) + '</button>'
     : '<b class="ri-nm"' + (card ? '' : ' data-tt="' + csEsc(tip) + '"') + '>' + csEsc(P.n) + '</b>';
   var w = riWatchedBy(r.pt);
@@ -15976,7 +16025,8 @@ function riRender(){
       }
       var r = L[0], sec = riSec(r), prot = sec === 'protected', firstPt = !!r.pt && !seenPt[r.pt]; if(r.pt) seenPt[r.pt] = 1;
       var ptRows = r.pt ? rows.filter(function(x){ return x.pt === r.pt; }) : [r];
-      body += SC.html('TableRow', {className:'ri-row' + (RI.opened[r.id] && riFlag(r) === 'abnormal' ? ' ri-seen' : ''), unread:riUnread(r), 'data-ri':r.id, tabindex:'0', 'aria-label':(riUnread(r) ? 'New. ' : '') + 'Open the full report'},
+      var lvc = !r.copy && riKind(r) === 'critical' ? ' ri-lvc' : !r.copy && riKind(r) === 'alert' ? ' ri-lva' : '';
+      body += SC.html('TableRow', {className:'ri-row' + lvc + (RI.opened[r.id] && riFlag(r) === 'abnormal' ? ' ri-seen' : ''), unread:riUnread(r), 'data-ri':r.id, tabindex:'0', 'aria-label':(riUnread(r) ? 'New. ' : '') + 'Open the full report'},
         ['TableCell', {}, SC.raw(riNewTag(r, riPtCell(r, true)))],
         ['TableCell', {}, SC.raw(prot ? riTitle('Protected Result') + '<div class="ri-k ri-g">Ask the patient for their access word</div>' : riLines(r))],
         riNoFlag() ? SC.raw('') : ['TableCell', {}, SC.raw(riFlagCell(r, prot))],
@@ -16036,6 +16086,7 @@ function critOut(who, what, done){
     SC.raw('<div class="ri-aform">' + SC.html.apply(SC, ['RadioGroup', {name:'crout', label:'What you did about this critical result'}].concat(CR_OUT.map(function(o){ return ['Radio', {value:o[0], id:'crout-' + o[0], label:o[1]}]; }))) + '</div>'))
     .replace(/(<button[^>]*id="crout-go")/, '$1 title="Sign off and record what you did"').replace(/(<button[^>]*id="crout-x")/, '$1 title="Go back without signing off"');
   var d = document.getElementById('crout-drw');
+  if(RI.crPre){ var pre = d.querySelector('#crout-' + RI.crPre); if(pre) pre.checked = true; RI.crPre = null; }   /* what the action center is about to do */
   d.addEventListener('click', function(e){
     if(e.target === d) return d.close();
     var b = e.target.closest('button'); if(!b) return;
@@ -16049,6 +16100,7 @@ function critLead(r){ var t = ''; (r.bat || []).forEach(function(b){ b.r.forEach
 /* 9 (answer 9): after a sign-off the next report opens by itself: an unopened critical first, else the next in the list, oldest first. It counts as
    opened (and unlocks its sign-off) only when the doctor moves, scrolls or presses a key in it, so leaving the screen never stops Dolly's phone call. */
 function riNextOpen(id){
+  if(RI.noNext){ RI.noNext = false; return; }   /* an order pad opens after this sign-off instead */
   var scr = document.getElementById('screen-inbox'); if(!scr || !scr.classList.contains('active') || RI.tab !== 'review') return;
   var r0 = riRow(id), K = function(r){ return [RI_KINDS.map(function(k){ return k[0]; }).indexOf(riKind(r)), riTime(r.rec)]; }, less = function(a, b){ return a[0] - b[0] || a[1] - b[1]; }, k0 = K(r0);
   var L = RI_ROWS.filter(function(r){ return r.id !== id && !r.order && riSt(r) === 'review' && !RI.done[r.id] && riHome(r) === 'review' && !(r.pt && RI_PT[r.pt].protected && !RI.unmask[r.pt]) && (!RI.type || r.type === RI.type || /^(critical|alert)$/.test(riFlag(r))); })
@@ -16116,6 +16168,129 @@ function riPreview(id, k){
   });
   d.showModal();
 }
+
+/* ============================================================================
+   The action center (Daniel, 2 Dec). The opened report is the source of truth, full width; under it, what the doctor does about it:
+   Patient: Notify · Message · Book appointment · Call   Orders: Order lab work · Order imaging · Prescribe · Refer · Order other tests
+   Care team: Assign task · Forward · Remind me   Chart: Add to problem list · Update medication list · Write a note
+   Report: Wrong patient · Ask sender · Request corrected report (these act at once and do not sign off)
+   Finish: Sign off only · Sign off and do the actions. Messages say nothing clinical by email or text: the patient reads them in the portal.
+   An order is never placed without the doctor: the first one opens its pad in the chart after sign-off, any others wait in Tasks.
+   ========================================================================= */
+RI.ac = {};
+var RI_AC = {
+  message:['Patient', 'Message', 'chat-message', 'Write to the patient. It goes to their portal; the email and text say only that there is a new message'],
+  notify:['Patient', 'Notify', 'notification', 'Tell the patient the result is back and has been reviewed. Nothing more is needed'],
+  book:['Patient', 'Book appointment', 'calendar', 'Dolly books the patient in; you call them at that time'],
+  call:['Patient', 'Call', 'phone-outgoing', 'Phone the patient: an automated call asks them to book, or Dolly calls them'],
+  labs:['Orders', 'Order lab work', 'measure-beaker', 'Opens the lab requisition in the chart after sign-off'],
+  imaging:['Orders', 'Order imaging', 'radiology', 'Opens the imaging requisition in the chart after sign-off'],
+  prescribe:['Orders', 'Prescribe', 'drug-medicine', 'Opens the prescription pad in the chart after sign-off'],
+  refer:['Orders', 'Refer', 'doctor', 'Opens a referral in the chart after sign-off'],
+  other:['Orders', 'Order other tests', 'vital-signs', 'An electrocardiogram, a Holter or another test: a task for you to order it'],
+  task:['Care team', 'Assign task', 'user-assign', 'Give Dolly or Japneet a task about this patient'],
+  forward:['Care team', 'Forward', 'share', 'Send this report to another doctor, with a note'],
+  remind:['Care team', 'Remind me', 'snooze', 'This report comes back to you as a task on the day you choose'],
+  problem:['Chart', 'Add to problem list', 'note-add', 'Add a problem to the chart'],
+  meds:['Chart', 'Update medication list', 'medication', 'Change the medication list'],
+  note:['Chart', 'Write a note', 'note', 'Write a note in the chart about this result'],
+  wrong:['Report', 'Wrong patient', 'user-cross', 'This report is not this patient\'s. It leaves the chart, and Dolly files it to the right one'],
+  ask:['Report', 'Ask sender', 'message-question-mark', 'Dolly asks the lab or the specialist a question. The report stays in To review'],
+  corrected:['Report', 'Request corrected report', 'sync-warning', 'Dolly asks the sender for a corrected report. The report stays in To review']
+};
+var RI_AC_MAIN = [['message', 'Message'], ['book', 'Book'], ['labs', 'Labs'], ['imaging', 'Imaging'], ['prescribe', 'Prescribe'], ['refer', 'Refer']];
+function riAcOk(r, k, canAct){ return !!(canAct && r.pt && /^(signoff|signplan|ack|ackplan|confirm|referral)$/.test(k)); }
+function riAcHas(id, a){ return (RI.ac[id] || []).some(function(x){ return x.k === a; }); }
+function riAcBtn(id, a, label){ var A = RI_AC[a], on = riAcHas(id, a), now = A[0] === 'Report';
+  return SC.html('Button', {variant:'secondary-main', size:'medium', startIcon:on ? 'check' : A[2], title:now ? A[3] : (on ? 'Take this off the list' : A[3] + '. Done when you sign off')}, label || A[1])
+    .replace('class="', 'class="ri-acb ').replace('<button ', '<button aria-pressed="' + on + '" data-ac="' + a + '" onclick="riAcTog(\'' + id + '\',\'' + a + '\')" '); }
+function riAcHtml(r){
+  var id = r.id, L = RI.ac[id] || [], P = RI_PT[r.pt], f = P.n.split(' ')[0], groups = ['Patient', 'Orders', 'Care team', 'Chart', 'Report'];
+  var more = RI.acMore ? '<div class="ri-acm">' + groups.map(function(g){ return '<div class="ri-acg"><span class="ri-acgl">' + g + '</span><div class="ri-acr">' +
+      Object.keys(RI_AC).filter(function(a){ return RI_AC[a][0] === g; }).map(function(a){ return riAcBtn(id, a); }).join('') + '</div></div>'; }).join('') + '</div>' : '';
+  var rows = L.map(function(x, i){ var A = RI_AC[x.k], fid = 'ri-ac-' + i;
+    var fld = x.k === 'message' ? SC.html('Input', {label:'Message to ' + f, id:fid, value:x.v || '', placeholder:'For example: your iron is low; please start the iron tablets we talked about'})
+      : x.k === 'call' ? scDdHtml(fid, 'Who calls', [{value:'auto', label:'Automated call: asks ' + f + ' to book'}, {value:'moa', label:'Dolly calls ' + f}], x.v || 'auto', 'riAcSet(\'' + id + '\',' + i + ',this.value)')
+      : x.k === 'book' ? scDdHtml(fid, 'When', [{value:'today', label:'Today, urgent'}, {value:'week', label:'This week'}, {value:'routine', label:'Routine'}], x.v || 'week', 'riAcSet(\'' + id + '\',' + i + ',this.value)')
+      : x.k === 'remind' ? scDdHtml(fid, 'When', [{value:'1', label:'Tomorrow'}, {value:'7', label:'In 1 week'}, {value:'30', label:'In 1 month'}, {value:'90', label:'In 3 months'}], x.v || '7', 'riAcSet(\'' + id + '\',' + i + ',this.value)')
+      : x.k === 'forward' ? scDdHtml(fid, 'To', [{value:'Dr. L. Moreau', label:'Dr. L. Moreau'}, {value:'Dr. K. Singh', label:'Dr. K. Singh'}, {value:'Japneet', label:'Japneet, physician assistant'}], x.v || 'Dr. L. Moreau', 'riAcSet(\'' + id + '\',' + i + ',this.value)')
+      : /^(task|problem|meds|note)$/.test(x.k) ? SC.html('Input', {label:{task:'Task for Dolly', problem:'Problem', meds:'Change', note:'Note'}[x.k], id:fid, value:x.v || '', placeholder:{task:'For example: book a repeat potassium today', problem:'For example: iron deficiency anemia', meds:'For example: start ferrous fumarate 300 mg daily', note:'What you decided about this result'}[x.k]})
+      : '<span class="ri-g">' + csEsc(/^(labs|imaging|prescribe|refer)$/.test(x.k) ? 'Opens in ' + f + '\'s chart after you sign off' : x.k === 'other' ? 'A task for you to order it' : x.k === 'notify' ? 'Your results are back and have been reviewed. Nothing more is needed now.' : '') + '</span>';
+    return '<li class="ri-acq"><span class="ri-acqn">' + SC.icon(A[2], {size:18}) + '<b>' + csEsc(A[1]) + '</b></span><span class="ri-acqf">' + fld.replace(/<input /, '<input oninput="riAcSet(\'' + id + '\',' + i + ',this.value)" ') + '</span>' +
+      scIconBtn({icon:'clear-close-cross', js:'riAcTog(\'' + id + '\',\'' + x.k + '\')', title:'Take ' + A[1].toLowerCase() + ' off the list'}) + '</li>'; }).join('');
+  return '<section class="ri-ac" id="ri-ac" aria-labelledby="ri-ac-h"><h3 class="ri-ach" id="ri-ac-h">Do something about it' + scInfoHtml('Choose what should happen; it is done when you sign off. Wrong patient, Ask sender and Request corrected report act at once and do not sign off. An order always opens its pad for you to sign.') + '</h3>' +
+    '<div class="ri-acr">' + RI_AC_MAIN.map(function(m){ return riAcBtn(id, m[0], m[1]); }).join('') +
+      SC.html('Button', {variant:'tertiary-main', size:'medium', endIcon:RI.acMore ? 'arrow-dropdown-up' : 'arrow-dropdown-down', title:RI.acMore ? 'Show fewer actions' : 'Every action: notify, call, other tests, task, forward, remind me, chart and report'}, RI.acMore ? 'Fewer' : 'More').replace('<button ', '<button aria-expanded="' + !!RI.acMore + '" onclick="RI.acMore=!RI.acMore;riAcPaint(\'' + id + '\')" ') + '</div>' + more +
+    (L.length ? '<ul class="ri-acl" aria-label="Done when you sign off">' + rows + '</ul>' : '') + '</section>';
+}
+function riAcPaint(id){ var el = document.getElementById('ri-ac'), r = riRow(id); if(!el || !r) return; var t = document.createElement('div'); t.innerHTML = riAcHtml(r); el.replaceWith(t.firstElementChild); if(window.scDdAuto) scDdAuto(document.getElementById('ri-ac')); if(typeof scInfoDress === 'function') scInfoDress(document.getElementById('ri-ac')); riAcFoot(id); }
+function riAcSet(id, i, v){ var L = RI.ac[id] || []; if(L[i]) L[i].v = v; }
+function riAcTog(id, a){
+  var r = riRow(id), P = RI_PT[r.pt], f = P.n.split(' ')[0];
+  if(RI_AC[a][0] === 'Report'){   /* these act at once, and nothing is signed off */
+    var d = document.getElementById('ri-drw'); if(d && d.open) d.close();
+    if(a === 'wrong'){ riTask(r.pt, 'Wrong patient: file the ' + (r.bat ? r.bat[0].n.toLowerCase() : riDocTitle(r).toLowerCase()) + ' report of ' + riDay(r.rec) + ' to the right chart', 'urgent', 'Dr. Pannozzo says this report is not ' + P.n + '\'s. Take it off the chart and find the right patient.'); return riDone(id, 'Wrong patient · Dolly files it to the right chart'); }
+    riTask(r.pt, (a === 'ask' ? 'Ask the sender about ' : 'Ask for a corrected report: ') + P.n + '\'s ' + (r.bat ? r.bat[0].n.toLowerCase() : riDocTitle(r).toLowerCase()) + ' report of ' + riDay(r.rec), 'high', a === 'ask' ? 'Dr. Pannozzo has a question for ' + (r.lab || r.from) + '. Call them and add the answer to the report.' : 'Ask ' + (r.lab || r.from) + ' for a corrected report.');
+    toast((a === 'ask' ? 'Dolly asks the sender' : 'Dolly asks for a corrected report') + ' · the report stays in To review'); return;
+  }
+  var L = RI.ac[id] = RI.ac[id] || [], i = L.map(function(x){ return x.k; }).indexOf(a);
+  if(i > -1) L.splice(i, 1); else L.push({k:a, v:''});
+  riAcPaint(id);
+  if(i < 0){ var q = document.querySelector('#ri-ac .ri-acq:last-child input:not([type=hidden])'); if(q) q.focus(); }
+}
+/* the footer: Close and Sign off; with actions on the list, Sign off only and Sign off and do them */
+function riAcFoot(id, k){
+  var d = document.getElementById('ri-drw'); if(!d) return; var go = d.querySelector('#ri-go'), n = (RI.ac[id] || []).length; if(!go) return;
+  go.dataset.l0 = go.dataset.l0 || go.textContent.trim();
+  var lbl = go.querySelector('span span') || go.querySelector('span') || go; lbl.textContent = n ? 'Sign off and do ' + (n === 1 ? 'it' : 'all ' + n) : go.dataset.l0;
+  go.title = n ? 'Sign off and do: ' + (RI.ac[id] || []).map(function(x){ return RI_AC[x.k][1].toLowerCase(); }).join(', ') : go.dataset.l0;
+  var only = d.querySelector('#ri-only'), cl = d.querySelector('#ri-close');
+  if(n && !only && cl){ only = cl.cloneNode(true); only.id = 'ri-only'; only.title = 'Sign off without doing anything on the list'; var ol = only.querySelector('span span') || only.querySelector('span') || only; ol.textContent = 'Sign off only'; cl.parentNode.insertBefore(only, cl); }
+  if(!n && only) only.remove();
+  if(cl) cl.style.display = n ? 'none' : '';   /* with actions on the list: Sign off only and Sign off and do them; the X still closes */
+}
+function riAcVal(x){ var el = null; return x.v; }
+function riAcRun(id, k){
+  var r = riRow(id), P = RI_PT[r.pt], f = P.n.split(' ')[0], L = (RI.ac[id] || []).slice();
+  var miss = L.filter(function(x){ return /^(message|task|problem|meds|note)$/.test(x.k) && !String(x.v || '').trim(); })[0];
+  if(miss){ toast('Write the ' + RI_AC[miss.k][1].toLowerCase() + ' first'); var q = document.getElementById('ri-ac-' + L.indexOf(miss)); if(q) q.focus(); return; }
+  /* for a critical, the "What did you do?" question starts from what is on the list */
+  RI.crPre = L.some(function(x){ return x.k === 'call'; }) ? 'called' : L.some(function(x){ return x.k === 'book'; }) ? 'visit' : null;
+  var orders = L.filter(function(x){ return /^(labs|imaging|prescribe|refer)$/.test(x.k); });
+  var done = function(){
+    if(!(RI.signs[id] || RI.done[id])) return;   /* cancelled, or the sign-off failed */
+    var said = [], day = function(n){ var d = new Date(RI_TODAYD.getTime() + n * 864e5); return riMD(d.getFullYear(), d.getMonth() + 1, d.getDate()); };
+    L.forEach(function(x, i){
+      if(x.k === 'message'){ (RI.msg = RI.msg || []).push({pt:r.pt, t:x.v, at:riNow()}); said.push('message sent to ' + f + '\'s portal'); }
+      if(x.k === 'notify'){ (RI.msg = RI.msg || []).push({pt:r.pt, t:'Your results are back and have been reviewed. Nothing more is needed now.', at:riNow()}); said.push(f + ' told the result is back'); }
+      if(x.k === 'call'){ if(x.v === 'moa') { riTask(r.pt, 'Call ' + P.n + ' about the result of ' + riDay(r.rec), 'high', 'Dr. Pannozzo reviewed the result and asks you to call. Ask them to book a call; give no result by phone.'); said.push('Dolly calls ' + f); } else said.push('automated call to ' + f); }
+      if(x.k === 'book'){ riBook(r.pt, x.v === 'today' ? 1 : 0); said.push((x.v === 'today' ? 'urgent ' : '') + 'appointment for ' + f + ' (you call)'); }
+      if(x.k === 'task'){ riTask(r.pt, x.v, 'routine', 'From ' + f + '\'s report of ' + riDay(r.rec) + '.'); said.push('task for Dolly'); }
+      if(x.k === 'forward'){ said.push('forwarded to ' + (x.v || 'Dr. L. Moreau')); }
+      if(x.k === 'remind'){ riSelfTask(r.pt, 'Look again at ' + P.n + '\'s report of ' + riDay(r.rec), day(+(x.v || 7)), 'Your reminder, set at sign-off.'); said.push('reminder ' + day(+(x.v || 7))); }
+      if(/^(problem|meds|note)$/.test(x.k)){ (RI.chart = RI.chart || []).push({pt:r.pt, k:x.k, t:x.v, at:riNow()}); said.push({problem:'added to the problem list', meds:'medication list updated', note:'note written'}[x.k]); }
+      if(x.k === 'other'){ riSelfTask(r.pt, 'Order the test for ' + P.n, 'Today', 'From the report of ' + riDay(r.rec) + '.'); said.push('other test: a task for you'); }
+    });
+    orders.forEach(function(x, i){ if(i || !P.chart) riSelfTask(r.pt, RI_AC[x.k][1] + ' for ' + P.n, 'Today', 'Chosen when you signed off the report of ' + riDay(r.rec) + '.'); });
+    if(orders.length) said.push(orders.length === 1 && P.chart ? RI_AC[orders[0].k][1].toLowerCase() + ' opens now' : orders.length + (orders.length === 1 ? ' order is' : ' orders are') + ' in your Tasks');
+    r.acTxt = said.join(', '); var last = (r.signs || []).slice(-1)[0]; if(last) last.did = [r.out, r.acTxt].filter(Boolean).join('; ');
+    RI.ac[id] = []; toast(f + '\'s report signed off · ' + r.acTxt);
+    if(orders.length && P.chart){ var fn = {labs:'labOpen', imaging:'imgOpen', prescribe:'rxOpen', refer:'refOpen'}[orders[0].k]; openChart(P.chart); setTimeout(function(){ if(typeof window[fn] === 'function') window[fn](); }, 600); }
+  };
+  if(orders.length && P.chart) RI.noNext = true;
+  var d = document.getElementById('ri-drw');
+  if(k === 'signplan'){ RI.afterOut = done; riDo(id, 'signplan'); if(RI.signs[id]){ RI.afterOut = null; done(); } return; }
+  if(k === 'signoff' || k === 'referral'){ RI.afterOut = done; riDo(id, 'signoff'); if(RI.signs[id]){ RI.afterOut = null; done(); } return; }
+  riDo(id, k); done(); if(d && d.open) d.close();
+}
+/* a task for the doctor (an order to place, a reminder) */
+function riSelfTask(pt, title, due, note){
+  if(typeof DOC_TASKS === 'undefined') return; var P = RI_PT[pt];
+  DOC_TASKS.unshift({id:'rs' + pt + Date.now() + Math.random().toString(36).slice(2, 5), title:title, type:'Patient Notes', prio:'routine', age:0, to:'Dr. D. Pannozzo', role:'Physician', patient:P.n, preferred:P.n.split(' ')[0], chart:'#' + P.phn.replace(/ /g, '').slice(-4), verified:true, status:'open', carried:0, due:due, note:note});
+  if(typeof renderTasks === 'function') renderTasks();
+}
+/* Daniel's picture: "Show earlier values", right under the source */
+function riEarlierLink(r){ var h = riEarlier(r); if(!h) return ''; return '<details class="ri-earl"><summary>Show earlier values</summary>' + h.replace(/^<h3 class="ri-bh">Earlier values<\/h3>/, '') + '</details>'; }
 /* EX-4: a report without a readable number is merged into one the patient already has, chosen by the doctor, or kept as new */
 function riMergeTargets(r){ return RI_ROWS.filter(function(x){ return x.id !== r.id && x.pt === r.pt && x.bat && !x.withdrawn && x.lab === r.lab && !RI.done[x.id]; }); }
 function riMergePick(id){
@@ -16137,14 +16312,8 @@ function riMerge(id, into){
   var d = document.getElementById('ri-mdrw'); if(d && d.open) d.close();
   riDone(id, 'Merged into ' + t.acc);
 }
-function riSignRec(r){ (r.signs = r.signs || []).push({did:r.out || '', at:riNow(), st:riStatus(r), cov:(r.bat || []).filter(function(b){ return !b.seen && b.r.length; }).map(function(b){ return b.n + ' (' + b.r.length + (b.r.length === 1 ? ' result)' : ' results)'); }).join('; ') + (riPending(r) ? '; pending results to follow' : '')}); }
-function riSignAll(pt){
-  var L = RI_ROWS.filter(function(r){ return r.pt === pt && riSt(r) === 'review' && !RI.done[r.id] && riAct(r) === 'signoff'; });
-  if(L.some(function(r){ return !RI.opened[r.id]; })){ toast('Open each report first'); return; }
-  var cr = L.filter(function(r){ return riFlag(r) === 'critical' && !r.out; })[0]; if(cr){ critOut(RI_PT[pt].n, critLead(cr), function(t){ cr.out = t; riSignAll(pt); }); return; }
-  L.forEach(function(r){ RI.signs[r.id] = riNow(); riSignRec(r); RI.st[r.id] = riPending(r) ? 'waiting' : 'signed'; RI.recent[r.id] = 1; riSync(r); });
-  toast(L.length + ' reports signed off for ' + RI_PT[pt].n.split(' ')[0] + ' · each sign-off recorded'); riRender();
-}
+function riSignRec(r){ (r.signs = r.signs || []).push({did:[r.out, r.acTxt].filter(Boolean).join('; '), at:riNow(), st:riStatus(r), cov:(r.bat || []).filter(function(b){ return !b.seen && b.r.length; }).map(function(b){ return b.n + ' (' + b.r.length + (b.r.length === 1 ? ' result)' : ' results)'); }).join('; ') + (riPending(r) ? '; pending results to follow' : '')}); }
+/* Daniel, 2 Dec: no bulk sign-off. Each report is opened and signed off on its own (riSignAll removed) */
 function riTask(pt, title, prio, note){
   if(typeof DOC_TASKS === 'undefined') return;
   var P = RI_PT[pt];
@@ -16231,9 +16400,9 @@ function riOpen(id, from){
       riB('link', 'Show withdrawn values', 'RI.showW[\'' + id + '\']=1;riOpen(\'' + id + '\')', 'Show the values the lab withdrew, struck through', '') + '</div>' : r.bat ? r.bat.map(function(b){
     var head = ['TableHeader', {}, ['TableHeaderRow', {}, ['TableHead', {}, 'Test'], ['TableHead', {}, 'Result'], ['TableHead', {}, 'Flag'], ['TableHead', {}, 'Reference']]];
     var body = b.r.map(function(x){ var lv = riLevel(r, x), crit = lv.lv === 'critical' || lv.lv === 'alert';
-      return SC.html('TableRow', {}, ['TableCell', {}, ['TableCellContent', {label:x[0]}]], ['TableCell', {}, SC.raw(r.withdrawn ? '<s>' + csEsc(riVal(x)) + '</s>' : '<b>' + csEsc(riVal(x)) + '</b>' + (x[5] ? ' <span class="ri-cor">Corrected from ' + csEsc(x[5]) + '</span>' : ''))],
+      return SC.html('TableRow', {}, ['TableCell', {}, ['TableCellContent', {label:riFull(x[0])}]], ['TableCell', {}, SC.raw(r.withdrawn ? '<s>' + csEsc(riVal(x)) + '</s>' : '<b>' + csEsc(riVal(x)) + '</b>' + (x[5] ? ' <span class="ri-cor">Corrected from ' + csEsc(x[5]) + '</span>' : ''))],
         ['TableCell', {}, SC.raw(crit ? SC.html('Tag', {color:lv.lv === 'critical' ? 'error' : 'warning'}, (lv.lv === 'critical' ? 'Critical' : 'Alert') + riArrow(x[3], x[1])).replace('<span ', '<span data-tt="' + csEsc(lv.why) + '" ') : x[3] ? 'Abnormal' + riArrow(x[3], x[1]) : '')], ['TableCell', {}, ['TableCellContent', {label:x[4] || '—'}]]); }).join('') +
-      (b.pend || []).map(function(p){ return SC.html('TableRow', {}, ['TableCell', {}, ['TableCellContent', {label:p}]], ['TableCell', {colSpan:3}, ['TableCellContent', {label:'Pending'}]]); }).join('') +
+      (b.pend || []).map(function(p){ return SC.html('TableRow', {}, ['TableCell', {}, ['TableCellContent', {label:riFull(p)}]], ['TableCell', {colSpan:3}, ['TableCellContent', {label:'Pending'}]]); }).join('') +
       (b.canc || []).map(function(c){ return SC.html('TableRow', {}, ['TableCell', {}, ['TableCellContent', {label:c[0]}]], ['TableCell', {colSpan:3}, ['TableCellContent', {label:'Cancelled · ' + c[1]}]]); }).join('');
     return '<h3 class="ri-bh">' + csEsc(b.n) + (b.isNew ? ' · new' : '') + (b.seen ? ' · reviewed by you ' + csEsc(b.seen) : '') + '</h3><div class="ri-tw">' + SC.html('Table', {'aria-label':b.n, framed:false}, head, ['TableBody', {}, SC.raw(body)]) + '</div>' + (b.com ? '<p class="ri-cm">' + csEsc(b.com) + '</p>' : '');
   }).join('') : '<p class="ri-txt">' + csEsc(r.text) + '</p>';
@@ -16242,27 +16411,33 @@ function riOpen(id, from){
   var pages = r.pages ? r.pages.replace(/ of .*/, '').split('–') : ['1'], tot = r.pages ? r.pages.replace(/.* of /, '') : '1', pg = [];
   for(var p = +pages[0]; p <= +(pages[1] || pages[0]); p++) pg.push(p);
   var src = hideW ? '<h3 class="ri-bh">Source document</h3><div class="doc-sheet lab ri-page"><div class="doc-head"><div class="doc-brand">' + csEsc(r.lab) + '</div><div class="doc-hid">' + csEsc(r.acc || '') + '</div></div><p class="doc-narr">' + RI_WD.join(' ') + '</p></div>' : '<h3 class="ri-bh">Source document' + (pg.length > 1 ? ', ' + pg.length + ' pages' : '') + ' · ' + (r.via === 'Fax' ? 'fax, as received' : 'as received from ' + r.via) + '</h3>' + pg.map(function(p, i){
-    var tests = !i && r.bat ? '<table class="doc-tbl"><thead><tr><th>Test</th><th>Result</th><th>Units</th><th>Flag</th><th>Reference</th></tr></thead><tbody>' + r.bat.map(function(b){ return '<tr><td colspan="5"><b>' + csEsc(b.n.toUpperCase()) + '</b></td></tr>' + b.r.map(function(x){ return '<tr><td>' + csEsc(x[0]) + '</td><td class="num">' + csEsc(x[1]) + (x[5] ? ' CORRECTED (was ' + csEsc(x[5]) + ')' : '') + '</td><td>' + csEsc(x[2]) + '</td><td class="fl">' + (x[3] === 'HH' ? 'H**' : x[3] === 'LL' ? 'L**' : x[3] ? x[3] + '*' : '') + '</td><td>' + csEsc(x[4]) + '</td></tr>'; }).join('') + (b.pend || []).map(function(q){ return '<tr><td>' + csEsc(q) + '</td><td>PENDING</td><td></td><td></td><td></td></tr>'; }).join('') + (b.canc || []).map(function(c){ return '<tr><td>' + csEsc(c[0]) + '</td><td>CANCELLED</td><td colspan="3">' + csEsc(c[1]) + '</td></tr>'; }).join('') + (b.com ? '<tr><td colspan="5">Comment: ' + csEsc(b.com) + '</td></tr>' : ''); }).join('') + '</tbody></table>' : '<p class="doc-narr">' + csEsc(r.text || 'Continued from the previous page.') + '</p>';
+    var tests = !i && r.bat ? '<table class="doc-tbl"><thead><tr><th>Test</th><th>Result</th><th>Units</th><th>Flag</th><th>Reference</th></tr></thead><tbody>' + r.bat.map(function(b){ return '<tr><td colspan="5"><b>' + csEsc(b.n.toUpperCase()) + '</b></td></tr>' + b.r.map(function(x){ return '<tr><td>' + csEsc(riFull(x[0])) + '</td><td class="num">' + csEsc(x[1]) + (x[5] ? ' CORRECTED (was ' + csEsc(x[5]) + ')' : '') + '</td><td>' + csEsc(x[2]) + '</td><td class="fl">' + (x[3] === 'HH' ? 'H**' : x[3] === 'LL' ? 'L**' : x[3] ? x[3] + '*' : '') + '</td><td>' + csEsc(x[4]) + '</td></tr>'; }).join('') + (b.pend || []).map(function(q){ return '<tr><td>' + csEsc(q) + '</td><td>PENDING</td><td></td><td></td><td></td></tr>'; }).join('') + (b.canc || []).map(function(c){ return '<tr><td>' + csEsc(c[0]) + '</td><td>CANCELLED</td><td colspan="3">' + csEsc(c[1]) + '</td></tr>'; }).join('') + (b.com ? '<tr><td colspan="5">Comment: ' + csEsc(b.com) + '</td></tr>' : ''); }).join('') + '</tbody></table>' : '<p class="doc-narr">' + csEsc(r.text || 'Continued from the previous page.') + '</p>';
     return '<div class="doc-sheet lab ri-page"><div class="doc-head"><div class="doc-brand">' + csEsc(r.lab && r.lab !== 'unknown' ? r.lab : r.from || r.ex.letter) + '</div><div class="doc-hid">' + csEsc(r.acc || 'No accession number') + '</div></div>' +
       '<div class="doc-pt"><b>' + csEsc(r.nameAs || (r.ex && r.ex.name) || (P ? P.n : '')) + '</b><span>' + (P ? 'DOB ' + csEsc(P.dob) + ' &nbsp; PHN ' + (r.ex && r.ex.k === 'unmatched' && !RI.fix[r.id] ? '96▒▒ ▒▒▒ ▒▒2' : csEsc(P.phn)) : '') + '</span></div>' + tests +
       '<div class="doc-foot"><span>' + (r.via === 'Fax' ? 'Fax received ' + csEsc(r.rec) : 'Received ' + csEsc(r.rec)) + '</span><span>Page ' + p + ' of ' + tot + '</span></div></div>'; }).join('');
   var host = document.getElementById('ri-host'); if(!host){ host = document.createElement('div'); host.id = 'ri-host'; document.body.appendChild(host); }
   var canAct = st === 'review' && !RI.done[id] && !(P && P.protected && !RI.unmask[r.pt]);
-  var opts = {id:'ri-drw', title:(r.bat ? r.bat.map(function(b){ return b.n; }).filter(function(v, i, a){ return a.indexOf(v) === i; }).join(', ') : riDocTitle(r)), description:who + ' · ' + r.type + (riStatus(r) ? ' · ' + riStatus(r) : ''), secondaryAction:{label:'Close', id:'ri-close'}};
+  /* Daniel, 2 Dec: the patient on top; under it what the report is, from where, when, its status and who ordered it */
+  var yrs = P ? riYears(P.dob) : '', kind = r.bat ? (RI_DOCTYPE[r.type] || 'Report') : riDocTitle(r);
+  var opts = {id:'ri-drw', title:who + (P ? ' · ' + P.dob + (yrs !== '' ? ' · ' + yrs + ' years' : '') : ''),
+    description:[kind, r.lab && r.lab !== 'unknown' ? r.lab : r.from ? String(r.from).split(',')[0] : '', r.col ? 'Collected ' + String(r.col).split(',')[0] : 'Received ' + String(r.rec).split(',')[0], riStatus(r), r.by ? (r.by === 'you' ? 'Ordered by you' : 'Ordered by ' + (riDoctor(r.by) || r.by.split(',')[0])) : ''].filter(Boolean).join(' · '), secondaryAction:{label:'Close', id:'ri-close'}};
   if(canAct) opts.primaryAction = {label:k === 'unmatched' ? 'Match to ' + RI_PT[r.ex.sug].n.split(' ')[0] : A[1], id:'ri-go'};
   var xa = k === 'approve' && st === 'review' && !RI.done[id] ? riB('tertiary-main', 'Decline', 'riPreview(\'' + id + '\',\'decline\')', 'Decline the renewal; you see the signed fax before it goes', 'clear-close-cross')
     : k === 'noacc' && !RI.fix[id] && riMergeTargets(r).length ? riB('secondary-main', 'Merge into a report', 'riMergePick(\'' + id + '\')', 'Add these results to an existing report for this patient', '') : '';
   if(k === 'ackplan' || k === 'signplan') xa += riB('secondary-main', k === 'ackplan' ? 'Acknowledge only' : 'Sign off only', 'document.getElementById(\'ri-drw\').close();riDo(\'' + id + '\',\'' + (k === 'ackplan' ? 'ack' : 'signoff') + '\')', 'Without saving the plan', 'check');
   var bk = riPlanBox(r, 'd') + (xa ? '<div class="ri-dbk">' + xa + '</div>' : '') + (P && P.urgent ? '<div class="ri-dbk">' + riBookHtml(r.pt, [r]).replace(/onclick="(riBook|riUnbook)\(/g, 'onclick="document.getElementById(\'ri-drw\').close();$1(') + '</div>' : '');
-  host.innerHTML = riDates(SC.html('Drawer', opts, SC.raw('<div class="ri-dbody">' + (from ? '<div class="ri-dnext">' + riStx('check', 'Signed off: ' + csEsc((riRow(from).pt ? RI_PT[riRow(from).pt].n : riRow(from).ex.name) + (riRow(from).out ? ' · ' + riRow(from).out : ''))) + riB('link', 'Undo', 'document.getElementById(\'ri-drw\').close();riUndo(\'' + from + '\')', 'Take the last sign-off back; that report returns to To review', '') + '</div>' : '') + (r.upd === 'corrected' && !r.withdrawn ? '<div class="ri-dcor">' + riCorTag(r) + '<span>' + csEsc((r.bat || []).map(function(b){ return b.com || ''; }).filter(Boolean)[0] || 'The lab corrected this report.') + '</span></div>' : '') + src + bk + drwSecs(dl) + drwSecs(bats + riEarlier(r) + riReqDrop(r) + hist) + '</div>')));
+  host.innerHTML = riDates(SC.html('Drawer', opts, SC.raw('<div class="ri-dbody">' + (from ? '<div class="ri-dnext">' + riStx('check', 'Signed off: ' + csEsc((riRow(from).pt ? RI_PT[riRow(from).pt].n : riRow(from).ex.name) + (riRow(from).out ? ' · ' + riRow(from).out : ''))) + riB('link', 'Undo', 'document.getElementById(\'ri-drw\').close();riUndo(\'' + from + '\')', 'Take the last sign-off back; that report returns to To review', '') + '</div>' : '') + (r.upd === 'corrected' && !r.withdrawn ? '<div class="ri-dcor">' + riCorTag(r) + '<span>' + csEsc((r.bat || []).map(function(b){ return b.com || ''; }).filter(Boolean)[0] || 'The lab corrected this report.') + '</span></div>' : '') + src + riEarlierLink(r) + bk + (riAcOk(r, k, canAct) ? riAcHtml(r) : '') + '<details class="ri-more-d"><summary>Report details' + scInfoHtml('The label, the facts from the message, every result in a table, the requisition, versions and sign-offs.') + '</summary>' + drwSecs(dl) + drwSecs(bats + riReqDrop(r) + hist) + '</details></div>')));
   var d = document.getElementById('ri-drw');
   d.addEventListener('click', function(e){
     if(e.target === d) return d.close();
     var b = e.target.closest('button'); if(!b) return;
+    if(b.id === 'ri-only'){ RI.ac[id] = []; riDo(id, k); if(d.open) d.close(); return; }
+    if(b.id === 'ri-go' && (RI.ac[id] || []).length){ return riAcRun(id, k); }
     if(b.id === 'ri-go'){ if(RI_PREV[k]) return riPreview(id, k); if(k === 'noacc' && riMergeTargets(r).length){ riDo(id, k); if(d.open) d.close(); return; } riDo(id, k); if(d.open) d.close(); return; }
     if(b.id === 'ri-close' || b.getAttribute('aria-label') === 'Close') d.close();
   });
   d.addEventListener('close', function(){ riRender(); });
+  if(riAcOk(r, k, canAct)){ RI.ac[id] = RI.ac[id] || []; riAcFoot(id, k); scDdAuto && scDdAuto(d); }
   if(from && !RI.opened[id]){ var t0 = Date.now(), seen = function(e){ if(e.type === 'pointermove' && Date.now() - t0 < 1000) return; RI.opened[id] = RI.opened[id] || riNow(); ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(function(n){ d.removeEventListener(n, seen, true); }); };
     ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(function(n){ d.addEventListener(n, seen, true); }); }
   d.showModal();
@@ -17057,6 +17232,7 @@ var RI_SUM = {
   gary:{on:'Leuprolide every 3 months · tamsulosin 0.4 mg daily', last:'Nov 20 visit: back pain; urgent CT and urology referral ordered', work:'Metastatic prostate cancer work-up'}
 };
 (function(){
+  return;   /* Daniel, 2 Dec: removed; kept for the record */
   var tip = null, timer = null;
   document.addEventListener('mouseover', function(e){
     var cell = e.target.closest && e.target.closest('#ri-root .ri-pt'); if(!cell) return;
