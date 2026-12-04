@@ -8942,6 +8942,35 @@ dialog#ri-drw{width:min(1080px,96vw);}
 #ri-root .ri-fxt :is(td,th):last-child{width:84px;}   /* every fax's table has the same columns, so they line up down the page */
 #ri-root .ri-fxt td:last-child{text-align:right;width:80px;}
 #ri-root .ri-fxt tr.ri-fxa td{color:var(--ink-soft);}
+
+/* Scoring forms: PHQ-9, GAD-7, ASRS */
+.sf-card{display:grid;gap:12px;margin:0 0 20px;padding:16px 18px;border-radius:var(--radius-sm);background:var(--panel);}
+.sf-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.sf-t{display:flex;align-items:center;gap:6px;margin:0;font-size:16px;line-height:22px;font-weight:700;color:var(--ink);}
+.sf-row{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--line);font-size:14px;line-height:20px;color:var(--ink);}
+.sf-h{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) auto;align-items:baseline;gap:4px 16px;}
+.sf-h .sf-n b{font-size:15px;}
+.sf-dt{white-space:nowrap;}
+@media (max-width:700px){ .sf-h{grid-template-columns:1fr;} }
+.sf-q9{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:var(--radius-xs);background:var(--wash);color:var(--ink);}
+.sf-q9 .sv-icon{flex:none;margin-top:1px;}
+.sf-k{margin:0;font-size:14px;line-height:20px;font-weight:600;color:var(--ink-soft);}
+.sf-l{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:2px;}
+.sf-a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;font-size:14px;line-height:20px;color:var(--ink-soft);}
+.sf-a.sf-hi{color:var(--ink);}
+.sf-a b{font-weight:400;white-space:nowrap;}
+.sf-a.sf-hi b{font-weight:700;}
+.sf-part{margin-top:8px;font-size:14px;font-weight:600;color:var(--ink);}
+.sf-d > summary{display:inline-flex;align-items:center;min-height:32px;cursor:pointer;color:var(--accent);font-weight:600;font-size:14px;}
+.sf-wait .sf-s{font-style:normal;}
+.sf-pick{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-height:48px;padding:6px 0;border-bottom:1px solid var(--line);}
+#sf-drw .ri-aform{display:grid;gap:0;margin-top:12px;}
+#sf-drw .ri-g{color:var(--ink-soft);font-size:14px;}
+.sf-open{display:grid;gap:10px;padding:16px;border-radius:var(--radius-sm);background:var(--panel);}
+.sf-big{margin:0;font-size:16px;line-height:22px;color:var(--ink);}
+.sf-ack{padding:4px 0;}
+#ri-root .sf-q9r{display:flex;align-items:flex-start;gap:6px;}
+#ri-root .sf-q9r .sv-icon{flex:none;margin-top:3px;}
 #ri-drw .ri-dbk{margin-top:16px;}
 #ri-drw .ri-dbk .ri-bk{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;}
 dialog#ri-drw{max-width:none;}
@@ -9268,7 +9297,7 @@ dialog#ri-drw{max-width:none;}
     'patientchart:Accept':'Accept Cedar\'s suggestion as written', 'patientchart:Edit':'Edit Cedar\'s suggestion before accepting it', 'patientchart:Reject':'Reject Cedar\'s suggestion', 'patientchart:Call':'Call this patient',
     'claims:Accept':'Accept MSP\'s change to this claim', 'support:Call':'Call SimpleCare support',
     'Review result':'Open this result to review it', 'Review ECG':'Open this ECG to review it', 'Prescribe':'Write a prescription for this patient', 'Order labs':'Order lab tests on a requisition', 'Order imaging':'Order imaging for this patient',
-    'Refer':'Refer this patient to a specialist', 'Document':'Create a letter, form or other document', 'Task':'Send a task to Cedar or the office', 'Note to patient':'Send this patient a note in the portal',
+    'Refer':'Refer this patient to a specialist', 'Document':'Create a letter, form or other document', 'Task':'Send a task to Cedar or the office', 'Note to patient':'Send this patient a note in the portal', 'Scoring form':'Send the patient PHQ-9, GAD-7 or ASRS to fill in on their phone',
     'Show call audit trail':'Show every call and delivery attempt', 'Run':'Run this command', 'Go to Today →':'Go to Today', 'View week':'See your call windows for the week', 'Edit windows':'Change your call windows',
     'Sign off & ask MSP to reassess':'Sign off and ask MSP to reassess this claim', 'Correct instead':'Correct the claim instead', 'Open visit':'Open the visit this claim is for', 'Correct':'Correct this claim and send it again',
     'Dispute instead':'Dispute MSP\'s decision instead', 'Dispute':'Dispute MSP\'s decision', 'Fix it now':'Fix this claim now', 'The diagnosis is right · resubmit as is':'Keep the diagnosis and send the claim again',
@@ -9838,6 +9867,7 @@ dialog#ri-drw{max-width:none;}
                   <button type="button" class="v2-orow" onclick="docOpen()"><span class="ic" data-pdic="file"></span><span class="v2-ot"><b>Document</b></span><span class="ic v2-go" data-pdic="chevr"></span></button>
                   <button type="button" class="v2-orow" onclick="openTaskMoa(PC_CURRENT)"><span class="ic" data-pdic="taskmoa"></span><span class="v2-ot"><b>Task</b></span><span class="ic v2-go" data-pdic="chevr"></span></button>
                   <button type="button" class="v2-orow" onclick="msOpen()"><span class="ic" data-pdic="chat"></span><span class="v2-ot"><b>Note to patient</b></span><span class="ic v2-go" data-pdic="chevr"></span></button>
+                  <button type="button" class="v2-orow" onclick="sfSendOpen()"><span class="ic" data-pdic="file"></span><span class="v2-ot"><b>Scoring form</b></span><span class="ic v2-go" data-pdic="chevr"></span></button>
                 </div>
                 <!-- 21 Oct (Daniel, 18 Oct video 2: "this goes into the lab results section of the chart. So not quite here. This is purely action-oriented."):
                      the Lab orders list is not an action. It moved to the top of Chart review (Ordered and pending) and to Chart > Results. -->
@@ -15582,6 +15612,7 @@ function riHM(t){ var m = /(\d{1,2}):(\d{2}) (AM|PM)/.exec(t || ''); if(!m) retu
 /* Daniel, 29 Nov: one word, or blank when everything is normal. The Critical tag is solid red until the doctor opens the result, pale after. */
 function riFlagCell(r, prot){
   if(prot || r.order) return '';
+  if(r.type === 'Scoring form') return sfQ9(r.sfx) ? SC.html('Tag', {color:'neutral', startIcon:'warning'}, 'Question 9').replace('<span ', '<span data-tt="PHQ-9 question 9, thoughts of self-harm: read it before you sign off" ') : '';
   if(r.withdrawn) return '<span class="ri-ab">Withdrawn</span>';
   var c = riCorTag(r), l = riLvTag(r); return c ? '<div class="ri-ftags">' + l + c + '</div>' : l;
 }
@@ -15754,6 +15785,7 @@ function riFacts(r){
   return '<div class="ri-k ri-g">' + F.filter(Boolean).join(' · ') + '</div>' + (two ? '<div class="ri-k ri-g">' + csEsc(two) + '</div>' : '');
 }
 function riLines(r){
+  if(r.type === 'Scoring form') return sfRowHtml(r) + riPlanDone(r);
   if(r.order){ var o = r.recollOf && riRow(r.recollOf), dw = riDays((r.rec || '').split(',')[0]);
     return riCatH(riCatOf(r, r.bat[0].n)) + '<div class="ri-k">' + csEsc(r.bat[0].n) + '</div><div class="ri-k ri-g">Ordered ' + csEsc((r.rec || '').split(',')[0]) + (dw ? ' · ' + dw + (dw === 1 ? ' day' : ' days') : '') + '</div>' +
       (o ? '<div class="ri-k">' + riB('link', 'Replaces the withdrawn report', 'riGoTo(\'' + o.id + '\',\'review\')', 'Go to the withdrawn report this repeat replaces', '') + '</div>' : ''); }
@@ -16172,6 +16204,7 @@ function riDo(id, k){
   if(k === 'rerefer'){ riRerefer(r.pt); return riDone(id, 'Re-referral started · ' + riHM(riNow())); }
   if(/^(refstatus|refdecl|auth|fixreq|records|directory|recreq)$/.test(k)) return riV2Do(id, k);
   /* Version 2: a value Simple was not sure of is compared with the fax before sign-off */
+  if(/^(signoff|signplan|ack|ackplan)$/.test(k) && r.type === 'Scoring form' && sfQ9(r.sfx) && !r.sfx.rev){ riOpen(id); toast('Read the answer to question 9 and tick that you have acted on it first'); return; }
   if(/^(signoff|signplan|ack|ackplan)$/.test(k) && typeof riChkOpen === 'function' && riChkOpen(r).length){ riOpen(id); toast('Compare the values marked Check with the fax first'); return; }
   if(k === 'signoff'){
     if(RI.failNext){ RI.failNext = false; RI.err[id] = 1; riRender(); toast('Sign-off not saved: the connection dropped. Nothing was signed; try again.'); var d0 = document.getElementById('ri-drw'); if(d0 && d0.open) d0.close(); return; }
@@ -16500,6 +16533,107 @@ function riFaxView(){
   }).join('') + '</div>';
 }
 
+/* ============================================================================
+   Scoring forms: PHQ-9, GAD-7 and ASRS (Ani, 4 Dec: "add them"; the doctor's side of Dev's staging build, with the review sent to Dev that day).
+   Send from the chart (a form already done can be sent again: these are repeated to follow treatment); the result in Chart > Results with what the
+   score means, the change since last time and the high-range answers first; a submitted form arrives in the inbox to sign off; a PHQ-9 answer above
+   "Not at all" on question 9 (thoughts of self-harm) must be acknowledged before sign-off, recording who and when.
+   The answers here are labelled in short words of our own; the real form shows each question in full. Scores and bands: PHQ-9 and GAD-7 standard
+   cut-offs; ASRS Part A: 4 or more of 6 in the high range (items 1 to 3 from "Sometimes", 4 to 6 from "Often"). Part B has no cut-off.
+   ========================================================================= */
+var SF_DEFS = {
+  phq9:{n:'PHQ-9', what:'Depression', max:27, scale:['Not at all', 'Several days', 'More than half the days', 'Nearly every day'],
+    bands:[[0, 4, 'Minimal'], [5, 9, 'Mild'], [10, 14, 'Moderate'], [15, 19, 'Moderately severe'], [20, 27, 'Severe']],
+    items:['Little interest or pleasure', 'Feeling down or hopeless', 'Sleep', 'Tired, little energy', 'Appetite', 'Feeling bad about yourself', 'Concentrating', 'Slowed down, or restless', 'Thoughts of being better off dead or of self-harm']},
+  gad7:{n:'GAD-7', what:'Anxiety', max:21, scale:['Not at all', 'Several days', 'More than half the days', 'Nearly every day'],
+    bands:[[0, 4, 'Minimal'], [5, 9, 'Mild'], [10, 14, 'Moderate'], [15, 21, 'Severe']],
+    items:['Nervous, anxious or on edge', 'Cannot stop worrying', 'Worrying too much', 'Trouble relaxing', 'Restless', 'Easily annoyed', 'Afraid something awful might happen']},
+  asrs:{n:'ASRS', what:'Adult ADHD', scale:['Never', 'Rarely', 'Sometimes', 'Often', 'Very often'], partA:6, high:[2, 2, 2, 3, 3, 3],
+    items:['Finishing the final details', 'Getting organized', 'Remembering appointments', 'Putting off tasks that need thought', 'Fidgeting', 'Driven by a motor',
+      'Careless mistakes', 'Attention on boring work', 'Concentrating when spoken to', 'Misplacing things', 'Distracted by activity or noise', 'Leaving your seat',
+      'Restless', 'Unwinding', 'Talking too much', 'Finishing others\' sentences', 'Waiting your turn', 'Interrupting others']}
+};
+/* per chart: results (newest first) and forms sent and not yet returned. Made-up patients and answers */
+var SF = {
+  'Carol-Anne Feldman, 44F':{res:[{id:'sf1', k:'phq9', at:'22 November, 8:30 AM', ans:[2, 1, 1, 2, 1, 1, 1, 0, 1]}, {id:'sf2', k:'gad7', at:'22 November, 8:31 AM', ans:[2, 2, 2, 2, 2, 2, 2]},
+      {k:'phq9', at:'3 October, 9:12 AM', ans:[2, 2, 2, 2, 2, 2, 2, 1, 0], rev:{by:'Dr. Pannozzo', at:'3 October'}}, {k:'gad7', at:'3 October, 9:13 AM', ans:[3, 2, 3, 2, 2, 2, 2]}], sent:[]},
+  'Andrey Abushakhmanov, 24M':{res:[{id:'sf3', k:'asrs', at:'22 November, 7:58 AM', ans:[2, 3, 4, 3, 2, 0, 3, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0]}], sent:[{k:'gad7', at:'21 November, 4:40 PM'}]}
+};
+(function(){ if(typeof RI_SHIFT === 'undefined' || !RI_SHIFT) return; Object.keys(SF).forEach(function(c){ SF[c].res.concat(SF[c].sent).forEach(function(x){ x.at = riShiftStr(x.at); }); }); })();
+function sfFor(chart){ return SF[chart] || (SF[chart] = {res:[], sent:[]}); }
+function sfScore(x){ return x.ans.reduce(function(a, b){ return a + b; }, 0); }
+function sfBand(x){ var D = SF_DEFS[x.k], s = sfScore(x); return (D.bands || []).filter(function(b){ return s >= b[0] && s <= b[1]; })[0]; }
+function sfHigh(x, i){ var D = SF_DEFS[x.k]; return x.k === 'asrs' ? (i < D.partA && x.ans[i] >= D.high[i]) : x.ans[i] >= 2; }
+function sfASRSA(x){ var n = 0; for(var i = 0; i < 6; i++) if(sfHigh(x, i)) n++; return n; }
+/* "10/27 · Moderate", or for the ASRS "Screen positive: 4 of 6 Part A answers in the high range" */
+function sfSum(x){ var D = SF_DEFS[x.k]; if(x.k === 'asrs'){ var a = sfASRSA(x); return (a >= 4 ? 'Screen positive' : 'Screen negative') + ': ' + a + ' of 6 Part A answers in the high range'; }
+  return sfScore(x) + '/' + D.max + ' · ' + sfBand(x)[2]; }
+function sfPrev(chart, x){ var L = sfFor(chart).res.filter(function(y){ return y.k === x.k; }), i = L.indexOf(x); return i > -1 ? L[i + 1] : null; }
+function sfQ9(x){ return x.k === 'phq9' && x.ans[8] > 0; }
+function sfDay(t){ return riDates(String(t || '').split(',')[0]); }
+function sfChange(chart, x){ var p = sfPrev(chart, x); if(!p || x.k === 'asrs') return ''; return 'was ' + sfScore(p) + ' on ' + sfDay(p.at); }
+/* the answers: the high ones first, the rest under All answers */
+function sfAnswers(x, open){
+  var D = SF_DEFS[x.k], hi = [], all = [];
+  D.items.forEach(function(it, i){ var line = '<li class="sf-a' + (sfHigh(x, i) ? ' sf-hi' : '') + '"><span>' + (i + 1) + '. ' + csEsc(it) + (x.k === 'asrs' && i === 0 ? '' : '') + '</span><b>' + csEsc(D.scale[x.ans[i]]) + (x.k === 'asrs' ? '' : ' · ' + x.ans[i]) + '</b></li>';
+    all.push((x.k === 'asrs' && i === 0 ? '<li class="sf-part">Part A</li>' : x.k === 'asrs' && i === 6 ? '<li class="sf-part">Part B (no cut-off)</li>' : '') + line); if(sfHigh(x, i)) hi.push(line); });
+  return (hi.length ? '<p class="sf-k">' + (x.k === 'asrs' ? 'In the high range (Part A)' : 'Answered "More than half the days" or more') + '</p><ul class="sf-l">' + hi.join('') + '</ul>' : '') +
+    '<details class="sf-d"' + (open ? ' open' : '') + '><summary>All answers</summary><ul class="sf-l">' + all.join('') + '</ul></details>';
+}
+function sfQ9Html(x, chart){
+  if(!sfQ9(x)) return '';
+  var D = SF_DEFS.phq9, t = 'Question 9 (thoughts of self-harm): ' + D.scale[x.ans[8]];
+  return '<div class="sf-q9">' + SC.icon('warning', {size:18}) + '<span><b>' + csEsc(t) + '</b>' + (x.rev ? '<span class="ri-g"> · reviewed by ' + csEsc(x.rev.by) + ', ' + csEsc(sfDay(x.rev.at)) + '</span>' : '<span class="ri-g"> · not reviewed yet</span>') + '</span></div>';
+}
+/* ---------- Chart > Results ---------- */
+function sfChartHtml(chart){
+  var F = sfFor(chart), latest = [];
+  F.res.forEach(function(x){ if(!latest.some(function(y){ return y.k === x.k; })) latest.push(x); });
+  var rows = latest.map(function(x){ var D = SF_DEFS[x.k], ch = sfChange(chart, x);
+    return '<div class="sf-row"><div class="sf-h"><span class="sf-n"><b>' + D.n + '</b> <span class="ri-g">' + D.what + '</span></span><span class="sf-s"><b>' + csEsc(sfSum(x)) + '</b>' + (ch ? ' <span class="ri-g">' + csEsc(ch) + '</span>' : '') + '</span><span class="ri-g sf-dt">' + csEsc(sfDay(x.at)) + '</span></div>' +
+      sfQ9Html(x, chart) + sfAnswers(x, false) + '</div>'; }).join('') +
+    F.sent.map(function(s){ var D = SF_DEFS[s.k]; return '<div class="sf-row sf-wait"><div class="sf-h"><span class="sf-n"><b>' + D.n + '</b> <span class="ri-g">' + D.what + '</span></span><span class="sf-s ri-g">Sent ' + csEsc(sfDay(s.at)) + ' · waiting for the patient</span></div></div>'; }).join('');
+  return '<section class="sf-card" aria-labelledby="sf-h"><div class="sf-top"><h3 id="sf-h" class="sf-t">Scoring forms' + scInfoHtml('PHQ-9 for depression, GAD-7 for anxiety and ASRS for adult ADHD, filled in by the patient on their phone. A screen is not a diagnosis.') + '</h3>' +
+    caBtn('secondary-main', 'Send a form', 'sfSendOpen()', 'Send the patient PHQ-9, GAD-7 or ASRS to fill in; a form already done can be sent again', 'send') + '</div>' +
+    (rows || '<p class="ri-g">No forms yet.</p>') + '</section>';
+}
+/* ---------- send ---------- */
+function sfSendOpen(){
+  var chart = PC_CURRENT, F = sfFor(chart), f = (chart || '').split(/[ ,]/)[0];
+  var host = document.getElementById('sf-host'); if(!host){ host = document.createElement('div'); host.id = 'sf-host'; document.body.appendChild(host); }
+  host.innerHTML = SC.html('Drawer', {id:'sf-drw', title:'Send a scoring form', description:f + ' fills it in on their phone. The email and the text say only that there is a new form.', primaryAction:{label:'Send', id:'sf-go'}, secondaryAction:{label:'Cancel', id:'sf-x'}},
+    SC.raw('<div class="ri-aform">' + Object.keys(SF_DEFS).map(function(k){ var D = SF_DEFS[k], last = F.res.filter(function(x){ return x.k === k; })[0], w = F.sent.filter(function(x){ return x.k === k; })[0];
+      return '<div class="sf-pick">' + SC.html('Checkbox', {label:D.n + ' · ' + D.what, id:'sf-c-' + k}) + '<span class="ri-g">' + (w ? 'Sent ' + csEsc(sfDay(w.at)) + ', waiting' : last ? 'Done ' + csEsc(sfDay(last.at)) + ' · ' + csEsc(k === 'asrs' ? sfSum(last).split(':')[0] : sfScore(last) + '/' + D.max) : 'Not done before') + '</span></div>'; }).join('') + '</div>'));
+  var d = document.getElementById('sf-drw'), go = d.querySelector('#sf-go'), pick = function(){ return Object.keys(SF_DEFS).filter(function(k){ var c = d.querySelector('#sf-c-' + k); return c && c.checked; }); };
+  var lab = function(){ var n = pick().length, s = go.querySelector('span span') || go.querySelector('span') || go; s.textContent = n ? 'Send ' + n + (n === 1 ? ' form' : ' forms') : 'Send'; };
+  d.addEventListener('change', lab);
+  d.addEventListener('click', function(e){ if(e.target === d) return d.close(); var b = e.target.closest('button'); if(!b) return;
+    if(b.id === 'sf-go'){ var L = pick(); if(!L.length){ toast('Choose a form to send'); return; }
+      L.forEach(function(k){ F.sent = F.sent.filter(function(x){ return x.k !== k; }); F.sent.push({k:k, at:riNow()}); });
+      d.close(); if(typeof renderResults === 'function') renderResults(chart); toast(L.map(function(k){ return SF_DEFS[k].n; }).join(' and ') + ' sent to ' + f + '\'s portal'); return; }
+    if(b.id === 'sf-x' || b.getAttribute('aria-label') === 'Close') d.close(); });
+  d.showModal();
+}
+/* ---------- the inbox: a submitted form is a result to sign off ---------- */
+RI_DOCTYPE['Scoring form'] = 'Scoring Form'; RI_TYPES.push('Scoring form');
+Object.keys(SF).forEach(function(chart){ var pt = Object.keys(RI_PT).filter(function(k){ return RI_PT[k].chart === chart; })[0]; if(!pt) return;
+  SF[chart].res.forEach(function(x){ if(!x.id) return; var D = SF_DEFS[x.k];
+    RI_ROWS.push({id:x.id, pt:pt, type:'Scoring form', sfx:x, sfc:chart, title:D.n + ' · ' + D.what, via:'Patient portal', by:'you', rec:x.at}); }); });
+function sfRowHtml(r){
+  var x = r.sfx, D = SF_DEFS[x.k], ch = sfChange(r.sfc, x);
+  return riCatH('Scoring form') + '<div class="ri-k"><span class="ri-v ri-vg"><span class="ri-vn">' + D.n + ' (' + D.what + ')</span><span class="ri-vv"><b class="ri-b">' + csEsc(x.k === 'asrs' ? sfSum(x).split(':')[0] : sfScore(x) + '/' + D.max + ' · ' + sfBand(x)[2]) + '</b>' +
+    (ch ? ' <span class="ri-rg">(' + csEsc(ch) + ')</span>' : '') + '</span></span></div>' + (x.k === 'asrs' ? '<div class="ri-k ri-g">' + csEsc(sfSum(x).split(': ')[1]) + '</div>' : '') +
+    (sfQ9(x) ? '<div class="ri-k sf-q9r">' + SC.icon('warning', {size:16}) + '<b>Question 9 (thoughts of self-harm): ' + csEsc(SF_DEFS.phq9.scale[x.ans[8]]) + '</b></div>' : '');
+}
+function sfOpenHtml(r){
+  var x = r.sfx, D = SF_DEFS[x.k], ch = sfChange(r.sfc, x);
+  var ack = sfQ9(x) ? '<div class="sf-ack">' + (x.rev ? '<span class="ri-stx">' + SC.icon('check', {size:16}) + '<span>Question 9 reviewed by ' + csEsc(x.rev.by) + ', ' + csEsc(x.rev.at) + '</span></span>' :
+    SC.html('Checkbox', {label:'I have read the answer to question 9 (thoughts of self-harm) and acted on it', id:'sf-q9-' + r.id}).replace('<input ', '<input onchange="sfQ9Ack(\'' + r.id + '\', this.checked)" ')) + '</div>' : '';
+  return '<h3 class="ri-bh">The form as the patient filled it in · ' + csEsc(D.n) + '</h3><div class="sf-open"><p class="sf-big"><b>' + csEsc(sfSum(x)) + '</b>' + (ch ? ' <span class="ri-g">' + csEsc(ch) + '</span>' : '') + '</p>' +
+    (x.k === 'asrs' ? '<p class="ri-g">4 or more of the 6 Part A answers in the high range suggests ADHD. A screen, not a diagnosis.</p>' : '') + sfQ9Html(x, r.sfc) + ack + sfAnswers(x, true) + '</div>';
+}
+function sfQ9Ack(id, on){ var r = riRow(id); r.sfx.rev = on ? {by:'Dr. Pannozzo', at:riNow()} : null; }
+
 /* EX-4: a report without a readable number is merged into one the patient already has, chosen by the doctor, or kept as new */
 function riMergeTargets(r){ return RI_ROWS.filter(function(x){ return x.id !== r.id && x.pt === r.pt && x.bat && !x.withdrawn && x.lab === r.lab && !RI.done[x.id]; }); }
 function riMergePick(id){
@@ -16619,7 +16753,7 @@ function riOpen(id, from){
     '<h3 class="ri-bh">Sign-offs</h3><ul class="ri-hist">' + ((r.signs || []).length ? r.signs.map(function(s){ return '<li><b>Dr. Pannozzo · ' + csEsc(s.at) + '</b> · covered ' + csEsc(s.cov) + (s.st ? ' · report <b>' + s.st + '</b>' : '') + (s.did ? ' · what you did: <b>' + csEsc(s.did.toLowerCase()) + '</b>' : '') + '</li>'; }).join('') : '<li>None yet</li>') + '</ul>';
   var pages = r.pages ? r.pages.replace(/ of .*/, '').split('–') : ['1'], tot = r.pages ? r.pages.replace(/.* of /, '') : '1', pg = [];
   for(var p = +pages[0]; p <= +(pages[1] || pages[0]); p++) pg.push(p);
-  var src = RI.v2 && !hideW ? riSrcV2(r, P, pg, tot) : hideW ? '<h3 class="ri-bh">Source document</h3><div class="doc-sheet lab ri-page"><div class="doc-head"><div class="doc-brand">' + csEsc(r.lab) + '</div><div class="doc-hid">' + csEsc(r.acc || '') + '</div></div><p class="doc-narr">' + RI_WD.join(' ') + '</p></div>' : '<h3 class="ri-bh">Source document' + (pg.length > 1 ? ', ' + pg.length + ' pages' : '') + ' · ' + (r.via === 'Fax' ? 'fax, as received' : 'as received from ' + r.via) + '</h3>' + pg.map(function(p, i){
+  var src = r.type === 'Scoring form' ? sfOpenHtml(r) : RI.v2 && !hideW ? riSrcV2(r, P, pg, tot) : hideW ? '<h3 class="ri-bh">Source document</h3><div class="doc-sheet lab ri-page"><div class="doc-head"><div class="doc-brand">' + csEsc(r.lab) + '</div><div class="doc-hid">' + csEsc(r.acc || '') + '</div></div><p class="doc-narr">' + RI_WD.join(' ') + '</p></div>' : '<h3 class="ri-bh">Source document' + (pg.length > 1 ? ', ' + pg.length + ' pages' : '') + ' · ' + (r.via === 'Fax' ? 'fax, as received' : 'as received from ' + r.via) + '</h3>' + pg.map(function(p, i){
     var tests = !i && r.bat ? '<table class="doc-tbl"><thead><tr><th>Test</th><th>Result</th><th>Units</th><th>Flag</th><th>Reference</th></tr></thead><tbody>' + r.bat.map(function(b){ return '<tr><td colspan="5"><b>' + csEsc(b.n.toUpperCase()) + '</b></td></tr>' + b.r.map(function(x){ return '<tr><td>' + csEsc(riFull(x[0])) + '</td><td class="num">' + csEsc(x[1]) + (x[5] ? ' CORRECTED (was ' + csEsc(x[5]) + ')' : '') + '</td><td>' + csEsc(x[2]) + '</td><td class="fl">' + (x[3] === 'HH' ? 'H**' : x[3] === 'LL' ? 'L**' : x[3] ? x[3] + '*' : '') + '</td><td>' + csEsc(x[4]) + '</td></tr>'; }).join('') + (b.pend || []).map(function(q){ return '<tr><td>' + csEsc(q) + '</td><td>PENDING</td><td></td><td></td><td></td></tr>'; }).join('') + (b.canc || []).map(function(c){ return '<tr><td>' + csEsc(c[0]) + '</td><td>CANCELLED</td><td colspan="3">' + csEsc(c[1]) + '</td></tr>'; }).join('') + (b.com ? '<tr><td colspan="5">Comment: ' + csEsc(b.com) + '</td></tr>' : ''); }).join('') + '</tbody></table>' : '<p class="doc-narr">' + csEsc(r.text || 'Continued from the previous page.') + '</p>';
     return '<div class="doc-sheet lab ri-page"><div class="doc-head"><div class="doc-brand">' + csEsc(r.lab && r.lab !== 'unknown' ? r.lab : r.from || r.ex.letter) + '</div><div class="doc-hid">' + csEsc(r.acc || 'No accession number') + '</div></div>' +
       '<div class="doc-pt"><b>' + csEsc(r.nameAs || (r.ex && r.ex.name) || (P ? P.n : '')) + '</b><span>' + (P ? 'DOB ' + csEsc(P.dob) + ' &nbsp; PHN ' + (r.ex && r.ex.k === 'unmatched' && !RI.fix[r.id] ? '96▒▒ ▒▒▒ ▒▒2' : csEsc(P.phn)) : '') + '</span></div>' + tests +
@@ -22015,7 +22149,7 @@ function renderResults(name){
   rsSync(name);
   var list = rsSorted(name), exp = expFor(name);
   if(pane){
-    var h = '';
+    var h = typeof sfChartHtml === 'function' ? sfChartHtml(name) : '';   /* Ani, 4 Dec: scoring forms (PHQ-9, GAD-7, ASRS) above the lab results */
     if(exp.length || RS_ADD){
       h += '<div class="rs-exp"><p class="rs-k">Expected</p>' + exp.map(function(x){
         return '<p class="rs-expi"><span class="ic" data-pdic="clock"></span><span><b>' + x.what + '</b> &middot; ' + x.when +
