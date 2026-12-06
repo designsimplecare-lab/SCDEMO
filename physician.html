@@ -8970,6 +8970,38 @@ dialog#ri-drw{width:min(1080px,96vw);}
 .sf-big{margin:0;font-size:16px;line-height:22px;color:var(--ink);}
 .sf-ack{padding:4px 0;}
 #ri-root .sf-q9r{display:flex;align-items:flex-start;gap:6px;}
+/* Closing the loop (Daniel, v6, 5 Dec): the five steps, the Overdue tab, what happens at sign-off; tasks from Slack; Cedar Lite */
+.lop-st{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--ink-faint);}
+.lop-st li{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
+.lop-st li i{width:10px;height:10px;border-radius:50%;border:2px solid var(--line-strong);display:inline-block;}
+.lop-st .lop-done{color:var(--ink);} .lop-st .lop-done .sv-icon{color:var(--ink);}
+.lop-st .lop-now{color:var(--ink);font-weight:700;} .lop-st .lop-now i{border-color:var(--ink);background:var(--ink);}
+.lop-st .lop-skip{opacity:.55;}
+#ri-root .lop-what{display:grid;gap:2px;}
+#ri-root .lop-od{font-weight:700;color:var(--ink);}
+#ri-root .lop-wt{color:var(--ink);} #ri-root .lop-from{color:var(--ink-soft);font-size:14px;}
+#ri-root .lop-tr{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px;}
+#ri-root .lop-tr li{display:grid;gap:0;} #ri-root .lop-trw{color:var(--ink-soft);}
+#ri-root .lop-row td{vertical-align:top;}
+#ri-drw .lop-top{margin:0 0 12px;}
+#ri-drw .lop-sign{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:10px;}
+#ri-drw .lop-h{margin:0;font-size:16px;font-weight:700;color:var(--ink);}
+#ri-drw .lop-pr{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 10px;}
+#ri-drw .lop-pr > :first-child{min-width:300px;}
+#ri-drw .lop-chip{align-self:center;} #ri-drw .lop-why{align-self:center;color:var(--ink-soft);font-size:14px;}
+#ri-drw .lop-cb{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);cursor:pointer;}
+#ri-drw .lop-cb input{width:18px;height:18px;margin:0;accent-color:var(--ink);}
+#ri-drw .lop-al{display:flex;align-items:flex-start;gap:8px;margin:0;font-size:14px;color:var(--ink-soft);}
+#ri-drw .lop-al .sv-icon{flex:none;margin-top:1px;}
+.lop-dbody{display:grid;gap:14px;} .lop-hint{display:flex;gap:6px;align-items:flex-start;margin:0;font-size:14px;color:var(--ink-soft);} .lop-hint .sv-icon{flex:none;margin-top:2px;}
+#screen-tasks .tk-sl{display:inline-flex;margin-right:6px;}
+#screen-tasks .tk-x{display:grid;gap:2px;margin-top:4px;font-size:14px;color:var(--ink-soft);}
+.lop-cl{background:var(--panel, #fff);border-radius:var(--radius-md, 12px);padding:14px 18px;margin:0 0 14px;display:grid;gap:8px;}
+.lop-clh{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--ink);} .lop-clm{display:inline-flex;width:22px;height:22px;}
+.lop-clm svg{width:22px;height:22px;}
+.lop-cll{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 18px;}
+.lop-clq{max-width:420px;} .lop-clq .sv-field__label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;} .lop-cla{margin:0;font-size:14px;color:var(--ink);} .lop-cla:empty{display:none;}
+
 #ri-root .sf-q9r .sv-icon{flex:none;margin-top:3px;}
 #ri-drw .ri-dbk{margin-top:16px;}
 #ri-drw .ri-dbk .ri-bk{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;}
@@ -16038,7 +16070,7 @@ function riActCell0(r){
 /* Daniel, 1 Dec (3): the extra tabs (Requests, Copies, watch lists, Notices last) in the doctor's own order, remembered. A new watch list goes
    in before Notices. The three clinical tabs stay first. Drag a tab, or Alt + Shift + arrow on it. */
 function riXTabs(){
-  var all = (RI.v2 ? ['faxes'] : []).concat(['requests', 'copies'], (RI.wl || []).map(function(w){ return 'wl-' + w.id; }), ['notices']), sv = [];
+  var all = (RI.v2 ? ['faxes'] : []).concat((RI.wl || []).map(function(w){ return 'wl-' + w.id; }), ['requests', 'copies'], ['notices']), sv = [];   /* v6: To review · Awaiting results · Overdue · Signed off · Watching · Requests · Copies · Notices */
   try { sv = JSON.parse(localStorage.getItem('sc.ri.tabs') || '[]'); } catch(e){}
   var L = sv.filter(function(k){ return all.indexOf(k) > -1; });
   all.forEach(function(k){ if(L.indexOf(k) > -1) return; var n = L.indexOf('notices'); if(k !== 'notices' && n > -1) L.splice(n, 0, k); else L.push(k); });
@@ -16065,10 +16097,12 @@ function riRender(){
   var tab = function(v, label, ic){ return ['Tab', {value:v, startIcon:ic}, label + ' ' + counts[v]]; };   /* the new count is on each section (blue tag), not repeated on the tab */
   /* 8. watch lists sit after the core tabs, behind a divider */
   if(RI.v2) counts.faxes = RI_FAXES.length;
+  counts.overdue = lopOpen().length;
   var xtab = {faxes:['Faxes', 'file-phone'], requests:['Requests', 'medication'], copies:['Copies', 'copy'], notices:['Notices', 'notification']}, X = riXTabs();
   var xtabs = X.map(function(k){ if(xtab[k]) return tab(k, xtab[k][0], xtab[k][1]); var w = RI.wl.filter(function(x){ return 'wl-' + x.id === k; })[0], n = riWlNew(w); return ['Tab', {value:k, startIcon:'eye-on'}, w.name + (n ? ' ' + n : '')]; });
-  var tabs = '<div class="ri-tabs" onclick="riTabClick(event)">' + SC.html('Tabs', {defaultValue:RI.tab, size:'medium'}, ['TabList', {'aria-label':'Results inbox'}, tab('review', 'To review', 'eye-on'), tab('waiting', 'Awaiting results', 'clock-time'), tab('signed', 'Signed off', 'check-circle')].concat(xtabs))
+  var tabs = '<div class="ri-tabs" onclick="riTabClick(event)">' + SC.html('Tabs', {defaultValue:RI.tab, size:'medium'}, ['TabList', {'aria-label':'Results inbox'}, tab('review', 'To review', 'eye-on'), tab('waiting', 'Awaiting results', 'clock-time'), tab('overdue', 'Overdue', 'flag'), tab('signed', 'Signed off', 'check-circle')].concat(xtabs))
     .replace(/<button(?=[^>]*id="[^"]*-tab-([\w-]+)")/g, function(m, k){ return X.indexOf(k) < 0 ? m : (k === X[0] ? '<span class="ri-tdiv" aria-hidden="true"></span>' : '') + '<button draggable="true" data-tt="Drag to change its place"'; }) + scIconBtn({icon:'add', js:'riWlNew2()', title:'New watch list: a tab of your own for patients to keep a close eye on'}) + '</div>';
+  if(RI.tab === 'overdue'){ root.innerHTML = riDates('<div class="ri-head">' + tabs + '</div>' + lopView()); riStick(); return; }
   if(RI.tab === 'faxes' && RI.v2){ root.innerHTML = riDates('<div class="ri-head">' + tabs + '<div class="ri-bar">' + riV2Ver() + '</div></div>' + riFaxView()); riStick(); return; }
   if(/^wl-/.test(RI.tab)){ var W = RI.wl.filter(function(x){ return 'wl-' + x.id === RI.tab; })[0];
     if(W){ root.innerHTML = riDates('<div class="ri-head">' + tabs + '</div>' + riWlView(W)); riStick(); return; } RI.tab = 'review'; }
@@ -16271,9 +16305,9 @@ function riPreview(id, k){
 RI.ac = {};
 var RI_AC = {
   message:['Patient', 'Message', 'chat-message', 'Write to the patient. It goes to their portal; the email and text say only that there is a new message'],
-  notify:['Patient', 'Notify', 'notification', 'Tell the patient the result is back and has been reviewed. Nothing more is needed'],
-  book:['Patient', 'Book appointment', 'calendar', 'Dolly books the patient in; you call them at that time'],
-  call:['Patient', 'Call', 'phone-outgoing', 'Phone the patient: an automated call asks them to book, or Dolly calls them'],
+  call:['Patient', 'Call now', 'phone-outgoing', 'You phone the patient now. The loop closes when the call is recorded and anything from it is done'],
+  addon:['Patient', 'Book add-on', 'calendar', 'Add the patient to a day\'s day sheet. Not called that day, it carries over to the next'],
+  moa:['Patient', 'MOA to contact patient', 'user-assign', 'Dolly books a visit within your time frame. The loop closes when the visit takes place'],
   labs:['Orders', 'Order lab work', 'measure-beaker', 'Opens the lab requisition in the chart after sign-off'],
   imaging:['Orders', 'Order imaging', 'radiology', 'Opens the imaging requisition in the chart after sign-off'],
   prescribe:['Orders', 'Prescribe', 'drug-medicine', 'Opens the prescription pad in the chart after sign-off'],
@@ -16289,7 +16323,7 @@ var RI_AC = {
   ask:['Report', 'Ask sender', 'message-question-mark', 'Dolly asks the lab or the specialist a question. The report stays in To review'],
   corrected:['Report', 'Request corrected report', 'sync-warning', 'Dolly asks the sender for a corrected report. The report stays in To review']
 };
-var RI_AC_MAIN = [['message', 'Message'], ['book', 'Book'], ['labs', 'Labs'], ['imaging', 'Imaging'], ['prescribe', 'Prescribe'], ['refer', 'Refer']];
+var RI_AC_MAIN = [['call', 'Call now'], ['message', 'Message'], ['labs', 'Labs'], ['imaging', 'Imaging'], ['prescribe', 'Prescribe'], ['refer', 'Refer']];   /* v6, 5 Dec: Call is the first action, next to Message */
 function riAcOk(r, k, canAct){ return !!(canAct && r.pt && /^(signoff|signplan|ack|ackplan|confirm|referral)$/.test(k)); }
 function riAcHas(id, a){ return (RI.ac[id] || []).some(function(x){ return x.k === a; }); }
 function riAcBtn(id, a, label){ var A = RI_AC[a], on = riAcHas(id, a), now = A[0] === 'Report';
@@ -16301,18 +16335,18 @@ function riAcHtml(r){
       Object.keys(RI_AC).filter(function(a){ return RI_AC[a][0] === g; }).map(function(a){ return riAcBtn(id, a); }).join('') + '</div></div>'; }).join('') + '</div>' : '';
   var rows = L.map(function(x, i){ var A = RI_AC[x.k], fid = 'ri-ac-' + i;
     var fld = x.k === 'message' ? SC.html('Input', {label:'Message to ' + f, id:fid, value:x.v || '', placeholder:'For example: your iron is low; please start the iron tablets we talked about'})
-      : x.k === 'call' ? scDdHtml(fid, 'Who calls', [{value:'auto', label:'Automated call: asks ' + f + ' to book'}, {value:'moa', label:'Dolly calls ' + f}], x.v || 'auto', 'riAcSet(\'' + id + '\',' + i + ',this.value)')
-      : x.k === 'book' ? scDdHtml(fid, 'When', [{value:'today', label:'Today, urgent'}, {value:'week', label:'This week'}, {value:'routine', label:'Routine'}], x.v || 'week', 'riAcSet(\'' + id + '\',' + i + ',this.value)')
+      : x.k === 'addon' ? scDdHtml(fid, 'Day sheet', [{value:'0', label:'Today'}, {value:'1', label:'Tomorrow'}, {value:'2', label:'In 2 days'}, {value:'7', label:'In 1 week'}], x.v || '0', 'riAcSet(\'' + id + '\',' + i + ',this.value)')
+      : x.k === 'moa' ? scDdHtml(fid, 'Within', [{value:'1', label:'24 hours'}, {value:'7', label:'1 week'}, {value:'14', label:'2 weeks'}, {value:'30', label:'1 month'}], x.v || '7', 'riAcSet(\'' + id + '\',' + i + ',this.value)')
       : x.k === 'remind' ? scDdHtml(fid, 'When', [{value:'1', label:'Tomorrow'}, {value:'7', label:'In 1 week'}, {value:'30', label:'In 1 month'}, {value:'90', label:'In 3 months'}], x.v || '7', 'riAcSet(\'' + id + '\',' + i + ',this.value)')
       : x.k === 'forward' ? scDdHtml(fid, 'To', [{value:'Dr. L. Moreau', label:'Dr. L. Moreau'}, {value:'Dr. K. Singh', label:'Dr. K. Singh'}, {value:'Japneet', label:'Japneet, physician assistant'}], x.v || 'Dr. L. Moreau', 'riAcSet(\'' + id + '\',' + i + ',this.value)')
       : /^(task|problem|meds|note)$/.test(x.k) ? SC.html('Input', {label:{task:'Task for Dolly', problem:'Problem', meds:'Change', note:'Note'}[x.k], id:fid, value:x.v || '', placeholder:{task:'For example: book a repeat potassium today', problem:'For example: iron deficiency anemia', meds:'For example: start ferrous fumarate 300 mg daily', note:'What you decided about this result'}[x.k]})
-      : '<span class="ri-g">' + csEsc(/^(labs|imaging|prescribe|refer)$/.test(x.k) ? 'Opens in ' + f + '\'s chart after you sign off' : x.k === 'other' ? 'A task for you to order it' : x.k === 'notify' ? 'Your results are back and have been reviewed. Nothing more is needed now.' : '') + '</span>';
+      : '<span class="ri-g">' + csEsc(/^(labs|imaging|prescribe|refer)$/.test(x.k) ? 'Opens in ' + f + '\'s chart after you sign off' : x.k === 'other' ? 'A task for you to order it' : x.k === 'call' ? 'You call ' + f + ' after you sign off; record the call to close the loop' : '') + '</span>';
     return '<li class="ri-acq"><span class="ri-acqn">' + SC.icon(A[2], {size:18}) + '<b>' + csEsc(A[1]) + '</b></span><span class="ri-acqf">' + fld.replace(/<input /, '<input oninput="riAcSet(\'' + id + '\',' + i + ',this.value)" ') + '</span>' +
       scIconBtn({icon:'clear-close-cross', js:'riAcTog(\'' + id + '\',\'' + x.k + '\')', title:'Take ' + A[1].toLowerCase() + ' off the list'}) + '</li>'; }).join('');
-  return '<section class="ri-ac" id="ri-ac" aria-labelledby="ri-ac-h"><h3 class="ri-ach" id="ri-ac-h">Do something about it' + scInfoHtml('Choose what should happen; it is done when you sign off. Wrong patient, Ask sender and Request corrected report act at once and do not sign off. An order always opens its pad for you to sign.') + '</h3>' +
+  return '<section class="ri-ac" id="ri-ac" aria-labelledby="ri-ac-h">' + lopAcTop(r) + '<h3 class="ri-ach" id="ri-ac-h">Do something about it' + scInfoHtml('Choose what should happen; it is done when you sign off. Wrong patient, Ask sender and Request corrected report act at once and do not sign off. An order always opens its pad for you to sign.') + '</h3>' +
     '<div class="ri-acr">' + RI_AC_MAIN.map(function(m){ return riAcBtn(id, m[0], m[1]); }).join('') +
       SC.html('Button', {variant:'tertiary-main', size:'medium', endIcon:RI.acMore ? 'arrow-dropdown-up' : 'arrow-dropdown-down', title:RI.acMore ? 'Show fewer actions' : 'Every action: notify, call, other tests, task, forward, remind me, chart and report'}, RI.acMore ? 'Fewer' : 'More').replace('<button ', '<button aria-expanded="' + !!RI.acMore + '" onclick="RI.acMore=!RI.acMore;riAcPaint(\'' + id + '\')" ') + '</div>' + more +
-    (L.length ? '<ul class="ri-acl" aria-label="Done when you sign off">' + rows + '</ul>' : '') + '</section>';
+    (L.length ? '<ul class="ri-acl" aria-label="Done when you sign off">' + rows + '</ul>' : '') + lopAcBottom(r) + '</section>';
 }
 function riAcPaint(id){ var el = document.getElementById('ri-ac'), r = riRow(id); if(!el || !r) return; var t = document.createElement('div'); t.innerHTML = riAcHtml(r); el.replaceWith(t.firstElementChild); if(window.scDdAuto) scDdAuto(document.getElementById('ri-ac')); if(typeof scInfoDress === 'function') scInfoDress(document.getElementById('ri-ac')); riAcFoot(id); }
 function riAcSet(id, i, v){ var L = RI.ac[id] || []; if(L[i]) L[i].v = v; }
@@ -16326,6 +16360,7 @@ function riAcTog(id, a){
   }
   var L = RI.ac[id] = RI.ac[id] || [], i = L.map(function(x){ return x.k; }).indexOf(a);
   if(i > -1) L.splice(i, 1); else L.push({k:a, v:''});
+  if(i < 0 && /^(call|addon|moa)$/.test(a) && RI.lop[id]) RI.lop[id].none = false;
   riAcPaint(id);
   if(i < 0){ var q = document.querySelector('#ri-ac .ri-acq:last-child input:not([type=hidden])'); if(q) q.focus(); }
 }
@@ -16346,16 +16381,16 @@ function riAcRun(id, k){
   var miss = L.filter(function(x){ return /^(message|task|problem|meds|note)$/.test(x.k) && !String(x.v || '').trim(); })[0];
   if(miss){ toast('Write the ' + RI_AC[miss.k][1].toLowerCase() + ' first'); var q = document.getElementById('ri-ac-' + L.indexOf(miss)); if(q) q.focus(); return; }
   /* for a critical, the "What did you do?" question starts from what is on the list */
-  RI.crPre = L.some(function(x){ return x.k === 'call'; }) ? 'called' : L.some(function(x){ return x.k === 'book'; }) ? 'visit' : null;
+  RI.crPre = L.some(function(x){ return x.k === 'call'; }) ? 'called' : L.some(function(x){ return /^(addon|moa)$/.test(x.k); }) ? 'visit' : null;
   var orders = L.filter(function(x){ return /^(labs|imaging|prescribe|refer)$/.test(x.k); });
   var done = function(){
     if(!(RI.signs[id] || RI.done[id])) return;   /* cancelled, or the sign-off failed */
     var said = [], day = function(n){ var d = new Date(RI_TODAYD.getTime() + n * 864e5); return riMD(d.getFullYear(), d.getMonth() + 1, d.getDate()); };
     L.forEach(function(x, i){
       if(x.k === 'message'){ (RI.msg = RI.msg || []).push({pt:r.pt, t:x.v, at:riNow()}); said.push('message sent to ' + f + '\'s portal'); }
-      if(x.k === 'notify'){ (RI.msg = RI.msg || []).push({pt:r.pt, t:'Your results are back and have been reviewed. Nothing more is needed now.', at:riNow()}); said.push(f + ' told the result is back'); }
-      if(x.k === 'call'){ if(x.v === 'moa') { riTask(r.pt, 'Call ' + P.n + ' about the result of ' + riDay(r.rec), 'high', 'Dr. Pannozzo reviewed the result and asks you to call. Ask them to book a call; give no result by phone.'); said.push('Dolly calls ' + f); } else said.push('automated call to ' + f); }
-      if(x.k === 'book'){ riBook(r.pt, x.v === 'today' ? 1 : 0); said.push((x.v === 'today' ? 'urgent ' : '') + 'appointment for ' + f + ' (you call)'); }
+      if(x.k === 'call'){ riSelfTask(r.pt, 'Call ' + P.n + ' now and record the call', 'Today', 'About the report of ' + riDay(r.rec) + '. The loop closes when the call is recorded.'); said.push('call ' + f + ' now'); }
+      if(x.k === 'addon'){ var dd = +(x.v || 0); said.push(f + ' added to ' + (dd ? day(dd) + '\'s' : 'today\'s') + ' day sheet'); }
+      if(x.k === 'moa'){ var wn = {1:'24 hours', 7:'1 week', 14:'2 weeks', 30:'1 month'}[x.v || '7']; riTask(r.pt, 'Book ' + P.n + ' a visit within ' + wn, (x.v || '7') === '1' ? 'urgent' : 'high', 'Dr. Pannozzo reviewed a result. Book a visit within ' + wn + ' in standard terms; give no reason and no result. Log every attempt.'); said.push('Dolly books ' + f + ' within ' + wn); }
       if(x.k === 'task'){ riTask(r.pt, x.v, 'routine', 'From ' + f + '\'s report of ' + riDay(r.rec) + '.'); said.push('task for Dolly'); }
       if(x.k === 'forward'){ said.push('forwarded to ' + (x.v || 'Dr. L. Moreau')); }
       if(x.k === 'remind'){ riSelfTask(r.pt, 'Look again at ' + P.n + '\'s report of ' + riDay(r.rec), day(+(x.v || 7)), 'Your reminder, set at sign-off.'); said.push('reminder ' + day(+(x.v || 7))); }
@@ -16633,6 +16668,206 @@ function sfOpenHtml(r){
     (x.k === 'asrs' ? '<p class="ri-g">4 or more of the 6 Part A answers in the high range suggests ADHD. A screen, not a diagnosis.</p>' : '') + sfQ9Html(x, r.sfc) + ack + sfAnswers(x, true) + '</div>';
 }
 function sfQ9Ack(id, on){ var r = riRow(id); r.sfx.rev = on ? {by:'Dr. Pannozzo', at:riNow()} : null; }
+
+/* ============================================================================
+   Closing the loop (Daniel, "Results Inbox: Closing the Loop and Patient Alerts", revision 6, 5 Dec 2026) and Slack orders to tasks
+   (Daniel, "Slack Communication to Outstanding Tasks", SCRUM-64). Daniel, 5 Dec: "The connection between the Inbox, Slack and the MOA
+   portal is the most important connection."
+   - Five steps of every loop: Ordered, Received, Reviewed, Patient informed, Action completed. The ordering doctor owns every loop.
+   - Overdue tab: loops past their target. The patient, what is overdue, by how long, and what Dolly tried. Bold label, no colour.
+   - Ways to reach the patient: Call now (first, next to Message), Book add-on, MOA to contact patient. The doctor is never forced to pick one.
+   - Doctor's priority, separate from the lab's flag: Urgent (reach in 24 hours) or Routine (7 days). Cedar preselects it with a reason.
+   - Abnormal, no action needed (doctor only). Hold until I've spoken to the patient (no alert; the loop stays open).
+   - Patient alerts: no health information, text first, one per requisition, at most one a day, quiet hours 8 PM to 8 AM.
+   - Tasks from Slack carry their thread; every attempt is logged; a task comes back to the doctor when attempts run out.
+   - Cedar Lite: rules only, no AI. Overdue reminders, task status, unsigned-item nudges.
+   Made-up patients and values.
+   ========================================================================= */
+var LOP_STEPS = ['Ordered', 'Received', 'Reviewed', 'Patient informed', 'Action completed'];
+RI.lop = {};   /* per report: {prio, none, hold} chosen at sign-off */
+RI.lopGone = {};   /* loops closed or moved on from the Overdue tab */
+var LOP_LOOPS = [
+  {id:'o1', pt:'ivan', back:true, step:3, late:'Urgent · not reached today', what:'Reach Ivan about potassium 5.9 mmol/L', from:'Signed off 6 Dec, 8:40 AM · urgent: reach within 24 hours',
+    tried:[['6 Dec, 9:25 AM', 'Dolly', 'Phoned; no answer'], ['6 Dec, 11:40 AM', 'Dolly', 'Phoned; voicemail left, no reason given'], ['6 Dec, 3:10 PM', 'Dolly', 'Phoned; no answer. Returned to you']], main:'call'},
+  {id:'o2', pt:'teresa', back:true, step:3, late:'Routine · 9 days', what:'Tell Teresa her hemoglobin A1c is 7.9%', from:'Signed off 27 Nov · routine: reach within 7 days',
+    tried:[['28 Nov', 'Dolly', 'Text sent; not opened'], ['1 Dec', 'Dolly', 'Phoned; number not in service'], ['2 Dec', 'Dolly', 'Phoned the second number; no answer'], ['3 Dec', 'Dolly', 'Letter mailed to the address on file']], main:'unable'},
+  {id:'o3', pt:'linda', back:true, step:1, late:'3 reminders · not done', what:'Standing requisition: thyroid-stimulating hormone (TSH) every 3 months', from:'Given 12 Jun 2026, valid 2 years · reminder texts on',
+    tried:[['12 Sep', 'Simple', 'Reminder text, link to the requisition'], ['10 Oct', 'Simple', 'Reminder text'], ['14 Nov', 'Dolly', 'Phoned; she will go next week. Returned to you after 3 attempts']], main:'close'},
+  {id:'o4', pt:'irene', step:1, late:'4 business days', what:'Ultrasound, abdomen: report not back', from:'Exam 26 Nov · ultrasound reports in 3 business days',
+    tried:[['3 Dec', 'Dolly', 'Called Island Imaging: not dictated yet, expected 8 Dec']], main:'extend'},
+  {id:'o5', pt:'sandra', step:4, late:'12 days', what:'Referral to dermatology: no Consult Report', from:'Referred 20 Oct · acknowledged 24 Oct; "acknowledged" does not close it',
+    tried:[['2 Dec', 'Dolly', 'Asked the dermatology office: seen 22 Nov, report being typed']], main:'extend'},
+  {id:'o6', pt:'omar', step:4, late:'15 days', what:'Prescription not dispensed: ramipril 5 mg daily', from:'Prescribed 21 Nov · PharmaNet shows nothing dispensed',
+    tried:[['5 Dec', 'Dolly', 'Text sent asking Omar to call the office']], main:'task'},
+  {id:'o7', pt:'hannah', step:1, late:'23 days', what:'Lipid panel not back', from:'Ordered 30 Oct · expected by 13 Nov',
+    tried:[['24 Nov', 'Dolly', 'Text reminder; no reply'], ['28 Nov', 'Dolly', 'Phoned; voicemail left']], main:'extend'}
+];
+function lopOpen(){ return LOP_LOOPS.filter(function(o){ return !RI.lopGone[o.id]; }); }
+/* the five steps, done up to "at" (0-based), "at" itself the current one */
+function lopStrip(at, cut){
+  return '<ol class="lop-st" aria-label="Loop: ' + LOP_STEPS[at] + ' is next">' + LOP_STEPS.map(function(s, i){
+    var st = i < at ? 'done' : i === at ? 'now' : cut && i > cut ? 'skip' : 'todo';
+    return '<li class="lop-' + st + '">' + (st === 'done' ? SC.icon('check', {size:16}) : '<i aria-hidden="true"></i>') + '<span>' + s + '</span></li>'; }).join('') + '</ol>';
+}
+/* ---------- the Overdue tab ---------- */
+function lopView(){
+  var L = lopOpen();
+  if(!L.length) return '<div class="ri-empty">' + SC.html('Empty', {icon:'check-circle', title:'Nothing is overdue', description:'Every loop is within its target.'}) + '</div>';
+  var row = function(o){ var P = RI_PT[o.pt], f = P.n.split(' ')[0];
+    var main = {call:{label:'Call now', icon:'phone-outgoing', js:'lopDo(\'' + o.id + '\',\'call\')', title:'Phone ' + f + ' now. The loop closes when you record the call'},
+      unable:{label:'Close loop', icon:'check', js:'lopClose(\'' + o.id + '\')', title:'3 attempts and a letter: only you can close it as unable to contact'},
+      close:{label:'Close loop', icon:'check', js:'lopClose(\'' + o.id + '\')', title:'Close this loop with a reason; it is recorded in the chart'},
+      extend:{label:'Extend date', icon:'calendar', js:'lopExtend(\'' + o.id + '\')', title:'Give it more time, with a reason. The reason is logged'},
+      task:{label:'Task Dolly', icon:'user-assign', js:'lopDo(\'' + o.id + '\',\'task\')', title:'Ask Dolly to reach ' + f + ' and find out why'}}[o.main];
+    var more = [o.main !== 'extend' ? {label:'Extend the date', js:'lopExtend(\'' + o.id + '\')', title:'Give it more time, with a reason'} : null,
+      /^(unable|close)$/.test(o.main) ? null : {label:'Close the loop', js:'lopClose(\'' + o.id + '\')', title:'Close it with a reason: only you can'},
+      o.main !== 'task' ? {label:'Task Dolly', js:'lopDo(\'' + o.id + '\',\'task\')', title:'Ask Dolly to try again'} : null].filter(Boolean);
+    var tried = '<ul class="lop-tr">' + o.tried.map(function(t){ return '<li><span class="lop-trw">' + csEsc(t[0]) + ' · ' + csEsc(t[1]) + '</span><span>' + csEsc(t[2]) + '</span></li>'; }).join('') + '</ul>';
+    return SC.html('TableRow', {className:'ri-row lop-row'},
+      ['TableCell', {}, SC.raw(riPtCell({pt:o.pt}, true))],
+      ['TableCell', {}, SC.raw('<div class="lop-what"><b class="lop-od">Overdue · ' + csEsc(o.late) + '</b><span class="lop-wt">' + csEsc(o.what) + '</span><span class="lop-from">' + csEsc(o.from) + '</span>' + lopStrip(o.step) + '</div>')],
+      ['TableCell', {}, SC.raw(tried)],
+      ['TableCell', {}, SC.raw('<div class="ri-acts">' + scRowActs({main:main, icons:P.chart ? [{icon:'file', js:'openChart(\'' + P.chart.replace(/'/g, '\\\'') + '\')', title:'Open ' + f + '\'s chart'}] : [], more:more}) + '</div>')]);
+  };
+  var back = L.filter(function(o){ return o.back; }), dolly = L.filter(function(o){ return !o.back; }), body = '';
+  if(back.length) body += SC.html('TableGroupRow', {colSpan:4, label:'Returned to you', count:back.length}).replace(/<\/div><\/td><\/tr>$/, scInfoHtml('Attempts ran out or a decision is needed. Only you can close these.') + '</div></td></tr>') + back.map(row).join('');
+  if(dolly.length) body += SC.html('TableGroupRow', {colSpan:4, label:'Dolly is on it', count:dolly.length}).replace(/<\/div><\/td><\/tr>$/, scInfoHtml('Past their target; Dolly is working on them. They come to you if attempts run out.') + '</div></td></tr>') + dolly.map(row).join('');
+  var head = ['TableHeader', {}, ['TableHeaderRow', {}, ['TableHead', {}, 'Patient'], ['TableHead', {}, 'What is overdue'], ['TableHead', {}, 'What Dolly tried'], ['TableHead', {type:'empty', 'aria-label':'Actions'}, '']]];
+  return '<div class="lop-wrap">' + SC.html('Table', {'aria-label':'Overdue loops', framed:false}, head, ['TableBody', {}, SC.raw(body)]) + '</div>';
+}
+function lopLoop(id){ return LOP_LOOPS.filter(function(o){ return o.id === id; })[0]; }
+function lopDo(id, k){
+  var o = lopLoop(id), P = RI_PT[o.pt], f = P.n.split(' ')[0];
+  if(k === 'call'){ o.tried.push([riNow(), 'Dr. Pannozzo', 'Calling now']); toast('Calling ' + f + ' · record the call to close the loop'); RI.lopGone[id] = 1; riSelfTask(o.pt, 'Record your call with ' + P.n, 'Today', 'Overdue loop: ' + o.what + '. It closes when the call is recorded.'); }
+  if(k === 'task'){ o.tried.push([riNow(), 'Dr. Pannozzo', 'Asked Dolly to try again']); riTask(o.pt, 'Reach ' + P.n + ': ' + o.what.charAt(0).toLowerCase() + o.what.slice(1), 'high', 'Overdue loop. Log every attempt; it comes back to Dr. Pannozzo after 3.'); toast('Task sent to Dolly · every attempt is logged'); }
+  riRender();
+}
+function lopDrawer(id, title, desc, go, inner, onGo){
+  var host = document.getElementById('ri-host'); if(!host){ host = document.createElement('div'); host.id = 'ri-host'; document.body.appendChild(host); }
+  host.innerHTML = SC.html('Drawer', {id:'lop-drw', title:title, description:desc, primaryAction:{label:go, id:'lop-go'}, secondaryAction:{label:'Cancel', id:'lop-x'}}, SC.raw('<div class="lop-dbody">' + inner + '</div>'));
+  var d = document.getElementById('lop-drw'); if(window.scDdAuto) scDdAuto(d);
+  var g = d.querySelector('#lop-go'), x = d.querySelector('#lop-x'); if(g) g.title = go === 'Extend' ? 'Save the new date and the reason; both are logged' : 'Close the loop with this reason; it is recorded in the chart'; if(x) x.title = 'Close this without changing anything';
+  d.addEventListener('click', function(e){ if(e.target === d) return d.close(); var b = e.target.closest('button'); if(!b) return;
+    if(b.id === 'lop-go'){ if(onGo(d) !== false) d.close(); return; } if(b.id === 'lop-x' || b.getAttribute('aria-label') === 'Close') d.close(); });
+  d.showModal();
+}
+function lopExtend(id){
+  var o = lopLoop(id), f = RI_PT[o.pt].n.split(' ')[0];
+  lopDrawer(id, 'Extend the date', f + ' · ' + o.what, 'Extend', scDdHtml('lop-new', 'New date', [{value:'3', label:'In 3 days'}, {value:'7', label:'In 1 week'}, {value:'14', label:'In 2 weeks'}, {value:'30', label:'In 1 month'}], '7', '') +
+    SC.html('Input', {label:'Reason, logged in the chart', id:'lop-why', placeholder:'For example: the report is being typed, expected Monday'}), function(d){
+      var w = d.querySelector('#lop-why'); if(!w.value.trim()){ toast('Add a reason; it is logged'); w.focus(); return false; }
+      var n = (d.querySelector('#lop-new-v') || {}).value || '7';
+      o.tried.push([riNow(), 'Dr. Pannozzo', 'Date extended ' + {3:'3 days', 7:'1 week', 14:'2 weeks', 30:'1 month'}[n] + ': ' + w.value.trim()]); RI.lopGone[id] = 1; riRender();
+      toast('Date extended · reason logged · it leaves Overdue until then'); });
+}
+function lopClose(id){
+  var o = lopLoop(id), f = RI_PT[o.pt].n.split(' ')[0];
+  var ops = [{value:'unable', label:'Unable to contact: 3 attempts and a letter'}, {value:'declined', label:f + ' was informed and declined'}, {value:'told', label:f + ' was told by phone'}, {value:'done', label:'Done elsewhere'}, {value:'not', label:'No longer needed'}];
+  lopDrawer(id, 'Close the loop', f + ' · ' + o.what, 'Close loop', scDdHtml('lop-why', 'Reason', ops, o.main === 'unable' ? 'unable' : 'done', '') + SC.html('Input', {label:'Note, optional', id:'lop-note', placeholder:'Anything the chart should say'}) +
+    '<p class="lop-hint">' + SC.icon('lock', {size:16}) + 'Only you can close a loop. It is recorded in ' + csEsc(f) + '\'s chart with the time and your name.</p>', function(d){
+      var v = (d.querySelector('#lop-why-v') || {}).value || 'done', lab = ops.filter(function(x){ return x.value === v; })[0];
+      o.tried.push([riNow(), 'Dr. Pannozzo', 'Closed: ' + (lab ? lab.label : 'closed')]); RI.lopGone[id] = 1; riRender(); toast('Loop closed · ' + (lab ? lab.label.toLowerCase() : '') + ' · recorded in the chart'); });
+}
+/* ---------- the opened report: the loop, and what happens at sign-off ---------- */
+function lopAbn(r){ return /^(critical|alert|abnormal)$/.test(riFlag(r)); }
+var LOP_WHY = {behdis:'Potassium 6.3 mmol/L', manjit:'Hemoglobin 71 g/L', gloria:'Troponin I 0.42 µg/L', walter:'Potassium 5.4 and creatinine 142', teresa:'A1c 7.9%, fasting glucose 8.4'};
+function lopPre(r){ var urg = r.pt && (RI_PT[r.pt].urgent || /^(critical|alert)$/.test(riFlag(r))); return urg ? 'urgent' : 'routine'; }
+function lopS(id, r){ return RI.lop[id] = RI.lop[id] || {prio:lopPre(r), none:false, hold:false}; }
+function lopSet(id, k, v){ var r = riRow(id), S = lopS(id, r); S[k] = v; if(k === 'none' && v){ RI.ac[id] = (RI.ac[id] || []).filter(function(x){ return !/^(call|addon|moa)$/.test(x.k); }); } riAcPaint(id); }
+function lopAlert(r, S){
+  var f = RI_PT[r.pt].n.split(' ')[0], h = new Date().getHours(), quiet = h >= 20 || h < 8;
+  if(S.hold) return {t:'No alert. You call ' + f + ' first; the loop stays open until the conversation is recorded.', short:'no alert: you call ' + f + ' first'};
+  if(riFlag(r) === 'critical') return {t:'Critical: ' + f + ' is phoned today, at any hour. No text about the result.', short:''};
+  if(riPending(r)) return {t:'The text to ' + f + ' waits for the final report.', short:'the text waits for the final report'};
+  var when = quiet ? 'at 8 AM (quiet hours, 8 PM to 8 AM)' : 'when you sign off';
+  return {t:'One text to ' + f + ' ' + when + ': "Simple Care: your doctor has reviewed your test results. See what happens next: link." No health information.', short:'text to ' + f + (quiet ? ' at 8 AM' : ' sent')};
+}
+function lopAcTop(r){ return '<div class="lop-top">' + lopStrip(2, lopAbn(r) ? 0 : 3) + '</div>'; }
+function lopAcBottom(r){
+  var id = r.id, S = lopS(id, r), f = RI_PT[r.pt].n.split(' ')[0], abn = lopAbn(r), reach = (RI.ac[id] || []).some(function(x){ return /^(call|addon|moa)$/.test(x.k); });
+  var cb = function(k, label, tip){ return '<label class="lop-cb"><input type="checkbox"' + (S[k] ? ' checked' : '') + ' onchange="lopSet(\'' + id + '\',\'' + k + '\',this.checked)"><span>' + csEsc(label) + '</span>' + scInfoHtml(tip) + '</label>'; };
+  var prio = abn && !S.none ? '<div class="lop-pr">' + scDdHtml('lop-prio-' + id, 'Priority', [{value:'urgent', label:'Urgent: reach ' + f + ' within 24 hours'}, {value:'routine', label:'Routine: reach ' + f + ' within 7 days'}], S.prio, 'lopSet(\'' + id + '\',\'prio\',this.value)') +
+    (S.prio === lopPre(r) ? '<span class="ai-chip lop-chip">' + (typeof AI_SPARKLE_FILL !== 'undefined' ? AI_SPARKLE_FILL : '') + 'Cedar preselected</span><span class="lop-why">' + csEsc(LOP_WHY[r.pt] || (S.prio === 'urgent' ? 'Flagged by the lab' : 'Out of range, not flagged urgent')) + '</span>' : '') +
+    scInfoHtml('Your priority, separate from the lab\'s flag. Urgent: Dolly phones today; not reached by the end of the day, it comes back to you. Routine: the normal queue; not reached in 7 days, it comes back to you. The patient never sees it.') + '</div>' : '';
+  var al = lopAlert(r, S);
+  return '<div class="lop-sign"><h4 class="lop-h">When you sign off</h4>' + prio +
+    (abn && !reach ? cb('none', 'Abnormal, no action needed', 'Only you can choose this. It is recorded, and ' + f + ' gets the one standard text: reviewed, no action needed.') : '') +
+    cb('hold', 'Hold until I have spoken to ' + f, 'For serious or sensitive results. No text is sent; you call, or Dolly books a call without giving a reason. Health Gateway may still show the result to ' + f + ' in 2 to 3 days, so call promptly.') +
+    '<p class="lop-al">' + SC.icon(S.hold ? 'eye-off' : 'send', {size:18}) + '<span>' + csEsc(al.t) + '</span></p></div>';
+}
+/* sign-off: what the loop does next is said in the toast */
+(function(){
+  var _riDo = riDo, _toast = toast;
+  riDo = function(id, k){
+    var r = riRow(id);
+    if(r && r.pt && /^(signoff|signplan)$/.test(k) && !RI.signs[id]){ var S = lopS(id, r), al = lopAlert(r, S), bits = [al.short];
+      if(lopAbn(r) && S.none) bits.unshift('abnormal, no action needed'); else if(lopAbn(r) && !S.hold) bits.unshift(S.prio === 'urgent' ? 'urgent: within 24 hours' : 'routine: within 7 days');
+      RI.lopNote = bits.filter(Boolean).join(' · '); setTimeout(function(){ RI.lopNote = null; }, 0); }
+    return _riDo.apply(this, arguments);
+  };
+  toast = function(m){ if(RI.lopNote && /signed off/.test(m)) m += ' · ' + RI.lopNote; return _toast.apply(this, [m].concat([].slice.call(arguments, 1))); };
+})();
+/* ---------- Tasks: from Slack, every attempt logged, returned to the doctor ---------- */
+DOC_TASKS.unshift(
+  {id:'s1042', num:1042, src:'slack', thread:'#doctor-office · your message, 8:52 AM', opened:'Dolly opened it 8:55 AM', title:'Book Ivan for a call today about his potassium', type:'Patient Notes', prio:'urgent', age:0,
+    to:'Dr. D. Pannozzo', role:'Physician', back:true, patient:'Ivan Petrov', preferred:'Ivan', chart:'#8293', verified:true, status:'open', carried:0, due:'Today', dueIn:0,
+    tries:[['9:25 AM', 'Dolly', 'no answer'], ['11:40 AM', 'Dolly', 'voicemail, no reason given'], ['3:10 PM', 'Dolly', 'no answer']], note:'Your Slack message: "Dolly, book Ivan Petrov today, potassium 5.9." Back to you after 3 attempts.'},
+  {id:'s1043', num:1043, src:'slack', thread:'#doctor-office · your message, 9:30 AM', opened:'Dolly opened it 9:34 AM', title:'Fax the echocardiogram requisition to Royal Jubilee', type:'Imaging', prio:'high', age:0,
+    to:'Dolly', role:'MOA', patient:'Linda Tremblay', preferred:'Linda', chart:'#6553', verified:true, status:'open', carried:0, due:'Today', dueIn:0,
+    tries:[['10:05 AM', 'Dolly', 'faxed; waiting for the delivery receipt']], note:'Your Slack message: "Fax Linda\'s echo req to RJH, and book her a follow-up in 2 weeks."'},
+  {id:'s1044', num:1044, src:'slack', thread:'#doctor-office · your message, 9:30 AM', opened:'Not opened yet', title:'Book Linda a follow-up visit in 2 weeks', type:'Patient Notes', prio:'routine', age:0,
+    to:'MOA on duty', role:'MOA', patient:'Linda Tremblay', preferred:'Linda', chart:'#6553', verified:true, status:'open', carried:0, due:'Dec 20', dueIn:14,
+    tries:[], note:'The second order in the same Slack message became its own task.'}
+);
+(function(){
+  if(typeof TK_FILTERS === 'undefined') return;
+  TK_FILTERS.splice(3, 0, 'From Slack'); TK_KEY['From Slack'] = 'slack';
+  var _tkRow = tkRow;
+  tkRow = function(t){
+    var h = _tkRow(t);
+    var tg = (t.src === 'slack' ? SC.html('Tag', {startIcon:'slack'}, 'Slack') : '') + (t.back ? SC.html('Tag', {startIcon:'user'}, 'Returned to you') : '');
+    if(tg) h = h.replace(/(<div data-type="tags"[^>]*>)/, '$1' + tg);
+    var lt = t.tries && t.tries[t.tries.length - 1];
+    var extra = (t.num ? '<span class="tk-num">Task ' + t.num + (t.opened ? ' · ' + csEsc(t.opened) : '') + '</span>' : '') +
+      (lt ? '<span class="tk-tries" title="' + csEsc(t.tries.map(function(x){ return x[0] + ' ' + x[1] + ': ' + x[2]; }).join('\n')) + '">Tried ' + (t.tries.length === 1 ? 'once' : t.tries.length + ' times') + ' · last ' + csEsc(lt[0] + ', ' + lt[2]) + '</span>' : '');
+    if(extra) h = h.replace(/(<td[^>]*>[\s\S]*?<\/td>\s*<td[^>]*>[\s\S]*?)(<\/td>)/, '$1<div class="tk-x">' + extra + '</div>$2');
+    return h;
+  };
+  var _render = renderTasks;
+  renderTasks = function(){
+    var on = TK_ON; if(on === 'From Slack'){ TK_ON = 'All active'; }
+    var keep = DOC_TASKS; if(on === 'From Slack') DOC_TASKS = DOC_TASKS.filter(function(t){ return t.src === 'slack'; });
+    try { _render(); } finally { DOC_TASKS = keep; TK_ON = on; }
+    var fw = document.getElementById('tk-filters');
+    if(fw && window.SC && SC.html){ var open = DOC_TASKS.filter(function(t){ return t.status !== 'complete'; });
+      fw.innerHTML = SC.html('Tabs', {defaultValue:TK_KEY[TK_ON], size:'medium'}, ['TabList', {'aria-label':'Tasks'}].concat(TK_FILTERS.map(function(f){
+        var n = f === 'Completed' ? DOC_TASKS.filter(function(t){ return t.status === 'complete'; }).length : f === 'Assigned to team' ? open.filter(function(t){ return !taskIsDoc(t); }).length : f === 'Assigned to Dr. Pannozzo' ? open.filter(function(t){ return t.to.indexOf('Pannozzo') > -1; }).length : f === 'From Slack' ? open.filter(function(t){ return t.src === 'slack'; }).length : open.length;
+        return ['Tab', {value:TK_KEY[f], 'data-tk':f, startIcon:{all:'checklist', team:'user-group', doc:'doctor', slack:'slack', done:'check-circle'}[TK_KEY[f]]}, f + ' ' + n]; }))); }
+    lopCedarLite();
+  };
+})();
+/* ---------- Cedar Lite: rules only, no AI ---------- */
+function lopCedarLite(){
+  var fw = document.getElementById('tk-filters'); if(!fw || !(window.SC && SC.html)) return;
+  var box = document.getElementById('lop-cl'); if(!box){ box = document.createElement('section'); box.id = 'lop-cl'; box.className = 'lop-cl'; fw.parentNode.insertBefore(box, fw); }
+  var open = DOC_TASKS.filter(function(t){ return t.status !== 'complete'; }), od = open.filter(function(t){ return t.due === 'Overdue'; }).length, back = open.filter(function(t){ return t.back; }).length;
+  var fl = document.getElementById('inbox-nav-flag'), uns = fl ? +fl.textContent || 0 : 0, loops = lopOpen().length;
+  var item = function(n, t, js, tip){ return '<li>' + riB('link', n + ' ' + t, js, tip, '') + '</li>'; };
+  box.innerHTML = '<div class="lop-clh"><span class="lop-clm" aria-hidden="true">' + (typeof AI_MARK !== 'undefined' ? AI_MARK : '') + '</span><b>Cedar Lite</b>' +
+    scInfoHtml('Rules only, no AI and no clinical answers: overdue reminders, task status, routing to the person on duty and nudges about unsigned items. Ask "status of task 1042". CareConnect Rapid Access is one click from every chart.') + '</div>' +
+    '<ul class="lop-cll">' + [back ? item(back, back === 1 ? 'task came back to you' : 'tasks came back to you', 'tkSet(\'Assigned to Dr. Pannozzo\')', 'Attempts ran out or a decision is needed') : '',
+      od ? item(od, od === 1 ? 'task overdue' : 'tasks overdue', 'tkSet(\'All active\')', 'Overdue tasks, on top in each band') : '',
+      loops ? item(loops, loops === 1 ? 'result loop overdue' : 'result loops overdue', 'showScreen(\'inbox\');RI.tab=\'overdue\';riRender()', 'Open the Overdue tab in the Inbox') : '',
+      uns ? item(uns, uns === 1 ? 'report waiting for your sign-off' : 'reports waiting for your sign-off', 'showScreen(\'inbox\');RI.tab=\'review\';riRender()', 'Open To review in the Inbox') : ''].join('') + '</ul>' +
+    '<form class="lop-clq" onsubmit="event.preventDefault();lopAsk(this)">' + SC.html('Input', {label:'Ask Cedar Lite', id:'lop-q', placeholder:'Ask Cedar Lite: status of task 1042'}) + '</form><p class="lop-cla" id="lop-cla" aria-live="polite"></p>';
+}
+function lopAsk(fm){
+  var q = (fm.querySelector('input') || {}).value || '', m = q.match(/(\d{3,})/), out = document.getElementById('lop-cla');
+  var t = m && DOC_TASKS.filter(function(x){ return String(x.num) === m[1]; })[0];
+  if(/overdue/i.test(q) && !m){ var L = DOC_TASKS.filter(function(x){ return x.status !== 'complete' && (x.due === 'Overdue' || x.back); }); out.textContent = L.length ? L.map(function(x){ return x.title + ' (' + x.patient + ', ' + x.to + ')'; }).join('; ') : 'Nothing is overdue.'; return; }
+  out.textContent = t ? 'Task ' + t.num + ', ' + t.title + ': ' + (t.status === 'complete' ? 'done' : 'open') + ', with ' + t.to + ', due ' + t.due + '. ' + (t.opened || '') + (t.tries && t.tries.length ? '. ' + t.tries.length + (t.tries.length === 1 ? ' attempt' : ' attempts') + ', last: ' + t.tries[t.tries.length - 1][2] : '') + '.'
+    : m ? 'No task ' + m[1] + '.' : 'Ask about a task by its number, for example "status of task 1042", or ask "what is overdue". Cedar Lite gives no clinical answers.';
+}
 
 /* EX-4: a report without a readable number is merged into one the patient already has, chosen by the doctor, or kept as new */
 function riMergeTargets(r){ return RI_ROWS.filter(function(x){ return x.id !== r.id && x.pt === r.pt && x.bat && !x.withdrawn && x.lab === r.lab && !RI.done[x.id]; }); }
