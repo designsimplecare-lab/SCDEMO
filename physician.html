@@ -8979,6 +8979,7 @@ dialog#ri-drw{width:min(1080px,96vw);}
 .lop-st .lop-skip{opacity:.55;}
 #ri-root .lop-what{display:grid;gap:2px;}
 #ri-root .lop-od{font-weight:700;color:var(--ink);}
+.lop-st .lop-sn{font-weight:400;color:var(--ink-soft);}
 #ri-root .lop-wt{color:var(--ink);} #ri-root .lop-from{color:var(--ink-soft);font-size:14px;}
 #ri-root .lop-tr{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px;}
 #ri-root .lop-tr li{display:grid;gap:0;} #ri-root .lop-trw{color:var(--ink-soft);}
@@ -16063,6 +16064,7 @@ function riActCell0(r){
     if(T){ var tp = T.bat.reduce(function(a, b){ return a.concat(b.pend || []); }, []).join(', ').toLowerCase();
       more = vis; vis = riB('secondary-main', 'Merge into ' + (T.col || '').split(',')[0] + ' report', 'riDo(\'' + r.id + '\',\'merge1\')', 'Add to the ' + (T.col || '').split(',')[0] + ' ' + T.bat[0].n.toLowerCase() + ' report (waiting for ' + tp + ')', ''); }
     else if(riMergeTargets(r).length) more = riB('secondary-main', 'Merge', 'riMergePick(\'' + r.id + '\')', 'Add these results to an existing report for this patient', ''); }
+  if(k === 'refacc') more += riB('tertiary-main', 'Ask to see sooner', 'lopRowSooner(\'' + r.id + '\')', 'Tell the specialist it has become more urgent; Dolly faxes your note', 'send');
   if(k === 'critunm') more += riB('tertiary-main', 'Call the lab', 'riCallLab(\'' + r.id + '\')', 'Call ' + r.lab + '\'s critical results line; the call is recorded', 'phone');
   if(k === 'unmatched') more += riB('link', 'Choose another', 'riChoose(\'' + r.id + '\')', 'Search for the right patient', '') + riB('link', 'Not my patient', 'riDone(\'' + r.id + '\',\'Returned as misdirected\')', 'Send it back to the lab as misdirected', '');
   return '<div class="ri-acts">' + vis + (more ? '\u0003' + more + '\u0004' : '') + '</div>';
@@ -16236,7 +16238,7 @@ function riDo(id, k){
   var P = r.pt && RI_PT[r.pt], first = P ? P.n.split(' ')[0] : '';
   if(k === 'access') return riAccess(r.pt);
   if(k === 'rerefer'){ riRerefer(r.pt); return riDone(id, 'Re-referral started · ' + riHM(riNow())); }
-  if(/^(refstatus|refdecl|auth|fixreq|records|directory|recreq)$/.test(k)) return riV2Do(id, k);
+  if(/^(refstatus|refdecl|auth|fixreq|records|directory|recreq|refacc)$/.test(k)) return riV2Do(id, k);
   /* Version 2: a value Simple was not sure of is compared with the fax before sign-off */
   if(/^(signoff|signplan|ack|ackplan)$/.test(k) && r.type === 'Scoring form' && sfQ9(r.sfx) && !r.sfx.rev){ riOpen(id); toast('Read the answer to question 9 and tick that you have acted on it first'); return; }
   if(/^(signoff|signplan|ack|ackplan)$/.test(k) && typeof riChkOpen === 'function' && riChkOpen(r).length){ riOpen(id); toast('Compare the values marked Check with the fax first'); return; }
@@ -16492,7 +16494,7 @@ function riV2Ver(){
 }
 /* ---------- the kinds of fax Version 1 did not know ---------- */
 function riV2Kind(r){ return /^(Referral status|Requisition returned|Medical records|Clinic notice|Records request)$/.test(r.type) ? 'notices' : ''; }
-RI_ACT.refstatus = ['secondary-main', 'Seen', 'check', 'The referral is marked received in the chart'];
+RI_ACT.refstatus = ['secondary-main', 'Seen', 'check', 'The referral is marked acknowledged in the chart; it stays open until the final report'];
 RI_ACT.refdecl = ['secondary-main', 'Re-refer', 'send', 'Start a new referral to another specialist; Dolly sends the same letter'];
 RI_ACT.auth = ['secondary-main', 'Complete form', 'edit', 'Open the authorization form to complete and sign; it is faxed back to the pharmacy'];
 RI_ACT.fixreq = ['secondary-main', 'Fix and resend', 'send', 'Add what the facility asked for and send the requisition again'];
@@ -16501,7 +16503,7 @@ RI_ACT.directory = ['secondary-main', 'Update directory', 'check', 'Change the f
 RI_ACT.recreq = ['secondary-main', 'Send to Dolly', 'send', 'Dolly checks the consent and sends the records; the request is logged'];
 function riV2Do(id, k){
   var r = riRow(id), P = r.pt && RI_PT[r.pt], f = P ? P.n.split(' ')[0] : '';
-  if(k === 'refstatus'){ var F = (RI_FOLLOW.gary || [])[1]; if(F) F.recv = 'Received, urgent'; return riDone(id, 'Seen · referral marked received'); }
+  if(k === 'refstatus'){ var F = (RI_FOLLOW.gary || [])[1]; if(F){ F.recv = 'Received, urgent'; F.st[1] = 'done'; F.d[1] = ''; F.stall = 'Acknowledged as urgent · no date yet'; } return riDone(id, 'Seen · referral acknowledged, triaged urgent · open until the final report'); }
   if(k === 'refdecl'){ riTask(r.pt, 'Re-refer ' + P.n + ' to another gynecologist', 'routine', 'Dr. M. Osei is not accepting new referrals. Same referral letter.'); return riDone(id, 'Re-referral started · Dolly sends it'); }
   if(k === 'auth'){ riSelfTask(r.pt, 'Complete the PharmaCare Special Authority form for ' + P.n, 'Today', 'Requested by Shoppers Drug Mart, Douglas Street.'); return riDone(id, 'Form added to your tasks'); }
   if(k === 'fixreq'){ riSelfTask(r.pt, 'Resend the MRI lumbar spine requisition for ' + P.n + ' with the clinical history', 'Today', 'Island Health imaging rejected it: the reason for the scan was missing.'); return riDone(id, 'Requisition to fix · in your tasks'); }
@@ -16684,6 +16686,9 @@ function sfQ9Ack(id, on){ var r = riRow(id); r.sfx.rev = on ? {by:'Dr. Pannozzo'
    Made-up patients and values.
    ========================================================================= */
 var LOP_STEPS = ['Ordered', 'Received', 'Reviewed', 'Patient informed', 'Action completed'];
+/* Daniel, 5 Dec (#all-simplecare): a referral is sent, acknowledged, accepted (with a time frame or a set date), and closed only by the final
+   report faxed back. Acknowledged or accepted never closes it; it may be cancelled or redirected on the way. */
+var LOP_REF = ['Sent', 'Acknowledged', 'Accepted', 'Final report'];
 RI.lop = {};   /* per report: {prio, none, hold} chosen at sign-off */
 RI.lopGone = {};   /* loops closed or moved on from the Overdue tab */
 var LOP_LOOPS = [
@@ -16695,8 +16700,14 @@ var LOP_LOOPS = [
     tried:[['12 Sep', 'Simple', 'Reminder text, link to the requisition'], ['10 Oct', 'Simple', 'Reminder text'], ['14 Nov', 'Dolly', 'Phoned; she will go next week. Returned to you after 3 attempts']], main:'close'},
   {id:'o4', pt:'irene', step:1, late:'4 business days', what:'Ultrasound, abdomen: report not back', from:'Exam 26 Nov · ultrasound reports in 3 business days',
     tried:[['3 Dec', 'Dolly', 'Called Island Imaging: not dictated yet, expected 8 Dec']], main:'extend'},
-  {id:'o5', pt:'sandra', step:4, late:'12 days', what:'Referral to dermatology: no Consult Report', from:'Referred 20 Oct · acknowledged 24 Oct; "acknowledged" does not close it',
-    tried:[['2 Dec', 'Dolly', 'Asked the dermatology office: seen 22 Nov, report being typed']], main:'extend'},
+  {id:'o5', pt:'sandra', ref:true, step:3, notes:['20 Oct', '24 Oct', 'for 22 Nov'], late:'12 days', what:'Rheumatology referral: no final report', from:'Dr. P. Gill · seen 22 Nov · a consult report is due within 2 weeks of the visit',
+    tried:[['2 Dec', 'Dolly', 'Asked Dr. Gill\'s office: report being typed']], main:'extend'},
+  {id:'o8', pt:'marcus', ref:true, step:1, notes:['17 Nov'], late:'Not acknowledged · 19 days', what:'Cardiology referral: not acknowledged', from:'Dr. K. Brar · faxed 17 Nov, delivered · no reply',
+    tried:[['1 Dec', 'Dolly', 'Re-faxed; delivery confirmed'], ['4 Dec', 'Dolly', 'Phoned the office: not in their system; they asked for it again. Sent']], main:'extend'},
+  {id:'o9', pt:'wei', back:true, ref:true, step:2, notes:['6 Nov', '10 Nov', 'no: redirected'], late:'Redirected · needs a new referral', what:'Neurology referral redirected to the headache clinic', from:'Dr. L. Fraser · redirected 3 Dec; the clinic takes referrals from the family doctor only',
+    tried:[['3 Dec', 'Dr. Fraser\'s office', 'Fax: redirected to the Island Health headache clinic'], ['4 Dec', 'Dolly', 'Phoned the headache clinic: they need your referral, same letter']], main:'rerefer'},
+  {id:'o10', pt:'anita', ref:true, step:3, notes:['12 Aug', '15 Aug', 'within 3 months'], late:'2 weeks past the time frame', what:'Orthopedics referral: no date, no final report', from:'Dr. S. Mehta · accepted 20 Aug "within 3 months" · no appointment date given',
+    tried:[['1 Dec', 'Dolly', 'Phoned the office: on the wait list, no date yet']], main:'extend'},
   {id:'o6', pt:'omar', step:4, late:'15 days', what:'Prescription not dispensed: ramipril 5 mg daily', from:'Prescribed 21 Nov · PharmaNet shows nothing dispensed',
     tried:[['5 Dec', 'Dolly', 'Text sent asking Omar to call the office']], main:'task'},
   {id:'o7', pt:'hannah', step:1, late:'23 days', what:'Lipid panel not back', from:'Ordered 30 Oct · expected by 13 Nov',
@@ -16704,10 +16715,11 @@ var LOP_LOOPS = [
 ];
 function lopOpen(){ return LOP_LOOPS.filter(function(o){ return !RI.lopGone[o.id]; }); }
 /* the five steps, done up to "at" (0-based), "at" itself the current one */
-function lopStrip(at, cut){
-  return '<ol class="lop-st" aria-label="Loop: ' + LOP_STEPS[at] + ' is next">' + LOP_STEPS.map(function(s, i){
+function lopStrip(at, cut, steps, notes){
+  steps = steps || LOP_STEPS; notes = notes || [];
+  return '<ol class="lop-st" aria-label="' + (steps === LOP_REF ? 'Referral' : 'Loop') + ': ' + steps[at] + ' is next">' + steps.map(function(s, i){
     var st = i < at ? 'done' : i === at ? 'now' : cut && i > cut ? 'skip' : 'todo';
-    return '<li class="lop-' + st + '">' + (st === 'done' ? SC.icon('check', {size:16}) : '<i aria-hidden="true"></i>') + '<span>' + s + '</span></li>'; }).join('') + '</ol>';
+    return '<li class="lop-' + st + '">' + (st === 'done' ? SC.icon('check', {size:16}) : '<i aria-hidden="true"></i>') + '<span>' + s + (notes[i] ? '<span class="lop-sn"> ' + csEsc(notes[i]) + '</span>' : '') + '</span></li>'; }).join('') + '</ol>';
 }
 /* ---------- the Overdue tab ---------- */
 function lopView(){
@@ -16718,14 +16730,16 @@ function lopView(){
       unable:{label:'Close loop', icon:'check', js:'lopClose(\'' + o.id + '\')', title:'3 attempts and a letter: only you can close it as unable to contact'},
       close:{label:'Close loop', icon:'check', js:'lopClose(\'' + o.id + '\')', title:'Close this loop with a reason; it is recorded in the chart'},
       extend:{label:'Extend date', icon:'calendar', js:'lopExtend(\'' + o.id + '\')', title:'Give it more time, with a reason. The reason is logged'},
-      task:{label:'Task Dolly', icon:'user-assign', js:'lopDo(\'' + o.id + '\',\'task\')', title:'Ask Dolly to reach ' + f + ' and find out why'}}[o.main];
+      task:{label:'Task Dolly', icon:'user-assign', js:'lopDo(\'' + o.id + '\',\'task\')', title:'Ask Dolly to reach ' + f + ' and find out why'},
+      rerefer:{label:'Re-refer', icon:'send', js:'lopRerefer(\'' + o.id + '\')', title:'Send the same referral letter to the clinic it was redirected to; a new loop starts'}}[o.main];
     var more = [o.main !== 'extend' ? {label:'Extend the date', js:'lopExtend(\'' + o.id + '\')', title:'Give it more time, with a reason'} : null,
       /^(unable|close)$/.test(o.main) ? null : {label:'Close the loop', js:'lopClose(\'' + o.id + '\')', title:'Close it with a reason: only you can'},
-      o.main !== 'task' ? {label:'Task Dolly', js:'lopDo(\'' + o.id + '\',\'task\')', title:'Ask Dolly to try again'} : null].filter(Boolean);
+      o.main !== 'task' ? {label:'Task Dolly', js:'lopDo(\'' + o.id + '\',\'task\')', title:'Ask Dolly to try again'} : null,
+      o.ref && o.main !== 'rerefer' ? {label:'Ask to see sooner', js:'lopSooner(\'' + o.id + '\')', title:'Tell the specialist it has become more urgent; Dolly faxes your note'} : null].filter(Boolean);
     var tried = '<ul class="lop-tr">' + o.tried.map(function(t){ return '<li><span class="lop-trw">' + csEsc(t[0]) + ' · ' + csEsc(t[1]) + '</span><span>' + csEsc(t[2]) + '</span></li>'; }).join('') + '</ul>';
     return SC.html('TableRow', {className:'ri-row lop-row'},
       ['TableCell', {}, SC.raw(riPtCell({pt:o.pt}, true))],
-      ['TableCell', {}, SC.raw('<div class="lop-what"><b class="lop-od">Overdue · ' + csEsc(o.late) + '</b><span class="lop-wt">' + csEsc(o.what) + '</span><span class="lop-from">' + csEsc(o.from) + '</span>' + lopStrip(o.step) + '</div>')],
+      ['TableCell', {}, SC.raw('<div class="lop-what"><b class="lop-od">Overdue · ' + csEsc(o.late) + '</b><span class="lop-wt">' + csEsc(o.what) + '</span><span class="lop-from">' + csEsc(o.from) + '</span>' + lopStrip(o.step, 0, o.ref ? LOP_REF : null, o.notes) + '</div>')],
       ['TableCell', {}, SC.raw(tried)],
       ['TableCell', {}, SC.raw('<div class="ri-acts">' + scRowActs({main:main, icons:P.chart ? [{icon:'file', js:'openChart(\'' + P.chart.replace(/'/g, '\\\'') + '\')', title:'Open ' + f + '\'s chart'}] : [], more:more}) + '</div>')]);
   };
@@ -16742,11 +16756,11 @@ function lopDo(id, k){
   if(k === 'task'){ o.tried.push([riNow(), 'Dr. Pannozzo', 'Asked Dolly to try again']); riTask(o.pt, 'Reach ' + P.n + ': ' + o.what.charAt(0).toLowerCase() + o.what.slice(1), 'high', 'Overdue loop. Log every attempt; it comes back to Dr. Pannozzo after 3.'); toast('Task sent to Dolly · every attempt is logged'); }
   riRender();
 }
-function lopDrawer(id, title, desc, go, inner, onGo){
+function lopDrawer(id, title, desc, go, inner, onGo, goTitle){
   var host = document.getElementById('ri-host'); if(!host){ host = document.createElement('div'); host.id = 'ri-host'; document.body.appendChild(host); }
   host.innerHTML = SC.html('Drawer', {id:'lop-drw', title:title, description:desc, primaryAction:{label:go, id:'lop-go'}, secondaryAction:{label:'Cancel', id:'lop-x'}}, SC.raw('<div class="lop-dbody">' + inner + '</div>'));
   var d = document.getElementById('lop-drw'); if(window.scDdAuto) scDdAuto(d);
-  var g = d.querySelector('#lop-go'), x = d.querySelector('#lop-x'); if(g) g.title = go === 'Extend' ? 'Save the new date and the reason; both are logged' : 'Close the loop with this reason; it is recorded in the chart'; if(x) x.title = 'Close this without changing anything';
+  var g = d.querySelector('#lop-go'), x = d.querySelector('#lop-x'); if(g) g.title = goTitle || (go === 'Extend' ? 'Save the new date and the reason; both are logged' : 'Close the loop with this reason; it is recorded in the chart'); if(x) x.title = 'Close this without changing anything';
   d.addEventListener('click', function(e){ if(e.target === d) return d.close(); var b = e.target.closest('button'); if(!b) return;
     if(b.id === 'lop-go'){ if(onGo(d) !== false) d.close(); return; } if(b.id === 'lop-x' || b.getAttribute('aria-label') === 'Close') d.close(); });
   d.showModal();
@@ -16768,6 +16782,41 @@ function lopClose(id){
       var v = (d.querySelector('#lop-why-v') || {}).value || 'done', lab = ops.filter(function(x){ return x.value === v; })[0];
       o.tried.push([riNow(), 'Dr. Pannozzo', 'Closed: ' + (lab ? lab.label : 'closed')]); RI.lopGone[id] = 1; riRender(); toast('Loop closed · ' + (lab ? lab.label.toLowerCase() : '') + ' · recorded in the chart'); });
 }
+/* a redirected referral: the same letter goes to the new clinic, and a new loop starts at Sent */
+function lopRerefer(id){
+  var o = lopLoop(id), P = RI_PT[o.pt];
+  riTask(o.pt, 'Send ' + P.n + '\'s neurology referral to the Island Health headache clinic', 'routine', 'Redirected by Dr. L. Fraser on 3 Dec. Same referral letter, signed by Dr. Pannozzo. Log when it is acknowledged and accepted.');
+  o.tried.push([riNow(), 'Dr. Pannozzo', 'Re-referred to the headache clinic']); RI.lopGone[id] = 1; riRender();
+  toast('Re-referral started · Dolly sends the same letter · a new loop starts at Sent');
+}
+/* Daniel's referral response: "let us know if the referral becomes more urgent". The doctor writes what changed; Dolly faxes it */
+function lopSoonerDrawer(pt, spec, title, onDone){
+  var P = RI_PT[pt], f = P.n.split(' ')[0];
+  lopDrawer(null, 'Ask to see sooner', f + ' · ' + title, 'Send to Dolly',
+    SC.html('Input', {label:'What has changed, for the specialist', id:'lop-sw', placeholder:'For example: much worse in the last 2 weeks, now off work'}) +
+    '<p class="lop-hint">' + SC.icon('send', {size:16}) + 'Dolly faxes your note to ' + csEsc(spec) + ' and logs their answer on the referral.</p>', function(d){
+      var w = d.querySelector('#lop-sw'); if(!w.value.trim()){ toast('Say what has changed; the specialist decides on it'); w.focus(); return false; }
+      riTask(pt, 'Fax ' + spec + ': ' + P.n + '\'s referral is more urgent', 'high', 'From Dr. Pannozzo: ' + w.value.trim() + '. Ask for an earlier date and log the answer on the referral.');
+      onDone(w.value.trim()); toast('Sent to Dolly · she faxes ' + spec + ' and logs the answer'); }, 'Dolly faxes your note to the specialist and logs the answer');
+}
+function lopSooner(id){
+  var o = lopLoop(id), spec = (/^(Dr\. [A-Z]\. [A-Za-z]+)/.exec(o.from) || ['', 'the specialist'])[1];
+  lopSoonerDrawer(o.pt, spec + '\'s office', o.what, function(w){ o.tried.push([riNow(), 'Dr. Pannozzo', 'Asked to see sooner: ' + w]); riRender(); });
+}
+/* a referral accepted with a set date, as in Daniel's example of 5 Dec (made-up patient). It is a notice; Seen files the date and the
+   labs asked for before it. The loop stays open until the final report, and comes to Overdue if none arrives 2 weeks after the visit. */
+RI_ROWS.push({id:'v9', why:'585 Kidney disease', pt:'mercer', type:'Referral status', status:'Accepted', via:'Fax', fax:true, from:'Nephrology, Dr. T. Varga', pages:'1 of 1',
+  rec:riShiftStr('21 November, 4:17 PM'), act:'refacc', refOn:riShiftStr('6 November'),
+  text:'Referral accepted: appointment 2 September 2027, 3:00 PM. Before it: a medical history questionnaire, triage labs in April 2027, and labs 1 to 2 weeks before the appointment. Please tell us if it becomes more urgent.'});
+if(typeof RI_FAXES !== 'undefined') RI_FAXES.push({id:'fx15', at:riShiftStr('21 November, 4:17 PM'), from:'Nephrology, Dr. T. Varga', num:'250 555 0193', pages:1, parts:[{p:'1', row:'v9'}]});
+RI_ACT.refacc = ['secondary-main', 'Seen', 'check', 'File the appointment date in the chart and set reminders for the labs before it. The referral stays open until the final report'];
+var lopV2Do0 = riV2Do;
+riV2Do = function(id, k){
+  var r = riRow(id); if(k !== 'refacc') return lopV2Do0(id, k);
+  riTask(r.pt, 'Labs before nephrology for ' + RI_PT[r.pt].n + ': April 2027, and 19 to 26 August 2027', 'routine', 'Asked by Dr. T. Varga\'s office: triage labs in April, labs 1 to 2 weeks before the 2 September 2027 appointment. Text reminders to the patient; requisitions to Dr. Pannozzo to sign.');
+  return riDone(id, 'Seen · appointment 2 Sep 2027 in the chart · lab reminders set · open until the final report');
+};
+function lopRowSooner(id){ var r = riRow(id); lopSoonerDrawer(r.pt, 'Dr. T. Varga\'s office', 'Nephrology referral, accepted for 2 Sep 2027', function(){ RI.done[id] = 'Asked to see sooner · Dolly faxes your note'; RI.recent[id] = 1; riRender(); }); }
 /* ---------- the opened report: the loop, and what happens at sign-off ---------- */
 function lopAbn(r){ return /^(critical|alert|abnormal)$/.test(riFlag(r)); }
 var LOP_WHY = {behdis:'Potassium 6.3 mmol/L', manjit:'Hemoglobin 71 g/L', gloria:'Troponin I 0.42 µg/L', walter:'Potassium 5.4 and creatinine 142', teresa:'A1c 7.9%, fasting glucose 8.4'};
@@ -17854,7 +17903,7 @@ RI.wl = [{id:'w1', name:'Watching', pts:['gloria', 'gary'], meta:{gloria:{reason
 RI.wlog = [];
 var RI_FOLLOW = {
   gary:[{n:'CT chest, abdomen and pelvis with intravenous contrast', urg:'Urgent', steps:['Ordered', 'Booked', 'Scan done', 'Report', 'Reviewed'], st:['done', 'todo', 'todo', 'todo', 'todo'], d:['Nov 20'], stall:'No booking yet · 2 days'},
-    {n:'Urology referral', urg:'Urgent', steps:['Referred', 'Booked', 'Seen by specialist', 'Consult report', 'Reviewed'], st:['done', 'todo', 'todo', 'todo', 'todo'], d:['Nov 20'], stall:'No booking yet · 2 days'}]
+    {n:'Urology referral', urg:'Urgent', steps:['Sent', 'Acknowledged', 'Accepted', 'Final report', 'Reviewed'], st:['done', 'todo', 'todo', 'todo', 'todo'], d:['Nov 20'], stall:'Not acknowledged yet · 2 days'}]
 };
 var RI_PTTASKS = {gary:[['Book the urgent CT chest, abdomen and pelvis', 'Dolly', 'Today'], ['Chase the urgent urology referral', 'Dolly', 'Today']]};
 function riWatchedBy(pt){ return (RI.wl || []).filter(function(w){ return w.pts.indexOf(pt) > -1; }); }
@@ -25976,7 +26025,7 @@ function smPaint(){
    steps; a step is done (navy), waiting on others (amber), needs you (red) or not reached yet (grey). Needs you first, closed
    loops last. Click an order to drill down: every step with its date, who and the source.
    ========================================================================= */
-var LP_STEPS = {lab:['Ordered', 'Collected', 'Result', 'Reviewed'], img:['Ordered', 'Booked', 'Report', 'Reviewed'], proc:['Ordered', 'Booked', 'Report', 'Reviewed'], ref:['Referred', 'Booked', 'Seen by specialist', 'Consult report', 'Reviewed'], prev:['Due', 'Done']};
+var LP_STEPS = {lab:['Ordered', 'Collected', 'Result', 'Reviewed'], img:['Ordered', 'Booked', 'Report', 'Reviewed'], proc:['Ordered', 'Booked', 'Report', 'Reviewed'], ref:['Sent', 'Acknowledged', 'Accepted', 'Final report', 'Reviewed'], prev:['Due', 'Done']};
 var LP_SEC = {prev:'lpPrev', lab:'lpLab', img:'lpImg', proc:'lpProc', ref:'lpRef'};
 /* a step: [state, short date, detail for the drill-down, source] */
 var LOOPS = {
@@ -26007,7 +26056,7 @@ var LOOPS = {
     {id:'calcium', t:'lab', n:'Calcium', why:'Osteoporosis on denosumab · before each dose · 733.00', fact:'Denosumab last 19 May, due 17 November · no calcium on file', rule:'Health Canada · calcium before each dose',
       st:[['you', 'Not yet', 'Not ordered.', 'Cedar, from the chart'], ['todo', '', '', ''], ['todo', '', '', ''], ['todo', '', '', '']], acts:['order', 'dismiss']},
     {id:'cardio', t:'ref', n:'Cardiology', spec:'Dr. S. Rao, Royal Jubilee', urg:'Urgent', why:'Exertional chest pressure · possible unstable angina · 786.5', fac:'Dr. S. Rao, cardiology, Royal Jubilee',
-      st:[['done', 'Nov 20', 'Referral faxed 20 November 2026 to Dr. S. Rao, cardiology, Royal Jubilee; delivered.', 'Fax confirmation'], ['wait', 'Not yet', 'Appointment notice received 21 November; waiting for you in the inbox (Notices).', 'Appointment notice (fax)'], ['todo', '', '', ''], ['todo', '', '', ''], ['todo', '', '', '']], acts:['remind']}
+      st:[['done', 'Nov 20', 'Referral faxed 20 November 2026 to Dr. S. Rao, cardiology, Royal Jubilee; delivered.', 'Fax confirmation'], ['done', 'Nov 21', 'Acknowledged by Dr. Rao\'s office with the appointment notice of 21 November.', 'Appointment notice (fax)'], ['wait', 'Not yet', 'Appointment notice received 21 November; it becomes Accepted when you have seen it in the inbox (Notices).', 'Appointment notice (fax)'], ['todo', '', '', ''], ['todo', '', '', '']], acts:['remind']}
   ]
 };
 var LP_ACT = {
@@ -26035,7 +26084,7 @@ function lpGeneric(name){
     var st = over ? [['you', 'Not yet', v2Cap(sub) + '.', ''], ['todo', '', '', ''], ['todo', '', '', ''], ['todo', '', '', '']]
       : back ? [['done', '', 'Ordered.', ''], ['done', '', 'Arranged.', ''], ['wait', 'Not back', v2Cap(sub) + '.', ''], ['todo', '', '', '']]
       : [['done', '', 'Ordered.', ''], ['wait', 'Not yet', v2Cap(sub) + '.', ''], ['todo', '', '', ''], ['todo', '', '', '']];
-    if(ty === 'ref') st.splice(2, 0, ['todo', '', '', '']);   /* referrals: Referred, Booked, Seen by specialist, Consult report, Reviewed */
+    if(ty === 'ref') st.splice(2, 0, back ? ['done', '', 'Accepted.', ''] : ['todo', '', '', '']);   /* referrals (Daniel, 5 Dec): Sent, Acknowledged, Accepted, Final report, Reviewed */
     out.push({id:'g' + i, t:ty, n:t, why:'', st:st, acts:over ? ['order', 'elsewhere'] : ['remind']});
   });
   return out;
@@ -26046,7 +26095,7 @@ function lpTag(L){
   var s = lpState(L), w = L.st.filter(function(x){ return x[0] === 'wait'; })[0];
   /* 4. say what it is waiting for; with a real appointment, say when */
   if(L.appt && s === 'wait'){ var dd = riDaysTo(L.appt.y, L.appt.m, L.appt.d); return ['Tag', {color:'neutral', startIcon:'calendar', title:'Appointment ' + L.appt.t}, 'Appointment ' + L.appt.t + ' (in ' + dd + (dd === 1 ? ' day)' : ' days)')]; }
-  if(s === 'wait'){ var lab = (LP_STEPS[L.t] || [])[L.st.indexOf(w)] || '', what = {Booked:'booking', Collected:'collection', Result:'the result', Report:'the report', 'Consult report':'the consult report', 'Seen by specialist':'the visit', Done:'it to be done'}[lab] || 'others';
+  if(s === 'wait'){ var lab = (LP_STEPS[L.t] || [])[L.st.indexOf(w)] || '', what = {Booked:'booking', Acknowledged:'acknowledgement', Accepted:'a date', 'Final report':'the final report', Collected:'collection', Result:'the result', Report:'the report', 'Consult report':'the consult report', 'Seen by specialist':'the visit', Done:'it to be done'}[lab] || 'others';
     return ['Tag', {color:'warning', title:'Waiting on ' + (L.fac || 'others')}, 'Waiting for ' + what]; }
   return s === 'you' ? ['Tag', {color:'error', title:'Needs you'}, 'Needs you'] : s === 'wait' ? ['Tag', {color:'warning', title:'Waiting on ' + (L.fac || 'others')}, 'Waiting'] : s === 'done' ? ['Tag', {color:'information', startIcon:'check', title:'Closed loop'}, 'Closed'] : ['Tag', {color:'neutral'}, 'Open'];
 }
