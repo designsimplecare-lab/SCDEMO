@@ -19449,6 +19449,8 @@ function cdrListen(){
 }
 function cdrRender(){
   var el = document.getElementById('cdr-card'); if(!el) return;
+  /* Ani, 6 Dec ("we do not need this, we have it in the top"): the top bar's Cedar has the visit preview and Ask Cedar; no card in the chart */
+  el.hidden = true; el.innerHTML = ''; var mid0 = document.getElementById('v2-key'); if(mid0) mid0.hidden = true; return;
   if(!PC_CURRENT || !(window.SC && SC.html) || (typeof cdOn === 'function' && !cdOn('review'))){ el.hidden = true; return; }
   el.hidden = false;
   var V = cdrLines(PC_CURRENT, false), nm = (rxRow(PC_CURRENT) || {}).pref || 'this patient';
@@ -26596,7 +26598,7 @@ function v2RenderKey(el, name, by){
   var pend = by['Pending'];
   el.hidden = false;
   /* Daniel, 17 Nov: the Visit preview lives in Cedar's card on the left; the middle column doesn't repeat it */
-  var cdrc = document.getElementById('cdr-card'); if(cdrc && !cdrc.hidden && cdrc.innerHTML){ el.hidden = true; }
+  el.hidden = true;   /* Ani, 6 Dec: the visit preview is in the top bar's Cedar only */
   CS.keyOpen = CS.keyOpen || {};
   /* T-038: Cedar off for chart review: no synthesized picture; the left Patient summary keeps every chart fact */
   /* Daniel, 4 Nov call 01:16:43: "Clinical summary. Clinical summary." — the heading (was Chart review); Ani 01:19:10: "first phase, just a regular clinical summary" */
@@ -30996,7 +30998,7 @@ function cv2CtxPaint(){
   if(sum) sum.hidden = !open;
   if(rail) rail.hidden = !(wide && !open);
   var mini = v2El('cdr-mini');
-  if(mini){ mini.hidden = !(wide && !open); if(!mini.firstChild) mini.innerHTML = '<span class="cs-ai-ic" aria-hidden="true">' + CEDAR_MARK + '</span>'; }
+  if(mini){ mini.hidden = true; if(!mini.firstChild) mini.innerHTML = '<span class="cs-ai-ic" aria-hidden="true">' + CEDAR_MARK + '</span>'; }
   if(t){
     var dr = !wide;
     /* the design system's quiet icon button: close in the drawer, hide or show on the wide layout (the panel is on the left) */
