@@ -453,9 +453,9 @@ function faxMins(x){ var m = /(\d+):(\d+) ([AP])M/.exec(x.at); return (x.on === 
 function pages(x){ return x.pages + (x.pages === 1 ? ' page' : ' pages'); }
 function faxTag(x){
   if(x.ok) return SC.html('Tag', {color:'success', startIcon:'check-circle'}, x.k ? FAX_K[x.k][5] : 'Filed');
-  if(x.crit) return SC.html('Tag', {color:'error', contrast:true}, 'Critical');
-  if(x.alert) return SC.html('Tag', {color:'warning', contrast:true}, 'Alert');
-  return SC.html('Tag', {}, x.k ? FAX_K[x.k][0] : 'Needs a patient match');
+  if(x.crit) return SC.html('Tag', {color:'error', startIcon:'error'}, 'Critical');
+  if(x.alert) return SC.html('Tag', {color:'warning', startIcon:'warning'}, 'Alert');
+  return SC.html('Tag', {startIcon:'information'}, x.k ? FAX_K[x.k][0] : 'Needs a patient match');
 }
 function faxRow(x){
   var q = "openFax('" + x.id + "')", st = x.ok ? (x.done || '') : x.crit ? 'Match now. Dr. Pannozzo has it.' : x.alert ? 'Match today. Dr. Pannozzo has it.' : '';
@@ -519,7 +519,7 @@ function mxList(){
   var x = byId(FAXES, MX.id), E = x.ex, L = charts(MX.q).slice(0, 8), ek = E && E.dob ? dateKey(E.dob) : '';
   if(!L.some(function(p){ return p.id === MX.pick; })) MX.pick = '';
   $('fx-list').innerHTML = L.length ? '<fieldset class="mx-chart" onchange="MX.pick=event.target.value;mxMore()"><legend class="sr-only">Charts found</legend>' + L.map(function(p){
-    return '<div class="mx-row">' + SC.html('Radio', {name:'fx-p', value:p.id, label:p.n, subLabel:p.sex}).replace('<input ', '<input ' + (MX.pick === p.id ? 'checked="" ' : '')) + (ek ? SC.html('Tag', dateKey(p.dob) === ek ? {color:'success'} : {}, dateKey(p.dob) === ek ? 'Date of birth matches' : 'Date of birth differs') : '') + '</div>'; }).join('') + '</fieldset>'
+    return '<div class="mx-row">' + SC.html('Radio', {name:'fx-p', value:p.id, label:p.n, subLabel:p.sex}).replace('<input ', '<input ' + (MX.pick === p.id ? 'checked="" ' : '')) + (ek ? SC.html('Tag', dateKey(p.dob) === ek ? {color:'success', startIcon:'check-circle'} : {startIcon:'information'}, dateKey(p.dob) === ek ? 'Date of birth matches' : 'Date of birth differs') : '') + '</div>'; }).join('') + '</fieldset>'
     : '<p class="soft">' + (norm(MX.q).length < 2 ? 'Type a name, a date of birth or a PHN.' : 'No chart found. Try the date of birth or the PHN.') + '</p>';
   mxMore();
 }
@@ -551,7 +551,7 @@ function renderDirectory(){
   var L = DIRECTORY.filter(function(d){ return !DIR_F || (DIR_F === 'yes') === d.accepting; }), y = DIRECTORY.filter(function(d){ return d.accepting; }).length;
   $('screen-directory').innerHTML = '<div class="pk-bar">' + pkFilter('dir', 'Filter by who is accepting', [{v:'', l:'All specialists', n:DIRECTORY.length}, {v:'yes', l:'Accepting', n:y}, {v:'no', l:'Not accepting', n:DIRECTORY.length - y}], DIR_F, 'setDirF') + '</div>' +
     pkTable('Directory', [['Specialist', '16%'], ['Specialty', '16%'], ['Accepting', '17%'], ['Wait', '11%'], ['Notes', ''], ['', '130px']], [{label:'', rows:L.map(function(d){
-      return [pkText(d.name, '', true), pkText(d.spec), pkTags(d.accepting ? SC.html('Tag', {color:'success', startIcon:'check-circle'}, 'Accepting') : SC.html('Tag', {}, 'Not accepting')), pkText(d.wait == null ? '–' : d.wait + (d.wait === 1 ? ' week' : ' weeks')), pkCell('<span class="pk-lines">' + scEsc(d.note) + '</span>'),
+      return [pkText(d.name, '', true), pkText(d.spec), pkTags(d.accepting ? SC.html('Tag', {color:'success', startIcon:'check-circle'}, 'Accepting') : SC.html('Tag', {startIcon:'cancel'}, 'Not accepting')), pkText(d.wait == null ? '–' : d.wait + (d.wait === 1 ? ' week' : ' weeks')), pkCell('<span class="pk-lines">' + scEsc(d.note) + '</span>'),
         pkActs({main:{label:'Edit', js:"openDir('" + d.id + "')", title:'Change what the directory says about ' + d.name}})]; })}], {pin:true});
 }
 function openDir(id){
