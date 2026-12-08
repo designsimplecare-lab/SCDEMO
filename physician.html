@@ -10897,6 +10897,7 @@ dialog#ri-drw{max-width:none;}
   </div>
   <div class="dsw-sec">
     <div class="dsw-row"><span>Show design notes</span><button class="dsw-tog" id="dsw-notes" onclick="dswNotes()"></button></div>
+    <div class="dsw-row"><span>Tasks and chat shared with the MOA portal</span><button class="btn xs" onclick="sclReset()" title="Clear the tasks and chat this browser shares with the MOA portal, and start again from the demo's own">Start again</button></div>
   </div>
   <div class="dsw-sec">
     <div class="dsw-grid"><a href="demo.html" style="width:100%;justify-content:center;">All demos &amp; prototypes</a></div>
@@ -12684,7 +12685,7 @@ function tmSelectChip(el){
    item on the list and shows how long it has been sitting.
    ============================================================ */
 var MOA_ROSTER = { primary:'Dolly', buddy:'Japneet', admin:'Practice admin' };  // production shows "Japneet Available · Buddy"; Daniel: "she sends it"
-var MOA_ON_SERVICE = 'Japneet';  // whoever holds the current call window (the buddy today)
+var MOA_ON_SERVICE = 'Dolly';  // whoever holds the current call window (Ani, 7 Dec: Dolly, the MOA the chat and the MOA portal show)
 
 /* Type is a badge, never a section. Daniel: "pretty much the tools i have
    on the chart ... its all consistent" */
@@ -13204,7 +13205,7 @@ function tkRow(t){
         : B('secondary-main', 'check', 'Complete', 'complete', 'Complete: ' + who, 'Mark this task done')];
   return SC.html('TableRow', {'data-prio':t.prio, hidden:!TK_OPEN[t.prio] || undefined},
     ['TableCell', {}, ptCell(t.patient, (t.preferred && t.preferred !== t.patient.split(' ')[0] ? t.preferred + ' · ' : '') + t.chart)],
-    ['TableCell', {}, ['TableCellContent', {label:t.title, strong:true, secondary:t.note, wrap:true}]],
+    ['TableCell', {}, ['TableCellContent', {label:t.title, strong:true, secondary:t.moaLast || t.note, wrap:true}]],
     ['TableCell', {}, ['TableCellContent', {type:'tags'}, SC.raw(tags)]],
     /* Ani, 14 Nov: the assignee carries their initials avatar too (the same AvatarCircle as patients; "Dr." is not an initial) */
     ['TableCell', {}, ['TableCellContent', {type:'icon-text', icon:['AvatarCircle', {size:'medium', name:String(t.to).replace(/^Dr\.?\s+/, ''), decorative:true}], label:t.to, secondary:t.role}]],
@@ -13214,6 +13215,7 @@ function tkRow(t){
 function tkToggle(pr){ TK_OPEN[pr] = !TK_OPEN[pr]; renderTasks(); }
 
 function renderTasks(){
+  if(typeof sclPush === 'function') sclPush();
   var fw = document.getElementById('tk-filters');
   var lw = document.getElementById('tk-list');
   if(!fw || !lw || typeof SC === 'undefined' || !SC.html) return;
@@ -13281,6 +13283,101 @@ function updateTaskFlag(){
   var f = document.getElementById('task-nav-flag');
   if(f){ f.textContent = n; f.style.display = n ? 'inline-flex' : 'none'; }
 }
+/* ===== The MOA portal link (Ani, 7 Dec: "MOA dashboard touch points seamlessly need to be connected with the doctor dashboard") =====
+   Both portals keep one task list and one chat in this browser (localStorage, so two tabs on the same site see each other).
+   Rule 12 holds: tasks travel doctor -> MOA only. Every hand-off already files its task through DOC_TASKS and renderTasks (Task the MOA,
+   the inbox and Overdue, Panel, the referral card, prescriptions, lab and imaging orders), so one push in renderTasks covers them all.
+   Dolly's replies, questions, attempts and Done come back to the same row; a task not reached after 3 attempts comes back to the doctor. */
+var SCL_KEY = 'sc.link.v1', SCL_READY = false;
+var SCL_CHAT0 = [
+  {who:'moa', text:'Referral fax to Dr. Singh confirmed sent.', time:'9:12 AM'}, {who:'dr', text:'Great, thanks', time:'9:14 AM'},
+  {who:'moa', text:'Reminder: the fee schedule update goes live Monday.', time:'9:40 AM'},
+  {who:'moa', text:'Gloria Mcdonald asked to move her follow-up to next week. OK to rebook?', time:'10:02 AM'}];
+function sclGet(){ try{ var d = JSON.parse(localStorage.getItem(SCL_KEY)); if(d && d.tasks) return d; }catch(e){} return {tasks:[], chat:null, dr:{}}; }
+function sclPut(d){ d.rev = Date.now(); try{ localStorage.setItem(SCL_KEY, JSON.stringify(d)); }catch(e){} }
+function sclHM(){ return new Date().toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}); }
+function sclKind(t){
+  var x = t.title || '';
+  if(/^(Call|Reach|Contact|Tell|Phone|Message)/i.test(x)) return 'call';
+  if(/^Book/i.test(x)) return 'book';
+  if(/refer/i.test(x) || t.type === 'Referrals') return 'ref';
+  if(/^(Fax|Send)/i.test(x) || /Prescriptions|Documents|Lab Work/.test(t.type)) return 'fax';
+  if(t.type === 'Imaging') return 'img';
+  return 'other';
+}
+function sclOf(t){
+  var note = t.note && t.note !== 'No note added' ? t.note : '';
+  return {id:t.sl, docId:t.id, patient:t.patient, title:t.title, note:note, type:t.type, kind:sclKind(t), urgent:t.prio === 'urgent' || t.prio === 'high',
+    at:t.age ? (t.age === 1 ? 'Yesterday' : t.age + ' days ago') : 'Today', at2:t.sclNew ? sclHM() : '', status:t.status === 'complete' ? 'done' : 'open',
+    max:/after 3/i.test(note) ? 3 : 0, src:t.src === 'slack' ? 'Slack' : '',
+    thread:(t.tries || []).map(function(y){ return {who:y[1], kind:'Attempt', text:y[2], at:'Today, ' + y[0]}; })};
+}
+/* a new hand-off: sent to the MOA portal the moment it is filed */
+function sclPush(){
+  if(!SCL_READY) return;
+  var d = null;
+  DOC_TASKS.forEach(function(t){ if(t.role !== 'MOA' || t.sl) return; d = d || sclGet(); t.sl = 'L' + t.id; t.sclNew = true; t.seen = (t.tries || []).length;
+    if(!d.tasks.some(function(x){ return x.id === t.sl; })) d.tasks.unshift(sclOf(t)); });
+  if(d) sclPut(d);
+}
+function sclStatus(t){ if(!t || !t.sl || t.back) return; var d = sclGet(), x = d.tasks.filter(function(y){ return y.id === t.sl; })[0]; if(!x) return;
+  x.status = t.status === 'complete' ? 'done' : (x.status === 'done' ? 'open' : x.status); sclPut(d); }
+/* what Dolly did, back on the doctor's row (and a toast when it happens while he is here) */
+function sclPull(live){
+  var d = sclGet(), changed = false, said = [];
+  d.tasks.forEach(function(x){
+    var t = DOC_TASKS.filter(function(y){ return y.sl === x.id || y.id === x.docId; })[0];
+    if(!t){ t = {id:x.docId, title:x.title, type:x.type, prio:x.urgent ? 'high' : 'routine', age:0, to:'Dolly', role:'MOA', patient:x.patient, preferred:String(x.patient).split(' ')[0],
+      chart:'#—', verified:true, status:'open', carried:0, due:'Today', dueIn:0, note:x.note || 'No note added', seen:0, sclNew:true}; DOC_TASKS.unshift(t); changed = true; }
+    t.sl = x.id;
+    var n = x.thread.length;
+    if(n !== (t.seen || 0)){
+      if(live) x.thread.slice(t.seen || 0).forEach(function(m){ said.push([x, m]); });
+      t.seen = n; changed = true;
+      var m = x.thread[n - 1]; t.moaLast = m ? m.who + ', ' + String(m.at).replace(/^Today, /, '') + ': ' + m.text : '';
+      t.tries = x.thread.filter(function(y){ return y.kind === 'Attempt'; }).map(function(y){ return [String(y.at).replace(/^Today, /, ''), y.who, y.text]; });
+    }
+    if(x.back){ if(t.role !== 'Physician'){ t.to = 'Dr. D. Pannozzo'; t.role = 'Physician'; t.prio = 'urgent'; t.due = 'Today'; t.dueIn = 0; t.back = true; t.status = 'open'; changed = true; } }
+    else { var c = x.status === 'done' ? 'complete' : 'open'; if(t.status !== c){ t.status = c; changed = true; } }
+  });
+  for(var i = DOC_TASKS.length - 1; i >= 0; i--){ var t = DOC_TASKS[i]; if(t.sl && t.sclNew && !d.tasks.some(function(x){ return x.id === t.sl; })){ DOC_TASKS.splice(i, 1); changed = true; } }
+  if(changed && typeof renderTasks === 'function') renderTasks();
+  said.forEach(function(p){ var x = p[0], m = p[1], f = String(x.patient).split(' ')[0];
+    toast(m.who + (x.back && m.kind === 'Escalated' ? ' sent back ' : m.kind === 'Done' ? ' finished ' : m.kind === 'Question' ? ' asked about ' : ' updated ') + f + '\'s task: ' + m.text); });
+}
+/* one chat: what the doctor writes reaches the MOA portal, and Dolly's messages arrive here */
+function sclChatPull(live){
+  var d = sclGet(), T = MOA_THREADS[0]; if(!d.chat || !T) return;
+  var before = T.messages.length;
+  T.messages = d.chat.map(function(m){ return {from:m.who === 'dr' ? 'me' : 'them', text:scEsc(m.text), time:m.time}; });
+  var fresh = d.chat.slice(before).filter(function(m){ return m.who === 'moa'; });
+  if(live && fresh.length){
+    var open = activeChatThread === 'moa' && (document.getElementById('chat-panel') || {}).classList && document.getElementById('chat-panel').classList.contains('show');
+    if(!open) T.unread += fresh.length;
+    updateChatBadge(); if(activeChatThread === 'moa') renderMessages();
+    toast('Dolly: ' + fresh[fresh.length - 1].text);
+  }
+}
+function sclChatSend(text){ var d = sclGet(); d.chat = d.chat || SCL_CHAT0.slice(); d.chat.push({who:'dr', text:text, time:sclHM()}); sclPut(d); }
+function sclDr(){ var d = sclGet(), on = BRK.on ? +BRK.on : 0; if((d.dr || {}).brk === on && d.dr.seen) return; d.dr = {brk:on, seen:1}; sclPut(d); }
+function sclReset(){
+  try{ localStorage.removeItem(SCL_KEY); }catch(e){}
+  for(var i = DOC_TASKS.length - 1; i >= 0; i--) if(DOC_TASKS[i].sclNew) DOC_TASKS.splice(i, 1);
+  DOC_TASKS.forEach(function(t){ delete t.sl; delete t.moaLast; });
+  SCL_READY = false; sclInit(); toast('The MOA portal starts again from the demo\'s own tasks and chat');
+}
+function sclInit(){
+  var d = sclGet();
+  DOC_TASKS.forEach(function(t){ if(t.role !== 'MOA') return; t.sl = 'L' + t.id; t.seen = (t.tries || []).length;
+    if(!d.tasks.some(function(x){ return x.id === t.sl; })) d.tasks.push(sclOf(t)); });
+  if(!d.chat) d.chat = SCL_CHAT0.slice();
+  d.dr = {brk:BRK.on ? +BRK.on : 0, seen:1};
+  sclPut(d); SCL_READY = true;
+  sclPull(false); sclChatPull(false); renderTasks();
+}
+window.addEventListener('load', function(){ setTimeout(sclInit, 0); });
+window.addEventListener('storage', function(e){ if(e.key === SCL_KEY || e.key === null){ sclPull(true); sclChatPull(true); } });
+
 /* ===== Off service =====
    Daniel: "Off Service is just so that your patients know where you are and
    don't call the clinic that often." Seen by all patients, and it takes the
@@ -13651,11 +13748,11 @@ function taskComplete(id){
   var t = taskFind(id); if(!t) return;
   if(t.formId && t.status !== 'complete') return formTaskOpen(t);   /* a form is completed by signing it and sending it, never by a tick */
   t.status='complete'; Object.keys(SD.out).forEach(function(n){ ((SD.out[n] || {}).docs || []).forEach(function(e){ if(e.k === 'form' && e.task === id) formAfter(n, e); }); });   /* the MOA sent a signed form: it is completed */
-  renderTasks(); toast('Completed');
+  renderTasks(); if(typeof sclStatus === 'function') sclStatus(t); toast('Completed');
 }
 function taskReopen(id){
   var t = taskFind(id); if(!t) return;
-  t.status='open'; renderTasks(); toast('Reopened');
+  t.status='open'; renderTasks(); if(typeof sclStatus === 'function') sclStatus(t); toast('Reopened');
 }
 
 function sendTaskMoa(){
@@ -14573,7 +14670,8 @@ function sendChatMessage(){
   if(!text || !activeChatThread) return;
   var t = MOA_THREADS.find(function(x){ return x.id===activeChatThread; });
   var now = new Date();
-  t.messages.push({ from:'me', text:text, time: now.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}) });
+  t.messages.push({ from:'me', text:scEsc(text), time: now.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}) });
+  if(t.id === 'moa' && typeof sclChatSend === 'function') sclChatSend(text);
   input.value = '';
   renderMessages();
   renderChatSuggest();
@@ -17286,6 +17384,7 @@ function brkPaint(){
   var bl = document.getElementById('pd-brk-l'), bb = document.getElementById('pd-brk'); if(bl) bl.textContent = BRK.on ? 'End break' : 'Take a break';
   if(bb) bb.title = BRK.on ? 'End the break; it is recorded and not counted' : 'Start a break: a stopwatch that keeps the time off your counted time. Breaks are never paid time';
   clearTimeout(BRK.tick); if(BRK.on) BRK.tick = setTimeout(brkPaint, 30000);
+  if(typeof sclDr === 'function') sclDr();
   brkCard();
 }
 function brkToggle(){

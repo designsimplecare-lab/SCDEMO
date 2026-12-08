@@ -39,7 +39,7 @@
     <header class="topbar">
       <div class="tb-left"><h1 class="tb-title" id="tb-title">Today</h1><span class="tb-meta" id="tb-meta"></span></div>
       <div class="tb-right">
-        <div class="pk-pair"><span id="pair-av"></span><span><b>Paired with Dr. Pannozzo</b><span class="s">Chat open · call window</span></span></div>
+        <div class="pk-pair"><span id="pair-av"></span><span><b>Paired with Dr. Pannozzo</b><span class="s" id="pair-st">Online · call window</span></span></div>
         <span class="pk-tb" id="pk-theme"></span>
         <div class="pk-tb" style="position:relative"><button type="button" class="pk-profile" id="profile-btn" aria-label="Your profile: Dolly, MOA, available" title="Your profile, the other portals and sign out" aria-haspopup="menu" aria-expanded="false" aria-controls="profile-menu" onclick="pkPop('profile-menu')"></button><div class="pk-pop" id="profile-menu" hidden></div></div>
       </div>
@@ -64,66 +64,76 @@
 <script>
 function $(id){ return document.getElementById(id); }
 function nowTime(){ return new Date().toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}); }
-/* today in this prototype: Tue 6 Oct 2026, the same day as the billing portal (Ani's brief) */
-var TODAY = '2026/Oct/06';
+/* Ani, 7 Dec: one day with the physician portal: today is today, and every date is counted back from it
+   (the data was written for Tue 6 Oct 2026; dAgo(n) is n days before today) */
+var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function dAt(n){ var d = new Date(); d.setDate(d.getDate() - n); return d; }
+function dAgo(n){ var d = dAt(n); return d.getFullYear() + '/' + MON[d.getMonth()] + '/' + ('0' + d.getDate()).slice(-2); }
+function dDot(n){ var d = dAt(n); return d.getFullYear() + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + ('0' + d.getDate()).slice(-2); }
+function dDay(n){ return dAt(n).toLocaleDateString('en-US', {weekday:'short'}); }
+var TODAY = dAgo(0);
 var DOC = 'Dr. Pannozzo';
 
 /* ============================================================ data ============================================================
    Tasks only travel doctor -> MOA (rule 12). The MOA replies, asks a question on the task, or marks it done.
    type: call | ref | img | pay. status: open | mine (in progress) | done. */
-var TYPES = { call:{ic:'phone'}, ref:{ic:'user-assign'}, img:{ic:'radiology'}, pay:{ic:'dollar'} };
+var TYPES = { call:{ic:'phone'}, book:{ic:'calendar'}, ref:{ic:'user-assign'}, img:{ic:'radiology'}, fax:{ic:'send'}, other:{ic:'checklist'}, pay:{ic:'dollar'} };
 var TASKS = [
   {id:'t1', type:'call', label:'Call patient', patient:'Gloria Mcdonald', detail:'Dr. Pannozzo reviewed her troponin. Ask her to come in today and confirm she has a ride.', at:'8 min ago', urgent:true, status:'open', thread:[]},
   {id:'t2', type:'ref', label:'Reroute referral', patient:'Carol-Anne Feldman', detail:'Dr. Yu declined: not accepting new gynaecology referrals. Send it to the next name on the list.', at:'25 min ago', urgent:true, status:'open', thread:[]},
   {id:'t3', type:'img', label:'Book imaging', patient:'Behdis Maleki', detail:'Abdominal ultrasound. Find somewhere in Coquitlam or Port Moody with room this week.', at:'1 hr ago', status:'open', thread:[]},
-  {id:'t4', type:'call', label:'Call patient', patient:'Manjit', detail:'Haemoglobin is low. Book a follow-up in the next 48 hours.', at:'2 hrs ago', status:'open', thread:[]},
+  {id:'t4', type:'call', label:'Call patient', patient:'Manjit Dhaliwal', detail:'Haemoglobin is low. Book a follow-up in the next 48 hours.', at:'2 hrs ago', status:'open', thread:[]},
   /* Daniel, 5 Oct: the MOA follows up an outstanding payment link and can escalate an unpaid one. This is the task the
      physician portal's "Ask the MOA to follow up" sends (Claims > Private pay, K Arli Eyre's form, link sent 29 Sep). */
-  {id:'t8', type:'pay', label:'Follow up payment link', patient:'K Arli Eyre', detail:'Form payment link (sent 2026/Sep/29) still unpaid. Remind her; escalate if it stays unpaid.', at:'2026/Oct/02', at2:'10:05 AM', status:'open', thread:[]},
+  {id:'t8', type:'pay', label:'Follow up payment link', patient:'K Arli Eyre', detail:'Form payment link (sent ' + dAgo(7) + ') still unpaid. Remind her; escalate if it stays unpaid.', at:dAgo(4), at2:'10:05 AM', status:'open', thread:[]},
   {id:'t6', type:'ref', label:'Chase referral', patient:'Owen Brady', detail:'Orthopaedics referral sent 9 days ago, no acknowledgement. Call the office.', at:'Yesterday', status:'mine', thread:[{who:'Dolly', kind:'Reply', text:'Left a message with Dr. Sandhu’s office. Calling again tomorrow morning.', at:'Yesterday, 3:40 PM'}]},
-  {id:'t7', type:'call', label:'Call patient', patient:'Greg', detail:'Confirm his pharmacy for the renewal.', at:'Yesterday', status:'done', thread:[{who:'Dolly', kind:'Done', text:'Pharmacy confirmed with the patient.', at:'Yesterday, 11:15 AM'}]}
+  {id:'t7', type:'call', label:'Call patient', patient:'Greg Whitmore', detail:'Confirm his pharmacy for the renewal.', at:'Yesterday', status:'done', thread:[{who:'Dolly', kind:'Done', text:'Pharmacy confirmed with the patient.', at:'Yesterday, 11:15 AM'}]}
 ];
 /* The unmatched consult note used to arrive as a task from auto-routing. Only the doctor creates tasks (rule 12), so it
    now waits in the Fax inbox with the other unmatched documents. */
 var REFERRALS = [
-  {id:'r1', patient:'Carol-Anne Feldman', spec:'Gynaecology', to:'Dr. Yu', sent:'2026/Sep/18', stage:'rejected', reason:'Not accepting new referrals'},
-  {id:'r2', patient:'Owen Brady', spec:'Orthopaedics', to:'Dr. Sandhu', sent:'2026/Sep/27', stage:'sent', reason:'No acknowledgement in 9 days'},
+  /* Daniel, 5 Dec: Sent, Acknowledged, Accepted (a time frame or a set date), Final report; only the final report closes a referral.
+     late: overdue the way the doctor's Overdue tab counts it (not acknowledged, past its time frame, or seen with no report) */
+  {id:'r1', patient:'Carol-Anne Feldman', spec:'Gynaecology', to:'Dr. Yu', sent:dAgo(18), stage:'declined', reason:'Declined: not accepting new referrals'},
+  {id:'r2', patient:'Owen Brady', spec:'Orthopaedics', to:'Dr. Sandhu', sent:dAgo(9), stage:'sent', late:true, reason:'Not acknowledged in 9 days'},
   {id:'r3', patient:'Gloria Mcdonald', spec:'Cardiology', to:'Dr. Aziz', sent:TODAY, stage:'sent', reason:'Urgent, flagged by Dr. Pannozzo'},
-  {id:'r4', patient:'Behdis Maleki', spec:'Haematology', to:'Dr. Chen', sent:'2026/Sep/09', stage:'accepted', reason:'Appointment 2026/Nov/12'},
-  {id:'r5', patient:'Grace Lin', spec:'Endocrinology', to:'Dr. Okafor', sent:'2026/Sep/02', stage:'booked', reason:'Seen 2026/Oct/01, report received'},
-  {id:'r6', patient:'Nadia Hassan', spec:'Dermatology', to:'Dr. Patel', sent:'2026/Sep/16', stage:'rejected', reason:'Outside the catchment area'}
+  {id:'r7', patient:'Teresa Alvarez', spec:'Rheumatology', to:'Dr. Lam', sent:dAgo(12), stage:'ack', reason:'Acknowledged ' + dAgo(8) + ' · no date yet'},
+  {id:'r8', patient:'Robert Fenwick', spec:'Urology', to:'Dr. Brar', sent:dAgo(15), stage:'accepted', reason:'Accepted · to be seen within 6 weeks'},
+  {id:'r4', patient:'Behdis Maleki', spec:'Haematology', to:'Dr. Chen', sent:dAgo(27), stage:'accepted', late:true, reason:'Seen ' + dAgo(6) + ' · no final report yet'},
+  {id:'r5', patient:'Grace Lin', spec:'Endocrinology', to:'Dr. Okafor', sent:dAgo(34), stage:'report', reason:'Final report received ' + dAgo(1) + ' · closed'},
+  {id:'r6', patient:'Nadia Hassan', spec:'Dermatology', to:'Dr. Patel', sent:dAgo(20), stage:'declined', reason:'Declined: outside the catchment area'}
 ];
 var IMAGING = [
   {id:'i1', patient:'Behdis Maleki', test:'Abdominal ultrasound', area:'Coquitlam / Port Moody', status:'scouting', note:'Two clinics contacted, waiting on a callback.'},
-  {id:'i2', patient:'K Arli Eyre', test:'Chest X-ray', area:'Port Coquitlam', status:'booked', note:'Wed 2026/Oct/07, 10:15 AM · Eagle Ridge'},
+  {id:'i2', patient:'K Arli Eyre', test:'Chest X-ray', area:'Port Coquitlam', status:'booked', note:dDay(-1) + ' ' + dAgo(-1) + ', 10:15 AM · Eagle Ridge'},
   {id:'i3', patient:'Andrey Abushakhmanov', test:'Sinus CT', area:'Burnaby', status:'blocked', note:'No room within 3 weeks. Ask Dr. Pannozzo in chat about alternatives.'}
 ];
 var CALLBACKS = [
   {id:'c1', patient:'Gloria Mcdonald', reason:'Troponin result: Dr. Pannozzo asked for same-day contact.', urgent:true, added:'8 min ago'},
-  {id:'c2', patient:'Manjit', reason:'Low haemoglobin: book a follow-up within 48 hours.', added:'2 hrs ago'},
+  {id:'c2', patient:'Manjit Dhaliwal', reason:'Low haemoglobin: book a follow-up within 48 hours.', added:'2 hrs ago'},
   /* Where the MOA meets a billing question, she passes it to the billing agent (Daniel, 5 Oct; Ani, 6 Oct). */
-  {id:'c5', patient:'Owen Brady', reason:'Called about a letter from MSP on his 2026/Aug/25 visit.', billing:true, added:'3 hrs ago'},
-  {id:'c3', patient:'Greg', reason:'Confirm his pharmacy for the renewal.', added:'Yesterday'},
+  {id:'c5', patient:'Owen Brady', reason:'Called about a letter from MSP on his ' + dAgo(42) + ' visit.', billing:true, added:'3 hrs ago'},
+  {id:'c3', patient:'Greg Whitmore', reason:'Confirm his pharmacy for the renewal.', added:'Yesterday'},
   {id:'c4', patient:'Nadia Hassan', reason:'Dermatology referral declined: explain the delay.', added:'Yesterday'}
 ];
 /* ex: what the document says about the patient, as written on it */
 var FAXES = [
   /* Daniel, 29 Nov, 7:00 PM: a critical result always reaches the doctor, matched or not; the MOA matches it in parallel, so it is first here */
-  {id:'f10', crit:true, from:'LifeLabs', doc:'Lab Report — Electrolytes — LifeLabs — 2026.10.06', pages:1, matched:'', ex:{name:'Harold Mercer', dob:'1947/Sep/09'}, ok:false, on:TODAY, at:'8:55 AM'},
-  {id:'f11', alert:true, from:'LifeLabs', doc:'Lab Report — Complete blood count — LifeLabs — 2026.10.06', pages:1, matched:'', ex:{name:'Irene Castillo', dob:'1962/May/17'}, ok:false, on:TODAY, at:'8:30 AM'},   /* Daniel, 29 Nov (answer 5): an unmatched Alert reaches the doctor too */
-  {id:'f1', from:'LifeLabs', doc:'Lab Report — Renal function panel — LifeLabs — 2026.10.06', pages:3, matched:'Behdis Maleki', ok:true, on:TODAY, at:'7:22 AM'},
-  {id:'f2', from:'Eagle Ridge Imaging', doc:'Imaging Report — Received 2026.10.06', pages:2, matched:'', ok:false, on:TODAY, at:'9:04 AM'},
-  {id:'f4', from:'Royal Columbian Hospital', doc:'Consult Report — Royal Columbian Hospital — Received 2026.10.06', pages:2, matched:'', ex:{name:'Frank D.', partial:true}, ok:false, on:TODAY, at:'6:51 AM'},
-  {id:'f3', from:'Dr. Okafor (endocrinology)', doc:'Consult Report — Endocrinology — Dr. P. Okafor (CPSBC 40217) — Received 2026.10.05', pages:4, matched:'Grace Lin', ok:true, on:'2026/Oct/05', at:'4:40 PM'},
+  {id:'f10', crit:true, from:'LifeLabs', doc:'Lab Report — Electrolytes — LifeLabs — ' + dDot(0), pages:1, matched:'', ex:{name:'Harold Mercer', dob:'1947/Sep/09'}, ok:false, on:TODAY, at:'8:55 AM'},
+  {id:'f11', alert:true, from:'LifeLabs', doc:'Lab Report — Complete blood count — LifeLabs — ' + dDot(0), pages:1, matched:'', ex:{name:'Irene Castillo', dob:'1962/May/17'}, ok:false, on:TODAY, at:'8:30 AM'},   /* Daniel, 29 Nov (answer 5): an unmatched Alert reaches the doctor too */
+  {id:'f1', from:'LifeLabs', doc:'Lab Report — Renal function panel — LifeLabs — ' + dDot(0), pages:3, matched:'Behdis Maleki', ok:true, on:TODAY, at:'7:22 AM'},
+  {id:'f2', from:'Eagle Ridge Imaging', doc:'Imaging Report — Received ' + dDot(0), pages:2, matched:'', ok:false, on:TODAY, at:'9:04 AM'},
+  {id:'f4', from:'Royal Columbian Hospital', doc:'Consult Report — Royal Columbian Hospital — Received ' + dDot(0), pages:2, matched:'', ex:{name:'Frank D.', partial:true}, ok:false, on:TODAY, at:'6:51 AM'},
+  {id:'f3', from:'Dr. Okafor (endocrinology)', doc:'Consult Report — Endocrinology — Dr. P. Okafor (CPSBC 40217) — Received ' + dDot(1), pages:4, matched:'Grace Lin', ok:true, on:dAgo(1), at:'4:40 PM'},
   /* Daniel, 28 Nov (results inbox, further changes 9): filing is clerical, so it left the doctor's results inbox and lives here. A result
      reaches the doctor only once it is attached to a chart; a critical result is the exception and goes to the doctor straight away. */
-  {id:'f5', from:'Valley Medical Laboratories', doc:'Lab Report — Thyroid — Valley Medical Laboratories — Received 2026.10.06', pages:1, matched:'', ex:{name:'Jennifer Paterson', dob:'1980/Apr/03', phn:'unreadable', close:'Jennifer Patterson, same date of birth'}, ok:false, on:TODAY, at:'7:15 AM'},
-  {id:'f6', from:'Coastal Diagnostics · fax 250 555 0147', doc:'Microbiology Report — Throat swab culture — Received 2026.10.06', pages:2, k:'nolab', matched:'Peter Novak', ok:false, on:TODAY, at:'7:40 AM'},
-  {id:'f7', from:'London Drugs, Fort Street', doc:'Pharmacy Request — Renewal — London Drugs Fort St — 2026.10.06', pages:1, k:'notforme', to:'Dr. L. Moreau', ok:false, on:TODAY, at:'8:02 AM'},
-  {id:'f8', from:'Fax from 604 555 0199', doc:'Unlabelled Clinical Document — Received 2026.10.06', pages:3, k:'unread', ok:false, on:TODAY, at:'8:47 AM'},
-  {id:'f9', from:'Island Health laboratory', doc:'Lab Report — Ferritin — Island Health Laboratory — Received 2026.10.06', pages:2, k:'noacc', matched:'Hannah Lee', ok:false, on:TODAY, at:'8:20 AM'},
+  {id:'f5', from:'Valley Medical Laboratories', doc:'Lab Report — Thyroid — Valley Medical Laboratories — Received ' + dDot(0), pages:1, matched:'', ex:{name:'Jennifer Paterson', dob:'1980/Apr/03', phn:'unreadable', close:'Jennifer Patterson, same date of birth'}, ok:false, on:TODAY, at:'7:15 AM'},
+  {id:'f6', from:'Coastal Diagnostics · fax 250 555 0147', doc:'Microbiology Report — Throat swab culture — Received ' + dDot(0), pages:2, k:'nolab', matched:'Peter Novak', ok:false, on:TODAY, at:'7:40 AM'},
+  {id:'f7', from:'London Drugs, Fort Street', doc:'Pharmacy Request — Renewal — London Drugs Fort St — ' + dDot(0), pages:1, k:'notforme', to:'Dr. L. Moreau', ok:false, on:TODAY, at:'8:02 AM'},
+  {id:'f8', from:'Fax from 604 555 0199', doc:'Unlabelled Clinical Document — Received ' + dDot(0), pages:3, k:'unread', ok:false, on:TODAY, at:'8:47 AM'},
+  {id:'f9', from:'Island Health laboratory', doc:'Lab Report — Ferritin — Island Health Laboratory — Received ' + dDot(0), pages:2, k:'noacc', matched:'Hannah Lee', ok:false, on:TODAY, at:'8:20 AM'},
   /* Labelling Standard SC-LAB-001 v2.0: a blank form is labelled Received Form, filed to the chart, and gives the doctor a task. Labels never carry a result. */
-  {id:'f12', from:'Emailed by the patient', doc:'Received Form — Functional Abilities — 2026.10.06', pages:3, k:'form', matched:'Andrey Abushakhmanov', ok:false, on:TODAY, at:'8:35 AM'}
+  {id:'f12', from:'Emailed by the patient', doc:'Received Form — Functional Abilities — ' + dDot(0), pages:3, k:'form', matched:'Andrey Abushakhmanov', ok:false, on:TODAY, at:'8:35 AM'}
 ];
 /* what each kind of filing problem needs: the tag, the one action, what happens, its icon, its hover text, the tag once done */
 var FAX_K = {
@@ -172,7 +182,7 @@ function go(s){
   document.querySelectorAll('.screen').forEach(function(x){ x.classList.toggle('active', x.id === 'screen-' + N.k); });
   document.querySelectorAll('.nav-btn').forEach(function(b){ var on = b.getAttribute('data-screen') === N.k; b.classList.toggle('active', on); if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   $('tb-title').innerHTML = N.label + (N.info ? scInfoHtml(N.info) : '');
-  $('tb-meta').textContent = N.k === 'today' ? 'Tuesday ' + TODAY : '';
+  $('tb-meta').textContent = N.k === 'today' ? new Date().toLocaleDateString('en-US', {weekday:'long'}) + ' ' + TODAY : '';
   window.scrollTo(0, 0); scSettle();
   try{ history.replaceState(null, '', location.pathname + location.search + '#' + N.k); }catch(e){}
 }
@@ -192,7 +202,7 @@ function shell(){
 var TASK_F = 'open', TASK_T = '';
 function setTaskF(f){ TASK_F = f; renderTasks(); }
 function setTaskT(t){ TASK_T = t; renderTasks(); }
-function lastLine(t){ var m = t.thread[t.thread.length - 1]; return m ? (m.kind === 'Question' ? 'Asked: ' : m.kind === 'Escalated' ? 'Escalated: ' : m.kind === 'Done' ? 'Done: ' : 'Reply: ') + m.text : ''; }
+function lastLine(t){ var m = t.thread[t.thread.length - 1]; return m ? (t.back ? 'Back with ' + DOC + ': ' : m.kind === 'Question' ? 'Asked: ' : m.kind === 'Escalated' ? 'Escalated: ' : m.kind === 'Done' ? 'Done: ' : m.kind === 'Attempt' ? 'Tried: ' : 'Reply: ') + m.text : ''; }
 function taskRow(t){
   var l = lastLine(t), q = "'" + t.id + "'";
   return [ptCell(t.patient),
@@ -220,13 +230,18 @@ function renderTasks(){
 function completeTask(id){
   var t = byId(TASKS, id); if(!t) return;
   t.status = 'done'; t.thread.push({who:'Dolly', kind:'Done', text:'Marked done.', at:'Today, ' + nowTime()});
-  pkClose(); renderTasks(); toast('Done · ' + t.patient);
+  sclSave(t); pkClose(); renderTasks(); toast('Done · ' + t.patient + (t.linked ? ' · ' + DOC + ' sees it on his task' : ''));
 }
-var EXAMPLES = {call:'Reached her. Coming in at 2 PM.', ref:'Sent to the next specialist. Calling Thursday.', img:'Booked at Eagle Ridge, Thu 2026/Oct/08, 9:30 AM.', pay:'Texted a reminder today.'};
+var EXAMPLES = {book:'Booked for Thursday at 10 AM.', fax:'Faxed; delivery receipt received.', other:'Done this morning.', call:'Reached her. Coming in at 2 PM.', ref:'Sent to the next specialist. Calling Thursday.', img:'Booked at Eagle Ridge, ' + dDay(-2) + ' ' + dAgo(-2) + ', 9:30 AM.', pay:'Texted a reminder today.'};
 function openTask(id){
   var t = byId(TASKS, id); if(!t) return;
-  var b = pkSec('', '<p>' + scEsc(t.detail) + '</p>');
-  if(t.type === 'pay') b += pkSec('Payment', pkDl([['Item', 'Form'], ['Payment link', 'Sent 2026/Sep/29 · unpaid'], ['When paid', 'Form released']]), 'Private pay only. MSP claims go to Japneet.');
+  var b = pkSec('', '<p>' + scEsc(t.detail) + '</p>' + (t.src ? '<p class="mx-note">From ' + scEsc(t.src) + '</p>' : ''));
+  /* Daniel, 5 Dec (closing the loop): every attempt is logged; after 3 the task goes back to the doctor */
+  if(t.max && t.status !== 'done'){ var na = tries(t).length;
+    b += pkSec('Attempts · ' + na + ' of ' + t.max, '<div class="pk-form"><div class="pk-acts">' + caBtn('secondary-main', 'Reached', "tryLog('" + t.id + "','reached')", 'Log that you reached ' + t.patient + ' and close the task', 'check') +
+      caBtn('secondary-main', 'No answer', "tryLog('" + t.id + "','none')", 'Log an attempt with no answer', 'phone') + caBtn('secondary-main', 'Left a message', "tryLog('" + t.id + "','msg')", 'Log an attempt where you left a message', 'chat-message') + '</div></div>',
+      'Each attempt shows on ' + DOC + '’s task. After ' + t.max + ' without reaching them, it goes back to him.'); }
+  if(t.type === 'pay') b += pkSec('Payment', pkDl([['Item', 'Form'], ['Payment link', 'Sent ' + dAgo(7) + ' · unpaid'], ['When paid', 'Form released']]), 'Private pay only. MSP claims go to Japneet.');
   if(t.type === 'ref'){ var r = REFERRALS.filter(function(x){ return x.patient === t.patient; })[0]; if(r) b += pkSec('Referral', pkDl([['Specialty', r.spec], ['Sent to', r.to + ' · ' + r.sent], ['Status', scEsc(stageLabel(r))]])); }
   var f = [];
   if(t.status !== 'done'){
@@ -249,12 +264,13 @@ function sendReply(id){
   var k = pkRadioVal('tk-kind') || 'Reply';
   t.thread.push({who:'Dolly', kind:k, text:v, at:'Today, ' + nowTime()});
   if(t.status === 'open') t.status = 'mine';
+  sclSave(t); if(k === 'Question') sclChat('Question on ' + t.patient + '’s task: ' + v);
   renderTasks(); openTask(id); toast((k === 'Question' ? 'Question' : 'Reply') + ' sent to ' + DOC);
 }
 function resendLink(id){
   var t = byId(TASKS, id);
   t.thread.push({who:'Dolly', kind:'Reply', text:'Resent the payment link to the patient.', at:'Today, ' + nowTime()});
-  if(t.status === 'open') t.status = 'mine';
+  if(t.status === 'open') t.status = 'mine'; sclSave(t);
   renderTasks(); openTask(id); toast('Payment link resent to ' + t.patient);
 }
 /* Daniel, 5 Oct: the MOA can escalate an unpaid link. The escalation goes back to Dr. Pannozzo on his own task (a reply,
@@ -264,50 +280,108 @@ function escalateLink(id){
   var t = byId(TASKS, id);
   pkConfirm('Escalate the unpaid link?', DOC + ' sees it on this task. The link stays open.', 'Escalate', function(){
     t.thread.push({who:'Dolly', kind:'Escalated', text:'Payment link still unpaid after reminders.', at:'Today, ' + nowTime()});
-    if(t.status === 'open') t.status = 'mine';
+    if(t.status === 'open') t.status = 'mine'; sclSave(t);
     renderTasks(); openTask(id); toast('Escalated to ' + DOC);
   });
 }
-function askDoc(how){ toast({chat:'Chat opened with ' + DOC, email:'Email to ' + DOC + ' opened', phone:'Calling ' + DOC}[how], 'information'); }
+function askDoc(how){ if(how === 'chat') return openChat(); toast({email:'Email to ' + DOC + ' opened', phone:'Calling ' + DOC}[how], 'information'); }
+function tries(t){ return t.thread.filter(function(m){ return m.kind === 'Attempt'; }); }
+function tryLog(id, k){
+  var t = byId(TASKS, id); if(!t) return; var f = t.patient.split(' ')[0];
+  t.thread.push({who:'Dolly', kind:'Attempt', text:{reached:'Reached ' + f, none:'No answer', msg:'Left a message'}[k], at:'Today, ' + nowTime()});
+  if(k === 'reached'){ t.status = 'done'; t.thread.push({who:'Dolly', kind:'Done', text:'Reached ' + f + '.', at:'Today, ' + nowTime()}); sclSave(t); pkClose(); renderTasks(); toast('Done · reached ' + f); return; }
+  if(tries(t).filter(function(m){ return !/^Reached/.test(m.text); }).length >= t.max){
+    t.status = 'done'; t.back = true; t.thread.push({who:'Dolly', kind:'Escalated', text:'Not reached after ' + t.max + ' attempts. Back to ' + DOC + '.', at:'Today, ' + nowTime()});
+    sclSave(t); sclChat('Couldn’t reach ' + t.patient + ' after ' + t.max + ' attempts. The task is back with you.'); pkClose(); renderTasks(); toast('Back to ' + DOC + ' after ' + t.max + ' attempts'); return; }
+  if(t.status === 'open') t.status = 'mine'; sclSave(t); renderTasks(); openTask(id); toast('Attempt logged · ' + tries(t).length + ' of ' + t.max);
+}
+
+/* ============================================================ link to the physician portal ============================================================
+   Ani, 7 Dec: the two portals keep one task list and one chat in this browser (localStorage; two tabs on the same site see each other).
+   A task Dr. Pannozzo files anywhere in his portal arrives here; what Dolly does on it goes back to his row. Tasks still go doctor -> MOA only. */
+var SCL_KEY = 'sc.link.v1', DR = {};
+var SCL_CHAT0 = [
+  {who:'moa', text:'Referral fax to Dr. Singh confirmed sent.', time:'9:12 AM'}, {who:'dr', text:'Great, thanks', time:'9:14 AM'},
+  {who:'moa', text:'Reminder: the fee schedule update goes live Monday.', time:'9:40 AM'},
+  {who:'moa', text:'Gloria Mcdonald asked to move her follow-up to next week. OK to rebook?', time:'10:02 AM'}];
+var KIND_L = {call:'Call patient', book:'Book a visit', ref:'Referral', img:'Book imaging', fax:'Fax', other:'Task'};
+function sclGet(){ try{ var d = JSON.parse(localStorage.getItem(SCL_KEY)); if(d && d.tasks) return d; }catch(e){} return {tasks:[], chat:null, dr:{}}; }
+function sclPut(d){ d.rev = Date.now(); try{ localStorage.setItem(SCL_KEY, JSON.stringify(d)); }catch(e){} }
+function sclSave(t){ if(!t || !t.linked) return; var d = sclGet(), x = d.tasks.filter(function(y){ return y.id === t.id; })[0]; if(!x) return;
+  x.status = t.status; x.thread = t.thread; x.back = !!t.back; sclPut(d); }
+function sclChat(text){ var d = sclGet(); d.chat = d.chat || SCL_CHAT0.slice(); d.chat.push({who:'moa', text:text, time:nowTime()}); sclPut(d); chatPaint(); }
+function sclPull(live){
+  var d = sclGet(), news = [];
+  d.tasks.forEach(function(x){
+    var t = byId(TASKS, x.id);
+    if(!t){ t = {id:x.id, linked:true, type:x.kind, label:KIND_L[x.kind] || 'Task', patient:x.patient, detail:x.title + (x.note ? '. ' + x.note : ''), at:x.at, at2:x.at2,
+      urgent:x.urgent, max:x.max, src:x.src ? 'Slack' : '', status:'open', thread:[]}; TASKS.unshift(t); if(live) news.push(t); }
+    t.thread = x.thread || []; t.back = !!x.back;
+    t.status = x.back ? 'done' : (x.status || 'open');
+  });
+  for(var i = TASKS.length - 1; i >= 0; i--){ var t = TASKS[i]; if(t.linked && !d.tasks.some(function(x){ return x.id === t.id; })) TASKS.splice(i, 1); }
+  DR = d.dr || {}; pairPaint();
+  if(READY){ renderTasks(); chatPaint(); }
+  news.forEach(function(t){ toast('New task from ' + DOC + ' · ' + t.label + ' · ' + t.patient, 'information'); });
+}
+function pairPaint(){ var e = $('pair-st'); if(!e) return; var hm = DR.brk ? new Date(DR.brk).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}) : '';
+  e.textContent = DR.brk ? 'On a break since ' + hm : 'Online · call window'; e.parentNode.parentNode.title = DR.brk ? DOC + ' is on a break since ' + hm + '. Tasks and messages wait for him.' : DOC + ' is online for this call window'; }
+/* one chat with the doctor: the same conversation as his "Dolly · Your MOA" chat */
+function chatHtml(){ var d = sclGet(), c = d.chat || SCL_CHAT0;
+  return '<ul class="pk-list" id="ch-list">' + c.map(function(m){ return '<li><span class="s">' + (m.who === 'dr' ? DOC : 'You') + ' · ' + scEsc(m.time) + '</span>' + scEsc(m.text) + '</li>'; }).join('') + '</ul>'; }
+function chatPaint(){ var l = $('ch-list'); if(l) l.outerHTML = chatHtml(); }
+function openChat(){
+  pkDrawer({title:'Chat with ' + DOC, description:DR.brk ? 'On a break. He sees your message when he is back.' : 'Online · the same chat he has open in his portal', body:pkSec('', chatHtml()) + pkSec('', '<div class="pk-form">' + pkArea({label:'Message', id:'ch-msg', placeholder:'For example: Gloria is coming in at 2 PM'}) + '</div>'),
+    foot:[{label:'Send', js:'chatSend()', icon:'send', title:'Send this to ' + DOC}], focus:'#ch-msg'});
+}
+function chatSend(){ var v = ($('ch-msg').value || '').trim(); if(!v){ pkErr('ch-msg', 'Write a message first.'); return; } sclChat(v); $('ch-msg').value = ''; toast('Sent to ' + DOC); }
+window.addEventListener('storage', function(e){ if(e.key === SCL_KEY || e.key === null) sclPull(true); });
 
 /* ============================================================ referrals ============================================================ */
-var STAGES = [{k:'rejected', l:'Declined'}, {k:'sent', l:'Sent'}, {k:'accepted', l:'Accepted'}, {k:'booked', l:'Booked'}];
+var STAGES = [{k:'declined', l:'Declined', ic:'cancel'}, {k:'sent', l:'Sent', ic:'send'}, {k:'ack', l:'Acknowledged', ic:'check'}, {k:'accepted', l:'Accepted', ic:'calendar'}, {k:'report', l:'Final report', ic:'file-check'}];
 var REF_T = 'all';
 function setRefT(v){ REF_T = v; renderReferrals(); }
-function stageLabel(r){ return r.stage === 'rejected' ? 'Declined · ' + r.reason : r.stage === 'sent' ? 'Sent ' + r.sent + ' · ' + r.reason : r.reason; }
+function stageLabel(r){ return (r.late ? 'Overdue · ' : '') + (r.stage === 'sent' ? 'Sent ' + r.sent + ' · ' : '') + r.reason; }
 function refTag(r){
-  return r.stage === 'rejected' ? SC.html('Tag', {startIcon:'cancel'}, 'Declined') : r.stage === 'sent' ? SC.html('Tag', {startIcon:'clock-time'}, 'Sent')
-    : SC.html('Tag', {color:'success', startIcon:'check-circle'}, r.stage === 'booked' ? 'Booked' : 'Accepted');
+  var S = STAGES.filter(function(x){ return x.k === r.stage; })[0] || STAGES[1];
+  return SC.html('Tag', r.stage === 'report' ? {color:'success', startIcon:'check-circle'} : r.stage === 'accepted' ? {color:'information', startIcon:S.ic} : {startIcon:S.ic}, S.l);
 }
+/* seen, and no report yet: ask for it; only the final report closes the referral */
+function askReport(id){ var r = byId(REFERRALS, id); r.late = false; r.reason = r.reason.replace(/ · no final report yet$/, '') + ' · final report asked for by fax today'; pkClose(); renderReferrals(); toast('Asked ' + r.to + '’s office for the final report · ' + r.patient); }
 function refRow(r){
   var q = "openRef('" + r.id + "')", call = {icon:'phone', js:"toast('Calling " + scJs(r.to) + "’s office','information')", title:'Call ' + r.to + '’s office'};
-  return [ptCell(r.patient), pkText(r.spec, r.to), pkTags(refTag(r)), pkCell('<span class="pk-lines">' + scEsc(r.reason) + '</span>'), pkCell(pkTwo(r.sent)),
-    pkActs(r.stage === 'rejected' ? {main:{label:'Send to the next', js:q, title:'Choose the next specialist and send the referral', icon:'send'}} : r.stage === 'sent' ? {icons:[call], main:{label:'Chase', js:q, title:'Open this referral to call the office or fax it again'}} : {main:{label:'Details', js:q, title:'Open this referral'}})];
+  return [ptCell(r.patient), pkText(r.spec, r.to), pkTags(refTag(r)), pkCell('<span class="pk-lines"><span>' + (r.late ? '<b>Overdue</b> · ' : '') + scEsc(r.reason) + '</span></span>'), pkCell(pkTwo(r.sent)),
+    pkActs(r.stage === 'declined' ? {main:{label:'Send to the next', js:q, title:'Choose the next specialist and send the referral', icon:'send'}}
+      : r.stage === 'sent' || r.stage === 'ack' ? {icons:[call], main:{label:'Chase', js:q, title:'Open this referral to call the office or fax it again'}}
+      : r.stage === 'accepted' && r.late ? {icons:[call], main:{label:'Ask for report', js:"askReport('" + r.id + "')", title:'Fax ' + r.to + '’s office for the final report; only the report closes the referral', icon:'send'}}
+      : {main:{label:'Details', js:q, title:'Open this referral'}})];
 }
 var REF_COLS = [['Patient', '20%'], ['Specialty', '14%'], ['Status', '14%'], ['What happened', ''], ['Sent', '11%'], ['', '244px']];
 function renderReferrals(){
   var n = {all:REFERRALS.length}; STAGES.forEach(function(s){ n[s.k] = REFERRALS.filter(function(r){ return r.stage === s.k; }).length; });
   var G = STAGES.filter(function(s){ return REF_T === 'all' || REF_T === s.k; }).map(function(s){ return {label:REF_T === 'all' ? s.l : '', rows:REFERRALS.filter(function(r){ return r.stage === s.k; }).map(refRow)}; });
-  $('screen-referrals').innerHTML = '<div class="pk-tabs">' + pkTabs('Referrals', [{v:'all', label:'All', n:n.all, icon:'checklist'}, {v:'rejected', label:'Declined', n:n.rejected, icon:'cancel'}, {v:'sent', label:'Sent', n:n.sent, icon:'send'}, {v:'accepted', label:'Accepted', n:n.accepted, icon:'check-circle'}, {v:'booked', label:'Booked', n:n.booked, icon:'calendar'}], REF_T, 'setRefT') + '</div><div style="height:4px"></div>' +
+  $('screen-referrals').innerHTML = '<div class="pk-tabs">' + pkTabs('Referrals', [{v:'all', label:'All', n:n.all, icon:'checklist'}].concat(STAGES.map(function(x){ return {v:x.k, label:x.l, n:n[x.k], icon:x.ic}; })), REF_T, 'setRefT') + '</div><div style="height:4px"></div>' +
     (G.some(function(g){ return g.rows.length; }) ? pkTable('Referrals', REF_COLS, G, {pin:true}) : pkEmpty('None here', ''));
-  pkFlag('referrals', n.rejected, true);
+  pkFlag('referrals', n.declined + REFERRALS.filter(function(r){ return r.late; }).length, true);
   renderToday();
 }
 function openRef(id){
   var r = byId(REFERRALS, id); if(!r) return;
   var d = DIRECTORY.filter(function(x){ return x.name === r.to; })[0], alt = DIRECTORY.filter(function(x){ return x.spec === r.spec && x.accepting && x.name !== r.to; });
   var b = pkSec('', pkDl([['Specialty', r.spec], ['Sent to', scEsc(r.to) + ' · ' + r.sent], ['Status', scEsc(stageLabel(r))], d && ['Note', scEsc(d.note)]])), f = [];
-  if(r.stage === 'rejected'){
+  if(r.stage === 'declined'){
     b += pkSec('Send to', '<div class="pk-form"><p class="mx-note">' + (alt.length ? 'Accepting: ' + alt.map(function(x){ return x.name + ' (' + x.wait + ' weeks)'; }).join(', ')
       : 'No other ' + r.spec.toLowerCase() + ' specialist is accepting. Add one, or ask ' + DOC + ' in chat.') + '</p>' + pkInput({label:'Specialist or clinic', id:'rf-to', value:alt[0] ? alt[0].name : ''}) + '</div>', 'The letter and attachments go unchanged. ' + DOC + ' stays responsible.');
     f = [{label:'Directory', js:"pkClose();go('directory')", icon:'contact-book', title:'Look up specialists in the directory'}, {label:'Send', js:"reroute('" + r.id + "')", icon:'send', title:'Send the referral to this specialist'}];
-  } else if(r.stage === 'sent')
+  } else if(r.stage === 'accepted' && r.late)
+    f = [{label:'Call office', js:"toast('Calling " + scJs(r.to) + "’s office','information')", icon:'phone', title:'Call ' + r.to + '’s office'}, {label:'Ask for report', js:"askReport('" + r.id + "')", icon:'send', title:'Fax the office for the final report'}];
+  else if(r.stage === 'sent' || r.stage === 'ack')
     f = [{label:'Call office', js:"toast('Calling " + scJs(r.to) + "’s office','information')", icon:'phone', title:'Call ' + r.to + '’s office'}, {label:'Fax again', js:"refax('" + r.id + "')", icon:'send', title:'Fax the same referral again'}];
-  pkDrawer({title:'Referral · ' + r.patient, description:r.spec + ' · ' + r.to, body:b, foot:f, focus:r.stage === 'rejected' ? '#rf-to' : null});
+  pkDrawer({title:'Referral · ' + r.patient, description:r.spec + ' · ' + r.to, body:b, foot:f, focus:r.stage === 'declined' ? '#rf-to' : null});
 }
 function reroute(id){
   var r = byId(REFERRALS, id), v = ($('rf-to').value || '').trim(); if(!v){ pkErr('rf-to', 'Add a recipient.'); return; }
-  r.to = v; r.stage = 'sent'; r.sent = TODAY; r.reason = 'Sent after a decline';
+  r.to = v; r.stage = 'sent'; r.sent = TODAY; r.late = false; r.reason = 'Sent after a decline';
   pkClose(); renderReferrals(); toast('Referral sent to ' + v + ' · ' + r.patient);
 }
 function refax(id){ var r = byId(REFERRALS, id); r.reason = 'Faxed again today'; pkClose(); renderReferrals(); toast('Referral faxed again to ' + r.to); }
@@ -331,7 +405,7 @@ function openImg(id){
   var b = pkSec('', pkDl([['Test', x.test], ['Area', x.area], ['Status', scEsc(x.note)]])), f;
   if(x.status === 'booked') f = [{label:'Resend confirmation', js:"toast('Confirmation sent to " + scJs(x.patient) + "')", icon:'send', title:'Send the patient the booking again', quiet:true}];
   else {
-    b += pkSec('Booking', '<div class="pk-form">' + pkInput({label:'Facility, date and time', id:'im-where', placeholder:'Eagle Ridge, Thu 2026/Oct/08, 9:30 AM'}) + '</div>', 'The patient gets it by text, and ' + DOC + ' sees it in the chart.');
+    b += pkSec('Booking', '<div class="pk-form">' + pkInput({label:'Facility, date and time', id:'im-where', placeholder:'Eagle Ridge, ' + dDay(-2) + ' ' + dAgo(-2) + ', 9:30 AM'}) + '</div>', 'The patient gets it by text, and ' + DOC + ' sees it in the chart.');
     f = (x.status === 'blocked' ? [{label:'Ask in chat', js:"askDoc('chat')", icon:'chat-message', title:'Ask Dr. Pannozzo about alternatives'}] : []).concat([{label:'Save', js:"saveImg('" + x.id + "')", icon:'check', title:'Save the booking and tell the patient'}]);
   }
   pkDrawer({title:'Imaging · ' + x.patient, description:x.test + ' · ' + x.area, body:b, foot:f, focus:x.status === 'booked' ? null : '#im-where'});
@@ -497,7 +571,7 @@ var READY = false;
 function sect(t, n){ return '<h2 class="sect-title">' + t + '<span class="n">' + n + '</span></h2>'; }
 function renderToday(){
   if(!READY) return;
-  var open = TASKS.filter(function(t){ return t.status !== 'done'; }), urg = open.filter(function(t){ return t.urgent; }).length, rej = REFERRALS.filter(function(r){ return r.stage === 'rejected'; }), fx = FAXES.filter(function(f){ return !f.ok; });
+  var open = TASKS.filter(function(t){ return t.status !== 'done'; }), urg = open.filter(function(t){ return t.urgent; }).length, rej = REFERRALS.filter(function(r){ return r.stage === 'declined'; }), fx = FAXES.filter(function(f){ return !f.ok; });
   var cells = [['tasks', 'Open tasks', TASKS.filter(function(t){ return t.status === 'open'; }).length, (urg ? urg + ' urgent · ' : '') + TASKS.filter(function(t){ return t.status === 'mine'; }).length + ' in progress', 'Go to Tasks'],
     ['referrals', 'Declined referrals', rej.length, 'to send on', 'Go to Referrals'], ['callbacks', 'Callbacks', CALLBACKS.length, 'waiting for a call', 'Go to Callbacks'], ['faxes', 'Faxes to file', fx.length, fx.filter(function(f){ return f.crit; }).length + ' critical · ' + fx.filter(function(f){ return f.alert; }).length + ' alert', 'Go to the Fax inbox']];
   $('today-strip').innerHTML = SC.html.apply(SC, ['StatGroup', {'aria-label':'Today in numbers'}].concat(cells.map(function(c){ return ['Stat', {label:c[1], value:String(c[2]), detail:c[3], onClick:function(){}, title:c[4], 'data-go':c[0]}]; }))).replace(/ aria-pressed="false"/g, '').replace(/data-go="(\w+)"/g, 'onclick="go(\'$1\')"');
@@ -505,11 +579,11 @@ function renderToday(){
   $('today-results').hidden = !R.length;
   $('today-results').innerHTML = R.length ? sect('Results to match' + scInfoHtml('Dr. Pannozzo already has these. Match each one to a chart so it is filed there too.'), R.length) + pkTable('Results to match', FAX_COLS_TODAY, [{label:'Critical', rows:R.filter(function(f){ return f.crit; }).map(faxRow)}, {label:'Alert', rows:R.filter(function(f){ return f.alert; }).map(faxRow)}], {toggle:false}) : '';
   $('today-tasks').innerHTML = sect('Tasks', open.length) + (open.length ? pkTable('Today’s tasks', TASK_COLS.slice(0, 3).concat([['', '244px']]), taskGroups(open, ['Urgent', 'From Dr. Pannozzo']), {toggle:false}) : pkEmpty('All caught up', ''));
-  var chase = rej.concat(REFERRALS.filter(function(r){ return r.stage === 'sent' && /No acknowledgement/.test(r.reason); }));
+  var chase = rej.concat(REFERRALS.filter(function(r){ return r.late; }));
   $('today-refs').innerHTML = sect('Referrals to chase', chase.length) + (chase.length ? pkTable('Referrals to chase', REF_COLS, [{label:'', rows:chase.map(refRow)}], {toggle:false}) : pkEmpty('Nothing to chase', ''));
 }
 document.addEventListener('DOMContentLoaded', function(){
-  shell(); READY = true;
+  shell(); sclPull(false); READY = true;
   renderTasks(); renderReferrals(); renderImaging(); renderCallbacks(); renderFaxes(); renderDirectory();
   go(location.hash ? location.hash.slice(1) : 'today');
 });
