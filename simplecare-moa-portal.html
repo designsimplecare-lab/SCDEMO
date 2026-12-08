@@ -92,15 +92,16 @@ var TASKS = [
 /* The unmatched consult note used to arrive as a task from auto-routing. Only the doctor creates tasks (rule 12), so it
    now waits in the Fax inbox with the other unmatched documents. */
 var REFERRALS = [
-  /* Daniel, 5 Dec: Sent, Acknowledged, Accepted (a time frame or a set date), Final report; only the final report closes a referral.
+  /* Daniel, 8 Dec (High-Level Logic 7): Sent, Acknowledged (with the date), Received (the consult report back); only the report closes a referral.
+     date: the office gave a date or a time frame; seen: the patient has been seen.
      late: overdue the way the doctor's Overdue tab counts it (not acknowledged, past its time frame, or seen with no report) */
   {id:'r1', patient:'Carol-Anne Feldman', spec:'Gynaecology', to:'Dr. Yu', sent:dAgo(18), stage:'declined', reason:'Declined: not accepting new referrals'},
   {id:'r2', patient:'Owen Brady', spec:'Orthopaedics', to:'Dr. Sandhu', sent:dAgo(9), stage:'sent', late:true, reason:'Not acknowledged in 9 days'},
   {id:'r3', patient:'Gloria Mcdonald', spec:'Cardiology', to:'Dr. Aziz', sent:TODAY, stage:'sent', reason:'Urgent, flagged by Dr. Pannozzo'},
   {id:'r7', patient:'Teresa Alvarez', spec:'Rheumatology', to:'Dr. Lam', sent:dAgo(12), stage:'ack', reason:'Acknowledged ' + dAgo(8) + ' · no date yet'},
-  {id:'r8', patient:'Robert Fenwick', spec:'Urology', to:'Dr. Brar', sent:dAgo(15), stage:'accepted', reason:'Accepted · to be seen within 6 weeks'},
-  {id:'r4', patient:'Behdis Maleki', spec:'Haematology', to:'Dr. Chen', sent:dAgo(27), stage:'accepted', late:true, reason:'Seen ' + dAgo(6) + ' · no final report yet'},
-  {id:'r5', patient:'Grace Lin', spec:'Endocrinology', to:'Dr. Okafor', sent:dAgo(34), stage:'report', reason:'Final report received ' + dAgo(1) + ' · closed'},
+  {id:'r8', patient:'Robert Fenwick', spec:'Urology', to:'Dr. Brar', sent:dAgo(15), stage:'ack', date:true, reason:'Acknowledged ' + dAgo(11) + ' · to be seen within 6 weeks'},
+  {id:'r4', patient:'Behdis Maleki', spec:'Haematology', to:'Dr. Chen', sent:dAgo(27), stage:'ack', date:true, seen:true, late:true, reason:'Seen ' + dAgo(6) + ' · no consult report yet'},
+  {id:'r5', patient:'Grace Lin', spec:'Endocrinology', to:'Dr. Okafor', sent:dAgo(34), stage:'received', reason:'Consult report received ' + dAgo(1) + ' · closed'},
   {id:'r6', patient:'Nadia Hassan', spec:'Dermatology', to:'Dr. Patel', sent:dAgo(20), stage:'declined', reason:'Declined: outside the catchment area'}
 ];
 var IMAGING = [
@@ -338,22 +339,22 @@ function chatSend(){ var v = ($('ch-msg').value || '').trim(); if(!v){ pkErr('ch
 window.addEventListener('storage', function(e){ if(e.key === SCL_KEY || e.key === null) sclPull(true); });
 
 /* ============================================================ referrals ============================================================ */
-var STAGES = [{k:'declined', l:'Declined', ic:'cancel'}, {k:'sent', l:'Sent', ic:'send'}, {k:'ack', l:'Acknowledged', ic:'check'}, {k:'accepted', l:'Accepted', ic:'calendar'}, {k:'report', l:'Final report', ic:'file-check'}];
+var STAGES = [{k:'declined', l:'Declined', ic:'cancel'}, {k:'sent', l:'Sent', ic:'send'}, {k:'ack', l:'Acknowledged', ic:'check'}, {k:'received', l:'Received', ic:'file-check'}];
 var REF_T = 'all';
 function setRefT(v){ REF_T = v; renderReferrals(); }
 function stageLabel(r){ return (r.late ? 'Overdue · ' : '') + (r.stage === 'sent' ? 'Sent ' + r.sent + ' · ' : '') + r.reason; }
 function refTag(r){
   var S = STAGES.filter(function(x){ return x.k === r.stage; })[0] || STAGES[1];
-  return SC.html('Tag', r.stage === 'report' ? {color:'success', startIcon:'check-circle'} : r.stage === 'accepted' ? {color:'information', startIcon:S.ic} : {startIcon:S.ic}, S.l);
+  return SC.html('Tag', r.stage === 'received' ? {color:'success', startIcon:'check-circle'} : r.stage === 'ack' && r.date ? {color:'information', startIcon:'calendar'} : {startIcon:S.ic}, S.l);
 }
-/* seen, and no report yet: ask for it; only the final report closes the referral */
-function askReport(id){ var r = byId(REFERRALS, id); r.late = false; r.reason = r.reason.replace(/ · no final report yet$/, '') + ' · final report asked for by fax today'; pkClose(); renderReferrals(); toast('Asked ' + r.to + '’s office for the final report · ' + r.patient); }
+/* seen, and no consult report yet: ask for it; only the report closes the referral */
+function askReport(id){ var r = byId(REFERRALS, id); r.late = false; r.reason = r.reason.replace(/ · no consult report yet$/, '') + ' · consult report asked for by fax today'; pkClose(); renderReferrals(); toast('Asked ' + r.to + '’s office for the consult report · ' + r.patient); }
 function refRow(r){
   var q = "openRef('" + r.id + "')", call = {icon:'phone', js:"toast('Calling " + scJs(r.to) + "’s office','information')", title:'Call ' + r.to + '’s office'};
   return [ptCell(r.patient), pkText(r.spec, r.to), pkTags(refTag(r)), pkCell('<span class="pk-lines"><span>' + (r.late ? '<b>Overdue</b> · ' : '') + scEsc(r.reason) + '</span></span>'), pkCell(pkTwo(r.sent)),
     pkActs(r.stage === 'declined' ? {main:{label:'Send to the next', js:q, title:'Choose the next specialist and send the referral', icon:'send'}}
-      : r.stage === 'sent' || r.stage === 'ack' ? {icons:[call], main:{label:'Chase', js:q, title:'Open this referral to call the office or fax it again'}}
-      : r.stage === 'accepted' && r.late ? {icons:[call], main:{label:'Ask for report', js:"askReport('" + r.id + "')", title:'Fax ' + r.to + '’s office for the final report; only the report closes the referral', icon:'send'}}
+      : r.stage === 'ack' && r.seen && r.late ? {icons:[call], main:{label:'Ask for report', js:"askReport('" + r.id + "')", title:'Fax ' + r.to + '’s office for the consult report; only the report closes the referral', icon:'send'}}
+      : r.stage === 'sent' || (r.stage === 'ack' && !r.date) ? {icons:[call], main:{label:'Chase', js:q, title:'Open this referral to call the office or fax it again'}}
       : {main:{label:'Details', js:q, title:'Open this referral'}})];
 }
 var REF_COLS = [['Patient', '20%'], ['Specialty', '14%'], ['Status', '14%'], ['What happened', ''], ['Sent', '11%'], ['', '244px']];
@@ -373,8 +374,8 @@ function openRef(id){
     b += pkSec('Send to', '<div class="pk-form"><p class="mx-note">' + (alt.length ? 'Accepting: ' + alt.map(function(x){ return x.name + ' (' + x.wait + ' weeks)'; }).join(', ')
       : 'No other ' + r.spec.toLowerCase() + ' specialist is accepting. Add one, or ask ' + DOC + ' in chat.') + '</p>' + pkInput({label:'Specialist or clinic', id:'rf-to', value:alt[0] ? alt[0].name : ''}) + '</div>', 'The letter and attachments go unchanged. ' + DOC + ' stays responsible.');
     f = [{label:'Directory', js:"pkClose();go('directory')", icon:'contact-book', title:'Look up specialists in the directory'}, {label:'Send', js:"reroute('" + r.id + "')", icon:'send', title:'Send the referral to this specialist'}];
-  } else if(r.stage === 'accepted' && r.late)
-    f = [{label:'Call office', js:"toast('Calling " + scJs(r.to) + "’s office','information')", icon:'phone', title:'Call ' + r.to + '’s office'}, {label:'Ask for report', js:"askReport('" + r.id + "')", icon:'send', title:'Fax the office for the final report'}];
+  } else if(r.stage === 'ack' && r.seen && r.late)
+    f = [{label:'Call office', js:"toast('Calling " + scJs(r.to) + "’s office','information')", icon:'phone', title:'Call ' + r.to + '’s office'}, {label:'Ask for report', js:"askReport('" + r.id + "')", icon:'send', title:'Fax the office for the consult report'}];
   else if(r.stage === 'sent' || r.stage === 'ack')
     f = [{label:'Call office', js:"toast('Calling " + scJs(r.to) + "’s office','information')", icon:'phone', title:'Call ' + r.to + '’s office'}, {label:'Fax again', js:"refax('" + r.id + "')", icon:'send', title:'Fax the same referral again'}];
   pkDrawer({title:'Referral · ' + r.patient, description:r.spec + ' · ' + r.to, body:b, foot:f, focus:r.stage === 'declined' ? '#rf-to' : null});
