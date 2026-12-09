@@ -7808,6 +7808,10 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
   .hx-page .hx-none{font-size:14px;color:var(--ink-soft);font-style:italic;}
   .hx-page mark.hx-diff{background:var(--color-yellow-100);color:var(--ink);padding:0 2px;border-radius:var(--radius-xs);font-weight:600;}
   .hx-page .hx-nka{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0;font-size:15px;}
+  .hx-page tr.hx-cdr td{padding-top:0;}
+  .hx-page .hx-why{display:flex;align-items:flex-start;gap:8px;margin:0;max-width:66ch;font-size:15px;line-height:22px;color:var(--ink);}
+  .hx-page .hx-why .hx-cm{display:inline-flex;flex:none;width:20px;height:22px;color:var(--brand);}
+  .hx-page .hx-why .hx-cm svg{width:20px;height:18px;margin-top:2px;}
   .hx-page .hx-hidm{font-size:14px;color:var(--ink-soft);}
   .hx-compact .hx-ctop{display:flex;align-items:center;justify-content:space-between;gap:8px;}
   .hx-compact .sv-list{margin-top:8px;}
@@ -15097,7 +15101,7 @@ CA_F.recon = function(n){
   var diff = L.filter(function(x){ return x[1] !== 'match' && x[1] !== 'unchecked'; }), open = diff.filter(function(x){ return !x[2]; }), same = L.filter(function(x){ return x[1] === 'match'; });
   var rows = diff.map(function(x){
     var m = x[0], st = x[1], rec = x[2], acts = '';
-    var what = st === 'differs' ? 'Chart ' + csEsc(m.chart) + ' · PharmaNet ' + csEsc(m.pn.dose) + ', ' + csEsc(m.pn.by) + ' (' + csEsc(m.pn.spec) + ')' : st === 'notchart' ? 'Not on chart · PharmaNet ' + csEsc(m.pn.dose) + ', ' + csEsc(m.pn.by) + ', filled ' + csEsc(m.pn.filled) : 'On chart ' + csEsc(m.chart) + ' · not dispensed (bought without a prescription?)';
+    var what = st === 'differs' ? 'Chart ' + csEsc(m.chart) + ' · PharmaNet ' + csEsc(m.pn.dose) + ', ' + csEsc(m.pn.by) + (m.pn.spec ? ' (' + csEsc(m.pn.spec) + ')' : '') : st === 'notchart' ? 'Not on chart · PharmaNet ' + csEsc(m.pn.dose) + ', ' + csEsc(m.pn.by) + ', filled ' + csEsc(m.pn.filled) : 'On chart ' + csEsc(m.chart) + ' · not dispensed (bought without a prescription?)';
     if(!rec){
       if(st === 'differs') acts = caBtn('secondary-main', 'Use ' + m.pn.diff, 'caRecon(\'' + m.id + '\',\'pn\')', 'Change the chart to ' + m.pn.dose + ', as PharmaNet shows') + caBtn('tertiary-main', 'Keep ' + m.chart.split(' ').slice(0, 2).join(' '), 'caRecon(\'' + m.id + '\',\'keep\')', 'The chart is right: keep ' + m.chart);
       else if(st === 'notchart') acts = m.pn.course ? caBtn('secondary-main', 'Course finished', 'caRecon(\'' + m.id + '\',\'done\')', 'A short course that ended: note it, don\'t add it') + caBtn('tertiary-main', 'Add to chart', 'caRecon(\'' + m.id + '\',\'add\')', 'Add it to the chart')
@@ -15112,14 +15116,14 @@ CA_F.recon = function(n){
 CA_F.ddi = function(n){
   var st = caState('ddi:' + n); st.x = st.x || {};
   if(n !== GLORIA) return {h:'<p class="ca-lead">No interactions to flag among ' + csEsc(caFirst(n)) + '\'s ' + hxFor(n).meds.length + ' medications.</p>', src:[['Simple chart', 'Medication list', 'Today', ''], ['Reference', 'Drug interaction reference', 'Checked today', '']]};
-  var L = [['a', 'Ibuprofen with today\'s chest pressure', 'Major', 'Anti-inflammatories raise the risk of heart attack; troponin is critical today. Dr. S. Gill prescribed it on 1 October.'],
+  var L = [['a', 'Ibuprofen with today\'s chest pressure', 'Major', 'Anti-inflammatories raise the risk of heart attack; troponin is critical today. Dr. S. Gill prescribed it on ' + hxPnFilled(GLORIA, 'ibuprofen-400').replace(/ \d{4}$/, '') + '.'],
     ['b', 'Ibuprofen with acetylsalicylic acid', 'Moderate', 'Ibuprofen can block aspirin\'s protection of the heart, and together they raise the risk of bleeding.'],
     ['c', 'Ibuprofen with amlodipine', 'Moderate', 'Anti-inflammatories can raise blood pressure.'],
     ['d', 'Zopiclone at 74', 'Monitor', 'Falls and next-day drowsiness in older adults.']];
-  return {h:'<p class="ca-lead">4 to look at, from all 7 medications in the chart and PharmaNet.</p><div class="ca-card">' + L.map(function(x){ var d = st.x[x[0]];
+  return {h:'<p class="ca-lead">4 to look at, from all ' + hxFor(n).meds.length + ' medications in the chart and PharmaNet.</p><div class="ca-card">' + L.map(function(x){ var d = st.x[x[0]];
       return caRow(csEsc(x[1]), csEsc(x[3]) + (d ? '<br><b style="color:var(--ink);font-weight:500">' + (d === 'note' ? 'Added to today\'s note by you' : 'Dismissed by you') + '</b>' : ''), caTag(x[2] === 'Major' ? 'error' : 'warning', x[2]),
         d ? '' : caBtn('secondary-main', 'Add to note', 'caSet(\'ddi:' + n + '\',\'' + x[0] + '\',\'note\')', 'Add this interaction to today\'s note') + caBtn('tertiary-main', 'Dismiss', 'caSet(\'ddi:' + n + '\',\'' + x[0] + '\',\'dis\')', 'Dismiss it for this visit')); }).join('') + '</div><p class="ca-fine">Cedar flags; it doesn\'t change a medication.</p>',
-    src:[['PharmaNet', 'Ibuprofen 400 mg as needed', 'Filled 1 October 2026', 'Dr. S. Gill (Family Medicine)'], ['Simple chart', 'Acetylsalicylic acid 81 mg daily', 'Patient reports', 'Not dispensed'], ['PharmaNet', 'Amlodipine 10 mg daily', 'Filled 17 September 2026', 'Dr. M. Ferreira (Cardiology)'], ['PharmaNet', 'Zopiclone 5 mg at bedtime', 'Filled 17 October 2026', 'Dr. S. Gill'], ['Lab results', 'Troponin I 0.42 µg/L, critical', 'Today', ''], ['Reference', 'Drug interaction reference', 'Checked today', '']]};
+    src:[['PharmaNet', 'Ibuprofen 400 mg as needed', 'Filled ' + hxPnFilled('Gloria Mcdonald, 74F', 'ibuprofen-400'), 'Dr. S. Gill (Family Medicine)'], ['Simple chart', 'Acetylsalicylic acid 81 mg daily', 'Patient reports', 'Not dispensed'], ['PharmaNet', 'Amlodipine 10 mg daily', 'Filled ' + hxPnFilled('Gloria Mcdonald, 74F', 'amlodipine-10'), 'Dr. M. Ferreira (Cardiology)'], ['PharmaNet', 'Zopiclone 5 mg at bedtime', 'Filled ' + hxPnFilled('Gloria Mcdonald, 74F', 'zopiclone-5'), 'Dr. S. Gill'], ['Lab results', 'Troponin I 0.42 µg/L, critical', 'Today', ''], ['Reference', 'Drug interaction reference', 'Checked today', '']]};
 };
 CA_F.abnormal = function(n){
   var L = csNAItems(n).filter(function(x){ return /^Not /.test(x.stage || ''); });
@@ -15147,7 +15151,7 @@ CA_F.graph = function(n){
   return {h:'<p class="ca-lead">A1c has risen since August 2025, to 8.6% on 13 March 2026. The August 2026 test was missed, and metformin hasn\'t been filled since July.</p><div class="ca-card">' +
       V.map(function(x, i){ return caRow(x[0], i ? '' : 'Latest · target 7.0% or lower', '<span style="font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums">' + x[1] + '</span>'); }).join('') + '</div>' +
     '<div class="ca-acts">' + caBtn('secondary-main', 'See the graph', 'caGraph()', 'Open the A1c graph, full size, with the 7.0% target', 'chart-1') + caBtn('primary', 'Add A1c to the requisition', 'aiSend(\'Add A1c to the requisition\')', 'Put the next A1c on a lab requisition', 'checklist') + '</div>',
-    src:[['Lab results', 'Hemoglobin A1c, 5 results', 'February 2025 to March 2026', '8.1, 7.8, 7.6, 8.2, 8.6 (%)'], ['PharmaNet', 'Metformin 500 mg twice daily', 'Last filled 6 July 2026', 'None left since 4 October']]};
+    src:[['Lab results', 'Hemoglobin A1c, 5 results', 'February 2025 to March 2026', '8.1, 7.8, 7.6, 8.2, 8.6 (%)'], ['PharmaNet', 'Metformin 500 mg twice daily', 'Last filled ' + hxPnFilled('Gloria Mcdonald, 74F', 'metformin-500'), 'None left since 4 October']]};
 };
 CA_F.req = function(n, id){
   var st = caState(id), L = lpList(n).filter(function(x){ return (x.t === 'lab' || x.t === 'img') && x.st[0][0] === 'you'; });
@@ -19386,6 +19390,13 @@ function renderCareTimeline(){
    Writing: plain language, no abbreviations, dates as "17 September 2026". Design: our design system, not the brief's rough mockup. */
 var HX_MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 function hxDate(d){ d = d || new Date(); return d.getDate() + ' ' + HX_MON[d.getMonth()] + ' ' + d.getFullYear(); }
+/* Ani, 8 Dec ("fix dates"): History's PharmaNet fill dates come from the same demo PharmaNet record as the prescription pad (RXP), which
+   counts back from today so supply and "days overdue" stay right on any date. One record, so History, Cedar and the pad always agree. */
+function hxPnFilled(name, key, by){
+  var R = (typeof RXP === 'object' && RXP[name]) ? RXP[name].rows.filter(function(r){ return r.key === key && (!by || r.by === by); }) : [];
+  var d = R.map(rxFilled).filter(Boolean).sort(function(a, b){ return b - a; })[0];   /* the latest fill */
+  return d ? hxDate(d) : '';
+}
 /* example data from the brief (test data) */
 var HX_DATA = {
   'Gloria Mcdonald, 74F': {
@@ -19399,12 +19410,15 @@ var HX_DATA = {
       {id:'c5', name:'Osteoarthritis, left knee', since:'', note:'treated by knee replacement, 2019', code:'715.96', codeName:'Osteoarthrosis, lower leg'}
     ],
     meds:[
-      {id:'m1', grp:'you', name:'Amlodipine', chart:'5 mg daily', pn:{dose:'10 mg daily', diff:'10 mg', by:'Dr. M. Ferreira', spec:'Cardiology', filled:'17 September 2026'}},
-      {id:'m2', grp:'you', name:'Denosumab', chart:'60 mg every 6 months', pn:{dose:'60 mg every 6 months', by:'Dr. Pannozzo', spec:'Family Medicine', filled:'19 May 2026'}},
-      {id:'m3', grp:'you', name:'Metformin', chart:'500 mg twice daily', pn:{dose:'500 mg twice daily', by:'Dr. Pannozzo', spec:'Family Medicine', filled:'6 July 2026'}},
-      {id:'m4', grp:'other', name:'Zopiclone', chart:'', pn:{dose:'5 mg at bedtime', by:'Dr. S. Gill', spec:'Family Medicine', filled:'17 October 2026'}},
-      {id:'m5', grp:'other', name:'Ibuprofen', chart:'', pn:{dose:'400 mg as needed', by:'Dr. S. Gill', spec:'Family Medicine', filled:'1 October 2026'}},
-      {id:'m6', grp:'other', name:'Amoxicillin', chart:'', pn:{dose:'500 mg three times daily for 7 days', by:'Dr. S. Gill', spec:'Family Medicine', filled:'3 September 2026', course:true}},
+      {id:'m1', grp:'you', name:'Amlodipine', chart:'5 mg daily', pn:{dose:'10 mg daily', diff:'10 mg', by:'Dr. M. Ferreira', spec:'Cardiology', get filled(){ return hxPnFilled('Gloria Mcdonald, 74F', 'amlodipine-10'); }}},
+      {id:'m2', grp:'you', name:'Denosumab', chart:'60 mg every 6 months', pn:{dose:'60 mg every 6 months', by:'Dr. Pannozzo', spec:'Family Medicine', get filled(){ return hxPnFilled('Gloria Mcdonald, 74F', 'denosumab-60'); }}},
+      {id:'m3', grp:'you', name:'Metformin', chart:'500 mg twice daily', pn:{dose:'500 mg twice daily', by:'Dr. Pannozzo', spec:'Family Medicine', get filled(){ return hxPnFilled('Gloria Mcdonald, 74F', 'metformin-500'); }}},
+      {id:'m4', grp:'other', name:'Zopiclone', chart:'', pn:{dose:'5 mg at bedtime', by:'Dr. S. Gill', spec:'Family Medicine', get filled(){ return hxPnFilled('Gloria Mcdonald, 74F', 'zopiclone-5'); }}},
+      {id:'m5', grp:'other', name:'Ibuprofen', chart:'', pn:{dose:'400 mg as needed', by:'Dr. S. Gill', spec:'Family Medicine', get filled(){ return hxPnFilled('Gloria Mcdonald, 74F', 'ibuprofen-400'); }}},
+      /* Ani, 8 Dec: tramadol, as the prescription pad shows it: two fills from two prescribers (the latest first). Cedar notes it, as on the pad */
+      {id:'m8', grp:'other', name:'Tramadol', chart:'', pn:{dose:'50 mg as needed', by:'Dr. K. Brar', spec:'walk-in clinic', get filled(){ return hxPnFilled('Gloria Mcdonald, 74F', 'tramadol-50', 'Dr. K. Brar'); }, ctl:'an opioid',
+        also:[{by:'Dr. S. Gill', spec:'Family Medicine', get filled(){ return hxPnFilled('Gloria Mcdonald, 74F', 'tramadol-50', 'Dr. S. Gill'); }}]}},
+      {id:'m6', grp:'other', name:'Amoxicillin', chart:'', pn:{dose:'500 mg three times daily for 7 days', by:'Walk-in clinic', spec:'', get filled(){ return hxPnFilled('Gloria Mcdonald, 74F', 'amoxicillin-500'); }, course:true}},
       {id:'m7', grp:'otc', name:'Acetylsalicylic acid', chart:'81 mg daily', pn:null}
     ],
     surgeries:[
@@ -19470,10 +19484,19 @@ function hxConditions(name, H){
     (nocode ? '<p class="hx-line">' + nocode + (nocode === 1 ? ' condition has' : ' conditions have') + ' no diagnostic code. ' + scInfoHtml('Under the Longitudinal Family Physician model the panel payment weighs each patient’s complexity from the diagnostic codes on claims. A missing or vague code makes the patient look simpler than they are.') + '</p>' : '') +
     hxTable('Medical conditions', ['Condition', 'Diagnostic code', ''], body) + '</section>';
 }
+/* Ani, 8 Dec: the same Cedar note as the prescription pad (rxCedarFlag): a controlled drug dispensed from 2 or more prescribers. Facts only.
+   Hidden once the row is reconciled, or when Cedar is off for prescribing */
+function hxCedarRow(name, m){
+  if(!m.pn || !m.pn.ctl || !m.pn.also || !m.pn.also.length || hxRec(name, m.id) || (typeof cdOn === 'function' && !cdOn('rx'))) return '';
+  var F = [{by:m.pn.by, filled:m.pn.filled}].concat(m.pn.also).reverse();
+  var t = m.name + ', ' + m.pn.ctl + ', was dispensed from ' + F.length + ' prescribers: ' + F.map(function(f){ return f.by + ' on ' + f.filled.replace(/ \d{4}$/, ''); }).join(' and ') + '.';
+  return hxRow([['TableCell', {colSpan:5}, SC.raw('<p class="hx-why"><span class="hx-cm" aria-hidden="true">' + (typeof CEDAR_MARK !== 'undefined' ? CEDAR_MARK : '') + '</span><span>Cedar: ' + csEsc(t) + '</span></p>')]], 'hx-cdr');
+}
 function hxMedRow(name, m){
   var st = hxMedState(m), rec = hxRec(name, m.id);
   var pnCell = !m.pn ? '<span class="hx-none">' + (m.unchecked ? 'Not checked against PharmaNet' : 'Not dispensed') + '</span>'
-    : '<div class="hx-pn"><span>' + (m.pn.diff && st === 'differs' && !rec ? csEsc(m.pn.dose).replace(csEsc(m.pn.diff), '<mark class="hx-diff">' + csEsc(m.pn.diff) + '</mark>') : csEsc(m.pn.dose)) + '</span><span class="hx-sub">' + csEsc(m.pn.by) + ' (' + csEsc(m.pn.spec) + ') · filled ' + csEsc(m.pn.filled) + '</span></div>';
+    : '<div class="hx-pn"><span>' + (m.pn.diff && st === 'differs' && !rec ? csEsc(m.pn.dose).replace(csEsc(m.pn.diff), '<mark class="hx-diff">' + csEsc(m.pn.diff) + '</mark>') : csEsc(m.pn.dose)) + '</span><span class="hx-sub">' + csEsc(m.pn.by) + (m.pn.spec ? ' (' + csEsc(m.pn.spec) + ')' : '') + ' · filled ' + csEsc(m.pn.filled) + '</span>' +
+      (m.pn.also || []).map(function(f){ return '<span class="hx-sub">' + csEsc(f.by) + (f.spec ? ' (' + csEsc(f.spec) + ')' : '') + ' · filled ' + csEsc(f.filled) + '</span>'; }).join('') + '</div>';
   var chartCell = m.chart ? csEsc(m.chart) : '<span class="hx-none">Not on chart</span>';
   var tag, acts = '';
   if(rec){
@@ -19486,7 +19509,7 @@ function hxMedRow(name, m){
     tag = SC.html('Tag', {color:'warning', startIcon:'warning'}, st === 'differs' ? 'Differs' : st === 'notchart' ? 'Not on chart' : 'Not dispensed');
     if(st === 'differs') acts = hxB('secondary-main', 'Use ' + m.pn.diff, 'hxRecon(\'' + m.id + '\',\'pn\')', 'Change the chart to ' + m.pn.dose + ', as PharmaNet shows') + hxB('tertiary-main', 'Keep ' + m.chart.split(' ').slice(0, 2).join(' '), 'hxRecon(\'' + m.id + '\',\'keep\')', 'The chart is right: keep ' + m.chart);
     if(st === 'notchart') acts = m.pn.course ? hxB('secondary-main', 'Course finished', 'hxRecon(\'' + m.id + '\',\'done\')', 'A short course that has ended: note it, don’t add it to the chart') + hxB('tertiary-main', 'Add to chart', 'hxRecon(\'' + m.id + '\',\'add\')', 'Add ' + m.name + ' ' + m.pn.dose + ' to the chart')
-      : hxB('secondary-main', 'Add to chart', 'hxRecon(\'' + m.id + '\',\'add\')', 'Add ' + m.name + ' ' + m.pn.dose + ' to the chart, prescribed by ' + m.pn.by) + hxB('tertiary-main', 'Not taking', 'hxRecon(\'' + m.id + '\',\'not\')', 'The patient isn’t taking it: note that, don’t add it');
+      : hxB('secondary-main', 'Add to chart', 'hxRecon(\'' + m.id + '\',\'add\')', 'Add ' + m.name + ' ' + m.pn.dose + ' to the chart, prescribed by ' + [m.pn.by].concat((m.pn.also || []).map(function(f){ return f.by; })).join(' and ')) + hxB('tertiary-main', 'Not taking', 'hxRecon(\'' + m.id + '\',\'not\')', 'The patient isn’t taking it: note that, don’t add it');
     if(st === 'nodisp') acts = hxB('secondary-main', 'Confirmed with patient', 'hxRecon(\'' + m.id + '\',\'otc\')', 'The patient takes it, bought without a prescription; it stays on the chart') + hxB('tertiary-main', 'Remove from chart', 'hxRecon(\'' + m.id + '\',\'remove\')', 'The patient no longer takes it: take it off the chart');
   }
   return hxRow([hxTxt(m.name), hxRaw('<div class="hx-chart">' + chartCell + '</div>'), hxRaw(pnCell), hxRaw(tag), hxRaw('<div class="hx-acts">' + acts + '</div>')], 'hx-m-' + st + (rec ? ' hx-m-rec' : ''));
@@ -19500,7 +19523,7 @@ function hxMeds(name, H){
     var L = H.meds.filter(function(m){ return m.grp === g[0]; }); if(!L.length) return;
     var hid = L.filter(function(m){ return !showM && (hxMedState(m) === 'match' || hxRec(name, m.id)); });
     body += SC.html('TableGroupRow', {colSpan:5, label:g[1], count:L.length});
-    body += L.filter(function(m){ return hid.indexOf(m) < 0; }).map(function(m){ return hxMedRow(name, m); }).join('');
+    body += L.filter(function(m){ return hid.indexOf(m) < 0; }).map(function(m){ return hxMedRow(name, m) + hxCedarRow(name, m); }).join('');
     if(hid.length) body += hxRow([['TableCell', {colSpan:5}, SC.raw('<span class="hx-hidm">' + hid.length + ' more that match PharmaNet: ' + hid.map(function(m){ return csEsc(m.name); }).join(', ') + '</span>')]]);
   });
   var pnAt = H.meds.some(function(m){ return m.pn; }) ? 'PharmaNet · checked today, ' + new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}) : 'PharmaNet';
@@ -26387,7 +26410,8 @@ var LOOPS = {
       st:[['done', '10 Mar', 'Requisition sent to LifeLabs 10 March 2026, delivered.', 'Requisition'], ['done', '12 Mar', 'Collected 12 March 2026.', 'LifeLabs'], ['done', '13 Mar', 'Hemoglobin A1c 8.6%. Received 13 March 2026.', 'Provincial Laboratory Information Solution'], ['done', '14 Mar', 'Reviewed in the inbox by Dr. Pannozzo, 14 March 2026; discussed at the visit.', 'Inbox']]},
     {id:'kidney', t:'lab', n:'Creatinine, eGFR and urine albumin-to-creatinine ratio', why:'Type 2 diabetes · kidney screening · 250.00', fact:'No kidney function on file; on metformin and denosumab', rule:'Diabetes Canada · kidney check at least yearly',
       st:[['you', 'Not yet', 'Not ordered.', 'Cedar, from the chart'], ['todo', '', '', ''], ['todo', '', '', ''], ['todo', '', '', '']], acts:['order', 'elsewhere', 'dismiss']},
-    {id:'calcium', t:'lab', n:'Calcium', why:'Osteoporosis on denosumab · before each dose · 733.00', fact:'Denosumab last 19 May, due 17 November · no calcium on file', rule:'Health Canada · calcium before each dose',
+    {id:'calcium', t:'lab', n:'Calcium', why:'Osteoporosis on denosumab · before each dose · 733.00', get fact(){ /* Ani, 8 Dec: from the same PharmaNet fill as History and the pad */ var r = RXP[GLORIA].rows.filter(function(x){ return x.key === 'denosumab-60'; })[0], f = rxFilled(r), d = new Date(f); d.setDate(d.getDate() + r.supply);
+      return 'Denosumab last ' + hxDate(f).replace(/ \d{4}$/, '') + ', due ' + hxDate(d).replace(/ \d{4}$/, '') + ' · no calcium on file'; }, rule:'Health Canada · calcium before each dose',
       st:[['you', 'Not yet', 'Not ordered.', 'Cedar, from the chart'], ['todo', '', '', ''], ['todo', '', '', ''], ['todo', '', '', '']], acts:['order', 'dismiss']},
     {id:'cardio', t:'ref', n:'Cardiology', spec:'Dr. S. Rao, Royal Jubilee', urg:'Urgent', why:'Exertional chest pressure · possible unstable angina · 786.5', fac:'Dr. S. Rao, cardiology, Royal Jubilee',
       st:[['done', 'Nov 20', 'Referral faxed 20 November 2026 to Dr. S. Rao, cardiology, Royal Jubilee; delivered.', 'Fax confirmation'], ['done', 'Nov 21', 'Acknowledged by Dr. Rao\'s office with the appointment notice of 21 November.', 'Appointment notice (fax)'], ['wait', 'Not yet', 'Appointment 4 December; the consult report is due within 2 weeks of it.', 'Appointment notice (fax)'], ['todo', '', '', '']], acts:['remind']}
