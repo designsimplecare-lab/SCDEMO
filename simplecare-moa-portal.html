@@ -142,6 +142,8 @@ var FAX_K = {
   nolab:['Lab not recognised', 'Confirm lab', function(x){ return 'Coastal Diagnostics added to the lab directory · filed to ' + x.matched + '’s chart, now in Dr. Pannozzo’s inbox'; }, 'check', 'Add this lab to the lab directory and file the report to the chart', 'Filed'],
   notforme:['Not for this clinic', 'Return to sender', function(x){ return 'Returned to ' + x.from + ' with the standard note · addressed to ' + x.to; }, 'send', 'Send it back with the standard note: it is addressed to another doctor', 'Returned'],
   unread:['Could not be read', 'Ask to resend', function(x){ return 'Resend requested from 604 555 0199'; }, 'send', 'Ask the sender to fax it again', 'Resend requested'],
+  /* Ani, 8 Dec: a patient's upload from their portal. They signed in with their date of birth and PHN, so it is already matched; Dolly checks it and files it */
+  upload:['From the patient', 'File to chart', function(x){ return 'Filed to ' + x.matched + '’s chart · they see it is filed in their portal'; }, 'file-check', 'Check this upload and file it to the patient’s chart. They signed in with their date of birth and PHN', 'Filed'],
   noacc:['Report number not found', 'File as new report', function(x){ return 'Filed to ' + x.matched + '’s chart as a new report, now in Dr. Pannozzo’s inbox'; }, 'file-add', 'File it to the chart as a new report', 'Filed']
 };
 /* the charts "Match and file" searches: the physician portal's made-up patients */
@@ -338,6 +340,40 @@ function openChat(){
 function chatSend(){ var v = ($('ch-msg').value || '').trim(); if(!v){ pkErr('ch-msg', 'Write a message first.'); return; } sclChat(v); $('ch-msg').value = ''; toast('Sent to ' + DOC); }
 window.addEventListener('storage', function(e){ if(e.key === SCL_KEY || e.key === null) sclPull(true); });
 
+
+/* ============================================================ link to the patient portal ============================================================
+   Ani, 8 Dec: patients and this portal share one record in the browser (localStorage 'sc.pt.v1'), as Dr. Pannozzo's portal and this one do.
+   A patient's "Ask for a call" lands in Callbacks and an upload in the Fax inbox, already matched (they signed in with date of birth and
+   PHN). What Dolly does goes back: Reached closes their request, a voicemail or no answer shows on it, and Filed shows on their upload. */
+var PTL_KEY = 'sc.pt.v1';
+function ptlGet(){ try{ var d = JSON.parse(localStorage.getItem(PTL_KEY)); if(d && d.visits) return d; }catch(e){} return {visits:[], calls:[], docs:[]}; }
+function ptlPut(d){ d.rev = Date.now(); try{ localStorage.setItem(PTL_KEY, JSON.stringify(d)); }catch(e){} }
+function ptlHM(t){ return new Date(t).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}); }
+function ptlAdded(c){ var L = c.log || [], l = L[L.length - 1]; return 'From the patient portal · ' + ptlHM(c.at) + (l ? ' · ' + l.what.toLowerCase() + ' ' + ptlHM(l.at) : ''); }
+function ptlCall(c, v){ var d = ptlGet(), x = d.calls.filter(function(y){ return y.id === c.id; })[0]; if(!x) return;
+  if(v === 'reached'){ x.status = 'done'; x.doneAt = Date.now(); x.by = 'Dolly'; } else { x.log = x.log || []; x.log.push({what:v === 'vm' ? 'Voicemail left' : 'No answer', at:Date.now(), by:'Dolly'}); }
+  ptlPut(d); }
+function ptlDoc(f){ var d = ptlGet(), x = d.docs.filter(function(y){ return y.id === f.id; })[0]; if(!x) return; x.status = 'filed'; x.filedAt = Date.now(); x.by = 'Dolly'; ptlPut(d); }
+function ptlPull(live){
+  var d = ptlGet(), news = [];
+  d.calls.forEach(function(c){
+    var x = byId(CALLBACKS, c.id);
+    if(c.status === 'done'){ if(x) CALLBACKS.splice(CALLBACKS.indexOf(x), 1); return; }
+    if(!x){ x = {id:c.id, ptl:true, patient:c.patient, reason:c.reason + ' · ' + c.phone, billing:!!c.billing}; CALLBACKS.unshift(x); if(live) news.push('Call back ' + c.patient + ': ' + c.reason); }
+    x.added = ptlAdded(c);
+  });
+  d.docs.forEach(function(u){
+    var f = byId(FAXES, u.id);
+    if(!f){ f = {id:u.id, ptl:true, from:'Uploaded by the patient in their portal', doc:'Patient Document — ' + u.name + ' — Received ' + dDot(0), pages:1, k:'upload', matched:u.patient, ok:false, on:TODAY, at:ptlHM(u.at)}; FAXES.unshift(f); if(live && u.status !== 'filed') news.push(u.patient + ' uploaded ' + u.name); }
+    if(u.status === 'filed' && !f.ok){ f.ok = true; f.done = FAX_K.upload[2](f); }
+  });
+  for(var i = CALLBACKS.length - 1; i >= 0; i--) if(CALLBACKS[i].ptl && !d.calls.some(function(c){ return c.id === CALLBACKS[i].id; })) CALLBACKS.splice(i, 1);
+  for(var j = FAXES.length - 1; j >= 0; j--) if(FAXES[j].ptl && !d.docs.some(function(u){ return u.id === FAXES[j].id; })) FAXES.splice(j, 1);
+  if(READY){ renderCallbacks(); renderFaxes(); }
+  news.forEach(function(t){ toast(t, 'information'); });
+}
+window.addEventListener('storage', function(e){ if(e.key === PTL_KEY || e.key === null) ptlPull(true); });
+
 /* ============================================================ referrals ============================================================ */
 var STAGES = [{k:'declined', l:'Declined', ic:'cancel'}, {k:'sent', l:'Sent', ic:'send'}, {k:'ack', l:'Acknowledged', ic:'check'}, {k:'received', l:'Received', ic:'file-check'}];
 var REF_T = 'all';
@@ -438,7 +474,7 @@ function openCall(id){
   pkDrawer({title:'Callback · ' + c.patient, description:'Added ' + c.added + (c.urgent ? ' · urgent' : ''), body:b, foot:f});
 }
 function logCall(id){
-  var c = byId(CALLBACKS, id), v = pkRadioVal('cb-out');
+  var c = byId(CALLBACKS, id), v = pkRadioVal('cb-out'); if(c && c.ptl) ptlCall(c, v);
   if(v === 'reached') CALLBACKS.splice(CALLBACKS.indexOf(c), 1);
   else c.added = c.added + ' · ' + (v === 'vm' ? 'voicemail left' : 'no answer') + ' ' + nowTime();
   pkClose(); renderCallbacks();
@@ -531,7 +567,7 @@ function mxMore(){
   box.innerHTML = '<div class="pk-form"><p class="mx-warn">' + pkIcon('warning', 20) + '<span>' + (E && !E.partial ? 'The document says ' + scEsc(E.name) + ', the chart says ' + scEsc(p.n) + '.' : E ? 'The cover page says only ' + scEsc(E.name) + '.' : 'There is no name on the cover page.') + '</span></p>' +
     SC.html('Checkbox', {id:'fx-sure', label:E && !E.partial ? 'I called the sender and they confirmed it is the same person' : 'I opened the document and the full name in it is ' + p.n}) + '</div>';
 }
-function faxFix(id){ var x = byId(FAXES, id); if(!x) return; x.ok = true; x.done = FAX_K[x.k][2](x); renderFaxes(); toast(x.done); }
+function faxFix(id){ var x = byId(FAXES, id); if(!x) return; x.ok = true; x.done = FAX_K[x.k][2](x); if(x.ptl) ptlDoc(x); renderFaxes(); toast(x.done); }
 function fileFax(id){
   var x = byId(FAXES, id), p = byId(CHARTS, MX.pick), v = ($('fx-id').value || '').trim(), E = x.ex;
   if(!p){ pkErr('fx-pt', 'Choose a chart from the list.'); return; }
@@ -584,7 +620,7 @@ function renderToday(){
   $('today-refs').innerHTML = sect('Referrals to chase', chase.length) + (chase.length ? pkTable('Referrals to chase', REF_COLS, [{label:'', rows:chase.map(refRow)}], {toggle:false}) : pkEmpty('Nothing to chase', ''));
 }
 document.addEventListener('DOMContentLoaded', function(){
-  shell(); sclPull(false); READY = true;
+  shell(); sclPull(false); ptlPull(false); READY = true;
   renderTasks(); renderReferrals(); renderImaging(); renderCallbacks(); renderFaxes(); renderDirectory();
   go(location.hash ? location.hash.slice(1) : 'today');
 });

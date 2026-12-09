@@ -114,9 +114,76 @@
     .pt-ask .sv-button,.pt-ask .sv-button *{gap:0;font-size:0 !important;}
   }
   .tb-brand{display:none;color:var(--ink);}
+
+  /* ===== Patient sign-in (Ani, 8 Dec): phone and a texted code, never a password; new patients book first (Daniel, 13 Nov) ===== */
+  body.si-on .app,body.si-on #ai-launcher{display:none !important;}
+  .si{position:fixed;inset:0;z-index:50;display:grid;grid-template-columns:minmax(380px,5fr) minmax(0,7fr);background:var(--paper);overflow:auto;}
+  .si[hidden]{display:none;}
+  .si-side{position:relative;overflow:hidden;isolation:isolate;background:#162660;color:#fff;padding:48px 56px;display:flex;flex-direction:column;gap:40px;min-height:100vh;box-sizing:border-box;
+    --color-surface-logo-mono:#fff;--color-surface-logo-teal:#fff;}
+  .si-side .sv-logo{height:56px;width:auto;}
+  .si-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 50%;z-index:-2;}
+  .si-veil{position:absolute;inset:0;z-index:-1;background:rgba(22,38,96,.64);}   /* flat Ink Navy, no gradient: white text keeps 4.5:1 even over the brightest sky */
+  @media (prefers-reduced-motion:reduce){.si-bg{display:none;}.si-side{background:#162660 url(assets/patient-signin.jpg) 60% 50%/cover;}}
+  .si-say{margin:auto 0;}
+  .si-eye{margin:0 0 16px;font-size:15px;line-height:22px;font-weight:600;color:#F2C94C;}
+  .si-say h2{margin:0 0 32px;font-size:40px;line-height:48px;font-weight:700;letter-spacing:-.01em;color:#fff;}
+  .si-say ul{list-style:none;margin:0;padding:0;display:grid;gap:16px;}
+  .si-say li{display:flex;align-items:flex-start;gap:12px;font-size:17px;line-height:24px;color:rgba(255,255,255,.9);}
+  .si-say li .ic,.si-say li svg{flex:0 0 auto;margin-top:2px;color:#fff;}
+  .si-foot{margin:0;font-size:15px;line-height:22px;color:rgba(255,255,255,.75);}
+  .si-foot a{color:#fff;font-weight:600;}
+  .si-main{display:flex;align-items:center;justify-content:center;padding:40px 24px;}
+  .si-card{width:100%;max-width:480px;background:var(--panel);border-radius:var(--radius-lg,16px);padding:40px;box-sizing:border-box;}
+  .si-card h1{margin:0 0 8px;font-size:30px;line-height:36px;font-weight:700;color:var(--ink);}
+  .si-card .si-prog + .sv-progress,.si-card .si-prog + * {margin-bottom:24px;}
+  .si-card h2{margin:0 0 4px;font-size:20px;line-height:28px;font-weight:700;color:var(--ink);}
+  .si-card > p.soft{margin:0;}
+  .si-card .sv-progress{width:100%;margin-bottom:24px;}
+  .si-card .sv-progress > span[aria-hidden]{display:none;}   /* "Step 2 of 3" says it; no percentage (no label noise) */
+  .si-prog{margin:0 0 8px;font-size:15px;line-height:22px;color:var(--ink-soft);}
+  .si-form{display:grid;gap:16px;margin-top:24px;}
+  .si-form > .sv-button{width:100%;justify-content:center;min-height:48px;}
+  .si-form .pt-nav{margin-top:8px;}
+  .si-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .si-new{margin-top:32px;padding-top:24px;border-top:1px solid var(--line);display:grid;gap:12px;justify-items:start;}
+  .si-new p{margin:0;}
+  .si-links{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:16px;}
+  .si-card .pt-checks{margin:0;}
+  .pt-sent{margin-top:12px;}
+  .pt-live .pt-hero span{display:block;}
+  @media (max-width:900px){
+    .si{grid-template-columns:minmax(0,1fr);align-content:start;}
+    .si-side{min-height:0;padding:20px 20px 24px;gap:16px;}
+    .si-side .sv-logo{height:40px;}
+    .si-say h2{margin:0;font-size:24px;line-height:30px;}
+    .si-eye,.si-say ul,.si-foot{display:none;}
+    .si-main{padding:16px 12px 32px;align-items:flex-start;}
+    .si-card{padding:24px 20px;}
+    .si-two{grid-template-columns:minmax(0,1fr);}
+  }
 </style>
 </head>
 <body class="mode-v1">
+<div class="si" id="pt-signin" hidden>
+  <aside class="si-side">
+    <!-- Ani, 8 Dec ("for login use our web site video"): the same loop simplecare.ca plays behind its sign-in (who-we-are.mp4), under a flat navy veil -->
+    <video class="si-bg" autoplay muted loop playsinline preload="auto" poster="assets/patient-signin.jpg" aria-hidden="true" tabindex="-1"><source src="assets/patient-signin.mp4" type="video/mp4"></video>
+    <div class="si-veil" aria-hidden="true"></div>
+    <div id="si-logo"></div>
+    <div class="si-say">
+      <p class="si-eye">Virtual care in British Columbia</p>
+      <h2>See a BC doctor by phone.</h2>
+      <ul>
+        <li><span data-ic="medical"></span><span>Covered by MSP for eligible BC residents</span></li>
+        <li><span data-ic="location"></span><span>Visiting BC? Private visits are $59, not covered by MSP</span></li>
+        <li><span data-ic="folder-open"></span><span>Results, prescriptions, notes and referrals in one place</span></li>
+      </ul>
+    </div>
+    <p class="si-foot">Doctor or office staff? <a href="simplecare-login.html" title="Sign in to the doctor or MOA portal">Sign in here</a></p>
+  </aside>
+  <main class="si-main"><div class="si-card" id="si-card" aria-live="polite"></div></main>
+</div>
 <div class="app">
   <aside class="sidebar" id="pp-sidebar" aria-label="SimpleCare"><div class="brand" id="brand"></div><nav class="nav" aria-label="Main" id="nav"></nav><div class="nav-foot" id="nav-foot"></div></aside>
   <div class="main">
@@ -231,6 +298,7 @@ var PT_LAB_STATE = {reviewed:{label:'Reviewed', color:'success', icon:'check-cir
 function labTests(o){ return ['reviewed', 'back', 'waiting'].reduce(function(a, s){ return a.concat((o.t[s] || []).map(function(n){ return {name:n, state:s}; })); }, []); }
 var LAB_NOTE = 'A new result doesn’t mean something is wrong or that you need to book. If your doctor wants to see you, our office will contact you.';
 function ptLabHTML(){
+  if(!PT_LABWORK.length) return pkEmpty('No lab work yet', 'When your doctor orders tests, each one shows here: at the lab, back, and reviewed.', 'vital-signs');
   var c = {total:0, reviewed:0, back:0, waiting:0}; PT_LABWORK.forEach(function(o){ labTests(o).forEach(function(x){ c.total++; c[x.state]++; }); });
   return '<div class="pt-wrap" role="group" aria-label="Lab work in numbers">' + SC.html('Tag', {}, c.total + ' tests') + SC.html('Tag', {color:'success', startIcon:'check-circle'}, c.reviewed + ' reviewed') + SC.html('Tag', {color:'information', startIcon:'file'}, c.back + ' awaiting review') + SC.html('Tag', {startIcon:'clock-time'}, c.waiting + ' at the lab') + '</div><div style="height:16px"></div>' +
     PT_LABWORK.map(function(o){
@@ -250,7 +318,7 @@ function whoChips(cur, fn){
 function filterProfile(p){ DASH_WHO = p; renderDashboard(); }
 function upRow(u){
   return '<div class="pt-row"><div class="m"><b>' + u.doc + '</b><span class="s">' + (MODE === 'v1' ? 'For ' + FAMILY.filter(function(f){ return f.k === u.who; })[0].n + '<br>' : '') + '<span style="white-space:nowrap">' + u.day + ', ' + u.from + '</span><br>to ' + u.to + '</span>' + SC.html('Tag', {startIcon:'check-circle', color:'success'}, 'Booked') + '</div>' +
-    scRowActs({more:[{label:'Details', js:u.open, title:'See this visit'}], icons:[{icon:'x', js:'cancelVisit(\'' + scJs(u.doc) + '\')', title:'Cancel this visit'}], main:{label:'Reschedule', js:"toast('Reschedule request sent')", title:'Ask for another time'}}) + '</div>';
+    scRowActs({more:[{label:'Details', js:u.open, title:'See this visit'}], icons:[{icon:'x', js:'cancelVisit(\'' + scJs(u.doc) + '\')', title:'Cancel this visit'}], main:{label:'Reschedule', js:"askCall('visit')", title:'Ask the office to call you and find another time'}}) + '</div>';
 }
 function cancelVisit(doc){ pkConfirm('Cancel this visit?', doc + '. There is no fee.', 'Cancel visit', function(){ toast('Cancelled · no fee'); }, 'Keep visit'); }
 function uploadArea(list, fn){ return '<div class="pt-upload">' + SC.html('UploadArea', {title:'Add a document', description:'PDF, JPG or PNG', multiple:true, icon:'attachment', browseLabel:'Choose a file'}).replace(/<input /, '<input onchange="' + fn + '(this.files,\'' + list + '\');this.value=\'\'" ').replace(/<button /, '<button title="Choose a file from this device" onclick="this.parentNode.querySelector(\'input\').click()" ') + '<div class="pt-files" id="' + list + '"></div></div>'; }
@@ -259,18 +327,22 @@ function renderDashboard(){
   var up = UPCOMING.filter(function(u){ return MODE === 'v2' ? u.who === 'ani' : DASH_WHO === 'all' || DASH_WHO === u.who; });
   var h = whoChips(DASH_WHO, 'filterProfile') + '<div class="pt-dash"><div class="pt-col">';
   if(BANNER) h += '<section class="card o1 pt-note" id="critical-banner">' + pkIcon('vital-signs', 24) + '<div><h2>Dr. Pannozzo has reviewed your August 14 bloodwork</h2><p>He’d like to go over one result with you. <b>Our office will call you within 24 hours to book a time.</b> Nothing to do now.</p><div class="pt-btns">' +
-    btn('secondary-main', 'View results', "openCase('aug14')", 'Open the visit these results are from', 'eye-on') + btn('secondary-main', 'Call the office', sayJs('Would call the office directly'), 'Call the doctor’s office', 'phone') + '</div></div><span class="pt-x">' + scIconBtn({icon:'x', title:'Hide this notice', js:'BANNER=false;renderDashboard()', variant:'tertiary-main'}) + '</span></section>';
-  h += '<section class="card o1"><div class="card-hd"><h2>Today' + (MODE === 'v1' ? ', for Ani' : '') + ' · Dr. Daniel Pannozzo</h2><span class="r">' + SC.html('Tag', {color:'information', startIcon:'clock-time'}, 'Waiting') + '</span></div><div class="pt-stack">' +
+    btn('secondary-main', 'View results', "openCase('aug14')", 'Open the visit these results are from', 'eye-on') + btn('secondary-main', 'Ask for a call', "askCall('result')", 'Ask Dolly at the office to call you', 'phone') + '</div></div><span class="pt-x">' + scIconBtn({icon:'x', title:'Hide this notice', js:'BANNER=false;renderDashboard()', variant:'tertiary-main'}) + '</span></section>';
+  var LV = ME ? myVisit() : null;
+  if(LV) h += liveCard(LV);
+  else if(ME && ME.isNew) h += '<section class="card o1"><div class="card-hd"><h2>Today</h2></div><div class="pt-stack"><p class="soft">Nothing booked today.</p><div class="pt-btns">' + btn('primary', 'Book a visit', 'handleBookClick()', 'Book a visit with a BC doctor', 'add') + '</div></div></section>';
+  else h += '<section class="card o1"><div class="card-hd"><h2>Today' + (MODE === 'v1' ? ', for ' + meP() : '') + ' · Dr. Daniel Pannozzo</h2><span class="r">' + SC.html('Tag', {color:'information', startIcon:'clock-time'}, 'Waiting') + '</span></div><div class="pt-stack">' +
     '<div><p class="pt-hero"><span>10:00 AM</span><span>to 2:00 PM</span></p><p class="soft">Your call window · #6 in line · Pacific time</p></div>' + textSwitch('sms-toggle') +
-    '<div class="pt-btns">' + btn('primary', 'Track live', "showScreen('queue')", 'See your place in line', 'clock-time') + btn('secondary-main', 'Case details', "openCase('today')", 'Open today’s visit', 'file') + btn('secondary-main', 'Reschedule', sayJs('Within 24 hours: call 778 949 APPT'), 'Within 24 hours this is done by phone', 'calendar') + '</div>' +
+    '<div class="pt-btns">' + btn('primary', 'Track live', "showScreen('queue')", 'See your place in line', 'clock-time') + btn('secondary-main', 'Case details', "openCase('today')", 'Open today’s visit', 'file') + btn('secondary-main', 'Reschedule', "askCall('visit')", 'Ask the office to call you and find another time', 'calendar') + '</div>' +
     '<p class="small soft">Within 24 hours, cancel or reschedule by phone: <b>778 949 APPT</b></p></div></section>';
   h += '<section class="card o1 pt-note" id="pp-msgcard" hidden>' + pkIcon('mail', 24) + '<div><h2>You have a new message from Dr. Pannozzo</h2><p class="soft">Your consultation report and next steps</p><div class="pt-btns">' + btn('secondary-main', 'Read message', "showScreen('messages')", 'Open the message', 'eye-on') + '</div></div></section>';
   h += '<section class="card o1 pt-card-list" id="pp-coming" aria-labelledby="pp-coming-h" hidden><div class="card-hd"><h2 id="pp-coming-h">Coming up' + scInfoHtml('We email you when there is a new message. You get messages by portal and email because you agreed to this when you registered.') + '</h2></div><div id="pp-cu"></div></section>';
   h += '<section class="card o3"><div class="card-hd"><h2>Lab work' + scInfoHtml(LAB_NOTE) + '</h2><span class="r">' + btn('secondary-main', 'View all', "showScreen('documents')", 'Go to Health records', 'arrow-direction-right') + '</span></div><div id="dash-lab-list">' + ptLabHTML() + '</div></section>';
   h += '</div><div class="pt-col">';
   h += '<section class="card o2"><div class="card-hd"><h2>Upcoming</h2><span class="r">' + btn('secondary-main', 'See all', "showScreen('appointments')", 'Go to Visit history', 'arrow-direction-right') + btn('primary', 'Book', 'handleBookClick()', 'Book a visit', 'add') + '</span></div><div class="pt-rows" data-align-acts>' + (up.length ? up.map(upRow).join('') : '<p class="soft">Nothing booked.</p>') + '</div></section>';
+  h += officeCard();
   if(MODE === 'v2') h += '<section class="card o2 pt-note">' + pkIcon('user-group', 24) + '<div><h2>Booking for someone else too?</h2><p class="soft">Add a partner, parent or child.</p><div class="pt-btns">' + btn('secondary-main', 'Add family', "showScreen('family')", 'Go to Family members', 'user-add') + '</div></div></section>';
-  h += '<section class="card o2"><div class="card-hd"><h2>Documents</h2><span class="r">' + btn('secondary-main', 'Health records', "showScreen('documents')", 'Go to Health records', 'folder-open') + '</span></div>' + uploadArea('dash-upload-list', 'handleDashUpload') + '</section>';
+  h += '<section class="card o2"><div class="card-hd"><h2>Documents</h2><span class="r">' + btn('secondary-main', 'Health records', "showScreen('documents')", 'Go to Health records', 'folder-open') + '</span></div>' + uploadArea('dash-upload-list', 'handleDashUpload') + '<div class="pt-sent-box">' + sentHtml() + '</div></section>';
   h += '<section class="card o4 pt-card-list"><div class="card-hd"><h2>Recent activity</h2><span class="r">' + btn('secondary-main', 'View all', "showScreen('activity')", 'Go to Clinical activity', 'arrow-direction-right') + '</span></div>' +
     SC.html('List', {}, ['ListItem', {icon:'vital-signs', label:'Laboratory results reviewed', secondary:'2026/Jul/30'}], ['ListItem', {icon:'user-assign', label:'Cardiology consultation report received', secondary:'2026/Jul/28'}], ['ListItem', {icon:'vital-signs', label:'Laboratory results received', secondary:'2026/Jul/27'}]) + '</section></div></div>';
   $('screen-dashboard').innerHTML = h; files.forEach(function(f){ $('dash-upload-list').appendChild(f); });
@@ -326,7 +398,7 @@ function recTable(){
 function renderDocuments(){
   var up = function(){ return btn('primary', 'Upload', "document.querySelector('#doc-up input').click()", 'Choose a file to add to your records', 'upload'); };
   $('screen-documents').innerHTML = '<div class="pk-bar"><sc-search size="medium" id="rec-q" label="Search records" placeholder="Search records"></sc-search><span class="r">' + up() + '</span></div><div id="rec-list"></div><div style="height:16px"></div><div class="pt-dash"><section class="card" id="pt-labwork"><div class="card-hd"><h2>Lab work' + scInfoHtml(LAB_NOTE) + '</h2></div><div id="pt-lab-list">' + ptLabHTML() + '</div></section>' +
-    '<section class="card" id="doc-up"><div class="card-hd"><h2>Uploads</h2></div>' + uploadArea('doc-upload-list', 'handleDocUpload') + '</section></div>';
+    '<section class="card" id="doc-up"><div class="card-hd"><h2>Uploads</h2></div>' + uploadArea('doc-upload-list', 'handleDocUpload') + '<div class="pt-sent-box">' + sentHtml() + '</div></section></div>';
   var s = $('rec-q'); ['input', 'change', 'keyup'].forEach(function(ev){ s.addEventListener(ev, function(){ if(String(s.value || '') !== REC.q){ REC.q = String(s.value || ''); recTable(); } }); });
   recTable();
 }
@@ -336,8 +408,9 @@ function renderUpload(file, listId){
   var b = d.querySelector('[data-file-remove]'); b.title = 'Remove ' + file.name; b.setAttribute('onclick', "this.closest('.sv-uploaded-file').parentNode.remove()" + (listId === 'intake-upload-list' ? ';bookingState.attachments=Math.max(0,bookingState.attachments-1)' : ''));
   $(listId).appendChild(d);
 }
-function handleDocUpload(files, list){ for(var i = 0; i < files.length; i++) renderUpload(files[i], list || 'doc-upload-list'); if(files.length) toast(files.length + (files.length === 1 ? ' file uploaded' : ' files uploaded')); }
-function handleDashUpload(files, list){ for(var i = 0; i < files.length; i++) renderUpload(files[i], list || 'dash-upload-list'); if(files.length) toast(files.length + (files.length === 1 ? ' file' : ' files') + ' saved to health records'); }
+/* Ani, 8 Dec: an upload goes to Dolly's Fax inbox to file to the chart; its row here says when it is filed */
+function handleDocUpload(files){ ptlUpload(files); if(files.length) toast((files.length === 1 ? '1 file' : files.length + ' files') + ' sent to the office to file to your chart'); }
+function handleDashUpload(files){ handleDocUpload(files); }
 function attachUpload(files){ for(var i = 0; i < files.length; i++) renderUpload(files[i], 'intake-upload-list'); bookingState.attachments += files.length; }
 
 /* ============================================================ clinical activity ============================================================ */
@@ -381,9 +454,9 @@ function setPTab(t){ PTAB = t; renderProfile(); }
 function fields(L){ return pkDl(L.map(function(f){ return [f[0], '<span>' + scEsc(f[1]) + (f[2] ? '<span class="pt-edit" data-tt="You can change this with Edit profile">' + pkIcon('pencil', 16) + '</span>' : '') + '</span>' + (f[3] ? SC.html('Tag', {color:'success', startIcon:'check-circle'}, 'Verified') : '')]; })); }
 function card(t, b){ return '<section class="card"><div class="card-hd"><h2>' + t + '</h2></div>' + b + '</section>'; }
 function renderProfile(){
-  var T = [['personal', 'Personal details', 'user'], ['medical', 'Medical info', 'medical'], ['pharmacy', 'Pharmacy', 'medication'], ['addresses', 'Addresses', 'location']], B = {
-    personal:card('Identity', fields([['Legal name', 'Julia Marie Sample'], ['Preferred name', 'Julia', 1], ['Date of birth', 'March 3, 1968'], ['Gender', 'Female']])) + card('Contact', fields([['Email', 'julia.walker@example.com', 1, 1], ['Phone number', '+1 604 555 0142', 1, 1]])),
-    medical:card('Health', fields([['MSP verification', 'Verified, July 18, 2026, 3:29 PM'], ['Personal health number', '9000 000 001'], ['Payment type', 'MSP, BC Medical Services Plan']])),
+  var M = ME || ME_DEMO, T = [['personal', 'Personal details', 'user'], ['medical', 'Medical info', 'medical'], ['pharmacy', 'Pharmacy', 'medication'], ['addresses', 'Addresses', 'location']], B = {
+    personal:card('Identity', fields([['Legal name', M.legal || M.first + ' ' + M.last], ['Preferred name', M.pref || M.first, 1], ['Date of birth', M.dob], ['Sex on health card', M.sex || '—']])) + card('Contact', fields([['Email', M.isNew ? 'Not added yet' : 'julia.walker@example.com', 1, 1], ['Mobile number', '+1 ' + M.phone, 1, 1]])),
+    medical:card('Health', fields(M.plan === 'Private' ? [['Coverage', 'Private visits, $59 each, not covered by MSP'], ['Personal health number', 'None (visiting BC)']] : [['MSP verification', M.card === 'verified' ? 'Verified' : 'Not yet checked. The office checks it with MSP.'], ['Personal health number', M.phn], ['Payment type', 'MSP, BC Medical Services Plan']])),
     pharmacy:card('Pharmacy', fields([['Pharmacy name', 'Main Street Pharmacy', 1], ['Address', '100 Main Street, Vancouver, BC V5T 0A1', 1], ['City', 'Vancouver', 1], ['Phone', '(604) 555-0199', 1]])),
     addresses:card('Home address', fields([['Street address', '200 Sample Avenue', 1], ['City', 'Vancouver', 1], ['Postal code', 'V5T 0A2', 1]])) + card('Authorized persons', '<div class="pt-stack"><p class="soft">None yet.</p>' + btn('secondary-main', 'Add person', sayJs('Would start the authorized person flow'), 'Let someone else manage your care', 'user-add') + '</div>')};
   var edit = btn('primary', 'Edit profile', sayJs('Editable fields would open inline here'), 'Change your details', 'pencil');
@@ -467,9 +540,9 @@ function bookingReviewFill(){
 }
 function bookingConfirm(){
   var sch = bookingState.type === 'scheduled';
-  $('bstep-done').innerHTML = '<div style="padding:16px 0">' + SC.html('Empty', {icon:'check-circle', title:sch ? 'Visit booked' : 'You’re in the queue', description:sch ? 'It’s on your dashboard.' : '#6 in line. We’ll text you when your turn is close.', headingLevel:2}) + '<div class="pt-btns" style="justify-content:center;margin-top:16px">' +
+  $('bstep-done').innerHTML = '<div style="padding:16px 0">' + SC.html('Empty', {icon:'check-circle', title:sch ? 'Visit booked' : 'You’re in the queue', description:sch ? 'It’s on your dashboard.' : 'Dr. Pannozzo’s office can see you now. We text you when your turn is close.', headingLevel:2}) + '<div class="pt-btns" style="justify-content:center;margin-top:16px">' +
     btn('secondary-main', 'Dashboard', "showScreen('dashboard')", 'Go back to the dashboard', 'nav-home') + (sch ? btn('primary', 'See visits', "showScreen('appointments')", 'Go to Visit history', 'calendar') : btn('primary', 'Track live', "showScreen('queue')", 'See your place in line', 'clock-time')) + '</div></div>';
-  if(!sch){ setQueueState('waiting'); notifyPhysicianDemo(); }
+  if(!sch){ ptlJoin({who:bookingState.who, concern:($('intake-reason').value || '').trim() || 'Not specified', flags:checked(), files:bookingState.attachments}); notifyPhysicianDemo(); renderDashboard(); }
   bookingGoTo('done');
 }
 /* cross-portal demo link: tell the physician dashboard a patient joined the queue */
@@ -493,6 +566,7 @@ var QUEUE = {
 var queueState = 'waiting', graceTimer;
 function setQueueState(s){ queueState = s; renderQueue(); }
 function renderQueue(){
+  var LV = ME ? myVisit() : null; if(LV){ clearInterval(graceTimer); liveQueue(LV); return; }
   var q = QUEUE[queueState] || QUEUE.waiting, T = {startIcon:q.tag[1]}; if(q.tag[0]) T.color = q.tag[0];
   $('screen-queue').innerHTML = '<div class="pt-narrow">' + backBtn('Dashboard') + '<section class="card" aria-live="polite"><div class="pt-stack">' + SC.html('Tag', T, q.tag[2]) + '<h2 class="pt-hero" id="q-pos" style="display:flex;align-items:center;gap:12px">' + (q.spin ? SC.html('Spinner', {size:24, label:'Connected'}) : '') + q.pos + '</h2>' + (q.count ? '<p class="pt-count" id="q-countdown">4:59</p>' : '') + '<p>' + q.msg + '</p>' + (q.acts.length ? '<div class="pt-btns">' + q.acts.map(function(a){ return btn.apply(null, a); }).join('') + '</div>' : '') + '</div></section>' +
     '<section class="card"><div class="card-hd"><h2>While you wait</h2></div>' + pkDl([['Call window', pkTwo('10:00 AM', 'to 2:00 PM')], ['Reason for visit', 'Sore throat, 4 days'], ['Intake', 'Completed'], ['Attachments', '1 photo']]) + '<div style="height:16px"></div>' + textSwitch('q-sms') + '</section></div>';
@@ -502,12 +576,13 @@ function startGrace(){
   var t = 299;
   graceTimer = setInterval(function(){ var el = $('q-countdown'); if(!el || queueState !== 'missed'){ clearInterval(graceTimer); return; } t--; if(t < 0){ clearInterval(graceTimer); setQueueState('noshow'); return; } el.textContent = Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }, 1000);
 }
-function requestRefill(med){ toast('Refill requested: ' + med + '. Your pharmacy hears once it’s approved.'); }
+/* Ani, 8 Dec: a renewal is a short visit (Daniel, 29 Sep: Rx Renewal is a quick-book visit tile), so a refill books one with the reason filled in */
+function requestRefill(med){ startBooking(meP(), 'sameday'); $('intake-reason').value = 'Prescription renewal: ' + med; bookingGoTo(2); toast('A renewal is a short call with your doctor. Check the reason and continue.', 'information'); }
 
 /* ============================================================ SimpleCare Assistant (demo answers about this portal) ============================================================ */
 var AI_LOG = [], AI_WAIT = false;
 function openAI(){
-  if(!AI_LOG.length) AI_LOG = [{bot:'Hi Ani. What do you need?', acts:[['Book a visit', "aiSend('I need to book a visit')", 'calendar'], ['Refill a medication', "aiSend('Refill my medication')", 'medication'], ['See my results', "aiSend('Show my latest results')", 'vital-signs'], ['Track today’s visit', "aiSend('Track my visit today')", 'clock-time']]}];
+  if(!AI_LOG.length) AI_LOG = [{bot:'Hi ' + scEsc(meP()) + '. What do you need?', acts:[['Book a visit', "aiSend('I need to book a visit')", 'calendar'], ['Refill a medication', "aiSend('Refill my medication')", 'medication'], ['See my results', "aiSend('Show my latest results')", 'vital-signs'], ['Track today’s visit', "aiSend('Track my visit today')", 'clock-time']]}];
   var d = pkDrawer({id:'pt-ai', title:'SimpleCare Assistant', description:'Answers are written by AI. For medical advice, ask your doctor.', body:'<div class="ai-log" id="ai-body" aria-live="polite"></div>'});
   d.querySelector('.sv-drawer__body').insertAdjacentHTML('beforeend', '<div class="ai-foot">' + SC.html('MessageInput', {id:'ai-input', hint:'Type here…', attach:false, voice:true, sendLabel:'Send'}) + '</div>');
   var i = d.querySelector('.ai-foot textarea'), B = d.querySelectorAll('.ai-foot button'), send = B[B.length - 1], mic = B[0]; i.id = 'ai-input'; i.setAttribute('aria-label', 'Ask SimpleCare');
@@ -528,10 +603,10 @@ function aiSend(preset){
   setTimeout(function(){ AI_WAIT = false; AI_LOG.push(aiReply(text.toLowerCase())); aiPaint(); }, 650);
 }
 function aiReply(t){
-  var A = function(label, js, icon, title){ return [label, 'aiDo(function(){' + js + '})', icon, title]; }, BOOK = A('Book a visit', 'handleBookClick()', 'calendar', 'Choose the kind of care next'), REC = A('All health records', "showScreen('documents')", 'folder-open', 'Go to Health records'), refill = function(m){ return A('Refill ' + m, "requestRefill('" + m + "')", 'medication', 'Sends to the physician for approval'); };
+  var A = function(label, js, icon, title){ return [label, 'aiDo(function(){' + js + '})', icon, title]; }, BOOK = A('Book a visit', 'handleBookClick()', 'calendar', 'Choose the kind of care next'), REC = A('All health records', "showScreen('documents')", 'folder-open', 'Go to Health records'), refill = function(m){ return A('Refill ' + m, "requestRefill('" + m + "')", 'medication', 'Book a short renewal call with your doctor'); };
   if(/(cover|msp|cost|price|pay|insur|bill|fee)/.test(t)) return {bot:'Visits are covered by <b>BC MSP</b> with a valid card. Uninsured services (like some forms) always show their cost before you confirm.', acts:[A('Book a covered visit', 'handleBookClick()', 'calendar', 'Choose the kind of care next')]};
-  if(/(metformin)/.test(t)) return {bot:'I can request a <b>Metformin 500mg</b> refill. Once a physician approves it, it goes to your pharmacy.', acts:[refill('Metformin 500mg')]};
-  if(/(amlodipine)/.test(t)) return {bot:'I can request an <b>Amlodipine 5mg</b> refill. Once approved, it goes to your pharmacy.', acts:[refill('Amlodipine 5mg')]};
+  if(/(metformin)/.test(t)) return {bot:'I can request a <b>Metformin 500mg</b> refill. Your doctor renews it on a short call, then sends it to your pharmacy.', acts:[refill('Metformin 500mg')]};
+  if(/(amlodipine)/.test(t)) return {bot:'I can request an <b>Amlodipine 5mg</b> refill. Your doctor renews it on a short call, then sends it to your pharmacy.', acts:[refill('Amlodipine 5mg')]};
   if(/(refill|prescription|medication|meds|renew)/.test(t)) return {bot:'Which one?', acts:[refill('Metformin 500mg'), refill('Amlodipine 5mg')]};
   if(/(result|lab|bloodwork|report|x-ray|imaging|latest)/.test(t)) return {bot:'Your latest is <b>bloodwork ordered by Dr. Pannozzo</b>.', acts:[A('Open latest result', "openCase('jun25')", 'vital-signs', 'June 25 visit · Dr. Pannozzo'), REC]};
   if(/(record|document|upload|file)/.test(t)) return {bot:'Results, documents and uploads are in Health records.', acts:[A('Open Health records', "showScreen('documents')", 'folder-open', 'Go to Health records')]};
@@ -585,6 +660,227 @@ function pprDemo(){
 }
 function pprClear(){ try { localStorage.removeItem(PPR_KEY); localStorage.removeItem(PPR_READ); } catch(e){} pprRender(); showScreen('dashboard'); }
 
+
+/* ============================================================ sign-in and the link to the office ============================================================
+   Ani, 8 Dec ("the patient portal, from where the user logs in, redesigned and seamlessly integrated with the MOA and doctor dashboards"):
+   - Patients sign in with their mobile number and a texted code (or a call), never a password; new patients book first and give their
+     BC health card after (Daniel, 13 Nov: "the only thing that we need is the date of birth and the PHN"). Visitors without a BC card
+     book a private visit, $59, not covered by MSP.
+   - The three portals share one record in this browser (localStorage 'sc.pt.v1'; tabs on the same site see each other, like the doctor and
+     MOA link 'sc.link.v1'). Joining the queue puts the patient on Dr. Pannozzo's day sheet; the visit status he sets is what the patient
+     sees, in Daniel's words (16 Nov, Part 1, section 2); a cancel from the portal closes his row. A request for a call goes to Dolly's
+     Callbacks, an upload to her Fax inbox to file, and what she does comes back here. No health information in texts or emails (rule 8),
+     no wait-time estimates (rule 11). */
+var PTL_KEY = 'sc.pt.v1', ME = null, SI = {step:'start'};
+var ME_DEMO = {first:'Julia', last:'Walker', legal:'Julia Marie Walker', pref:'Julia', dob:'03/03/1968', sex:'Female', plan:'MSP', card:'verified', phn:'9000 000 001', phone:'604 555 0142'};
+function ptlGet(){ try{ var d = JSON.parse(localStorage.getItem(PTL_KEY)); if(d && d.visits) return d; }catch(e){} return {visits:[], calls:[], docs:[]}; }
+function ptlPut(d){ d.rev = Date.now(); try{ localStorage.setItem(PTL_KEY, JSON.stringify(d)); }catch(e){} }
+function ptlId(p){ return p + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
+function hm(t){ return new Date(t || Date.now()).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}); }
+function meName(){ return ME ? ME.first + ' ' + ME.last : 'Julia Walker'; }
+function meP(){ return ME ? ME.pref || ME.first : 'Julia'; }
+function ageOf(dob){ var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(dob || ''); if(!m) return null; var b = new Date(+m[3], +m[1] - 1, +m[2]), n = new Date(), a = n.getFullYear() - b.getFullYear(); if(n < new Date(n.getFullYear(), b.getMonth(), b.getDate())) a--; return isNaN(b) || b > n || a > 120 ? null : a; }
+function today0(){ var d = new Date(); d.setHours(0, 0, 0, 0); return +d; }
+/* the visit of today this person booked (for themselves or a family member), latest first */
+function myVisit(d){ d = d || ptlGet(); var L = d.visits.filter(function(v){ return (v.patient === meName() || v.by === meName()) && v.at >= today0(); }); return L[L.length - 1] || null; }
+
+/* ===== who is signed in ===== */
+function meSave(){ try{ sessionStorage.setItem('sc.pt.me', JSON.stringify(ME)); }catch(e){} }
+function meLoad(){ try{ return JSON.parse(sessionStorage.getItem('sc.pt.me')); }catch(e){ return null; } }
+function applyMe(){
+  var p = meP(), h = new Date().getHours(), g = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  FAMILY[0].n = p; FAMILY[0].full = meName(); PAGES.dashboard.title = g + ', ' + p; careChoiceFor = p; bookingState.who = p;
+  $('profile-trigger').innerHTML = person(meName()) + pkIcon('arrow-dropdown-down', 20);
+  var hd = document.querySelector('#profile-dropdown .sv-profile-menu-header, #profile-dropdown [class*="profile-menu-header"]');
+  if(hd) hd.outerHTML = SC.html('ProfileMenuHeader', {name:meName(), role:'Patient'});
+  if(ME.isNew){   /* a new patient: their own record only, nothing from before */
+    MODE = 'v2'; document.body.classList.remove('mode-v1'); document.body.classList.add('mode-v2'); BANNER = false;
+    UPCOMING.length = 0; VISITS.length = 0; ACT.length = 0; PT_LABWORK.length = 0; FAMILY.length = 1; FAMILY[0].sub = 'Joined SimpleCare today';
+  }
+  AI_LOG = [];
+}
+function signOut(){ try{ sessionStorage.removeItem('sc.pt.me'); }catch(e){} location.href = location.pathname; }
+
+/* ===== the sign-in page ===== */
+function siShow(on){ document.body.classList.toggle('si-on', !!on); $('pt-signin').hidden = !on; if(on) siRender(); }
+function siBtn(v, label, js, title, icon){ return btn(v, label, js, title, icon); }
+function siStepHd(n, t){ return '<p class="si-prog">Step ' + n + ' of 3</p>' + SC.html('Progress', {value:Math.round(n * 100 / 3), 'aria-label':'Step ' + n + ' of 3'}) + '<h1>' + t + '</h1>'; }
+function siRender(){
+  var s = SI.step, h = '';
+  if(s === 'start') h = '<h1>Sign in</h1><p class="soft">We text you a code. No password to remember.</p><div class="si-form">' +
+      pkInput({label:'Mobile number', id:'si-phone', type:'tel', inputMode:'tel', autoComplete:'tel', placeholder:'604 555 0142', value:SI.phone || ''}) +
+      siBtn('primary', 'Text me a code', "siSend('code', 'text')", 'Send a 6-digit code to this number by text message', 'message-dots') +
+      siBtn('tertiary-main', 'Call me with the code instead', "siSend('code', 'call')", 'Get the code read to you in a phone call', 'phone') + '</div>' +
+    '<div class="si-new"><h2>New to SimpleCare?</h2><p class="soft">Book first. We ask for your BC health card after.</p>' + siBtn('secondary-main', 'Book a visit', "SI={step:'new1'};siRender()", 'Book a visit with a BC doctor, then tell us who you are', 'arrow-direction-right') + '</div>';
+  else if(s === 'code' || s === 'newcode') h = (s === 'newcode' ? siStepHd(3, 'Enter your code') : '<h1>Enter your code</h1>') +
+      '<p class="soft">' + (SI.by === 'call' ? 'We’re calling ' : 'We texted a 6-digit code to ') + '<b>' + scEsc(SI.phone) + '</b>' + (SI.by === 'call' ? ' with a 6-digit code.' : '.') + '</p><div class="si-form">' +
+      pkInput({label:'6-digit code', id:'si-code', inputMode:'numeric', autoComplete:'one-time-code', maxLength:6, placeholder:'123456'}) + '<p class="small soft">Demo: any 6 digits work.</p>' +
+      siBtn('primary', s === 'newcode' ? 'Confirm and join the queue' : 'Sign in', 'siVerify()', s === 'newcode' ? 'Check the code, then join today’s queue' : 'Check the code and open your portal', 'check') + '</div>' +
+      '<div class="si-links">' + siBtn('tertiary-main', 'Send a new code', "siSend('" + s + "', 'text')", 'Text a new code to the same number', 'refresh') + siBtn('tertiary-main', 'Call me instead', "siSend('" + s + "', 'call')", 'Get the code read to you in a phone call', 'phone') +
+      siBtn('tertiary-main', 'Use another number', "SI.step='" + (s === 'newcode' ? 'new3' : 'start') + "';siRender()", 'Go back and change the number', 'arrow-direction-left') + '</div>';
+  else if(s === 'new1') h = siStepHd(1, 'What’s going on?') + '<div class="si-form">' + pkArea({label:'Your main concern, in your own words', id:'si-reason', value:SI.reason || '', placeholder:'For example: sore throat for 4 days'}) +
+      '<fieldset class="pt-checks" onchange="siFlags()"><legend>Any of these right now?</legend>' + FLAGS.map(function(f, i){ return SC.html('Checkbox', {id:'si-ck-' + i, label:f, value:f}).replace('<input ', '<input ' + ((SI.flags || []).indexOf(f) > -1 ? 'checked="" ' : '')); }).join('') + '</fieldset>' +
+      '<div id="si-er" role="alert" hidden>' + SC.html('Snack', {variant:'error', live:false}, SC.raw('This may need emergency care. SimpleCare is not for emergencies. Call <b>911</b> or go to your nearest emergency department.')) + '</div>' +
+      '<div class="pt-nav">' + siBtn('secondary-main', 'Back', "SI={step:'start'};siRender()", 'Go back to sign in', 'arrow-direction-left') + siBtn('primary', 'Continue', 'siNext1()', 'Tell us who you are next', 'arrow-direction-right') + '</div></div>';
+  else if(s === 'new2'){ var pv = SI.plan || 'msp';
+    h = siStepHd(2, 'About you') + '<p class="soft">As on your health card. Your doctor uses this to find your records.</p><div class="si-form">' +
+      '<div class="si-two">' + pkInput({label:'Legal first name', id:'si-first', autoComplete:'given-name', value:SI.first || ''}) + pkInput({label:'Legal last name', id:'si-last', autoComplete:'family-name', value:SI.last || ''}) + '</div>' +
+      pkInput({label:'Preferred name (optional)', id:'si-pref', autoComplete:'nickname', value:SI.pref || ''}) +
+      pkInput({label:'Date of birth', id:'si-dob', inputMode:'numeric', placeholder:'MM/DD/YYYY', autoComplete:'bday', value:SI.dob || ''}) +
+      '<div onchange="SI.sex=pkRadioVal(\'si-sex\')">' + pkRadios('si-sex', 'Sex on your health card', [['Female', 'Female'], ['Male', 'Male'], ['X', 'X']], SI.sex || '') + '</div>' +
+      '<div onchange="SI.plan=pkRadioVal(\'si-plan\');siPlan()">' + SC.html('RadioGroup', {label:'How is this visit covered?', name:'si-plan', defaultValue:pv}, ['Radio', {value:'msp', label:'BC health card (MSP)', subLabel:'Covered by MSP for eligible BC residents', startIcon:'medical'}], ['Radio', {value:'private', label:'Visiting BC, no BC health card', subLabel:'Private visit, $59, not covered by MSP', startIcon:'location'}]) + '</div>' +
+      '<div id="si-phn-box">' + pkInput({label:'Personal health number (PHN)', id:'si-phn', inputMode:'numeric', placeholder:'9000 000 000', value:SI.phn || ''}) + '</div>' +
+      '<p class="pt-note" id="si-priv" hidden>' + pkIcon('information', 20) + '<span>A private visit is <b>$59</b>, not covered by MSP. We text you a payment link before your call.</span></p>' +
+      '<div class="pt-nav">' + siBtn('secondary-main', 'Back', "siKeep2();SI.step='new1';siRender()", 'Go back to what is going on', 'arrow-direction-left') + siBtn('primary', 'Continue', 'siNext2()', 'Add your mobile number next', 'arrow-direction-right') + '</div></div>'; }
+  else if(s === 'new3') h = siStepHd(3, 'Your mobile number') + '<p class="soft">Your doctor calls you on it. We text you when your turn is close. Texts never include health information.</p><div class="si-form">' +
+      pkInput({label:'Mobile number', id:'si-phone', type:'tel', inputMode:'tel', autoComplete:'tel', placeholder:'604 555 0142', value:SI.phone || ''}) +
+      '<div class="pt-nav">' + siBtn('secondary-main', 'Back', "SI.step='new2';siRender()", 'Go back to your details', 'arrow-direction-left') + siBtn('primary', 'Text me a code', "siSend('newcode', 'text')", 'Send a 6-digit code to this number', 'message-dots') + '</div></div>';
+  $('si-card').innerHTML = h;
+  if(s === 'new1') siFlags(); if(s === 'new2') siPlan();
+  var f = $('si-card').querySelector('input:not([type=radio]):not([type=checkbox]),textarea'); if(f) f.focus({preventScroll:true});
+  $('si-card').querySelectorAll('input:not([type=radio]):not([type=checkbox])').forEach(function(i){ i.addEventListener('keydown', function(e){ if(e.key !== 'Enter') return; e.preventDefault(); var b = $('si-card').querySelector('.si-form .sv-button[data-variant="primary"], .si-form button.sv-button'); var P = [].slice.call($('si-card').querySelectorAll('button')).filter(function(x){ return /primary/.test(x.className) || x.getAttribute('data-variant') === 'primary'; }); (P[0] || b).click(); }); });
+}
+function siFlags(){ SI.flags = [].slice.call(document.querySelectorAll('#si-card .pt-checks input:checked')).map(function(i){ return i.value; }); var er = $('si-er'); if(er) er.hidden = !SI.flags.some(function(c){ return FLAGS.indexOf(c) < 3; }); }
+function siPlan(){ var p = pkRadioVal('si-plan') || SI.plan || 'msp'; $('si-phn-box').hidden = p !== 'msp'; $('si-priv').hidden = p !== 'private'; }
+function siKeep2(){ ['first', 'last', 'pref', 'dob', 'phn'].forEach(function(k){ var i = $('si-' + k); if(i) SI[k] = i.value.trim(); }); SI.sex = pkRadioVal('si-sex') || SI.sex; SI.plan = pkRadioVal('si-plan') || SI.plan || 'msp'; }
+function siNext1(){ SI.reason = $('si-reason').value.trim(); siFlags(); if(!SI.reason){ pkErr('si-reason', 'Tell your doctor what is going on, in a few words.'); return; } SI.step = 'new2'; siRender(); }
+function siNext2(){
+  siKeep2(); var phn = (SI.phn || '').replace(/\s/g, '');
+  if(!SI.first){ pkErr('si-first', 'Enter your legal first name.'); return; }
+  if(!SI.last){ pkErr('si-last', 'Enter your legal last name.'); return; }
+  if(ageOf(SI.dob) === null){ pkErr('si-dob', 'Write your date of birth as MM/DD/YYYY.'); return; }
+  if(!SI.sex){ toast('Choose the sex on your health card', 'warning'); var r = document.querySelector('input[name="si-sex"]'); if(r) r.focus(); return; }
+  if(SI.plan === 'msp' && !/^9\d{9}$/.test(phn)){ pkErr('si-phn', 'Your PHN is the 10-digit number on your BC health card, starting with 9.'); return; }
+  SI.step = 'new3'; siRender();
+}
+function siSend(next, by){
+  var i = $('si-phone'), v = i ? i.value.trim() : SI.phone, dg = String(v || '').replace(/\D/g, '');
+  if(i && dg.length !== 10 && !(dg.length === 11 && dg[0] === '1')){ pkErr('si-phone', 'Enter a 10-digit mobile number.'); return; }
+  dg = dg.slice(-10); SI.phone = dg.slice(0, 3) + ' ' + dg.slice(3, 6) + ' ' + dg.slice(6); SI.by = by; SI.step = next; siRender();
+  toast(by === 'call' ? 'Calling ' + SI.phone + ' with your code' : 'Code sent to ' + SI.phone, 'information');
+}
+function siVerify(){
+  var c = ($('si-code').value || '').replace(/\D/g, '');
+  if(c.length !== 6){ pkErr('si-code', 'Enter the 6 digits from the text.'); return; }
+  if(SI.step === 'code'){ ME = Object.assign({}, ME_DEMO, {phone:SI.phone}); meSave(); siDone(); return; }
+  var phn = (SI.phn || '').replace(/\D/g, '');
+  ME = {first:SI.first, last:SI.last, legal:SI.first + ' ' + SI.last, pref:SI.pref || SI.first, dob:SI.dob, sex:SI.sex, plan:SI.plan === 'private' ? 'Private' : 'MSP', card:SI.plan === 'private' ? 'private' : 'pending',
+    phn:SI.plan === 'private' ? '' : phn.slice(0, 4) + ' ' + phn.slice(4, 7) + ' ' + phn.slice(7), phone:SI.phone, isNew:true};
+  meSave(); ptlJoin({who:ME.pref, patient:meName(), concern:SI.reason, flags:SI.flags || []}); siDone('queue');
+}
+function siDone(go){ applyMe(); siShow(false); renderAll(); showScreen(go || 'dashboard'); toast(go ? 'You’re in today’s queue. We text you when your turn is close.' : 'Signed in · welcome back, ' + meP()); }
+function renderAll(){ renderDashboard(); renderQueue(); renderHistory(); renderActivity(); renderDocuments(); renderFamily(); renderProfile(); renderCareChoice(); pprRender(); }
+
+/* ===== joining today's queue: on Dr. Pannozzo's day sheet at once ===== */
+function ptlJoin(o){
+  var d = ptlGet(), fam = FAMILY.filter(function(f){ return f.n === o.who; })[0], self = !fam || fam.rel === 'You';
+  var v = {id:ptlId('V'), patient:self ? meName() : fam.full, by:meName(), who:o.who, legal:self ? (ME.legal || meName()) : fam.full, pref:self ? meP() : fam.n,
+    dob:self ? ME.dob : '', sex:self ? ME.sex : '', age:self ? ageOf(ME.dob) : null, plan:self ? ME.plan : 'MSP', card:self ? ME.card : 'verified', phn:self ? ME.phn : '', phone:ME.phone,
+    concern:o.concern || 'Not specified', flags:o.flags || [], redflag:(o.flags || []).some(function(c){ return FLAGS.indexOf(c) < 3; }), files:o.files || 0,
+    status:'waiting', at:Date.now(), stAt:Date.now(), stBy:'patient', pos:0};
+  d.visits = d.visits.filter(function(x){ return !(x.patient === v.patient && x.at >= today0() && ['waiting', 'late', 'callback'].indexOf(x.status) > -1); });   /* one open visit a day */
+  d.visits.push(v); ptlPut(d); return v;
+}
+/* Daniel's twelve visit statuses (doctor portal STATUS_LABEL), read as the patient sees them; the doctor's line is the patient's message */
+var PV_OF = {waiting:'waiting', next:'waiting', delayed:'waiting', scheduled:'waiting', pendingmoa:'waiting', needsreview:'waiting', calling:'calling', progress:'progress',
+  missed:'callback', dropped:'callback', calldropped:'callback', done:'done', noshow:'noshow', cancelled:'cancelled', declined:'cancelled', admincancel:'cancelled',
+  rescheduled:'rescheduled', late:'late', inperson:'inperson', ed:'ed', transferred:'transferred'};
+var PV = {
+  waiting:{tag:['information', 'clock-time', 'In the queue'], msg:'You’re in the queue. Keep your phone nearby.', open:true},
+  late:{tag:['', 'clock-time', 'Doctor running late'], head:'Still in the queue', msg:'Your doctor is running behind schedule. You’re still in the queue.', open:true},
+  calling:{tag:['success', 'phone', 'Your doctor is calling'], head:'Answer your phone', msg:'Your doctor is calling you now.'},
+  progress:{tag:['success', 'phone-call', 'In consultation'], head:'Connected', msg:'Your appointment is underway.', spin:true},
+  callback:{tag:['', 'phone-missed', 'Doctor to call back'], head:'Keep your phone nearby', msg:'Your doctor will call you back.', open:true},
+  done:{tag:['success', 'check-circle', 'Completed'], head:'Visit complete', msg:'Your appointment is complete. Anything your doctor sends you shows in Health records.'},
+  noshow:{tag:['', 'cancel', 'No-show'], head:'We couldn’t reach you', msg:'We couldn’t reach you for your appointment.'},
+  cancelled:{tag:['', 'cancel', 'Cancelled'], head:'Cancelled', msg:'Your appointment has been cancelled.'},
+  rescheduled:{tag:['information', 'calendar', 'Rescheduled'], head:'New time', msg:'Your appointment has been rescheduled.'},
+  inperson:{tag:['warning', 'location', 'In-person assessment'], head:'See a doctor in person', msg:'Your doctor has advised you to attend an in-person assessment.'},
+  ed:{tag:['error', 'warning', 'Go to the emergency department'], head:'Go to the emergency department', msg:'Your doctor has advised you to attend the Emergency Department. If it gets worse, call 911.'},
+  transferred:{tag:['information', 'user-assign', 'Transferred'], head:'Another doctor will call', msg:'Your appointment has been transferred to another doctor, who will contact you during your appointment window.'}
+};
+function pvOf(v){ return PV[PV_OF[v.status] || 'waiting']; }
+function pvTag(P){ var T = {startIcon:P.tag[1]}; if(P.tag[0]) T.color = P.tag[0]; return SC.html('Tag', T, P.tag[2]); }
+function pvHead(v, P){ return P.head || (v.pos ? '#' + v.pos + ' in line' : 'In the queue'); }
+function pvCancel(){ pkConfirm('Cancel today’s visit?', 'You leave the queue and Dr. Pannozzo’s office sees it at once. There is no fee.', 'Cancel visit', function(){
+  var d = ptlGet(), v = myVisit(d); if(!v) return; v.status = 'cancelled'; v.stBy = 'patient'; v.stAt = Date.now(); ptlPut(d); renderDashboard(); renderQueue(); toast('Cancelled · no fee. The office has been told.'); }, 'Keep my place'); }
+function liveQueue(v){
+  var P = pvOf(v), open = P.open, acts = [];
+  if(open) acts.push(btn('secondary-main', 'Cancel visit', 'pvCancel()', 'Leave the queue. The office sees it at once', 'x'));
+  if(PV_OF[v.status] === 'done') acts.push(btn('primary', 'Health records', "showScreen('documents')", 'See what your doctor sent you', 'folder-open'));
+  if(/^(cancelled|noshow|rescheduled)$/.test(PV_OF[v.status])) acts.push(btn('primary', 'Book again', 'handleBookClick()', 'Book another visit', 'add'));   /* never after an emergency, in-person or transfer advice */
+  var plan = v.plan === 'Private' ? 'Private visit, $59, not covered by MSP' : 'Covered by MSP';
+  $('screen-queue').innerHTML = '<div class="pt-narrow">' + backBtn('Dashboard') + '<section class="card pt-live" aria-live="polite"><div class="pt-stack">' + pvTag(P) +
+    '<h2 class="pt-hero" id="q-pos" style="display:flex;align-items:center;gap:12px">' + (P.spin ? SC.html('Spinner', {size:24, label:'Connected'}) : '') + scEsc(pvHead(v, P)) + '</h2><p>' + P.msg + '</p>' +
+    '<p class="small soft">Updated ' + hm(v.stAt) + (v.stBy === 'dr' ? ' by Dr. Pannozzo' : v.stBy === 'patient' ? ' by you' : '') + '</p>' + (acts.length ? '<div class="pt-btns">' + acts.join('') + '</div>' : '') + '</div></section>' +
+    '<section class="card"><div class="card-hd"><h2>Your visit</h2></div>' + pkDl([['For', scEsc(v.patient)], ['Doctor', 'Dr. Daniel Pannozzo'], ['Call window', pkTwo('10:00 AM', 'to 2:00 PM')], ['Reason', scEsc(v.concern)], v.flags.length && ['You told us', scEsc(v.flags.join(', '))], ['Coverage', plan], v.files && ['Attachments', v.files + (v.files === 1 ? ' file' : ' files')]].filter(Boolean)) +
+    (open ? '<div style="height:16px"></div>' + textSwitch('q-sms') : '') + '</section></div>';
+}
+function liveCard(v){
+  var P = pvOf(v);
+  return '<section class="card o1 pt-live"><div class="card-hd"><h2>Today' + (v.patient !== meName() ? ', for ' + scEsc(v.pref) : '') + ' · Dr. Daniel Pannozzo</h2><span class="r">' + pvTag(P) + '</span></div><div class="pt-stack">' +
+    '<div><p class="pt-hero"><span>' + scEsc(pvHead(v, P)) + '</span></p><p>' + P.msg + '</p><p class="small soft">Your call window: 10:00 AM to 2:00 PM · Pacific time</p></div>' + (P.open ? textSwitch('sms-toggle') : '') +
+    '<div class="pt-btns">' + btn(P.open || /calling|progress/.test(PV_OF[v.status]) ? 'primary' : 'secondary-main', 'Track live', "showScreen('queue')", 'See your visit as it happens', 'clock-time') + (P.open ? btn('secondary-main', 'Cancel visit', 'pvCancel()', 'Leave the queue. The office sees it at once', 'x') : /cancelled|noshow|rescheduled/.test(PV_OF[v.status]) ? btn('primary', 'Book again', 'handleBookClick()', 'Book another visit', 'add') : '') + '</div></div></section>';
+}
+
+/* ===== asking the office for a call: Dolly's Callbacks ===== */
+var CALL_WHY = [['visit', 'A question about a visit'], ['result', 'A result'], ['rx', 'A prescription'], ['form', 'A note or a form'], ['billing', 'Billing or MSP'], ['other', 'Something else']];
+function askCall(pre){
+  pkDrawer({title:'Ask the office to call you', description:'Dolly, Dr. Pannozzo’s medical office assistant, calls you back. Usually the same day.', body:'<div class="pk-form">' +
+    pkRadios('ac-why', 'What is it about?', CALL_WHY, pre || 'visit') + pkArea({label:'Anything she should know first? (optional)', id:'ac-note', placeholder:'For example: the best time to call'}) +
+    '<p class="small soft">She calls ' + scEsc(ME ? ME.phone : '') + '. For an emergency, call 911.</p></div>',
+    foot:[{label:'Cancel', js:'pkClose()', title:'Close without asking'}, {label:'Ask for a call', js:'askCallSend()', icon:'phone', title:'Send this to the office'}]});
+}
+function askCallSend(){
+  var k = pkRadioVal('ac-why') || 'other', w = CALL_WHY.filter(function(x){ return x[0] === k; })[0][1], n = ($('ac-note').value || '').trim(), d = ptlGet();
+  d.calls.push({id:ptlId('C'), patient:meName(), phone:ME.phone, kind:k, reason:w + (n ? ': ' + n : ''), billing:k === 'billing', at:Date.now(), status:'open', log:[]}); ptlPut(d);
+  pkClose(); renderDashboard(); toast('Sent to the office. Dolly will call ' + ME.phone + '.');
+}
+function myCalls(d){ return (d || ptlGet()).calls.filter(function(c){ return c.patient === meName(); }).slice(-3).reverse(); }
+function callLine(c){ var L = c.log || [], last = L[L.length - 1];
+  return c.status === 'done' ? SC.html('Tag', {color:'success', startIcon:'check-circle'}, 'Dolly called you, ' + hm(c.doneAt)) : last ? SC.html('Tag', {startIcon:'phone-missed'}, last.what + ', ' + hm(last.at)) : SC.html('Tag', {color:'information', startIcon:'clock-time'}, 'Waiting for a call'); }
+function officeCard(){
+  var C = myCalls();
+  return '<section class="card o2"><div class="card-hd"><h2>Your doctor’s office' + scInfoHtml('Dolly, Dr. Pannozzo’s medical office assistant, books, reschedules, chases forms and answers questions about your visits. She never gives medical advice.') + '</h2><span class="r">' + btn('secondary-main', 'Ask for a call', 'askCall()', 'Ask Dolly at the office to call you back', 'phone') + '</span></div>' +
+    (C.length ? '<div class="pt-rows">' + C.map(function(c){ return '<div class="pt-row"><div class="m"><b>' + scEsc(c.reason) + '</b><span class="s">Asked ' + hm(c.at) + '</span>' + callLine(c) + '</div></div>'; }).join('') + '</div>' : '<p class="soft">Dolly at the office can call you about a visit, a form or billing.</p>') + '</section>';
+}
+
+/* ===== uploads: to Dolly's Fax inbox, filed to your chart ===== */
+function ptlUpload(files){
+  var d = ptlGet();
+  for(var i = 0; i < files.length; i++) d.docs.push({id:ptlId('D'), patient:meName(), dob:ME.dob, phn:ME.phn, name:files[i].name, size:fmtSize(files[i].size), at:Date.now(), status:'new'});
+  ptlPut(d); sentPaint();
+}
+function sentHtml(){
+  var L = ptlGet().docs.filter(function(x){ return x.patient === meName(); }).slice().reverse();
+  return L.length ? '<div class="pt-rows pt-sent">' + L.map(function(x){ return '<div class="pt-row"><div class="m"><b>' + scEsc(x.name) + '</b><span class="s">' + scEsc(x.size) + ' · sent ' + hm(x.at) + '</span>' +
+    (x.status === 'filed' ? SC.html('Tag', {color:'success', startIcon:'file-check'}, 'Filed to your chart by Dolly') : SC.html('Tag', {color:'information', startIcon:'clock-time'}, 'With the office to file')) + '</div></div>'; }).join('') + '</div>' : '';
+}
+function sentPaint(){ document.querySelectorAll('.pt-sent-box').forEach(function(b){ b.innerHTML = sentHtml(); }); }
+
+/* ===== what the office and the doctor did, as it happens ===== */
+var PTL_SEEN = null;
+function ptlSnap(d){ var v = myVisit(d), s = {}; if(v) s['v'] = v.status + '|' + v.pos; myCalls(d).forEach(function(c){ s[c.id] = c.status + '|' + (c.log || []).length; }); d.docs.filter(function(x){ return x.patient === meName(); }).forEach(function(x){ s[x.id] = x.status; }); return s; }
+function ptlSync(live){
+  if(!ME) return; var d = ptlGet(), s = ptlSnap(d), old = PTL_SEEN || {}, v = myVisit(d);
+  if(live){
+    if(v && s.v !== old.v && v.stBy !== 'patient'){ var P = pvOf(v); if(String(old.v || '').split('|')[0] !== v.status) toast(P.msg, PV_OF[v.status] === 'ed' ? 'error' : 'information'); }
+    myCalls(d).forEach(function(c){ if(s[c.id] !== old[c.id] && old[c.id]){ var L = c.log || []; toast(c.status === 'done' ? 'Dolly from the office called you' : 'Dolly tried to call you: ' + (L[L.length - 1] || {}).what, 'information'); } });
+    d.docs.forEach(function(x){ if(x.patient === meName() && x.status === 'filed' && old[x.id] === 'new') toast(x.name + ' is filed to your chart', 'success'); });
+  }
+  PTL_SEEN = s;
+  if(READY){ if(SCREEN !== 'booking'){ renderDashboard(); renderQueue(); } sentPaint(); }   /* both, so the page you go to next is current */
+}
+window.addEventListener('storage', function(e){ if(e.key === PTL_KEY || e.key === null) ptlSync(true); });
+
+function ptlBoot(){
+  $('si-logo').innerHTML = SC.html('Logo', {lockup:'horizontal', height:56}); document.querySelectorAll('.si-say [data-ic]').forEach(function(e){ e.outerHTML = pkIcon(e.getAttribute('data-ic'), 24); });
+  var q = new URLSearchParams(location.search); ME = meLoad();
+  if(!ME && q.get('nologin') === '1'){ ME = Object.assign({}, ME_DEMO); meSave(); }
+  if(ME){ applyMe(); renderAll(); siShow(false); } else siShow(true);
+  PTL_SEEN = ptlSnap(ptlGet());
+}
+
 /* ============================================================ shell ============================================================ */
 var READY = false;
 /* the phone's menu: every page, as a list */
@@ -602,10 +898,11 @@ document.addEventListener('DOMContentLoaded', function(){
   $('profile-trigger').innerHTML = person('Ani') + pkIcon('arrow-dropdown-down', 20);
   var it = function(l, i, js, t){ return pkMenuItem({label:l, icon:i, js:"toggleProfileMenu(false);" + js, title:t}); };
   $('profile-dropdown').innerHTML = SC.html('ProfileMenuHeader', {name:'Ani', role:'Patient'}) + '<hr>' + SC.html('MenuList', {'aria-label':'Account'}, SC.raw(it('View profile', 'user', "showScreen('profile')", 'Your details') + it('Family members', 'user-group', "showScreen('family')", 'People you book and manage care for') + it('Give feedback', 'message-question-mark', 'toggleFeedback()', 'Tell the SimpleCare team what is not working') + it('Walkthrough', 'play', 'dswOpen()', 'Show the other states of this demo') + '<hr>' + pkSwitch('Patient') + '<hr>' +
-    pkMenuItem({label:'Sign out', icon:'logout', js:"location.href='simplecare-login.html?next=simplecare-patient-portal-v2.html'", title:'Sign out of SimpleCare'})));
+    pkMenuItem({label:'Sign out', icon:'logout', js:'signOut()', title:'Sign out of SimpleCare'})));
   $('ai-launcher').innerHTML = SC.html('Button', {variant:'secondary-main', size:'large', startIcon:'ai', title:'Ask the SimpleCare Assistant to book, refill or find something'}, 'Ask SimpleCare').replace('<button ', '<button onclick="openAI()" ');
   pkTheme(document.documentElement.getAttribute('data-theme'));
   renderDashboard(); renderQueue(); renderHistory(); renderActivity(); renderDocuments(); renderFamily(); renderProfile(); renderCareChoice(); READY = true; pprRender();
+  ptlBoot();
   var h = location.hash.slice(1); showScreen(PAGES[h] && h !== 'booking' ? h : 'dashboard');
 });
 </script>

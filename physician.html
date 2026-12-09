@@ -12357,6 +12357,7 @@ function setVisitStatus(name, key){
   row.status = key;
   if(key !== 'waiting') row.wait = '—';
   renderQueue();
+  if(row.ptId) ptlStatus(row);   /* the patient's portal shows it at once */
   toast(firstLast(name)+' → '+STATUS_LABEL[key] + (STATUS_PT_MSG[STATUS_LABEL[key]] ? '. Their portal now says: “' + STATUS_PT_MSG[STATUS_LABEL[key]] + '”' : ''));
 }
 
@@ -12527,6 +12528,55 @@ window.addEventListener('message', function(e){
     addPatientToQueue(data.payload || {});
   }
 });
+
+
+/* ===== The patient portal link (Ani, 8 Dec: "integrated with the MOA and doctor dashboards on the workflows that are logically connected") =====
+   The patient portal, this portal and the MOA portal share one record in this browser (localStorage 'sc.pt.v1', like 'sc.link.v1').
+   A patient who joins today's queue in their portal is on the day sheet at once, health card Not yet checked until MSP answers (Daniel,
+   16 Nov), a private visitor as Private. The visit status set here is what their portal shows, in Daniel's patient wording (STATUS_PT_MSG);
+   their place in line follows the open rows. A cancel from the portal closes the row here. */
+var PTL_KEY = 'sc.pt.v1';
+function ptlGet(){ try{ var d = JSON.parse(localStorage.getItem(PTL_KEY)); if(d && d.visits) return d; }catch(e){} return {visits:[], calls:[], docs:[]}; }
+function ptlPut(d){ d.rev = Date.now(); try{ localStorage.setItem(PTL_KEY, JSON.stringify(d)); }catch(e){} }
+function ptlToday(){ var d = new Date(); d.setHours(0, 0, 0, 0); return +d; }
+var PTL_OPEN = ['waiting', 'next', 'delayed', 'scheduled', 'pendingmoa', 'needsreview', 'late', 'missed', 'dropped', 'calldropped'];
+/* the place in line: open rows still waiting, in day-sheet order */
+function ptlPos(d){
+  var put = !d; d = d || ptlGet(); var changed = false, W = QUEUE_DATA.filter(function(r){ return ['waiting', 'next', 'delayed', 'scheduled', 'late'].indexOf(r.status) > -1; });
+  /* in the order the day sheet shows them (carryover first, then by window); rows not on screen keep their order after those */
+  var dom = [].map.call(document.querySelectorAll('#queue-mount tr[data-name]'), function(tr){ return tr.getAttribute('data-name'); });
+  W = W.map(function(r, i){ var k = dom.indexOf(r.name); return {r:r, k:k < 0 ? 1e4 + i : k}; }).sort(function(a, b){ return a.k - b.k; }).map(function(x){ return x.r; });
+  QUEUE_DATA.forEach(function(r){ if(!r.ptId) return; var v = d.visits.filter(function(x){ return x.id === r.ptId; })[0]; if(!v) return; var p = W.indexOf(r) + 1; if(v.pos !== p){ v.pos = p; changed = true; } });
+  if(changed && put) ptlPut(d); return changed;
+}
+function ptlStatus(row){ var d = ptlGet(), v = d.visits.filter(function(x){ return x.id === row.ptId; })[0]; if(!v) return; v.status = row.status; v.stBy = 'dr'; v.stAt = Date.now(); ptlPos(d); ptlPut(d); }
+function ptlRow(v){
+  var a = v.age, sx = v.sex === 'Female' ? 'F' : v.sex === 'Male' ? 'M' : v.sex ? 'X' : '', name = v.patient + (a != null ? ', ' + a + sx : ''), n = 2;
+  while(QUEUE_DATA.some(function(r){ return r.name === name; })) name = v.patient + ' (' + (n++) + ')' + (a != null ? ', ' + a + sx : '');
+  var priv = v.plan === 'Private', pd = String(v.phn || '').replace(/\D/g, '');
+  var r = {pos:QUEUE_DATA.length + 1, name:name, legal:v.legal || v.patient, pref:v.pref || v.patient.split(' ')[0], age:a != null ? a + 'Y' : '', sex:v.sex || '', plan:priv ? 'Private' : 'MSP',
+    card:priv ? 'private' : v.card === 'verified' ? 'verified' : 'pending', phn:pd, dob:v.dob || '', phone:v.phone || '', email:'', concern:v.concern, win:'10-2', status:'waiting', wait:'0 min',
+    redflag:!!v.redflag, isNew:true, ptId:v.id, viaPortal:true};
+  QUEUE_DATA.push(r); if(typeof PT_CHART === 'object') PT_CHART[name] = {phn:priv ? '—' : pd.slice(0, 4) + ' ' + pd.slice(4, 7) + ' ' + pd.slice(7), pharm:''};
+  if(typeof QWIN_OPEN === 'object') QWIN_OPEN['10-2'] = true;
+  return r;
+}
+function ptlDocPull(live){
+  var d = ptlGet(), t0 = ptlToday(), changed = false, said = [];
+  d.visits.forEach(function(v){
+    if(v.at < t0) return;
+    var r = QUEUE_DATA.filter(function(x){ return x.ptId === v.id; })[0];
+    if(!r){ if(v.status === 'cancelled') return; r = ptlRow(v); changed = true;
+      if(live) said.push(v.redflag ? [v.patient + ' joined the queue from their portal · flagged symptoms (' + v.flags.join(', ') + '), review before calling', 'warning'] : [v.patient + ' joined the queue from their portal · ' + v.concern, 'information']); }
+    else if(v.stBy === 'patient' && v.status === 'cancelled' && r.status !== 'cancelled'){ r.status = 'cancelled'; r.wait = '—'; changed = true; if(live) said.push([v.patient + ' cancelled today’s visit from their portal', 'information']); }
+  });
+  for(var i = QUEUE_DATA.length - 1; i >= 0; i--){ var q = QUEUE_DATA[i]; if(q.ptId && !d.visits.some(function(v){ return v.id === q.ptId; })){ QUEUE_DATA.splice(i, 1); changed = true; } }
+  if(changed && typeof renderQueue === 'function') renderQueue();
+  ptlPos();
+  said.forEach(function(x){ toast(x[0], x[1]); });
+}
+window.addEventListener('load', function(){ setTimeout(function(){ ptlDocPull(false); }, 0); });
+window.addEventListener('storage', function(e){ if(e.key === PTL_KEY || e.key === null) ptlDocPull(true); });
 
 /* ===== alerts ===== */
 function ackAlert(el){
@@ -13362,10 +13412,10 @@ function sclChatPull(live){
 function sclChatSend(text){ var d = sclGet(); d.chat = d.chat || SCL_CHAT0.slice(); d.chat.push({who:'dr', text:text, time:sclHM()}); sclPut(d); }
 function sclDr(){ var d = sclGet(), on = BRK.on ? +BRK.on : 0; if((d.dr || {}).brk === on && d.dr.seen) return; d.dr = {brk:on, seen:1}; sclPut(d); }
 function sclReset(){
-  try{ localStorage.removeItem(SCL_KEY); }catch(e){}
+  try{ localStorage.removeItem(SCL_KEY); localStorage.removeItem('sc.pt.v1'); }catch(e){}
   for(var i = DOC_TASKS.length - 1; i >= 0; i--) if(DOC_TASKS[i].sclNew) DOC_TASKS.splice(i, 1);
   DOC_TASKS.forEach(function(t){ delete t.sl; delete t.moaLast; });
-  SCL_READY = false; sclInit(); toast('The MOA portal starts again from the demo\'s own tasks and chat');
+  SCL_READY = false; sclInit(); ptlDocPull(false); toast('The MOA and patient portals start again from the demo\'s own tasks and chat');
 }
 function sclInit(){
   var d = sclGet();
