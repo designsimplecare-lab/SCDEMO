@@ -11677,11 +11677,14 @@ function renderQueue(){
   function rowHTML(r, hiddenWin, inWin){
     var closed = statusClosed(r.status), isNext = (r === QUEUE_NEXT);
     var inQueue = ['waiting','next','delayed','progress','calling','late'].indexOf(r.status) > -1;   /* Daniel 16 Nov: Calling and Doctor running late are still in the queue */
-    /* Spec 5.2: only the next patient can be called (the queue mirrors a walk-in line); Task MOA is on every row */
-    var acts = [];
+    /* Daniel, Slack 12 Dec ("I still want the call button not to show up only for the first patient ... if they hover over it, they can call";
+       "they can break the queue if they want to ... I don't advise it"): every open patient on today's sheet can be called from the row's hover
+       actions (this replaces spec 5.2's next-patient-only rule); the tooltip says when a call skips the line. Task MOA is on every row */
+    var acts = [], who = firstLast(r.legal || r.name);
     /* Ani, 9 Nov ("i need it with text"): the design system's tertiary buttons with icon and text; the accessible name adds the patient */
-    if(!closed && isNext) acts.push(['Button', {variant:'secondary-main', size:'medium', startIcon:'phone', 'data-act':'call', 'aria-label':'Call ' + (r.legal || r.name)}, 'Call']);
-    acts.push(['Button', {variant:'secondary-main', size:'medium', startIcon:'user-assign', 'data-act':'task', 'aria-label':'Task MOA about ' + (r.legal || r.name)}, 'Task MOA']);
+    if(!closed && today) acts.push(['Button', {variant:'secondary-main', size:'medium', startIcon:'phone', 'data-act':'call', 'aria-label':'Call ' + (r.legal || r.name),
+      title:isNext ? 'Call ' + who + ' now; next in line' : 'Call ' + who + ' now, ahead of the queue order'}, 'Call']);
+    acts.push(['Button', {variant:'secondary-main', size:'medium', startIcon:'user-assign', 'data-act':'task', 'aria-label':'Task MOA about ' + (r.legal || r.name), title:'Send the MOA a task about ' + who}, 'Task MOA']);
     var ai = AI_SUMMARY[r.name];
     var props = {className:(r.redflag ? 'redflag' : '') + (isNext ? ' q-next' : ''), current:isNext, tabIndex:0, 'data-name':r.name, 'aria-label':'Open chart: ' + (r.legal || r.name)};
     if(inWin || hiddenWin) props['data-win'] = inWin || hiddenWin;
@@ -12124,10 +12127,11 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && QF_OP
    on the phone hunting for the record. Chart alone still works: review, then
    Call from the banner. */
 function callPatient(name){
+  var early = QUEUE_NEXT && QUEUE_NEXT.name !== name;   /* Daniel, 12 Dec: allowed, not advised; the doctor is told, not stopped */
   advance(name, 'progress');
   openChart(name);
   pcStartCall();
-  toast('Calling ' + name.split(',')[0] + ' — chart open');
+  toast('Calling ' + name.split(',')[0] + (early ? ' ahead of the queue order' : '') + ' — chart open');
 }
 /* Unbilled or rejected on today's sheet. "Leave no claim behind." */
 /* WIN_TEXT is declared further down the file than this runs, so read it
