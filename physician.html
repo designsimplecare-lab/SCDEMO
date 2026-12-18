@@ -5296,6 +5296,17 @@
   #callw.cw-ended{padding:0 22px 0 18px;gap:10px;}
   #callw.cw-ended .cw-l1{color:#fff;font-variant-numeric:tabular-nums;}
   #callw.cw-ask{padding:0 8px 0 20px;gap:12px;}
+  /* Daniel, 18 Dec (live clinic recording: "Oh, why is this down here?"): on the chart of the patient on the call, the widget takes
+     Call's place in the chart's actions row (cwDockHost). The name is the chart's own, so the docked widget shows the timer and controls. */
+  #callw.cw-dock{position:static;z-index:auto;flex:none;max-width:none;height:36px;padding:0 3px 0 2px;gap:6px;box-shadow:none;}
+  #callw.cw-dock .cw-who{height:36px;padding:0 8px 0 10px;gap:8px;}
+  #callw.cw-dock .cw-who .cw-l1,#callw.cw-dock .cw-num{display:none;}
+  #callw.cw-dock .cw-ctl{gap:4px;}
+  #callw.cw-dock .cw-b{width:30px;height:30px;}
+  #callw.cw-dock .cw-b .ic,#callw.cw-dock .cw-b svg{width:18px;height:18px;}
+  #callw.cw-dock .cw-b.cw-end{width:42px;}
+  #callw.cw-dock.cw-ended{padding:0 14px 0 12px;gap:8px;}
+  .vc-acts.cw-host > .pc-split{display:none !important;}
   #callw .cw-q{min-width:0;font-size:14px;line-height:18px;color:#fff;}
   #callw .cw-pill{height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;}
   #callw .cw-pill:hover{background:rgba(255,255,255,.24);}
@@ -23390,7 +23401,9 @@ function csNARow(x, related, also){
 function renderChartAlerts(name){
   var el = document.getElementById('vc-alerts'); if(!el) return;
   el.hidden = false;
-  var items = CS.empty ? [] : csNAItems(name);
+  /* Daniel, 18 Dec (live clinic recording: "I already signed off on this, so what are we doing here?"): a result that is signed off
+     leaves Needs attention. It stays in the Inbox under Signed off, where the patient review is tracked. */
+  var items = CS.empty ? [] : csNAItems(name).filter(function(x){ return !(x.it && x.it.status === 'reviewed'); });
   if(!items.length){
     /* Ani, 5 Oct (declutter): nothing to say, nothing shown (rule 25). Was one quiet "Nothing requiring attention" line. */
     el.innerHTML = ''; el.hidden = true; naAllSync(name); return;
@@ -27076,7 +27089,8 @@ function v2RenderVisit(name){}
 function v2NA(name){
   if(CS.empty || !name) return {n:0, crit:false, total:0};
   var it = csNAItems(name).filter(function(x){ return x.tier !== 'info'; });
-  var un = it.filter(function(x){ return /^Not /.test(x.stage); });
+  /* 18 Dec: an abnormal result still to review ("To review") counts too; the card read "Reviewed" over an MRI nobody had signed off */
+  var un = it.filter(function(x){ return /^Not /.test(x.stage) || (x.abn && !(x.it && x.it.status === 'reviewed')); });
   return {n:un.length, crit:un.some(function(x){ return x.tier === 'crit' && x.lv !== 'alert'; }), total:it.length};
 }
 function v2Mark(k, m){
@@ -27322,7 +27336,9 @@ function cwKeypad(open){
     return '<button type="button" class="cw-k" onclick="cwKey(\'' + k + '\')" aria-label="' + (k === '*' ? 'Star' : k === '#' ? 'Pound' : k) + '">' + k + '</button>'; }).join('') + '</div>';
   var r = kb.getBoundingClientRect();
   pad.style.visibility = 'hidden'; pad.hidden = false;
-  pad.style.top = Math.round(Math.max(16, r.top - 12 - pad.offsetHeight)) + 'px';
+  /* docked in the chart's header (18 Dec), the keypad opens downward */
+  var dk = cwEl('callw') && cwEl('callw').classList.contains('cw-dock');
+  pad.style.top = Math.round(dk ? r.bottom + 12 : Math.max(16, r.top - 12 - pad.offsetHeight)) + 'px';
   pad.style.left = Math.round(Math.max(16, Math.min(window.innerWidth - 16 - 196, r.left + r.width / 2 - 98))) + 'px';
   pad.style.visibility = '';
   var f = pad.querySelector('.cw-k'); if(f) f.focus();
@@ -28605,6 +28621,42 @@ baWrap('cwPlace', function(){
     w.style.setProperty('--cw-bottom', Math.round(window.innerHeight - pr.top + 12) + 'px');
   }
 });
+/* Daniel, 18 Dec (live clinic recording: "Oh, why is this down here?"): on the chart of the patient on the call, the call sits where Call
+   was, in the chart's actions row, and not at the bottom by the MOA chat. Anywhere else (Home, Inbox, another patient's chart) it floats
+   at the bottom as before. The actions row is one element the chart moves between the header and the tabs line, so the widget goes with it.
+   The call-switch question (cw-ask) stays at the bottom: it is about two patients. */
+function cwDockHost(){
+  var who = CW.ended ? CW.ended.who : CW.who;
+  if(CW.pending || !who || who !== PC_CURRENT || typeof csOnChart !== 'function' || !csOnChart()) return null;
+  var host = [].filter.call(document.querySelectorAll('#pcv-c .vc-acts'), function(a){ return a.offsetParent && a.querySelector(':scope > .pc-split'); })[0];
+  if(!host) return null;
+  /* the header scrolled out of sight (narrower windows scroll it away; Call opens the note): the call floats at the bottom until it is back */
+  var r = host.getBoundingClientRect(), tb = document.querySelector('.topbar'), top = tb ? Math.max(0, tb.getBoundingClientRect().bottom) : 0;
+  return r.top >= top - 4 && r.bottom <= window.innerHeight ? host : null;
+}
+(function(){
+  var raf = 0;
+  window.addEventListener('scroll', function(){
+    var w = cwEl('callw'); if(raf || !w || w.hidden) return;
+    raf = requestAnimationFrame(function(){ raf = 0; cwPlace(); });
+  }, true);
+})();
+baWrap('cwPlace', function(){
+  var w = cwEl('callw'); if(!w) return;
+  var host = w.hidden ? null : cwDockHost();
+  [].forEach.call(document.querySelectorAll('.vc-acts.cw-host'), function(a){ if(a !== host) a.classList.remove('cw-host'); });
+  if(host){
+    var sp = host.querySelector(':scope > .pc-split');
+    if(w.parentNode !== host || w.nextSibling !== sp) host.insertBefore(w, sp);
+    host.classList.add('cw-host'); w.classList.add('cw-dock');
+    w.style.order = getComputedStyle(sp).order;   /* the row orders its buttons with CSS: Call's place, last */
+  } else {
+    w.classList.remove('cw-dock'); w.style.order = '';
+    if(w.parentNode !== document.body) document.body.appendChild(w);
+  }
+});
+baWrap('showScreen', function(){ setTimeout(cwPlace, 0); });
+baWrap('openChart', function(){ setTimeout(cwPlace, 0); });
 (function(){
   var p = document.getElementById('chat-panel'); if(!p) return;
   var raf = 0;
