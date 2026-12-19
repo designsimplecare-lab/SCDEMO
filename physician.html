@@ -7944,8 +7944,8 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
   body.pt-top #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2 > #cv2-calls .vc-acts{display:flex;align-items:center;gap:8px;}
   body.pt-top #screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-hd .cs-nmrow #cs-winclock{display:inline-flex;flex-direction:row;align-items:center;gap:8px;margin:0;padding:0;border:0;}
   body.pt-top #screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-hd .cs-nmrow{display:flex;align-items:center;flex-wrap:nowrap;min-width:0;}
-  #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2-main > #v2p-review:has(> #v2-na[hidden]):has(> #v2-so[hidden]):has(> #v2-er[hidden]){display:none;}   /* Ani, 20 Nov ("align properly"): with nothing to review the empty step took the grid's 8px gap and the note sat lower than the side columns */
-  #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2-na:not([hidden]) + #v2-so{margin-top:8px;}   /* with the step's 8px gap: 16px, like the cards below */
+  #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2-main > #v2p-review:has(> #v2-pf[hidden]):has(> #v2-na[hidden]):has(> #v2-so[hidden]):has(> #v2-er[hidden]){display:none;}   /* Ani, 20 Nov ("align properly"): with nothing to review the empty step took the grid's 8px gap and the note sat lower than the side columns */
+  #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2p-review > :is(#v2-pf,#v2-na):not([hidden]) ~ :is(#v2-pf,#v2-so){margin-top:8px;}   /* with the step's 8px gap: 16px, like the cards below */
   /* Ani, 20 Nov ("remove note title"): the SOAP note card needs no "Note" heading above it (kept for screen readers) */
   #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2h-note{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
   /* the signed Sign off card (Ani, 20 Nov) */
@@ -8133,6 +8133,46 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
   #screen-patientchart #pcv-c.cs-v2.chart-v2.cv2-ctx-closed #v2.hx3{grid-template-columns:56px minmax(0,1fr) 300px !important;}
   #screen-patientchart #pcv-c.cs-v2.chart-v2.cv2-ctx-closed #cdr-card{display:none !important;}
   #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2.hx3 > #hx-compact{grid-area:hx;display:block;box-sizing:border-box;min-height:0;padding:16px;background:var(--panel);border:1px solid var(--cv2-line, var(--line));border-radius:var(--radius-xs);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;}
+  /* Daniel, 18 Dec: no Patient summary column; it is in Cedar. The work takes its room. */
+  #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2 > #v2-side{display:none !important;}
+  @media (min-width:1201px){
+    #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2,#screen-patientchart #pcv-c.cs-v2.chart-v2.cv2-ctx-closed #v2{grid-template-columns:minmax(0,1fr);grid-template-areas:"hd" "nav" "main";}
+    body.pt-top #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2:not(.hx3){grid-template-areas:"hd" "nav" "main" !important;}
+  }
+  #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2.hx3,#screen-patientchart #pcv-c.cs-v2.chart-v2.cv2-ctx-closed #v2.hx3{grid-template-columns:minmax(0,1fr) 300px !important;grid-template-areas:"hd hd" "nav hx" "main hx" !important;}
+  body.pt-top #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2.hx3{grid-template-areas:"hd hd" "nav calls" "main hx" !important;}
+  body.pt-top #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2.hx3.cv2-navwide{grid-template-areas:"hd hd" "nav nav" "main hx" !important;}
+  #ai-panel .ca-tabs{flex:none;padding:0 6px;background:var(--panel);border-bottom:1px solid var(--line);}
+  #ai-panel :is(.ca-tabs,.ca-sum,.ai-body,.ai-foot)[hidden]{display:none !important;}
+  #ai-panel .ca-sum{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:var(--panel);}
+  /* files from the patient */
+  .pf-n{font-size:14px;line-height:20px;color:var(--ink-soft);}
+  .pf-l{display:grid;}
+  .pf-r{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);}
+  .pf-r:first-child{border-top:0;}
+  .pf-r:last-child{padding-bottom:0;}
+  .pf-ic{flex:none;display:inline-flex;color:var(--ink-soft);}
+  .pf-m{flex:1;min-width:0;display:grid;gap:4px;justify-items:start;}
+  .pf-m b{font-size:15px;line-height:22px;font-weight:600;color:var(--ink);}
+  .pf-ai{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:var(--radius-2xs);font-size:14px;line-height:20px;color:var(--ink);background:linear-gradient(90deg,color-mix(in srgb,var(--color-brand-ai-start) 45%,var(--panel)),color-mix(in srgb,var(--color-brand-ai-end) 45%,var(--panel)));}
+  .pf-spk{flex:none;display:inline-flex;} .pf-spk svg{width:14px;height:14px;}
+  .pf-r > .sv-tag{flex:none;}
+  .pf-f{display:grid;gap:6px;margin:0 0 16px;font-size:14px;font-weight:600;color:var(--ink-soft);}
+  .pf-dd{margin:0 0 16px;}
+  .pf-f input{height:44px;box-sizing:border-box;width:100%;padding:0 12px;border:1px solid var(--line-strong);border-radius:var(--radius-xs);background:var(--panel);font:inherit;font-size:15px;font-weight:400;color:var(--ink);}
+  .pf-doc{padding:16px;border-radius:var(--radius-xs);background:var(--wash);font-size:15px;line-height:22px;color:var(--ink);}
+  .pf-doc > p{margin:0 0 8px;}
+  /* lab values by date: the test stays put while the dates scroll */
+  #csp-results,#csp-results > .cs-lv-card,#cs-lv{min-width:0;}
+  #csp-results{grid-template-columns:minmax(0,1fr);}
+  .lv-wrap{overflow-x:auto;overscroll-behavior-x:contain;}
+  .lv-t :is(th,td):first-child{position:sticky;left:0;z-index:1;background:var(--panel);min-width:200px;}
+  .lv-t :is(th,td){vertical-align:top;}
+  .lv-h{display:flex;align-items:flex-start;justify-content:space-between;gap:4px;min-width:118px;}
+  .lv-h b{display:block;font-size:14px;line-height:20px;font-weight:600;color:var(--ink);white-space:nowrap;}
+  .lv-h i{display:block;font-style:normal;font-weight:400;font-size:14px;line-height:20px;color:var(--ink-soft);white-space:nowrap;}
+  .lv-c{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:24px;padding:12px 0;font-variant-numeric:tabular-nums;}
+  .lv-no{color:var(--ink-faint);}
   #v2-key .vp-list{margin:4px -8px 4px;}
   #v2-key .vp-list .sv-list{max-width:80ch;}
   /* Chart > Medications, Problems, Consults, Documents, Messages as design system tables (Ani, 16 Nov): the care plan's header and review
@@ -9930,6 +9970,8 @@ dialog#ri-drw{max-width:none;}
             <div class="v2-panel v2-step" id="v2p-review" aria-labelledby="v2h-review" tabindex="-1">
               <h2 class="v2-stepH" id="v2h-review">Review</h2>
               <div id="v2-ns-slot"></div>
+              <!-- Daniel, 18 Dec ("I would want to see this right front at the top, because this is the stuff that the patient is sending us") -->
+              <section class="v2-card v2-pf" id="v2-pf" aria-labelledby="v2-pf-h" hidden></section>
               <section class="v2-card v2-na" id="v2-na" aria-labelledby="v2-na-h">
                 <!-- T-039 (Daniel, 31 Oct 02:56:42: "This is all gone. There's my note. Boom."): one line per item; the rest of each result is behind Show all -->
                 <div class="v2-ch"><h3 id="v2-na-h">Needs attention</h3><span class="v2-chip" id="v2-na-chip"></span>
@@ -10073,6 +10115,8 @@ dialog#ri-drw{max-width:none;}
               <!-- Daniel, 26 Sep: "it is madness that I am opening up raw pdf's". Tests with values and a trend. -->
               <!-- 21 Oct (Daniel, video 2: "this goes into the lab results section of the chart"): lab orders and where each stands, above the results -->
               <!-- Daniel's overview, 22 Nov, section 8: labs grouped by requisition, newest first; Open or Closed; each report with the lab's status and your review -->
+              <!-- Daniel, 18 Dec ("how would I want lab data displayed to me? ... pulled in a chart form ... you can have the source documents there") -->
+              <section class="v2-card cs-lv-card" aria-labelledby="cs-lv-h"><h4 class="v2-loh" id="cs-lv-h">Lab values</h4><div id="cs-lv"></div></section>
               <section class="v2-card cs-req-card" aria-labelledby="cs-req-h"><h4 class="v2-loh" id="cs-req-h">Labs by requisition</h4><div id="cs-req"></div></section>
               <section class="v2-card cs-lo-card" aria-labelledby="cs-lo-h"><h4 class="v2-loh" id="cs-lo-h">Orders</h4><div class="lab-orders-mount"></div></section>
               <div id="vcp-results"></div>
@@ -11728,15 +11772,16 @@ function renderQueue(){
     var patient = ptCell(r.legal || r.name, (r.pref && r.legal && r.legal.split(' ')[0] !== r.pref ? r.pref + ' · ' : '') + (r.age || '') + ', ' + (r.sex || ''));   /* Ani, 6 Nov: no "Preferred:" word; the name they go by only when it differs */
     return SC.html('TableRow', props,
       ['TableCell', {}, ['TableCellContent', {type:'number', label:inQueue ? String(++qSeq) : ''}]],
-      ['TableCell', {}, patient],
+      /* Daniel, 18 Dec (clinic recording: "here, to the left ... because then I could say done and then boom, there's my next patient") */
       ['TableCell', {className:'q-visit'}, ['TableCellContent', {type:'tags'}, SC.raw(qStatusTag(r) + qNoteTag(r) + (r.moved ? '<span class="q-moved">' + r.moved.label + '</span>' : ''))]],
+      ['TableCell', {}, patient],
       ['TableCell', {className:'q-card'}, ['TableCellContent', {type:'tags'}, SC.raw(t23CardCell(r))]],
       ['TableCell', {className:'q-bill'}, ['TableCellContent', {type:'tags'}, SC.raw(t23BillCell(r))]],
       ['TableCell', {className:'q-concern'}, ['TableCellContent', {label:concernLine(r), wrap:true}]],   /* one line, no label (Daniel, 16 Nov) */
       ['TableCell', {}, ['TableCellContent', {type:'actions', revealOnHover:true}].concat(acts)]);
   }
 
-  var head = ['TableHeader', {}, ['TableHeaderRow', {}, ['TableHead', {'aria-label':'Queue position', type:'number'}, '#'], ['TableHead', {}, 'Patient'], ['TableHead', {}, 'Visit status'],
+  var head = ['TableHeader', {}, ['TableHeaderRow', {}, ['TableHead', {'aria-label':'Queue position', type:'number'}, '#'], ['TableHead', {}, 'Visit status'], ['TableHead', {}, 'Patient'],
     ['TableHead', {}, 'Health card'], ['TableHead', {}, 'Billing status'], ['TableHead', {}, 'Clinical concern'], ['TableHead', {type:'empty', 'aria-label':'Actions'}, '']]];
   if(!rows.length){
     var msg = queueSearch ? ('No patients match “'+queueSearch+'”.')
@@ -15003,6 +15048,7 @@ function aiSend(preset){
   var inp=document.getElementById('ai-input');
   var text = preset || (inp?inp.value:''); text=(text||'').trim();
   if(!text) return;
+  if(typeof caTab === 'function') caTab('ask');
   aiAppend(text.replace(/</g,'&lt;'),'user');
   if(inp) inp.value='';
   aiReply(text);
@@ -15335,6 +15381,13 @@ function caHead(){
   var sp = h.querySelector('.spark'); if(sp) sp.insertAdjacentHTML('afterend', '<span class="ca-mark" aria-hidden="true">' + caIc('ai', 18) + '</span>');
   var t = h.querySelector('.subh'); if(t) t.textContent = 'Simple\'s clinical assistant';
   var ctx = document.createElement('div'); ctx.className = 'ca-ctx'; ctx.id = 'ca-ctx'; h.parentNode.insertBefore(ctx, h.nextSibling);
+  /* Daniel, 18 Dec (clinic recording: "I don't want the patient summary here. I want the patient summary in Cedar."): the chart's left column is gone;
+     the same list is Cedar's first tab while a chart is open */
+  ctx.insertAdjacentHTML('afterend', '<div id="ca-tabs" class="ca-tabs" hidden>' + SC.html('Tabs', {defaultValue:'sum'}, ['TabList', {'aria-label':'Cedar'},
+    ['Tab', {value:'sum', 'data-cat':'sum', startIcon:'clipboard', title:'This patient\'s intake, labs, imaging and referrals, and what is still open'}, 'Patient summary'], ['Tab', {value:'ask', 'data-cat':'ask', startIcon:'chat-message', title:'Ask Cedar about this patient'}, 'Ask Cedar']]) + '</div><div id="ca-sum" class="ca-sum" role="tabpanel" aria-label="Patient summary" hidden></div>');
+  var sm = document.getElementById('sm-list'); if(sm) document.getElementById('ca-sum').appendChild(sm);
+  document.getElementById('ca-tabs').addEventListener('click', function(e){ var b = e.target.closest('[data-cat]'); if(b) caTab(b.getAttribute('data-cat')); });
+  document.getElementById('ca-tabs').addEventListener('keydown', function(e){ if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ e.preventDefault(); caTab(CA.tab === 'sum' ? 'ask' : 'sum'); var t = document.querySelector('#ca-tabs [aria-selected="true"]'); if(t) t.focus(); } });
   var pnl = document.getElementById('ai-panel'); if(pnl){ var v = document.createElement('div'); v.className = 'ca-srcv'; v.id = 'ca-srcv'; v.hidden = true; pnl.appendChild(v); }   /* over the whole panel, so the conversation keeps its place */
   var foot = document.querySelector('#ai-panel .ai-foot');
   if(foot){
@@ -15344,6 +15397,14 @@ function caHead(){
     if(root) root.querySelectorAll('button').forEach(function(b){ var lab = b.getAttribute('aria-label') || ''; if(/attach/i.test(lab)) b.remove(); else if(/send/i.test(lab)){ b.title = 'Ask Cedar'; b.addEventListener('click', function(e){ e.preventDefault(); aiSend(); }); box.addEventListener('input', function(){ b.disabled = !box.value.trim(); }); } });
   }
 }
+function caTab(k){
+  var on = !!(typeof csOnChart === 'function' && csOnChart() && PC_CURRENT), tabs = document.getElementById('ca-tabs'), sum = document.getElementById('ca-sum'), body = document.getElementById('ai-body'); if(!tabs || !sum || !body) return;
+  CA.tab = k; var s = on && k === 'sum';
+  tabs.hidden = !on; sum.hidden = !s; body.hidden = s;
+  var foot = document.querySelector('#ai-panel .ai-foot'); if(foot) foot.hidden = s;   /* the question box belongs to Ask Cedar */
+  tabs.querySelectorAll('[data-cat]').forEach(function(b){ var me = b.getAttribute('data-cat') === k; b.setAttribute('aria-selected', String(me)); b.tabIndex = me ? 0 : -1; });
+}
+function caSumOpen(){ openAI(); caSync(); caTab('sum'); }
 function caCtx(){
   var el = document.getElementById('ca-ctx'); if(!el) return;
   var n = caPt();
@@ -15370,6 +15431,7 @@ function caSync(){
   var asked = body.querySelector('.ai-msg.user, .ca-a');
   if(!asked) caHello();
   else if(CA.lastPt !== n){ var d = document.createElement('div'); d.className = 'ca-div'; d.textContent = n ? 'Now: ' + caFull(n) : 'No chart open'; body.appendChild(d); }
+  caTab(CA.lastPt !== n || !CA.tab ? 'sum' : CA.tab);
   CA.lastPt = n;
 }
 function caAnswer(k, n){
@@ -22909,6 +22971,108 @@ function rsClear(name, t, p){
   return it.status !== 'received' ? ' &middot; <span class="rs-clr ok">Signed off</span>'
     : ' &middot; <button type="button" class="vc-more rs-clr" onclick="openReview(' + INBOX_ITEMS.indexOf(it) + ')">To review</button>';
 }
+/* Lab values (Daniel, 18 Dec): one row per test, one column per collection date, newest first; each date opens its source document. It replaces
+   the list of latest values, so a value shows once. A report the patient sent joins the table when it is filed. */
+function rsWhen(d){
+  if(d === 'Today') return 1e15; if(d === 'Yesterday') return 9e14;
+  var m = /^([A-Z][a-z]{2}) (\d{1,2})(?:, (\d{4}))?$/.exec(d); return m ? +new Date(m[1] + ' ' + m[2] + ', ' + (m[3] || 2026)) : 0;
+}
+function rsGrid(name, list){
+  var cols = {}, key = function(p){ return p[0] + '|' + p[3] + '|' + (p[4] || ''); };
+  list.forEach(function(o){ o.t.pts.forEach(function(p){ cols[key(p)] = p; }); });
+  var K = Object.keys(cols).sort(function(a, b){ return rsWhen(cols[b][0]) - rsWhen(cols[a][0]); });
+  var H = [], head = ['TableHeader', {}, ['TableHeaderRow', {}, ['TableHead', {}, 'Test']].concat(K.map(function(k, i){
+    var p = cols[k], src = p[3] === 'patient' ? 'Patient provided' : p[3];
+    H.push('<span class="lv-h"><span><b>' + p[0] + '</b><i>' + csEsc(src) + '</i></span>' +
+      SC.html('ActionButton', {icon:'file', label:'Open the report of ' + p[0], variant:'tertiary-main', size:'small'}).replace('<button ', '<button title="Open the report of ' + p[0] + ' as received" ' +
+        (p[4] ? 'onclick="pfOpen(\'' + p[4] + '\')" ' : 'data-rspdf="' + (p[3] === 'patient' ? 'uploaded' : csEsc(p[3])) + '|' + p[0] + '" ')) + '</span>');
+    return ['TableHead', {}, '@lv' + i + '@'];   /* the heading's markup goes in after: TableHead also copies its words into an attribute */
+  }))];
+  var rows = list.map(function(o){
+    var t = o.t, last = rsLast(t), it = last[2] ? inboxFor(name).filter(function(x){ return (x.tests||[]).some(function(y){ return y.n === t.n; }); })[0] : null;
+    var tag = !it ? '' : it.status !== 'received' ? SC.html('Tag', {color:'neutral', startIcon:'check'}, 'Signed off')
+      : SC.html('Tag', {color:'neutral', as:'button', 'data-rsreview':INBOX_ITEMS.indexOf(it), 'aria-label':'To review: ' + t.n, title:'Open the ' + t.n + ' result to review and sign it off'}, 'To review');
+    return SC.html.apply(SC, ['TableRow', {className:'lr-row'},
+      ['TableCell', {}, ['TableCellContent', {label:t.n, strong:true, secondary:t.ref + ' ' + t.u}]].concat(tag ? [SC.raw('<div class="lr-st">' + tag + '</div>')] : [])].concat(K.map(function(k){
+        var p = t.pts.filter(function(x){ return key(x) === k; })[0]; if(!p) return ['TableCell', {}, SC.raw('<span class="lv-c lv-no" aria-label="Not measured">—</span>')];
+        var fl = lrFlag(p[2], p[1]);
+        return ['TableCell', {}, SC.raw('<span class="lv-c"><b class="lr-v' + (fl.crit ? ' crit' : fl.alert ? ' alert' : '') + '">' + p[1] + '</b>' + (fl.out ? lrFlagTag(fl) : '') + '</span>')];
+      })));
+  }).join('');
+  return '<div class="lv-wrap">' + SC.html('Table', {'aria-label':'Lab values by date', framed:false, className:'lv-t'}, head, ['TableBody', {}, SC.raw(rows)]).replace(/@lv(\d+)@(<)?/g, function(m, i, tag){ return tag ? H[i] + tag : cols[K[i]][0]; }) + '</div>';
+}
+
+/* ===== Files the patient sent with the intake (Daniel, 18 Dec, clinic recording) =====
+   "I would want to see this right front at the top"; "when it's filed to chart, where is it?"; "we have to label appropriately, and those labels
+   need to go into the respective category"; blood work "under where we put labs". One card at the top of Review (under a critical result). Cedar
+   names each file by the labelling standard and picks its section; the doctor opens, changes or files it, one by one or all together. A filed
+   file shows once, in its own section. DEMO DATA. */
+var PF_CAT = {lab:['Lab report', 'Results', 'results'], consult:['Consult report', 'Consults', 'consults'], imaging:['Imaging report', 'Documents', 'documents'], other:['Other', 'Documents', 'documents']};
+var PF = {
+  'Behdis Maleki, 35F': [
+    {id:'pf1', cat:'lab', n:'Lab Report — Ferritin, Hemoglobin — LifeLabs — 2026.11.12 — Patient provided', d:'Nov 12', iso:'2026-11-12', pages:'1 page', read:'Ferritin 15 µg/L, low · Hemoglobin 117 g/L, low',
+      tests:[{n:'Ferritin', v:'15', u:'µg/L', ref:'30–300', f:'low'}, {n:'Hemoglobin', v:'117', u:'g/L', ref:'120–160', f:'low'}]},
+    {id:'pf2', cat:'lab', n:'Lab Report — Ferritin, Hemoglobin — LifeLabs — 2026.10.02 — Patient provided', d:'Oct 2', iso:'2026-10-02', pages:'1 page', read:'Ferritin 16 µg/L, low · Hemoglobin 119 g/L, low',
+      tests:[{n:'Ferritin', v:'16', u:'µg/L', ref:'30–300', f:'low'}, {n:'Hemoglobin', v:'119', u:'g/L', ref:'120–160', f:'low'}]},
+    {id:'pf3', cat:'consult', n:'Consult Report — Gastroenterology — Dr. K. Lam — 2026.11.20 — Patient provided', d:'Nov 20', iso:'2026-11-20', pages:'2 pages', read:'Iron deficiency, no bleeding source found yet; upper endoscopy being arranged',
+      text:['Reason for referral: iron deficiency with fatigue.', 'Impression: iron deficiency, no bleeding source found yet.', 'Plan: upper endoscopy is being arranged by this office. Continue oral iron and repeat ferritin in 3 months.']}]
+};
+function pfAll(name){ return PF[name || PC_CURRENT] || []; }
+function pfOne(id){ return pfAll().filter(function(f){ return f.id === id; })[0]; }
+function pfRender(name){
+  var el = document.getElementById('v2-pf'), na = document.getElementById('v2-na'); if(!el || !na) return;
+  var L = pfAll(name), left = L.filter(function(f){ return !f.filed; });
+  el.hidden = !L.length; if(!L.length){ el.innerHTML = ''; return; }
+  /* first on the page; a critical result stays above it */
+  var ref = na.hidden ? na : na.nextSibling; if(el.nextSibling !== ref && ref !== el) na.parentNode.insertBefore(el, ref);
+  el.innerHTML = '<div class="v2-ch"><h3 id="v2-pf-h">From the patient' + scInfoHtml('Files the patient attached to the intake. Cedar reads each one, names it by the labelling standard and picks its section of the chart. Open a file to check it or change its name or section.') + '</h3><span class="pf-n">' + L.length + '</span>' +
+    '<span class="v2-cr">' + (left.length > 1 ? caBtn('primary', 'File all ' + left.length + ' to chart', 'pfFileAll()', 'File each one in the section shown on its row', 'file-check') : '') + '</span></div>' +
+    '<div class="pf-l">' + L.map(function(f){
+      var C = PF_CAT[f.cat];
+      return '<div class="pf-r"><span class="pf-ic" aria-hidden="true">' + SC.icon({lab:'measure-beaker', consult:'doctor'}[f.cat] || 'file', {size:20}) + '</span><div class="pf-m"><b>' + csEsc(f.n) + '</b>' +
+        '<span class="pf-ai" title="Read by Cedar from the file. Check it against the original."><span class="pf-spk" aria-hidden="true">' + AI_SPARKLE_FILL + '</span>' + csEsc(f.read) + '</span></div>' +
+        (f.filed ? SC.html('Tag', {color:'success', startIcon:'file-check'}, 'Filed in ' + C[1]) : SC.html('Tag', {color:'neutral'}, C[0])) +
+        scRowActs(f.filed ? {main:{label:'Open in ' + C[1], js:'csOpenFull(\'' + C[2] + '\',this)', title:'Open the chart at ' + C[1] + ', where this file is'}, icons:[{icon:'eye-on', js:'pfOpen(\'' + f.id + '\')', title:'See the file as the patient sent it'}]}
+          : {main:{label:'File to chart', js:'pfFile(\'' + f.id + '\')', title:'File it under ' + C[0] + ', in the chart’s ' + C[1], icon:'file-check'}, icons:[{icon:'eye-on', js:'pfOpen(\'' + f.id + '\')', title:'See the file, and change its name or section'}]}) + '</div>';
+    }).join('') + '</div>';
+  paintPd(el);
+}
+function pfPut(f){
+  if(f.filed) return; f.filed = rxNow();
+  if(f.cat === 'lab') (f.tests || []).forEach(function(x){
+    var T = (PT_RESULTS[PC_CURRENT] = PT_RESULTS[PC_CURRENT] || []), t = T.filter(function(y){ return y.n === x.n; })[0];
+    if(!t) T.push(t = {n:x.n, u:x.u, ref:x.ref, pts:[]});
+    t.pts.push([f.d, x.v, x.f, 'patient', f.id]); t.pts.sort(function(a, b){ return rsWhen(a[0]) - rsWhen(b[0]); });
+  });
+}
+function pfDone(msg){
+  var n = PC_CURRENT; pfRender(n); renderResults(n); csRenderConsults(n); csRenderDocs(n); if(typeof v2Fit === 'function') v2Fit(); toast(msg);
+}
+function pfFile(id){ var f = pfOne(id); if(!f) return; pfPut(f); pfDone('Filed in the chart under ' + PF_CAT[f.cat][1]); }
+function pfFileAll(){ var L = pfAll().filter(function(f){ return !f.filed; }); L.forEach(pfPut); pfDone(L.length + ' files filed, each in its section'); }
+/* a filed file that is not lab values, in the tab of its section */
+function pfRows(name, tab){
+  return pfAll(name).filter(function(f){ return f.filed && PF_CAT[f.cat][2] === tab; }).map(function(f){
+    return csDocRow({title:f.n, sub:PF_CAT[f.cat][0] + ' · ' + f.read, date:f.iso, tags:[['neutral', 'user', 'Patient provided']], acts:caBtn('secondary-main', 'Open', 'pfOpen(\'' + f.id + '\')', 'See the file as the patient sent it', 'eye-on')});
+  }).join('');
+}
+function pfOpen(id){
+  var f = pfOne(id); if(!f) return;
+  var host = document.getElementById('pf-host'); if(!host){ host = document.createElement('div'); host.id = 'pf-host'; document.body.appendChild(host); }
+  var who = caFull(PC_CURRENT), P = Object.keys(PF_CAT);
+  var doc = '<div class="pf-doc"><p><b>' + csEsc(f.n.split(' — ')[f.cat === 'consult' ? 1 : 2] || 'Document') + '</b></p><p>' + csEsc(who) + ' · ' + csEsc(f.d) + ', 2026 · ' + f.pages + '</p>' +
+    (f.tests ? lrTable(f.tests.map(function(t){ return Object.assign({prior:[]}, t); }), {label:'Report'}) : (f.text || []).map(function(t){ return '<p>' + csEsc(t) + '</p>'; }).join('')) + '</div>';
+  var opt = function(k){ return {value:k, label:PF_CAT[k][0] + ' · goes to ' + PF_CAT[k][1]}; };
+  var form = f.filed ? '' : '<label class="pf-f"><span>Name in the chart</span><input id="pf-name" type="text" value="' + scEsc(f.n) + '"></label><div class="pf-dd">' + scDdHtml('pf-cat-dd', 'Section', P.filter(function(k){ return k !== 'lab' || f.tests; }).map(opt), f.cat, '', 'pf-cat') + '</div>';
+  var o = {id:'pf-drw', title:PF_CAT[f.cat][0] + ' from ' + caFirst(PC_CURRENT), description:f.filed ? 'Filed in ' + PF_CAT[f.cat][1] + ' · sent by the patient with the intake' : 'Sent by the patient with the intake', secondaryAction:{label:'Close', id:'pf-x'}};
+  if(!f.filed) o.primaryAction = {label:'File to chart', id:'pf-go'};
+  host.innerHTML = SC.html('Drawer', o, SC.raw(form + doc));
+  var d = document.getElementById('pf-drw');
+  d.addEventListener('click', function(e){ if(e.target === d) return d.close(); var b = e.target.closest('button'); if(!b) return;
+    if(b.id === 'pf-go'){ var nm = document.getElementById('pf-name').value.trim(); if(!nm){ toast('Give the file a name'); document.getElementById('pf-name').focus(); return; } f.n = nm; f.cat = document.getElementById('pf-cat').value; d.close(); pfFile(f.id); return; }
+    if(b.id === 'pf-x' || b.getAttribute('aria-label') === 'Close') d.close(); });
+  paintPd(d); d.showModal();
+}
 function renderResults(name){
   var pane = document.getElementById('vcp-results'), rail = document.getElementById('vc-resrail');
   rsSync(name);
@@ -22923,17 +23087,7 @@ function renderResults(name){
     }
     /* T-037 (Daniel, 31 Oct): Chart > Results is the LifeLabs table too: the test with its date, source and cleared state; the value in Out of range
        or Within range with the word; the reference interval; the two earlier values with dates (they replace the trend line and the arrow); the report */
-    h += list.length ? lrTable(list.map(function(o){
-      var t = o.t, p = rsLast(t), clr = rsClear(name, t, p);
-      /* Ani, 13 Nov: the test name, then one grey line (date · source); the review state as a tag that opens the review; the report as a
-         design-system button. Click targets carry data attributes (SC.html markup has no handlers); one listener below acts on them. */
-      var it = clr ? inboxFor(name).filter(function(x){ return (x.tests||[]).some(function(y){ return y.n === t.n; }); })[0] : null;
-      return {n:t.n, v:p[1], u:t.u, ref:t.ref, f:p[2], prior:lrTwo(t.pts.slice(0, -1)),
-        sub:p[0] + ' · ' + (p[3] === 'patient' ? 'Uploaded by patient' : p[3]),
-        status:it ? (it.status !== 'received' ? SC.html('Tag', {color:'neutral', startIcon:'check'}, 'Signed off')
-          : SC.html('Tag', {color:'neutral', as:'button', 'data-rsreview':INBOX_ITEMS.indexOf(it), 'aria-label':'To review: ' + t.n, title:'Open the ' + t.n + ' result to review and sign it off'}, 'To review')) : '',
-        tail:SC.html('Button', {variant:'secondary-main', size:'medium', startIcon:'file', 'data-rspdf':(p[3] === 'patient' ? 'uploaded' : p[3]) + '|' + t.n, 'aria-label':'Open the report for ' + t.n, title:'Open the original report for ' + t.n + ' as received'}, 'PDF')};
-    }), {label:'Lab results', tail:'Report', rowCls:'lr-row'}) : '<p class="pc-empty">No lab results on file.</p>';
+    var lv = document.getElementById('cs-lv'); if(lv){ lv.innerHTML = list.length ? rsGrid(name, list) : '<p class="pc-empty">No lab results on file.</p>'; paintPd(lv); }
     h += RS_ADD
       ? '<div class="rs-form"><p class="rs-k">Add an expected result</p>' +
           '<label class="rs-f"><span>Test</span><input id="rs-what" type="text" placeholder="e.g. Lipid panel and ALT"></label>' +
@@ -23536,6 +23690,7 @@ function renderChartAlerts(name){
   put(el, 'cs-na-h', 'Needs attention', groups);
   put(so, 'cs-so-h', 'To sign off', rest.map(one));
   naAllSync(name);
+  setTimeout(function(){ if(PC_CURRENT) pfRender(PC_CURRENT); }, 0);   /* after the cards above know whether they show */
 }
 /* T-039 (Daniel, 31 Oct 02:56:42): one line per item; Show all opens the rest of every item in place (per patient and per card) */
 var NA_CARDS = {na:['v2-na-all', 'v2-na', 'vc-alerts'], so:['v2-so-all', 'v2-so', 'vc-signoff']};
@@ -24370,8 +24525,8 @@ function csRenderConsults(name){
   (CARE_PLAN[name] || []).filter(function(x){ return x.specialty !== 'Family practice'; }).forEach(function(x){
     var k = x.service + '|' + x.src; if(!by[k]){ by[k] = {service:x.service, src:x.src, items:[]}; groups.push(by[k]); } by[k].items.push(x);
   });
-  var P2 = CP_PENDING[name], nRef = typeof SD !== 'undefined' && SD.out[name] ? SD.out[name].refs.length : 0, nRep = groups.length + (P2 ? 1 : 0);
-  var h = csHd('Consults', [nRep ? nRep + ' consult report' + (nRep === 1 ? '' : 's') : 'No consult reports', nRef ? nRef + ' referral' + (nRef === 1 ? '' : 's') + ' sent' : ''].filter(Boolean).join(' &middot; '));
+  var P2 = CP_PENDING[name], nRef = typeof SD !== 'undefined' && SD.out[name] ? SD.out[name].refs.length : 0, nRep = groups.length + (P2 ? 1 : 0), nPf = pfAll(name).filter(function(f){ return f.filed && f.cat === 'consult'; }).length;
+  var h = csHd('Consults', [nRep + nPf ? (nRep + nPf) + ' consult report' + (nRep + nPf === 1 ? '' : 's') : 'No consult reports', nRef ? nRef + ' referral' + (nRef === 1 ? '' : 's') + ' sent' : ''].filter(Boolean).join(' &middot; '));
   if(P2) h += '<div class="cp-triage"><div><b>' + P2.recs.length + ' recommendation' + (P2.recs.length === 1 ? '' : 's') + ' not yet in your plan</b><p>' + csEsc(smText(P2.src)) + '</p></div>' +
     cpBtn('primary', 'Review in the care plan', 'csTab(&#39;careplan&#39;)', 'Open the care plan, where you decide who does each recommendation before it joins the plan') + '</div>';
   h += typeof sdRefsHtml === 'function' ? sdRefsHtml(name) : '';   /* 26 Oct: referrals signed from the Refer drawer */
@@ -24388,7 +24543,8 @@ function csRenderConsults(name){
       csTagCell([['warning', 'clock-time', 'Not in your plan']])]);
   }).join('');
   if(body) h += (nRef ? csSub('Consult reports', nRep) : '') + csTable('Consult reports', ['Recommendation', 'Who', 'Status'], body);
-  if(!body && !nRef) h += '<p class="pc-empty">No consults on file.</p>';
+  var pf = pfRows(name, 'consults'); if(pf) h += csSub('From the patient', nPf) + csTable('From the patient', ['Document', 'Date', 'Status', ''], pf);
+  if(!body && !nRef && !pf) h += '<p class="pc-empty">No consults on file.</p>';
   el.innerHTML = h;
   paintPd(el);
 }
@@ -24400,6 +24556,7 @@ function csRenderDocs(name){
   var r = csRow(), L = PT_LAST[name], f = csIntakeFlag(r), rows = '';
   var h = typeof opDocsHead === 'function' ? opDocsHead(name) : csHd('Documents and letters', '');   /* T-030: Create a document and Upload */
   if(typeof opDocsRows === 'function') rows += opDocsRows(name);   /* T-030: what was created or uploaded */
+  rows += pfRows(name, 'documents');
   rows += csDocRow({title:'Intake', date:'Today', tags:[f && f.words ? ['warning', 'warning', 'Flagged'] : null], body:'<dl class="cs-kv">' +
     '<dt>Clinical concern</dt><dd>' + csEsc(r ? r.concern : '') + '</dd>' +
     (AI_SUMMARY[name] ? '<dt>Summary</dt><dd>' + csEsc(csIntakeSummary(name)) + '</dd>' : '') +
@@ -30536,12 +30693,17 @@ function imOrderKid(){
   OP.back = 'img'; opOpen('lab', {pre:['cr'], from:'For the imaging requisition: eGFR and creatinine within 3 months.'});
 }
 function imUseFrom(){ var f = IM_FROM[PC_CURRENT]; if(!f) return; OP.st.mod = f.mod; OP.st.exam = f.exam; OP.focusNext = 'exam'; opRender(); }
+var IM_SIDED = ['Shoulder', 'Wrist', 'Hand', 'Knee', 'Ankle', 'Foot'];
 function imExamList(){
   var s = OP.st; if(!s.mod) return '';
   var q = s.exam.trim().toLowerCase(), L = IM_EXAMS[s.mod] || [];
   var hits = L.filter(function(x){ return !q || x.n.toLowerCase().indexOf(q) > -1 || q.split(/\s+/).every(function(w){ return x.n.toLowerCase().indexOf(w) > -1; }); });
   var exact = L.some(function(x){ return x.n.toLowerCase() === q; });
   if(exact) hits = L;
+  /* "left knee" finds Knee and keeps the side (Daniel, 18 Dec) */
+  var sd = (/\b(left|right|both|bilateral)\b/.exec(q) || [])[1], core = sd ? q.replace(sd, '').trim() : '';
+  if(sd && !hits.length) hits = L.filter(function(x){ return IM_SIDED.indexOf(x.n) > -1 && x.n.toLowerCase().indexOf(core) > -1; })
+    .map(function(x){ return {n:(sd === 'left' ? 'Left ' : sd === 'right' ? 'Right ' : 'Bilateral ') + x.n.toLowerCase()}; });
   if(!hits.length) return '<p class="op-note">Not on the ' + csEsc(s.mod) + ' list. It goes on the form as you typed it.</p>';
   return '<div class="op-chips" role="group" aria-label="' + csEsc(s.mod) + ' exams">' + hits.map(function(x, i){
     var on = x.n.toLowerCase() === q;
@@ -31476,7 +31638,7 @@ function cv2Sync(){
   var r = csRow(); if(!r) return;
   /* Ani, 5 Nov ("remove this"): no alert count chip in the header; Needs attention below already shows the items */
   /* Ani, 5 Nov ("remove this"): no visit status chip ("In queue") in the header either */
-  var h = '<button type="button" class="btn cv2-ctx-open" aria-haspopup="dialog" aria-expanded="' + !!CV2.drawer + '" aria-controls="v2-side" onclick="cv2Drawer(true)">' + csIc('tasks') + 'Patient summary</button>';
+  var h = '';   /* 18 Dec: the Patient summary button went with the left column; Cedar in the top bar has it */
   if(CV2.meta.getAttribute('data-h') !== h){ CV2.meta.innerHTML = h; CV2.meta.setAttribute('data-h', h); paintPd(CV2.meta); }
 }
 /* Needs attention: one quiet column header over the dense rows (decorative: each row's cells carry their own words for a screen reader) */
@@ -31536,6 +31698,7 @@ function cv2CtxPaint(){
   if(wide && !open) cv2Rail();
 }
 function cv2Ctx(open){
+  if(open !== false) caSumOpen(); return;   /* 18 Dec: the summary opens in Cedar */
   if(!cv2Wide()){ cv2Drawer(false); return; }
   var next = open === undefined ? !cv2CtxOpen() : !!open;
   try { localStorage.setItem(CV2_CTX, next ? 'open' : 'closed'); } catch(e){}
@@ -31640,6 +31803,7 @@ function cv2RailGo(k){
 }
 /* at 1200 px and under, the patient context is a drawer over the chart, from the header's Patient summary button */
 function cv2Drawer(open, quiet){
+  if(open){ caSumOpen(); return; }   /* 18 Dec: the summary opens in Cedar */
   var on = !!open && cv2On() && !cv2Wide(), was = CV2.drawer;
   CV2.drawer = on;
   var root = v2El('pcv-c'), sd = v2El('v2-side'), v = v2El('v2'); if(!root || !sd) return;
