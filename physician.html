@@ -26770,12 +26770,15 @@ var LP_DONE = {order:'Ordered by you today; the requisition is faxed and the loo
   elsewhere:'Marked done elsewhere by you; add the date and place', dismiss:'Dismissed by you, with a reason', cancel:'Cancelled by you, with a reason', review:'Reviewed and cleared by you'};
 function lpAct(id, a){
   var L = lpFind(id); if(!L) return;
+  /* Ani, 18 Dec: sent once only, also from an older Cedar answer that still shows the button */
+  if((a === 'order' || a === 'refer' || a === 'confirm') && L.st[0][0] === 'done'){ toast(L.n + (lpState(L) === 'done' ? ': already closed' : a === 'confirm' ? ': already confirmed' : ': already sent')); return; }
   if(a === 'review' && L.inbox != null && typeof openReview === 'function'){ openReview(L.inbox); }
   var hm = new Date().toLocaleTimeString('en-CA', {hour:'numeric', minute:'2-digit'}).toLowerCase().replace(/\.$/, '');   /* "6:12 p.m", the sentence adds the full stop */
-  if(a === 'order' || a === 'refer'){ L.st[0] = ['done', 'Today', (a === 'refer' ? 'Referral' : 'Requisition') + ' sent by you today, ' + hm + '; delivery confirmed.', 'Fax confirmation']; if(L.st[1]) L.st[1] = ['wait', 'Not yet', 'Waiting for the facility to arrange it.', '']; if(L.t === 'prev') L.st[1] = ['wait', 'Ordered', 'Ordered today; waiting for the result.', '']; }
+  if(a === 'order' || a === 'refer'){ L.st[0] = ['done', 'Today', (a === 'refer' ? 'Referral' : 'Requisition') + ' sent by you today, ' + hm + '; delivery confirmed.', 'Fax confirmation']; if(L.st[1]) L.st[1] = ['wait', 'Not yet', 'Waiting for the facility to arrange it.', '']; if(L.t === 'prev') L.st[1] = ['wait', 'Ordered', 'Ordered today; waiting for the result.', '']; L.acts = L.t === 'prev' ? ['cancel'] : ['remind', 'cancel']; }
   else if(a === 'review'){ L.st[L.st.length - 1] = ['done', 'Today', 'Reviewed and cleared by you, ' + hm + '.', 'Inbox']; }
   else if(a === 'elsewhere' || a === 'dismiss' || a === 'cancel' || a === 'confirm'){ L.st = L.st.map(function(x, i){ return i === 0 ? ['done', a === 'confirm' ? 'Eligible' : 'Closed', LP_DONE[a] + ', ' + hm + '.', ''] : x[0] === 'todo' || x[0] === 'you' || x[0] === 'wait' ? (a === 'confirm' && i === 1 ? ['wait', 'Offered', 'Screening offered; waiting for her decision.', ''] : ['done', '—', 'Closed.', '']) : x; }); }
-  else if(a === 'expedite' || a === 'msgpt' || a === 'redirect'){ var pk = riChartPt(); if(pk) riNoticeToLoop(pk, {expedite:'expedite', msgpt:'msg', redirect:'cancel'}[a], riNow());
+  if(a === 'confirm') L.acts = ['dismiss'];   /* offered: nothing left to confirm */
+  if(a === 'expedite' || a === 'msgpt' || a === 'redirect'){ var pk = riChartPt(); if(pk) riNoticeToLoop(pk, {expedite:'expedite', msgpt:'msg', redirect:'cancel'}[a], riNow());
     if(pk) riTask(pk, {expedite:'Ask ' + (L.fac || 'the specialist') + ' for an earlier appointment', msgpt:'Tell the patient about the ' + L.n.toLowerCase() + ' appointment', redirect:'Cancel the ' + L.n.toLowerCase() + ' appointment and tell the patient'}[a], 'routine', 'From the referral card.');
     toast({expedite:'Task sent to Dolly: ask for an earlier appointment', msgpt:'Task sent to Dolly: message the patient', redirect:'Task sent to Dolly: cancel and redirect'}[a]); lpRender(PC_CURRENT); return; }
   else if(a === 'remind' || a === 'reorder'){ var w = L.st.filter(function(x){ return x[0] !== 'done'; })[0]; if(w){ w[0] = 'wait'; w[2] = w[2].replace(/\s*Asked again.*$/, '') + ' Asked again by fax today, ' + hm + '.'; } }
