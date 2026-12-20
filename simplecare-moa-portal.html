@@ -378,7 +378,7 @@ function openTask(id){
   /* Daniel, 5 Dec (closing the loop): every attempt is logged; after 3 the task goes back to the doctor. Only the Canadian desk phones patients itself. */
   if(!ENG() && t.max && t.status === 'needs'){ var na = tries(t).length;
     b += pkSec('Attempts · ' + na + ' of ' + t.max, '<div class="pk-form"><div class="pk-acts">' + caBtn('secondary-main', 'Reached', "tryLog('" + t.id + "','reached')", 'Log that you reached ' + t.patient + ' and close the task', 'check') +
-      caBtn('secondary-main', 'No answer', "tryLog('" + t.id + "','none')", 'Log an attempt with no answer', 'phone') + caBtn('secondary-main', 'Left a message', "tryLog('" + t.id + "','msg')", 'Log an attempt where you left a message', 'chat-message') + '</div></div>',
+      caBtn('secondary-main', 'No answer', "tryLog('" + t.id + "','none')", 'Log an attempt with no answer', 'phone') + caBtn('secondary-main', 'Left a message', "tryLog('" + t.id + "','msg')", 'Log an attempt where you left a message', 'chat-message') + caBtn('secondary-main', 'Wrong number', "tryLog('" + t.id + "','wrong')", 'Lock this number and ask the patient for the right one; the task goes back to Dr. Pannozzo', 'flag') + '</div></div>',
       'Each attempt shows on ' + DOC + '’s task. After ' + t.max + ' without reaching them, it goes back to him.'); }
   if(t.type === 'pay') b += pkSec('Payment', pkDl([['Item', 'Form'], ['Payment link', 'Sent ' + dAgo(7) + (t.status === 'review' || t.status === 'done' ? ' · paid' : ' · unpaid')], ['When paid', 'Form released']]), 'Private pay only. MSP claims go to Japneet.');
   if(t.type === 'ref'){ var r = REFERRALS.filter(function(x){ return x.patient === t.patient; })[0]; if(r) b += pkSec('Referral', pkDl([['Specialty', r.spec], ['Sent to', r.to + ' · ' + r.sent], ['Status', scEsc(mask(stageLabel(r)))]])); }
@@ -409,8 +409,12 @@ function sendReply(id){
 }
 function askDoc(how){ if(how === 'chat') return openChat(); toast({email:'Email to ' + DOC + ' opened', phone:'Calling ' + DOC}[how], 'information'); }
 function tries(t){ return t.thread.filter(function(m){ return m.kind === 'Attempt' && m.who !== 'Cedar'; }); }
+var WRONG_T = 'The number is locked: no calls, texts or reminders. The patient was asked by email for the right one.';
 function tryLog(id, k){
   var t = byId(TASKS, id); if(!t) return; var f = t.patient.split(' ')[0];
+  /* Daniel, 19 Dec (Patient Sign Up Flow v5): "Doctor or staff press Wrong number after the call. The number is locked: no calls, texts or reminders" */
+  if(k === 'wrong'){ t.status = 'done'; t.back = true; t.thread.push({who:'Dolly', kind:'Escalated', text:'Wrong number. ' + WRONG_T, at:'Today, ' + nowTime()});
+    sclSave(t); sclChat('Wrong number for ' + t.patient + '. ' + WRONG_T); pkClose(); renderTasks(); toast('Number locked · back to ' + DOC); return; }
   t.thread.push({who:'Dolly', kind:'Attempt', text:{reached:'Reached ' + f, none:'No answer', msg:'Left a message'}[k], at:'Today, ' + nowTime()});
   if(k === 'reached'){ t.status = 'done'; t.thread.push({who:'Dolly', kind:'Done', text:'Reached ' + f + '.', at:'Today, ' + nowTime()}); sclSave(t); pkClose(); renderTasks(); toast('Done · reached ' + f); return; }
   if(tries(t).filter(function(m){ return !/^Reached/.test(m.text); }).length >= t.max){
@@ -475,7 +479,7 @@ function ptlPut(d){ d.rev = Date.now(); try{ localStorage.setItem(PTL_KEY, JSON.
 function ptlHM(t){ return new Date(t).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}); }
 function ptlAdded(c){ var L = c.log || [], l = L[L.length - 1]; return 'From the patient portal · ' + ptlHM(c.at) + (l ? ' · ' + l.what.toLowerCase() + ' ' + ptlHM(l.at) : ''); }
 function ptlCall(c, v, by){ var d = ptlGet(), x = d.calls.filter(function(y){ return y.id === c.id; })[0]; if(!x) return; by = by || 'Dolly';
-  if(v === 'reached'){ x.status = 'done'; x.doneAt = Date.now(); x.by = by; } else { x.log = x.log || []; x.log.push({what:v === 'vm' ? 'Voicemail left' : 'No answer', at:Date.now(), by:by}); }
+  if(v === 'reached'){ x.status = 'done'; x.doneAt = Date.now(); x.by = by; } else { x.log = x.log || []; x.log.push({what:v === 'vm' ? 'Voicemail left' : v === 'wrong' ? 'Wrong number, please update it' : 'No answer', at:Date.now(), by:by}); }
   ptlPut(d); }
 function ptlDoc(f){ var d = ptlGet(), x = d.docs.filter(function(y){ return y.id === f.id; })[0]; if(!x) return; x.status = 'filed'; x.filedAt = Date.now(); x.by = 'Dolly'; ptlPut(d); }
 function ptlPull(live){
@@ -626,8 +630,8 @@ function openCall(id){
     b += pkSec('Problem?', '<div class="pk-form">' + pkArea({label:'What is wrong', id:'ct-prob', placeholder:'For example: the follow-up was booked on the wrong day'}) + '</div>', 'Problem sends it to ' + DOC + '’s Oversight screen.');
     f = [{label:'Problem', js:"ctProblem('" + c.id + "')", icon:'flag', title:'Something is wrong: send this to Dr. Pannozzo’s Oversight'}, {label:'Correct', js:"ctCorrect('" + c.id + "')", icon:'check', title:'Cedar did it right: close it'}];
   } else if(!ENG()){
-    b += pkSec('Outcome', '<div class="pk-form">' + pkRadios('cb-out', 'What happened?', [['reached', 'Reached'], ['vm', 'Voicemail'], ['none', 'No answer']], 'reached') + '</div>');
-    f = [{label:'Call', js:"toast('Calling " + scJs(c.patient) + "','information')", icon:'phone', title:'Call ' + c.patient + ' now'}, {label:'Save', js:"logCall('" + c.id + "')", icon:'check', title:'Save what happened'}];
+    b += pkSec('Outcome', '<div class="pk-form">' + pkRadios('cb-out', 'What happened?', [['reached', 'Reached'], ['vm', 'Voicemail'], ['none', 'No answer'], ['wrong', 'Wrong number']], 'reached') + '</div>', 'Wrong number locks the number and asks the patient by email for the right one.');
+    f = [!c.locked && {label:'Call', js:"toast('Calling " + scJs(c.patient) + "','information')", icon:'phone', title:'Call ' + c.patient + ' now'}, {label:'Save', js:"logCall('" + c.id + "')", icon:'check', title:'Save what happened'}].filter(Boolean);
   } else if(c.st === 'calling')
     f = [{label:'Send to Canadian desk', js:"ctDesk('" + c.id + "')", icon:'shield-check', title:'Hand this patient to the Canadian desk to phone'}];
   pkDrawer({title:'Contact · ' + who(c.patient), description:'Added ' + c.added + (c.urgent ? ' · urgent' : ''), body:b, foot:f});
@@ -651,9 +655,10 @@ function cedarCall(c){
 function logCall(id){
   var c = byId(CALLBACKS, id), v = pkRadioVal('cb-out'); if(c && c.ptl) ptlCall(c, v);
   if(v === 'reached') CALLBACKS.splice(CALLBACKS.indexOf(c), 1);
+  else if(v === 'wrong'){ c.st = 'desk'; c.locked = true; c.did = c.did.replace(/ Canadian desk: .*$/, '') + ' Canadian desk: wrong number ' + nowTime() + '. ' + WRONG_T; }
   else { c.st = 'desk'; c.did = c.did.replace(/ Canadian desk: .*$/, '') + ' Canadian desk: ' + (v === 'vm' ? 'voicemail left' : 'no answer') + ' ' + nowTime() + '.'; }
   pkClose(); renderCallbacks();
-  toast(v === 'reached' ? 'Done · ' + c.patient : 'Saved · ' + c.patient + ' stays with the Canadian desk');
+  toast(v === 'reached' ? 'Done · ' + c.patient : v === 'wrong' ? 'Number locked · email sent to the patient' : 'Saved · ' + c.patient + ' stays with the Canadian desk');
 }
 
 /* ============================================================ faxes ============================================================ */
