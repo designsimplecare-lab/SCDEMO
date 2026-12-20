@@ -4,6 +4,29 @@
 <meta charset="UTF-8">
 <title>SimpleCare Physician Portal</title>
 <script>
+/* Big screens (Daniel and the doctors, 20 Dec: "his head is hurting and eyes also"). On a wide monitor the portal used to stretch: 14 px text,
+   columns 1,000 px wide with the button 2,000 px from the name. From 1800 px wide the whole portal is drawn larger, like the browser's own
+   zoom (1.125, 1.25 from 2200, 1.4 from 2800), and the content keeps a readable width in the middle (the sc-big rules).
+   The page measures itself in many places (menus, pinned headers, tooltips); those measurements are given back in the page's own units,
+   so everything placed from them still lands in the right spot. Mouse positions stay the screen's: divide them by SC_ZOOM. */
+(function(){
+  var de = document.documentElement, k = 1, mm = function(q){ return window.matchMedia && window.matchMedia(q).matches; };
+  var g0 = Element.prototype.getBoundingClientRect;
+  function set(){
+    var z = mm('(min-width:2800px)') ? 1.4 : mm('(min-width:2200px)') ? 1.25 : mm('(min-width:1800px)') ? 1.125 : 1;
+    if(z === k) return; k = z; window.SC_ZOOM = z;
+    de.style.zoom = z === 1 ? '' : z; de.classList.toggle('sc-big', z > 1);
+  }
+  /* 100vh and 100vw grow with the zoom too: the CSS uses these two instead, the window's size in the page's own units */
+  function vp(){ if(k === 1){ de.style.removeProperty('--scvh'); de.style.removeProperty('--scvw'); } else { de.style.setProperty('--scvh', (window.innerHeight / k) + 'px'); de.style.setProperty('--scvw', (window.innerWidth / k) + 'px'); } }
+  window.SC_ZOOM = 1;
+  Element.prototype.getBoundingClientRect = function(){ var r = g0.call(this); return k === 1 ? r : new DOMRect(r.x / k, r.y / k, r.width / k, r.height / k); };
+  /* the window's size in the page's own units (window.innerWidth stays the screen's, so the mouse and test tools still line up) */
+  window.scVW = function(){ return window.innerWidth / k; }; window.scVH = function(){ return window.innerHeight / k; };
+  set(); vp(); window.addEventListener('resize', function(){ set(); vp(); });
+})();
+</script>
+<script>
 /* Ani, 6 Oct: the portal opens through the splash and sign-in, like a real product.
    Signing in on simplecare-login.html marks this tab; ?nologin=1 skips it for testing. */
 (function(){
@@ -40,7 +63,7 @@
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
     background:var(--paper);color:var(--ink);font-size:14.5px;
   }
-  .app{display:flex;min-height:100vh;}
+  .app{display:flex;min-height:var(--scvh,100vh);}
 
   /* sidebar */
   .sidebar{width:220px;flex-shrink:0;background:var(--panel);border-right:1px dashed var(--line-strong);padding:20px 14px;transition:width .16s ease;}
@@ -494,8 +517,8 @@
     background:#8bb0ff;opacity:.5;animation:aipulse 2s infinite;z-index:-1;}
   @keyframes aipulse{0%{transform:scale(1);opacity:.5;}70%{transform:scale(1.9);opacity:0;}100%{opacity:0;}}
 
-  .ai-panel{position:fixed;right:24px;bottom:24px;z-index:121;width:390px;max-width:calc(100vw - 32px);
-    height:568px;max-height:calc(100vh - 48px);background:var(--panel);border-radius:18px;overflow:hidden;
+  .ai-panel{position:fixed;right:24px;bottom:24px;z-index:121;width:390px;max-width:calc(var(--scvw,100vw) - 32px);
+    height:568px;max-height:calc(var(--scvh,100vh) - 48px);background:var(--panel);border-radius:18px;overflow:hidden;
     box-shadow:0 20px 60px rgba(29,45,94,.34);display:none;flex-direction:column;}
   .ai-panel.open{display:flex;animation:aislide .22s ease;}
   @keyframes aislide{from{transform:translateY(16px);opacity:0;}to{transform:translateY(0);opacity:1;}}
@@ -979,7 +1002,7 @@
      ITERATION 5 — Dioptra DS: gradient canvas, floating chrome,
      logo, DS pill buttons, agent gradient
      ============================================================ */
-  body{background:linear-gradient(160deg,#DCE0E4 0%,#FFFAF3 100%);background-attachment:fixed;min-height:100vh;}
+  body{background:linear-gradient(160deg,#DCE0E4 0%,#FFFAF3 100%);background-attachment:fixed;min-height:var(--scvh,100vh);}
 
   /* floating, transparent chrome on the gradient */
   .sidebar{background:transparent;border-right:none;padding:22px 16px;}
@@ -1821,7 +1844,7 @@
      viewport-tall, so 'middle' means the middle of the screen rather
      than the middle of a page that scrolls. */
   .sidebar{display:flex;flex-direction:column;position:sticky;top:0;
-    height:100vh;align-self:flex-start;overflow-y:auto;}
+    height:var(--scvh,100vh);align-self:flex-start;overflow-y:auto;}
   .sidebar .brand{flex-shrink:0;}
   .sidebar .nav-group{display:flex;flex-direction:column;gap:2px;margin:auto 0;}
   .sidebar.collapsed .nav-group{margin-top:auto !important;margin-bottom:auto !important;}   /* Ani, 17 Nov ("why is the menu not in the centre"): centred when collapsed too */
@@ -2231,7 +2254,7 @@
   .defer-overlay{display:none;position:fixed;inset:0;background:rgba(23,24,28,.42);z-index:200;
     align-items:center;justify-content:center;}
   .defer-overlay.show{display:flex;}
-  .defer-card{background:var(--panel);border-radius:18px;padding:22px 24px;width:380px;max-width:calc(100vw - 32px);
+  .defer-card{background:var(--panel);border-radius:18px;padding:22px 24px;width:380px;max-width:calc(var(--scvw,100vw) - 32px);
     box-shadow:0 24px 60px rgba(23,24,28,.3);}
   .defer-ttl{font-size:17.5px;font-weight:800;margin:0 0 4px;}
   .defer-what{font-size:15px;color:var(--ink-soft);margin:0 0 16px;line-height:1.5;}
@@ -3604,7 +3627,7 @@
   /* MOA chat on SimpleCare Paper (Ani, 25 Sep: "this is weird") -- a flat card, inbox-style rows,
      no dashed lines, counts in brand blue because red means critical */
   .chat-badge{background:var(--brand);}
-  .chat-panel{top:84px;right:24px;width:400px;height:auto;max-height:calc(100vh - 108px);border:0;border-radius:20px;
+  .chat-panel{top:84px;right:24px;width:400px;height:auto;max-height:calc(var(--scvh,100vh) - 108px);border:0;border-radius:20px;
     box-shadow:0 16px 48px rgba(23,24,28,.16),0 2px 6px rgba(23,24,28,.06);z-index:210;}
   .chat-head{height:64px;padding:0 12px 0 20px;border-bottom:1px solid var(--line);font-size:18px;font-weight:600;color:var(--ink);gap:4px;}
   #chat-head-title{display:flex;flex-direction:column;line-height:1.2;min-width:0;}
@@ -3649,7 +3672,7 @@
   .topbar .tb-now{flex:0 0 auto;margin:0 16px;}
 
   /* Ani, 25 Sep: the chat docks to the bottom edge, like a messenger window, not dropping from the top */
-  .chat-panel{top:auto;bottom:0;right:24px;height:520px;max-height:calc(100vh - 96px);border-radius:20px 20px 0 0;
+  .chat-panel{top:auto;bottom:0;right:24px;height:520px;max-height:calc(var(--scvh,100vh) - 96px);border-radius:20px 20px 0 0;
     box-shadow:0 -8px 40px rgba(23,24,28,.14),0 -1px 4px rgba(23,24,28,.05);}
   .chat-thread-list{flex:1;overflow-y:auto;}
   body:has(#chat-panel.show) #ai-launcher{opacity:0;pointer-events:none;}
@@ -4287,7 +4310,7 @@
 
   /* ---- the note column, beside the context and sticky under the banner ---- */
   #screen-patientchart #pcv-c .cs-note{position:sticky;top:calc(var(--cs-top,0px) + var(--cs-bh,0px) + 12px);margin:0;
-    max-height:calc(100vh - var(--cs-top,0px) - var(--cs-bh,0px) - 24px);overflow:auto;overscroll-behavior:contain;}
+    max-height:calc(var(--scvh,100vh) - var(--cs-top,0px) - var(--cs-bh,0px) - 24px);overflow:auto;overscroll-behavior:contain;}
   #screen-patientchart #pcv-c .cs-note .vc-h h3{margin:0;font-size:17px;font-weight:700;color:var(--ink);}
   #screen-patientchart #pcv-c .cs-saved{font-size:14px;color:var(--ink-soft);display:inline-flex;align-items:center;gap:6px;}
   #screen-patientchart #pcv-c .cs-saved .ic,#screen-patientchart #pcv-c .cs-saved svg{width:16px;height:16px;color:var(--good);}
@@ -4369,7 +4392,7 @@
   #screen-patientchart #pcv-c .cs-go{position:absolute;right:8px;top:8px;margin:0;}
   #screen-patientchart #pcv-c #slv{background:none;border:0;border-radius:0;box-shadow:none;padding:20px 0 0;margin:20px 0 0;}
   #screen-patientchart #pcv-c #slv > .vc-more{margin-left:16px;}
-  #screen-patientchart #pcv-c .cs-note{max-height:calc(100vh - var(--cs-top,0px) - var(--cs-bh,0px) - 104px);}
+  #screen-patientchart #pcv-c .cs-note{max-height:calc(var(--scvh,100vh) - var(--cs-top,0px) - var(--cs-bh,0px) - 104px);}
 
   /* pinned footer of the note column: actions and Finalize never scroll out of view */
   #screen-patientchart #pcv-c .cs-note{padding-bottom:0;}
@@ -4468,7 +4491,7 @@
   #screen-claims .t23-nsdash{border:1px dashed var(--line-strong);border-radius:14px;padding:14px 16px;font-size:14px;color:var(--ink-faint);margin-top:12px;}
   #screen-claims .t23-moa{font-size:14px;color:var(--ink-soft);}
   /* claim detail (reuses #bill-overlay, widened, scrolling body) */
-  #bill-overlay #bl-card.t23-wide{width:560px !important;max-height:calc(100vh - 48px);overflow:auto;}
+  #bill-overlay #bl-card.t23-wide{width:560px !important;max-height:calc(var(--scvh,100vh) - 48px);overflow:auto;}
   #bill-overlay .bl-eyebrow,#t23-mfa .bl-eyebrow,#t23-pick .bl-eyebrow{text-transform:none;letter-spacing:0;font-size:14px;font-weight:600;}
   #bill-overlay .bl-k,#t23-pick .bl-k{text-transform:none;letter-spacing:0;font-size:14px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:6px;}
   #bill-overlay .bl-k .t23-aim svg{width:18px;height:18px;}
@@ -4489,7 +4512,7 @@
   #t23-mfa .t23-code:focus{outline:2px solid var(--accent);outline-offset:1px;}
   .t23-err{font-size:14px;color:var(--ink);background:var(--tag-warn);border-radius:8px;padding:8px 10px;margin:4px 0;}
   /* picker */
-  #t23-pick #t23-pick-card{max-height:calc(100vh - 48px);overflow:auto;}
+  #t23-pick #t23-pick-card{max-height:calc(var(--scvh,100vh) - 48px);overflow:auto;}
   #t23-pick .t23-opt{display:flex;align-items:center;gap:8px;min-height:40px;font-size:14.5px;color:var(--ink);cursor:pointer;}
   #t23-pick .t23-opt input{width:18px;height:18px;accent-color:var(--accent);}
   #t23-pick .t23-in{height:40px;border:1px solid var(--line-strong);border-radius:8px;padding:0 10px;font:inherit;font-size:14.5px;color:var(--ink);background:var(--panel);box-sizing:border-box;}
@@ -4704,7 +4727,7 @@
 
   /* ---- left column: stacked context cards, sticky, scrolls on its own when sections are open ---- */
   #screen-patientchart #pcv-c.cs-v2 .v2-side{position:sticky;top:calc(var(--cs-top,0px) + 4px);display:grid;gap:12px;align-content:start;min-width:0;
-    max-height:calc(100vh - var(--cs-top,0px) - 12px);overflow:auto;overscroll-behavior:contain;padding:2px 4px 24px 2px;margin:-2px -4px 0 -2px;scrollbar-width:thin;}
+    max-height:calc(var(--scvh,100vh) - var(--cs-top,0px) - 12px);overflow:auto;overscroll-behavior:contain;padding:2px 4px 24px 2px;margin:-2px -4px 0 -2px;scrollbar-width:thin;}
   /* patient card: the chart's own snapshot (moved here), stacked */
   #screen-patientchart #pcv-c.cs-v2 #v2-pt .cs-snap{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:12px;padding:0;}
   #screen-patientchart #pcv-c.cs-v2 #v2-pt .cs-photo{width:48px;height:48px;}
@@ -4797,8 +4820,8 @@
   #screen-patientchart #pcv-c.cs-v2 #v2-fin .v2-fin-n{display:inline-flex;align-items:center;height:26px;padding:0 9px;border-radius:var(--radius-round);background:color-mix(in srgb, var(--panel) 20%, transparent);font-size:14px;font-weight:500;}
   #screen-patientchart #pcv-c.cs-v2 #v2-fin.v2-signed{background:var(--wash);border-color:var(--wash);color:var(--ink);box-shadow:none;}
   #screen-patientchart #pcv-c.cs-v2 #v2-fin.v2-signed .ic{color:var(--good);}
-  #screen-patientchart #pcv-c.cs-v2 .v2-finpop{position:absolute;top:calc(100% + 10px);right:0;z-index:70;display:block;width:440px;max-width:calc(100vw - 48px);
-    max-height:calc(100vh - var(--cs-top,0px) - 96px);overflow:auto;padding:16px 20px 18px;border-radius:var(--radius-sm);background:var(--panel);
+  #screen-patientchart #pcv-c.cs-v2 .v2-finpop{position:absolute;top:calc(100% + 10px);right:0;z-index:70;display:block;width:440px;max-width:calc(var(--scvw,100vw) - 48px);
+    max-height:calc(var(--scvh,100vh) - var(--cs-top,0px) - 96px);overflow:auto;padding:16px 20px 18px;border-radius:var(--radius-sm);background:var(--panel);
     box-shadow:var(--shadow-elevation-2);}
   #screen-patientchart #pcv-c.cs-v2 .v2-fph{display:flex;align-items:center;gap:8px;margin:0 0 12px;}
   #screen-patientchart #pcv-c.cs-v2 .v2-fph h3{margin:0;font-size:17px;line-height:24px;font-weight:700;color:var(--ink);outline:none;}
@@ -4846,7 +4869,7 @@
   #screen-patientchart #pcv-c.cs-v2 .v2-meta .cs-info{margin:0;}
   #screen-patientchart #pcv-c.cs-v2 .v2-src{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:6px 0 2px;padding:10px 12px;border-radius:var(--radius-xs);background:var(--wash);font-size:14px;line-height:20px;}
   #screen-patientchart #pcv-c.cs-v2 .v2-metaw{position:relative;}
-  #screen-patientchart #pcv-c.cs-v2 .v2-src.v2-tip{display:none;position:absolute;left:0;top:100%;z-index:30;width:max-content;max-width:min(440px,90vw);margin:4px 0 0;background:var(--panel);box-shadow:var(--shadow-elevation-2);border:1px solid var(--line);}
+  #screen-patientchart #pcv-c.cs-v2 .v2-src.v2-tip{display:none;position:absolute;left:0;top:100%;z-index:30;width:max-content;max-width:min(440px,calc(var(--scvw,100vw) * 0.9));margin:4px 0 0;background:var(--panel);box-shadow:var(--shadow-elevation-2);border:1px solid var(--line);}
   #screen-patientchart #pcv-c.cs-v2 .v2-metaw:has(.cs-info:hover,.cs-info:focus-visible,.v2-tip:hover) .v2-tip{display:grid;}
   #screen-patientchart #pcv-c.cs-v2 .v2-src dt{color:var(--ink-soft);}
   #screen-patientchart #pcv-c.cs-v2 .v2-src dd{margin:0;color:var(--ink);}
@@ -5110,10 +5133,10 @@
   /* a drawer opened on top of another one dims less, so the page does not go dark twice */
   :is(#bill-overlay,#t23-pick,#tm-overlay,#ao-overlay,#cp-overlay,#cd-panel,#kb-overlay).drw-ov.drw-stacked{background:rgba(23,24,28,.16);animation:none;}
   :is(#bill-overlay,#t23-pick,#tm-overlay,#ao-overlay,#cp-overlay,#cd-panel,#kb-overlay) > :is(#bl-card,#t23-pick-card,.tm-card,.defer-card,.cd-card).drw{
-    position:relative;box-sizing:border-box;margin:0;width:min(560px,100vw) !important;max-width:100vw !important;height:100%;max-height:none !important;
+    position:relative;box-sizing:border-box;margin:0;width:min(560px,var(--scvw,100vw)) !important;max-width:var(--scvw,100vw) !important;height:100%;max-height:none !important;
     padding:0 !important;border-radius:16px 0 0 16px;background:var(--panel);display:flex;flex-direction:column;overflow:hidden !important;
     box-shadow:-18px 0 44px rgba(23,24,28,.16);animation:drwIn 240ms ease-out;}
-  :is(#tm-overlay,#ao-overlay,#kb-overlay) > :is(#tm-card,#ao-card,#kb-card).drw{width:min(480px,100vw) !important;}   /* the two short forms read better narrower */
+  :is(#tm-overlay,#ao-overlay,#kb-overlay) > :is(#tm-card,#ao-card,#kb-card).drw{width:min(480px,var(--scvw,100vw)) !important;}   /* the two short forms read better narrower */
   @keyframes drwIn{from{transform:translateX(100%);}to{transform:translateX(0);}}
   @keyframes drwFade{from{background-color:rgba(23,24,28,0);}}
   @media (prefers-reduced-motion: reduce){
@@ -5121,7 +5144,7 @@
     :is(#bill-overlay,#t23-pick,#tm-overlay,#ao-overlay,#cp-overlay,#cd-panel,#kb-overlay) > :is(#bl-card,#t23-pick-card,.tm-card,.defer-card,.cd-card).drw{animation:none;}
   }
   @media (max-width:639px){
-    :is(#bill-overlay,#t23-pick,#tm-overlay,#ao-overlay,#cp-overlay,#cd-panel,#kb-overlay) > :is(#bl-card,#t23-pick-card,.tm-card,.defer-card,.cd-card).drw{width:100vw !important;border-radius:0;}
+    :is(#bill-overlay,#t23-pick,#tm-overlay,#ao-overlay,#cp-overlay,#cd-panel,#kb-overlay) > :is(#bl-card,#t23-pick-card,.tm-card,.defer-card,.cd-card).drw{width:var(--scvw,100vw) !important;border-radius:0;}
   }
   /* header: eyebrow, title, patient and visit line (with the days-left chip), close */
   :is(#bill-overlay,#t23-pick,#tm-overlay,#ao-overlay,#cp-overlay,#cd-panel,#kb-overlay) .drw-hd{flex:none;position:relative;padding:20px 72px 16px 24px;border-bottom:1px solid var(--line);}
@@ -5242,7 +5265,7 @@
      from the button), so it stays put while scrolling and across screens. Dark ink pill, white text; End call is the
      only red. The top bar keeps its page title. ===== */
   #callw[hidden]{display:none;}
-  #callw{position:fixed;z-index:204;right:var(--cw-right, 242px);bottom:var(--cw-bottom, 24px);max-width:calc(100vw - var(--cw-right, 242px) - 24px);
+  #callw{position:fixed;z-index:204;right:var(--cw-right, 242px);bottom:var(--cw-bottom, 24px);max-width:calc(var(--scvw,100vw) - var(--cw-right, 242px) - 24px);
     min-width:0;display:flex;align-items:center;gap:10px;height:56px;box-sizing:border-box;padding:0 8px 0 6px;border-radius:999px;
     background:#17181C;color:#fff;box-shadow:0 10px 28px rgba(23,24,28,.22),0 1px 3px rgba(23,24,28,.14);font-size:14px;line-height:18px;}
   /* nothing hides behind it: room at the bottom of every screen while a call is on (the chart's columns get theirs in
@@ -5606,11 +5629,11 @@
   #ern-drw.drw-ov{display:none;position:fixed;inset:0;z-index:200;padding:0;background:rgba(23,24,28,.42);align-items:stretch;justify-content:flex-end;overflow:hidden;}
   #ern-drw.drw-ov.show{display:flex;animation:drwFade 240ms ease-out;}
   #ern-drw.drw-ov.drw-stacked{background:rgba(23,24,28,.16);animation:none;}
-  #ern-drw > #ern-drw-card.drw{position:relative;box-sizing:border-box;margin:0;width:min(680px,100vw) !important;max-width:100vw !important;height:100%;max-height:none !important;
+  #ern-drw > #ern-drw-card.drw{position:relative;box-sizing:border-box;margin:0;width:min(680px,var(--scvw,100vw)) !important;max-width:var(--scvw,100vw) !important;height:100%;max-height:none !important;
     padding:0 !important;border-radius:16px 0 0 16px;background:var(--panel);display:flex;flex-direction:column;overflow:hidden !important;
     box-shadow:-18px 0 44px rgba(23,24,28,.16);animation:drwIn 240ms ease-out;}
   @media (prefers-reduced-motion: reduce){ #ern-drw.drw-ov.show,#ern-drw > #ern-drw-card.drw{animation:none;} }
-  @media (max-width:639px){ #ern-drw > #ern-drw-card.drw{width:100vw !important;border-radius:0;} }
+  @media (max-width:639px){ #ern-drw > #ern-drw-card.drw{width:var(--scvw,100vw) !important;border-radius:0;} }
   #ern-drw .drw-hd{flex:none;position:relative;padding:20px 72px 16px 24px;border-bottom:1px solid var(--line);}
   #ern-drw .drw-hd .bl-eyebrow{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--ink-soft);}
   #ern-drw .drw-hd .tm-title{font-size:20px;font-weight:800;line-height:1.3;margin:0 0 6px;color:var(--ink);}
@@ -5675,6 +5698,7 @@
   .lo2-s{margin-left:auto;font-size:14px;padding:3px 10px;border-radius:12px;background:var(--wash);color:var(--ink-soft);}
   .lo2-s.ok{color:var(--ink);} .lo2-s.warn{background:var(--tag-warn-bg,#FBF3E3);color:var(--ink);}
   .lo2-rv{margin-top:4px;font-size:14px;}
+  .lo2-fx{margin-top:8px;}
   .lo2-t{margin-top:4px;font-size:14px;color:var(--ink-soft);}
   .lo2-t summary{cursor:pointer;}
   .lo2-t ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;}
@@ -5697,7 +5721,7 @@
   /* the chart drawer */
   #screen-patientchart #pcv-c.cs-v2 .v2-chartbd{position:fixed;inset:0;z-index:290;background:color-mix(in srgb, var(--color-grey-900) 30%, transparent);}
   #screen-patientchart #pcv-c.cs-v2 .v2-chartbd[hidden],#screen-patientchart #pcv-c.cs-v2 .v2-chartx[hidden]{display:none;}
-  #screen-patientchart #pcv-c.cs-v2.v2-chart-open #v2p-chart{position:fixed;top:0;right:0;bottom:0;z-index:300;width:min(900px,94vw);box-sizing:border-box;
+  #screen-patientchart #pcv-c.cs-v2.v2-chart-open #v2p-chart{position:fixed;top:0;right:0;bottom:0;z-index:300;width:min(900px,calc(var(--scvw,100vw) * 0.94));box-sizing:border-box;
     overflow:auto;background:var(--paper);padding:64px 20px 32px;box-shadow:var(--shadow-elevation-3);display:block;}
   #screen-patientchart #pcv-c.cs-v2 .v2-chartx{position:fixed;z-index:310;top:14px;right:20px;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;
     border-radius:var(--radius-md);border:1px solid var(--line-strong);background:var(--panel);font:inherit;font-size:14px;font-weight:600;cursor:pointer;}
@@ -5945,7 +5969,7 @@
   #screen-patientchart #pcv-d .pc-split-vd > .pc-split-caret{border-radius:var(--radius-2xs) var(--radius-smaller) var(--radius-smaller) var(--radius-2xs);}
   #screen-patientchart #pcv-d .pc-split-vd > .pc-split-caret[aria-expanded="true"]{background:var(--color-success-650);}
   /* the menu: one floating panel, two 56 px rows */
-  #pc-routemenu{position:fixed;z-index:1000;width:344px;max-width:calc(100vw - 16px);padding:6px;border-radius:14px;background:var(--panel);box-shadow:0 2px 6px rgba(23,24,28,.08),0 14px 36px rgba(23,24,28,.16);}
+  #pc-routemenu{position:fixed;z-index:1000;width:344px;max-width:calc(var(--scvw,100vw) - 16px);padding:6px;border-radius:14px;background:var(--panel);box-shadow:0 2px 6px rgba(23,24,28,.08),0 14px 36px rgba(23,24,28,.16);}
   #pc-routemenu[hidden]{display:none;}
   #pc-routemenu .pc-rm-h{margin:0;padding:10px 12px 6px;font-size:14px;line-height:20px;font-weight:500;color:var(--ink-soft);}
   #pc-routemenu [role="menuitem"]{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 12px;border:0;border-radius:10px;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer;}
@@ -6105,7 +6129,7 @@
 #rx-panel.rx-ov{display:none;position:fixed;inset:0;z-index:200;background:rgba(23,24,28,.28);justify-content:flex-end;}
 #rx-panel.rx-ov.show{display:flex;}
 body.rx-open #ai-launcher{visibility:hidden;}
-#rx-panel .rx-sheet{display:flex;flex-direction:column;width:min(1320px,calc(100vw - 64px));height:100%;background:var(--paper);box-shadow:-12px 0 40px rgba(23,24,28,.14);color:var(--ink);font-size:15px;line-height:22px;}
+#rx-panel .rx-sheet{display:flex;flex-direction:column;width:min(1320px,calc(var(--scvw,100vw) - 64px));height:100%;background:var(--paper);box-shadow:-12px 0 40px rgba(23,24,28,.14);color:var(--ink);font-size:15px;line-height:22px;}
 body:has(#callw:not([hidden])) #rx-panel .rx-sheet{height:calc(100% - 84px);}
 #rx-panel .rx-sheet:focus-visible,#rx-panel :is(button,input,textarea,select,summary,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 #rx-panel .rp-top{flex:none;display:flex;align-items:center;gap:12px;padding:14px 24px 6px;background:var(--panel);}
@@ -6168,7 +6192,7 @@ body:has(#callw:not([hidden])) #rx-panel .rx-sheet{height:calc(100% - 84px);}
 #rx-panel .rp-bar{flex:none;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 24px;background:var(--panel);box-shadow:0 -1px 0 var(--line);}
 #rx-panel .rp-bar .rp-bm{flex:1 1 220px;min-width:0;margin:0;font-size:14px;line-height:20px;color:var(--ink-soft);max-width:66ch;}
 @media (max-width:900px){
-  #rx-panel .rx-sheet{width:100vw;}
+  #rx-panel .rx-sheet{width:var(--scvw,100vw);}
   #rx-panel .rp-body{grid-template-columns:minmax(0,1fr);overflow-y:auto;display:block;}
   #rx-panel .rp-main{overflow:visible;}
   #rx-panel .rp-rail{margin-top:16px;overflow:visible;}
@@ -6400,11 +6424,11 @@ body:has(#callw:not([hidden])) #rx-panel .rx-sheet{height:calc(100% - 84px);}
   :is(#od-overlay,#rf-overlay,#ms-overlay).drw-ov{display:none;position:fixed;inset:0;z-index:200;padding:0;background:rgba(23,24,28,.42);align-items:stretch;justify-content:flex-end;overflow:hidden;}
   :is(#od-overlay,#rf-overlay,#ms-overlay).drw-ov.show{display:flex;animation:drwFade 240ms ease-out;}
   :is(#od-overlay,#rf-overlay,#ms-overlay).drw-ov.drw-stacked{background:rgba(23,24,28,.16);animation:none;}
-  :is(#od-overlay,#rf-overlay,#ms-overlay) > .tm-card.drw{position:relative;box-sizing:border-box;margin:0;width:min(560px,100vw) !important;max-width:100vw !important;height:100%;max-height:none !important;
+  :is(#od-overlay,#rf-overlay,#ms-overlay) > .tm-card.drw{position:relative;box-sizing:border-box;margin:0;width:min(560px,var(--scvw,100vw)) !important;max-width:var(--scvw,100vw) !important;height:100%;max-height:none !important;
     padding:0 !important;border-radius:16px 0 0 16px;background:var(--panel);display:flex;flex-direction:column;overflow:hidden !important;
     box-shadow:-18px 0 44px rgba(23,24,28,.16);animation:drwIn 240ms ease-out;}
   @media (prefers-reduced-motion: reduce){ :is(#od-overlay,#rf-overlay,#ms-overlay).drw-ov.show,:is(#od-overlay,#rf-overlay,#ms-overlay) > .tm-card.drw{animation:none;} }
-  @media (max-width:639px){ :is(#od-overlay,#rf-overlay,#ms-overlay) > .tm-card.drw{width:100vw !important;border-radius:0;} }
+  @media (max-width:639px){ :is(#od-overlay,#rf-overlay,#ms-overlay) > .tm-card.drw{width:var(--scvw,100vw) !important;border-radius:0;} }
   :is(#od-overlay,#rf-overlay,#ms-overlay) .drw-hd{flex:none;position:relative;padding:20px 72px 16px 24px;border-bottom:1px solid var(--line);}
   :is(#od-overlay,#rf-overlay,#ms-overlay) .drw-hd .tm-title{font-size:20px;font-weight:800;line-height:1.3;margin:0 0 6px;color:var(--ink);}
   :is(#od-overlay,#rf-overlay,#ms-overlay) .drw-hd .tm-sub{font-size:14.5px;color:var(--ink-soft);margin:0;line-height:1.5;max-width:66ch;}
@@ -6473,7 +6497,7 @@ body:has(#callw:not([hidden])) #rx-panel .rx-sheet{height:calc(100% - 84px);}
    no uppercase (Daniel's portal uses uppercase headings; ours does not), light only. ===== */
 #op-panel.op-ov{display:none;position:fixed;inset:0;z-index:200;background:rgba(23,24,28,.28);justify-content:flex-end;}
 #op-panel.op-ov.show{display:flex;}
-#op-panel .op-sheet{display:flex;flex-direction:column;width:min(1320px,calc(100vw - 64px));height:100%;background:var(--paper);box-shadow:-12px 0 40px rgba(23,24,28,.14);color:var(--ink);font-size:15px;line-height:22px;}
+#op-panel .op-sheet{display:flex;flex-direction:column;width:min(1320px,calc(var(--scvw,100vw) - 64px));height:100%;background:var(--paper);box-shadow:-12px 0 40px rgba(23,24,28,.14);color:var(--ink);font-size:15px;line-height:22px;}
 body:has(#callw:not([hidden])) #op-panel .op-sheet{height:calc(100% - 84px);}
 #op-panel :is(button,input,textarea,select,a,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 #op-panel h2:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px;}
@@ -6665,9 +6689,10 @@ body:has(#callw:not([hidden])) #op-panel .op-sheet{height:calc(100% - 84px);}
 #op-panel .op-done{background:var(--panel);border-radius:14px;padding:18px 20px;max-width:760px;display:grid;gap:8px;}
 #op-panel .op-done h3{display:flex;align-items:center;gap:10px;margin:0;font-size:18px;line-height:26px;font-weight:700;color:var(--ink);}
 #op-panel .op-done h3 .ic,#op-panel .op-done h3 svg{width:22px;height:22px;color:var(--good);}
+#op-panel .op-done.bad h3 .ic,#op-panel .op-done.bad h3 svg{color:var(--warn);}
 #op-panel .op-done p{margin:0;font-size:15px;line-height:22px;color:var(--ink);max-width:66ch;}
 @media (max-width:900px){
-  #op-panel .op-sheet{width:100vw;}
+  #op-panel .op-sheet{width:var(--scvw,100vw);}
   #op-panel .op-body,#op-panel .op-body.two{grid-template-columns:minmax(0,1fr);overflow-y:auto;display:block;}
   #op-panel .op-main{overflow:visible;}
   #op-panel .op-rail{margin-top:16px;overflow:visible;}
@@ -6695,7 +6720,7 @@ body:has(#callw:not([hidden])) #op-panel .op-sheet{height:calc(100% - 84px);}
 #op-panel .uf-cover{padding:20px 22px;}
 #op-panel .uf-cover p:last-child{margin-bottom:0;}
 .uf-pg{display:block;width:100%;margin-top:12px;border:0;border-radius:8px;background:#fff;box-shadow:0 1px 3px rgba(23,24,28,.12),0 8px 24px rgba(23,24,28,.06);}
-.uf-pdf{height:min(70vh,760px);}
+.uf-pdf{height:min(calc(var(--scvh,100vh) * 0.7),760px);}
 #op-panel .uf-pg + .op-note{margin-top:12px;}
 #uf-drw .uf-view{margin-top:16px;}
 /* Chart > Documents: "Documents and letters" with Create a document and Upload (T-030) */
@@ -6720,7 +6745,7 @@ body:has(#op-panel.show) #callw{z-index:360;}
 #cs-docs .dl-txt{margin:6px 0;font-size:15px;line-height:22px;color:var(--ink);white-space:pre-line;max-width:66ch;}
 
   /* order drawers, calm (Ani, 26 Oct) */
-  .op-ov .op-sheet{max-width:min(980px,94vw);margin-left:auto;}
+  .op-ov .op-sheet{max-width:min(980px,calc(var(--scvw,100vw) * 0.94));margin-left:auto;}
   .op-ov .op-body.solo .op-main{max-width:760px;margin:0 auto;width:100%;}
   .op-ov .op-search input{width:100%;min-height:44px;font-size:15px;}
   .op-ov .op-row{display:flex;align-items:flex-start;gap:12px;margin:12px 0 0;}
@@ -6729,7 +6754,7 @@ body:has(#op-panel.show) #callw{z-index:360;}
   .op-ov .op-chip.on{background:var(--accent-wash,#EEF0FD);color:var(--ink);border-color:transparent;}
   .op-ov .op-lk{background:none;border:0;padding:6px 4px;font:inherit;font-size:14px;font-weight:600;color:var(--accent-ink,var(--accent));cursor:pointer;}
   .op-ov .op-lk:hover{text-decoration:underline;}
-  .op-ov .op-req{margin:18px 0 6px;padding:16px;border-radius:14px;background:var(--panel);border:1px solid var(--line);}
+  .op-ov .op-req{margin:18px 0 6px;padding:16px;border-radius:14px;background:var(--panel);}
   .op-ov .op-req .op-hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;}
   .op-ov .op-req h3{margin:0;font-size:15px;}
   .op-ov .op-req .op-cnt{font-weight:400;color:var(--ink-soft);margin-left:4px;}
@@ -6904,7 +6929,7 @@ html[data-theme="dark"] #rx-panel .rp-paper{--ink:#17191f;--ink-soft:#555a64;--b
 #op-panel .op-needc .op-need{margin:0;}
 @media (max-width:1100px){ #op-panel .op-labr{grid-template-columns:100px minmax(0,1fr) minmax(0,1fr);} #op-panel .op-labst{grid-column:1 / -1;} }
 /* T-035 (Daniel, 31 Oct): the referral, more spacious; Cedar's suggested specialist; a better-formatted letter */
-#op-panel[data-kind=ref] .op-sheet{max-width:min(1320px,calc(100vw - 64px));}
+#op-panel[data-kind=ref] .op-sheet{max-width:min(1320px,calc(var(--scvw,100vw) - 64px));}
 #op-panel[data-kind=ref] .op-body.two{gap:28px;padding:20px 28px;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);}
 #op-panel[data-kind=ref] .op-main{gap:16px;}
 #op-panel[data-kind=ref] .op-card{padding:20px 22px;}
@@ -6927,7 +6952,7 @@ html[data-theme="dark"] #rx-panel .rp-paper{--ink:#17191f;--ink-soft:#555a64;--b
 #op-panel .op-letter2 p{max-width:66ch;}
 #op-panel .op-letter2 .op-lsig{margin-top:20px;}
 /* T-036 (Daniel, 31 Oct; Visit Summary Requirements, 24 Oct): the visit summary in the Note to patient drawer, its phone preview, the setting */
-#ms-overlay.vs > .tm-card.drw{width:min(1000px,100vw) !important;}
+#ms-overlay.vs > .tm-card.drw{width:min(1000px,var(--scvw,100vw)) !important;}
 #ms-card .vs-tabs{display:inline-flex;margin:0 0 14px;border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;}
 #ms-card .vs-tab{min-height:44px;padding:0 18px;border:0;background:var(--panel);font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;}
 #ms-card .vs-tab + .vs-tab{border-left:1px solid var(--line-strong);}
@@ -7025,7 +7050,7 @@ html body :is(#screen-inbox,#today-inbox-preview) .ix-find.lr-find{display:flex;
 #screen-patientchart #vcp-results .lr-t .rs-n{display:block;font-size:16px;}
 /* T-038 (Daniel, 18 Oct and 31 Oct): the Cedar switches in the profile menu, and the one quiet line where Cedar is off (the vs-off look:
    14px, ink-soft, no tint, no icon). The menu scrolls inside itself when it is taller than the window. */
-#profile-dropdown{max-height:calc(100vh - 84px);overflow-y:auto;overscroll-behavior:contain;}
+#profile-dropdown{max-height:calc(var(--scvh,100vh) - 84px);overflow-y:auto;overscroll-behavior:contain;}
 #profile-dropdown .pd-cd-safe{margin:2px 14px 6px;font-size:14px;line-height:20px;color:var(--ink-soft);}
 :is(#screen-patientchart,#rx-panel,#op-panel) .cd-off{margin:0 0 12px;font-size:14px;line-height:20px;color:var(--ink-soft);max-width:66ch;}
 /* T-039 (Daniel, 31 Oct 02:56:42 "This is all gone. There's my note. Boom."; 01:53:50 "the first place that I start is the note"): Review is
@@ -7450,7 +7475,7 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
   #screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-nav #cv2-save{flex-direction:row;align-items:center;margin:0 0 0 auto;padding:0;border:0;}
   #screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-save #vc-savedraft{width:auto;}
   #screen-patientchart #pcv-c.cs-v2.chart-v2 #v2 > #v2-side{display:none;}
-  #screen-patientchart #pcv-c.cs-v2.chart-v2.cv2-drawer-on #v2 > #v2-side{display:flex;position:fixed;top:0;right:0;bottom:0;left:auto;z-index:1200;width:min(380px,92vw);height:auto;max-height:none;margin:0;padding:0 0 24px;border-radius:0;border-width:0 0 0 1px;}
+  #screen-patientchart #pcv-c.cs-v2.chart-v2.cv2-drawer-on #v2 > #v2-side{display:flex;position:fixed;top:0;right:0;bottom:0;left:auto;z-index:1200;width:min(380px,calc(var(--scvw,100vw) * 0.92));height:auto;max-height:none;margin:0;padding:0 0 24px;border-radius:0;border-width:0 0 0 1px;}
   #screen-patientchart #pcv-c.cs-v2.chart-v2 .cv2-bd{position:fixed;inset:0;z-index:1199;background:color-mix(in srgb, var(--color-grey-900) 30%, transparent);}
   #screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-hd .cv2-ctx-open{display:inline-flex;height:44px;min-height:44px;padding:0 12px;gap:8px;font-size:15px;border-radius:var(--radius-xs);}
   #screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-hd #v2-pt .cs-snap{flex-wrap:wrap;}
@@ -7503,7 +7528,7 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
   :is(#na-drw,#cr-drw).drw-ov{display:none;position:fixed;inset:0;z-index:200;padding:0;background:rgba(23,24,28,.42);align-items:stretch;justify-content:flex-end;overflow:hidden;}
   :is(#na-drw,#cr-drw).drw-ov.show{display:flex;animation:drwFade 240ms ease-out;}
   :is(#na-drw,#cr-drw).drw-ov.drw-stacked{background:rgba(23,24,28,.16);animation:none;}
-  :is(#na-drw,#cr-drw) > :is(#na-drw-card,#cr-drw-card).drw{position:relative;box-sizing:border-box;margin:0;width:min(800px,100vw) !important;max-width:100vw !important;height:100%;max-height:none !important;display:flex;flex-direction:column;padding:0;border-radius:0;background:var(--panel);overflow:hidden;}
+  :is(#na-drw,#cr-drw) > :is(#na-drw-card,#cr-drw-card).drw{position:relative;box-sizing:border-box;margin:0;width:min(800px,var(--scvw,100vw)) !important;max-width:var(--scvw,100vw) !important;height:100%;max-height:none !important;display:flex;flex-direction:column;padding:0;border-radius:0;background:var(--panel);overflow:hidden;}
   @media (prefers-reduced-motion: reduce){ :is(#na-drw,#cr-drw).drw-ov.show{animation:none;} }
   :is(#na-drw,#cr-drw) .drw-hd{flex:none;position:relative;padding:20px 72px 16px 24px;border-bottom:1px solid var(--line);}
   :is(#na-drw,#cr-drw) .drw-hd .bl-eyebrow{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--ink-soft);}
@@ -7608,9 +7633,9 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
 /* ===== Patient search, Phases 0 and 1 (Daniel's patient search spec v2.3, 5 Nov; Ani owns the Phase 0 and 1 wireframes) =====
    SimpleCare Paper: white panel on the cool page, depth from lightness, few strokes, tags unstroked and barely tinted, colour on icons,
    brand blue for the current state only. Light mode only (Ani, 4 Oct). */
-#ps-ov{display:none;position:fixed;inset:0;z-index:230;background:rgba(23,24,28,.28);align-items:flex-start;justify-content:center;padding:9vh 32px 32px;}
+#ps-ov{display:none;position:fixed;inset:0;z-index:230;background:rgba(23,24,28,.28);align-items:flex-start;justify-content:center;padding:calc(var(--scvh,100vh) * 0.09) 32px 32px;}
 #ps-ov.show{display:flex;}
-#ps-ov #ps-dlg{display:flex;flex-direction:column;width:min(760px,100%);max-height:min(82vh,860px);background:var(--panel);border-radius:20px;box-shadow:0 2px 6px rgba(23,24,28,.06),0 24px 64px rgba(23,24,28,.18);color:var(--ink);font-size:15px;line-height:22px;overflow:hidden;}
+#ps-ov #ps-dlg{display:flex;flex-direction:column;width:min(760px,100%);max-height:min(calc(var(--scvh,100vh) * 0.82),860px);background:var(--panel);border-radius:20px;box-shadow:0 2px 6px rgba(23,24,28,.06),0 24px 64px rgba(23,24,28,.18);color:var(--ink);font-size:15px;line-height:22px;overflow:hidden;}
 :is(#na-drw,#cr-drw) .vh,#ps-ov .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0;}
 #ps-ov .ic{display:inline-flex;width:20px;height:20px;flex:none;}
 #ps-ov .ic svg{width:100%;height:100%;}
@@ -7704,7 +7729,7 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
 #ps-ov .ps-safe[aria-checked="true"]{background:var(--accent);border-color:var(--accent);color:#fff;}
 /* the Home field opens the search; its shortcut sits inside it */
 /* top bar: Find a patient, and safe mode (labelled only while on, in the current-state blue) */
-.topbar #ps-tb{flex:none;width:min(380px,32vw);}
+.topbar #ps-tb{flex:none;width:min(380px,calc(var(--scvw,100vw) * 0.32));}
 .topbar #ps-safe-tb{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(23,24,28,.05);color:var(--ink);cursor:pointer;font:inherit;font-size:15px;font-weight:600;}
 /* Ani, 9 Nov ("why search is different height"): the design system's search is a fixed 44px, so every top-bar button is 44px too; the profile photo shrinks to 36px so its button is 44px */
 .topbar .profile-trigger{padding:4px 10px 4px 4px;}
@@ -7747,7 +7772,7 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
   #na-drw .na-trk li.todo .na-trk-k{color:var(--ink-soft);font-weight:500;}
   #na-drw .na-trk .na-trk-v{color:var(--ink-soft);}
   #na-drw .drw-ft > .tm-actions{flex-wrap:wrap;}
-  #cr-drw > #cr-drw-card.drw{width:min(560px,100vw) !important;}
+  #cr-drw > #cr-drw-card.drw{width:min(560px,var(--scvw,100vw)) !important;}
   #cr-drw .cr-d-sec{margin:0 0 20px;}
   #cr-drw .cr-d-h{margin:0 0 8px;font-size:16px;line-height:24px;font-weight:600;color:var(--ink);}
   #cr-drw .cr-d-it{margin:0;padding:10px 0;border-top:1px solid var(--line);}
@@ -8146,7 +8171,7 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
   #screen-patientchart #pcv-c.cs-v2 .v2-chartx{top:16px !important;min-height:44px !important;box-sizing:border-box;}
   #screen-patientchart #pcv-c.cs-v2.v2-chart-open #v2p-chart .cs-search{margin-right:112px !important;}
   /* Ani, 17 Nov ("you made the menus 2 rows, open this drawer bigger"): the Chart drawer is wider and its tabs stay on one row */
-  #screen-patientchart #pcv-c.cs-v2.v2-chart-open #v2p-chart{width:min(1120px,94vw) !important;}
+  #screen-patientchart #pcv-c.cs-v2.v2-chart-open #v2p-chart{width:min(1120px,calc(var(--scvw,100vw) * 0.94)) !important;}
   #screen-patientchart #pcv-c.cs-v2 #v2p-chart .sv-tablist{flex-wrap:nowrap !important;overflow-x:auto;scrollbar-width:none;}
   /* Ani, 17 Nov ("in this section make profile pic background white"): the chart header's initials sit on white, not the grey page */
   #cv2-hd .vc-av .sv-avatar-circle > span{background:var(--color-surface-card-white) !important;}
@@ -8516,7 +8541,7 @@ td .sc-dd .sv-dropdown__label{position:absolute;width:1px;height:1px;overflow:hi
 #ad-root .ad-nav .sv-list__chevron{display:none;}
 #ad-root .ad-nav .sv-list__icon{color:var(--ink-soft);margin-top:1px;}
 #ad-root .ad-nav .sv-list__item.ad-on .sv-list__icon{color:var(--accent-ink);}
-#ad-root .ad-nav{position:sticky;top:76px;padding:8px 4px;border-radius:var(--radius-sm);background:var(--panel);max-height:calc(100vh - 96px);overflow:auto;}
+#ad-root .ad-nav{position:sticky;top:76px;padding:8px 4px;border-radius:var(--radius-sm);background:var(--panel);max-height:calc(var(--scvh,100vh) - 96px);overflow:auto;}
 #ad-root .ad-nav .sv-list__title{font-size:14px;line-height:20px;color:var(--ink-soft);font-weight:600;}
 #ad-root .ad-nav .sv-list__item{width:calc(100% - 8px);border:0;background:none;cursor:pointer;font-size:15px;color:var(--ink);}
 #ad-root .ad-nav .sv-list__item:hover{background:var(--wash);}
@@ -9003,7 +9028,7 @@ body:has(:is(#screen-inbox,#screen-admin,#screen-tasks,#screen-claims).active) .
 #ri-root tr.ri-row.ri-lvc > td:first-child{box-shadow:inset 4px 0 0 var(--color-text-tag-default-error-default);}
 #ri-root tr.ri-row.ri-lva > td:first-child{box-shadow:inset 4px 0 0 var(--sc-alert);}
 /* the opened report: the source full width, then the action center */
-dialog#ri-drw{width:min(1080px,96vw);}
+dialog#ri-drw{width:min(1080px,calc(var(--scvw,100vw) * 0.96));}
 #ri-drw .ri-earl{margin:8px 0 0;font-size:14px;line-height:20px;}
 #ri-drw .ri-earl > summary, #ri-drw .ri-more-d > summary{display:inline-flex;align-items:center;gap:6px;min-height:36px;cursor:pointer;color:var(--accent);font-weight:600;list-style:none;}
 #ri-drw .ri-earl > summary::-webkit-details-marker, #ri-drw .ri-more-d > summary::-webkit-details-marker{display:none;}
@@ -9399,6 +9424,8 @@ dialog#ri-drw{max-width:none;}
   .ts-menu .ri-cnt{margin-left:auto;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
   #screen-today .q-toolbar.q-toolbar-top{justify-content:flex-start;}
   @media (max-width:1100px){ #ri-root .ri-tabs .sv-tab{padding-left:8px;padding-right:8px;} #ri-root .ri-tabs{gap:4px;} }
+  /* 20 Dec: on a small laptop the inbox tabs scroll sideways inside their row instead of pushing the whole page wider */
+  #ri-root .ri-head{grid-template-columns:minmax(0,1fr);} #ri-root .ri-tabs,#ri-root .ri-tabs .sv-tabs{min-width:0;max-width:100%;} #ri-root .ri-tabs .sv-tablist{overflow-x:auto;scrollbar-width:none;}
   :is(#attn-clip,#signoff-clip) .sv-tag{flex:none;max-width:none;}   /* never squeezed, so its width can be measured */
   :is(#attn-clip,#signoff-clip) .sc-tight :is(th,td):last-child{padding-left:4px;padding-right:8px;}
   :is(#attn-clip,#signoff-clip) .sc-tight td:last-child .sv-button{width:36px;min-width:36px !important;padding:0;gap:0;font-size:0;}
@@ -9489,6 +9516,14 @@ dialog#ri-drw{max-width:none;}
   document.addEventListener('DOMContentLoaded', function(){ fill(document); });
 })();
 </script>
+<style>
+/* Big screens (20 Dec): content in a readable column in the middle; the chart, with its columns, gets more room */
+html.sc-big{--big-cap:1440px;}
+html.sc-big .sv-modal{max-width:calc(var(--scvw,100vw) - 2 * var(--spacing-lg));max-height:calc(var(--scvh,100vh) - 2 * var(--spacing-lg));}
+html.sc-big .sv-modal.sv-drawer{height:calc(var(--scvh,100vh) - 2 * var(--spacing-lg));}
+html.sc-big:has(#screen-patientchart.active){--big-cap:1760px;}
+html.sc-big body .main > .topbar, html.sc-big body .main > .main-inner{padding-left:max(34px, calc((100% - var(--big-cap)) / 2)) !important;padding-right:max(34px, calc((100% - var(--big-cap)) / 2)) !important;}
+</style>
 </head>
 <body>
 
@@ -12034,11 +12069,11 @@ function dayCalOpen(){
   dp.addEventListener('cancel', dayCalClose);
   pop.appendChild(dp);
   var r = btn.getBoundingClientRect();
-  pop.style.top = (r.bottom + window.scrollY + 8) + 'px';
+  pop.style.top = (r.bottom + window.scrollY / SC_ZOOM + 8) + 'px';
   document.body.appendChild(pop);
   pop.style.left = Math.max(16, r.right + window.scrollX - pop.offsetWidth) + 'px';   /* right edge under the date button's */
-  if(r.bottom + 8 + pop.offsetHeight > window.innerHeight && r.top - 8 - pop.offsetHeight > 0)
-    pop.style.top = (r.top + window.scrollY - 8 - pop.offsetHeight) + 'px';   /* no room below: open above */
+  if(r.bottom + 8 + pop.offsetHeight > scVH() && r.top - 8 - pop.offsetHeight > 0)
+    pop.style.top = (r.top + window.scrollY / SC_ZOOM - 8 - pop.offsetHeight) + 'px';   /* no room below: open above */
   btn.setAttribute('aria-expanded', 'true');
   setTimeout(function(){ document.addEventListener('mousedown', dayCalOutside); document.addEventListener('keydown', dayCalKey); }, 0);
 }
@@ -12449,12 +12484,12 @@ function openStatusMenu(btn, name){
   var br = btn.getBoundingClientRect(), pad = 8, gap = 5;
   var top0 = (typeof csTopbarH === 'function' ? csTopbarH() : 64) + pad;
   menu.style.position = 'fixed'; menu.style.zIndex = '1500'; menu.style.maxHeight = 'none'; menu.style.overflowY = 'auto';
-  var h = menu.scrollHeight, below = window.innerHeight - br.bottom - gap - pad, above = br.top - gap - top0;
+  var h = menu.scrollHeight, below = scVH() - br.bottom - gap - pad, above = br.top - gap - top0;
   var down = below >= h || below >= above;
   menu.style.maxHeight = Math.max(160, Math.min(h, down ? below : above)) + 'px';
   var mh = menu.offsetHeight;
   menu.style.top = Math.round(down ? br.bottom + gap : br.top - gap - mh) + 'px';
-  menu.style.left = Math.round(Math.max(pad, Math.min(br.left, window.innerWidth - menu.offsetWidth - pad))) + 'px';
+  menu.style.left = Math.round(Math.max(pad, Math.min(br.left, scVW() - menu.offsetWidth - pad))) + 'px';
   var sel = menu.querySelector('button.sel'); if(sel && sel.scrollIntoView) sel.scrollIntoView({block:'nearest'});
 }
 
@@ -13596,6 +13631,7 @@ function sclPull(live){
   });
   for(var i = DOC_TASKS.length - 1; i >= 0; i--){ var t = DOC_TASKS[i]; if(t.sl && t.sclNew && !d.tasks.some(function(x){ return x.id === t.sl; })){ DOC_TASKS.splice(i, 1); changed = true; } }
   if(changed && typeof renderTasks === 'function') renderTasks();
+  if(changed && live && typeof faxFollow === 'function') faxFollow();   /* Dolly faxed it again: the order says so */
   said.forEach(function(p){ var x = p[0], m = p[1], f = String(x.patient).split(' ')[0];
     toast(m.who + (x.back && m.kind === 'Escalated' ? ' sent back ' : m.kind === 'Done' ? ' finished ' : m.kind === 'Question' ? ' asked about ' : ' updated ') + f + '\'s task: ' + m.text); });
 }
@@ -14002,7 +14038,7 @@ function taskComplete(id){
   var t = taskFind(id); if(!t) return;
   if(t.formId && t.status !== 'complete') return formTaskOpen(t);   /* a form is completed by signing it and sending it, never by a tick */
   t.status='complete'; Object.keys(SD.out).forEach(function(n){ ((SD.out[n] || {}).docs || []).forEach(function(e){ if(e.k === 'form' && e.task === id) formAfter(n, e); }); });   /* the MOA sent a signed form: it is completed */
-  renderTasks(); if(typeof sclStatus === 'function') sclStatus(t); toast('Completed');
+  renderTasks(); if(typeof sclStatus === 'function') sclStatus(t); if(typeof faxFollow === 'function') faxFollow(); toast('Completed');
 }
 function taskReopen(id){
   var t = taskFind(id); if(!t) return;
@@ -14628,7 +14664,7 @@ function renderOutstanding(){
   var waiting = [];
   LAB_ORDERS.forEach(function(o){
     o.tests.forEach(function(t){
-      if(['expected','not_due','receipt_unconf','no_result','await_req','not_sent'].indexOf(t.st)>-1){
+      if(['expected','not_due','receipt_unconf','no_result','await_req','not_sent','fax_failed'].indexOf(t.st)>-1){
         waiting.push({p:o.patient.split(',')[0], n:t.n, st:TEST_STATE[t.st].label});
       }
     });
@@ -15232,7 +15268,7 @@ function scMoreOpen(btn, e){
   document.body.appendChild(pop); btn.setAttribute('aria-expanded', 'true');
   var b = btn.getBoundingClientRect(), h = pop.offsetHeight, w = pop.offsetWidth;
   pop.style.left = Math.max(8, Math.round(b.right - w)) + 'px';
-  pop.style.top = Math.round(b.bottom + 6 + h > innerHeight - 8 ? b.top - 6 - h : b.bottom + 6) + 'px';
+  pop.style.top = Math.round(b.bottom + 6 + h > scVH() - 8 ? b.top - 6 - h : b.bottom + 6) + 'px';
   pop.addEventListener('click', function(ev){ if(ev.target.closest('button')) setTimeout(scMoreClose, 0); });
   var f = pop.querySelector('button'); if(f) f.focus({preventScroll:true});
 }
@@ -16313,12 +16349,12 @@ function riTrendHtml(r, name, max){
     /* first choice: just past the longest value-and-range line of this report, level with the value */
     tr.querySelectorAll('.ri-v').forEach(function(n){ txt(n).forEach(function(q){ rt = Math.max(rt, q.right); }); });
     tr.parentElement.querySelectorAll('.ri-v').forEach(function(n){ if(n === me) return; var o = !!n.closest('.ri-o'); txt(n).forEach(function(q){ all.push([q, o ? 100 : 10]); }); });
-    var act = tr.lastElementChild.querySelector('button'), lim = act ? act.getBoundingClientRect().left - 8 : innerWidth - 16, best = null;
+    var act = tr.lastElementChild.querySelector('button'), lim = act ? act.getBoundingClientRect().left - 8 : scVW() - 16, best = null;
     for(var mx = 3; mx > 0; mx--){
       box.innerHTML = riTrendHtml(r, a[1], mx); var w = box.offsetWidth, h = box.offsetHeight, P = [], mid = v.top + v.height / 2;
       [rt + 16, v.right + 16].forEach(function(x){ for(var k = 0; k <= 4; k++) P.push([x, mid - 14 - (h - 28) * k / 4, 0]); });
       [v.left, lim - w].forEach(function(x){ x = Math.max(16, Math.min(x, lim - w)); P.push([x, v.bottom + 6, 4], [x, v.top - h - 6, 4]); });
-      P.forEach(function(c){ var x = c[0], y = Math.max(16, Math.min(c[1], innerHeight - h - 16)), sc = c[2] + (3 - mx) * 12 + Math.abs(y + h / 2 - mid) / 100;
+      P.forEach(function(c){ var x = c[0], y = Math.max(16, Math.min(c[1], scVH() - h - 16)), sc = c[2] + (3 - mx) * 12 + Math.abs(y + h / 2 - mid) / 100;
         if(x + w > lim || !(x >= v.right || y >= v.bottom || y + h <= v.top)) return;
         all.forEach(function(q){ if(!(x + w <= q[0].left || x >= q[0].right || y + h <= q[0].top || y >= q[0].bottom)) sc += q[1]; });
         if(!best || sc < best[0]) best = [sc, x, y, mx]; });
@@ -18939,7 +18975,8 @@ var TEST_STATE = {
   not_required:  {label:'No longer required',                 tone:'quiet'},
   /* 26 Oct (Ani: the Order drawer must work): an order signed from the Order drawer. Ordered = sent; with_moa = signed, waiting for the MOA to send it */
   ordered:       {label:'Ordered',                            tone:'quiet'},
-  with_moa:      {label:'With the MOA to send',               tone:'quiet'}
+  with_moa:      {label:'With the MOA to send',               tone:'quiet'},
+  fax_failed:    {label:'Not sent, the fax failed',           tone:'bad'}
 };
 
 var LAB_ORDERS = [
@@ -20142,6 +20179,7 @@ function renderLabOrders(){
       (o.urgent ? '<p class="lo2-q">' + (o.out && o.out.stat ? 'STAT' : o.out && o.out.prio === 'stat' ? 'Stat' : 'Urgent') + '</p>' : '') +   /* T-028: a STAT lab or Stat imaging says so */
       (rev ? '<button type="button" class="cs-link lo2-rv" onclick="if(typeof v2Tab===\'function\')v2Tab(\'review\',true)">' + rev + ' to review</button>' : '') +
       tests +
+      (o.out && typeof odFaxBtn === 'function' ? odFaxBtn(o.out) : '') +
       ((o.unmapped || []).length ? '<p class="lo2-q">Also received: ' + o.unmapped.map(function(u){ return u.n; }).join(', ') + ' (not ordered)</p>' : '') +
     '</div>';
   }).join('') : '<p class="lo2-q">No orders.</p>';
@@ -23206,7 +23244,7 @@ function pdPosLoad(){ try{ return JSON.parse(localStorage.getItem(PD_POS_KEY) ||
 function pdPosSave(all){ try{ localStorage.setItem(PD_POS_KEY, JSON.stringify(all)); }catch(e){} }
 function pdVisible(el){ return !!(el && el.offsetWidth && el.offsetHeight); }
 function pdPlace(el, x, y){
-  var vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+  var vw = document.documentElement.clientWidth / SC_ZOOM, vh = document.documentElement.clientHeight / SC_ZOOM;
   var w = el.offsetWidth, h = el.offsetHeight;
   x = Math.max(0, Math.min(x, vw - w)); y = Math.max(0, Math.min(y, vh - h));
   el.style.left = Math.round(x) + 'px'; el.style.top = Math.round(y) + 'px';
@@ -23249,7 +23287,7 @@ function pdMovable(el, handle, opt){
   });
   handle.addEventListener('pointermove', function(e){
     if(!st || e.pointerId !== st.id) return;
-    var dx = e.clientX - st.px, dy = e.clientY - st.py;
+    var dx = (e.clientX - st.px) / SC_ZOOM, dy = (e.clientY - st.py) / SC_ZOOM;   /* the mouse moves in screen pixels */
     if(!st.moved){
       if(Math.abs(dx) + Math.abs(dy) < 5) return;   /* a click is not a drag */
       st.moved = true; el.classList.add('pd-dragging');
@@ -24499,7 +24537,7 @@ function csOpenFull(tab, from){
   var b = document.getElementById('cs-fc-btn'); if(b) b.setAttribute('aria-expanded','true');
   csCondensed(false);
   csTab(tab || CS.fcTab || 'timeline', true);
-  var top = document.getElementById('pcv-c').getBoundingClientRect().top + window.scrollY - csTopbarH();
+  var top = (document.getElementById('pcv-c').getBoundingClientRect().top - csTopbarH()) * SC_ZOOM + window.scrollY;   /* the window scrolls in screen pixels */
   if(window.scrollY > top) window.scrollTo({top: Math.max(0, top)});
   document.getElementById('cs-fc-h').focus({preventScroll:true});
 }
@@ -24582,6 +24620,7 @@ function csWhat(o){
 /* where a signed thing stands: still with the MOA or going out ("with Dolly to fax", "sending", "waiting") is warning (clock); done is success (tick) */
 function csSendTag(text){
   var t = String(text || ''); if(!t) return null; t = t.charAt(0).toUpperCase() + t.slice(1);
+  if(/^fax failed/i.test(t)) return ['warning', 'warning', t];
   return /^with |to send|waiting|sending/i.test(t) ? ['warning', 'clock-time', t] : ['success', 'check-circle', t];
 }
 /* Documents: the record, its date, where it stands, its action */
@@ -24769,7 +24808,7 @@ function csMeasure(){
 function csNoteFit(){
   var n = document.getElementById('cs-note'), root = document.getElementById('pcv-c'); if(!n || !root) return;
   if(!csOnChart() || root.classList.contains('cs-narrow')){ n.style.maxHeight = ''; return; }
-  var limit = window.innerHeight - 16;
+  var limit = scVH() - 16;
   n.style.maxHeight = Math.max(360, Math.round(limit - Math.max(0, n.getBoundingClientRect().top))) + 'px';
 }
 window.addEventListener('resize', csMeasure);
@@ -26503,7 +26542,7 @@ function nsFields(){ return NS_SECS.map(nsEl).filter(function(t){ return t && t.
        far enough to bring it to the top (the end-of-page rule above would otherwise mark Sign off, or the step above it) */
     if(typeof cv2On === 'function' && cv2On()){
       if(!sc && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = 'sign';
-      var pr = CV2.pressed; if(pr && Date.now() - pr.t < 1600){ var ps = v2El('v2p-' + pr.tab); if(ps && ps.getBoundingClientRect().top < window.innerHeight - 40) cur = pr.tab; }
+      var pr = CV2.pressed; if(pr && Date.now() - pr.t < 1600){ var ps = v2El('v2p-' + pr.tab); if(ps && ps.getBoundingClientRect().top < scVH() - 40) cur = pr.tab; }
     }
     if(cur !== V2.flowTab){ V2.tab = cur; v2Step(cur); }
   };
@@ -26563,10 +26602,10 @@ function v2Fit(){
   var v = v2El('v2'); if(!v) return;
   if(!v2Wide()){ v.style.removeProperty('--v2-h'); v2Fade(); return; }
   if(window.scrollY) window.scrollTo(0, 0);
-  var h = Math.floor(window.innerHeight - v.getBoundingClientRect().top);
+  var h = Math.floor(scVH() - v.getBoundingClientRect().top);
   v.style.setProperty('--v2-h', Math.max(320, h) + 'px');
   for(var i = 0; i < 3; i++){   /* the page must not scroll at all: take off whatever still overflows */
-    var over = Math.ceil(document.documentElement.scrollHeight - window.innerHeight); if(over <= 0) break;
+    var over = Math.ceil((document.documentElement.scrollHeight - window.innerHeight) / SC_ZOOM); if(over <= 0) break;
     h -= over; v.style.setProperty('--v2-h', Math.max(320, h) + 'px');
   }
   v2Fade();
@@ -26910,7 +26949,7 @@ function tlOrderRow(L, D, R){
     if(st !== 'done') strip += '<span class="bar ' + (st === 'todo' ? 'wait' : st) + '" style="left:' + tlX(last, R) + '%;width:' + Math.max(0.6, tlX(tlDay('today'), R) - tlX(last, R)) + '%"></span>';
     strip += pts.map(function(p){ return '<span class="pt" style="left:' + tlX(p, R) + '%"></span>'; }).join('');
   }
-  var steps = labels.map(function(lb, i){ var x = L.st[i] || ['todo', '', '', '']; var dt = D && D[i] ? (D[i] === 'today' ? 'today' : tlLong(tlDay(D[i]))) : x[0] === 'done' ? x[1] : x[0] === 'todo' ? '—' : x[1];
+  var steps = labels.map(function(lb, i){ var x = L.st[i] || ['todo', '', '', '']; var dt = x[4] ? x[4] : D && D[i] ? (D[i] === 'today' ? 'today' : tlLong(tlDay(D[i]))) : x[0] === 'done' ? x[1] : x[0] === 'todo' ? '—' : x[1];
     return '<li class="' + x[0] + '"><i></i><b>' + csEsc(lb) + '</b> ' + csEsc(dt || '—') + '</li>'; }).join('');
   var why = L.why.replace(/\s*·\s*\d{3}(\.\d{1,2})?\s*$/, '');
   return '<div class="tl-row"><div><span class="tl-k">' + {lab:'Labs', img:'Imaging', proc:'Procedures', ref:'Referrals', prev:'Prevention'}[L.t] + '</span>' +
@@ -26977,7 +27016,7 @@ document.addEventListener('click', function(e){
 document.addEventListener('keydown', function(e){ var r = e.target.closest && e.target.closest('#sm-list .lp'); if(r && (e.key === 'Enter' || e.key === ' ') && e.target === r){ e.preventDefault(); r.click(); } });
 function smPendFill(){
   var name = PC_CURRENT, mt = document.getElementById('sm-orders'); if(!name || !mt) return;
-  var pend = v2Rows(name)['Pending'], G = {over:[], neu:[], wait:[], sched:[]};
+  var pend = v2Rows(name)['Pending'], G = {nofax:[], over:[], neu:[], wait:[], sched:[]};
   (pend ? pend[1] : []).forEach(function(x){
     if(x[0] === '@na' || x[0] === '@bp') return;
     if(x[0] === '@rm'){ var it = INBOX_ITEMS[x[1]]; if(it) G.neu.push(smRow({t:rmEsc(it.panel), tag:smTag('Not reviewed', 'att', 'eye'), go:'openReview(' + x[1] + ')'})); return; }
@@ -26988,12 +27027,12 @@ function smPendFill(){
   /* lab and imaging orders, from the shared mount renderLabOrders fills */
   [].forEach.call(mt.querySelectorAll('.lo2'), function(o){
     var st = (o.querySelector('.lo2-s') || {}).textContent || '', t = (o.querySelector('.lo2-h b') || {}).textContent || 'Order';
-    var k = o.classList.contains('warn') ? 'over' : /^Result in/.test(st) ? 'neu' : 'wait', ul = o.querySelector('.lo2-t ul'), n = ul ? ul.children.length : 0;
-    G[k].push(smRow({t:t, aside:(o.querySelector('.lo2-d') || {}).textContent || '', s:smCount(n, 'test', 'tests'), tag:smTag(st.split(' · ')[0], k === 'wait' ? '' : 'att', k === 'over' ? 'alert' : k === 'neu' ? 'eye' : 'clock')}));
+    var k = /^Fax failed/.test(st) ? 'nofax' : o.classList.contains('warn') ? 'over' : /^Result in/.test(st) ? 'neu' : 'wait', ul = o.querySelector('.lo2-t ul'), n = ul ? ul.children.length : 0;
+    G[k].push(smRow({t:t, aside:(o.querySelector('.lo2-d') || {}).textContent || '', s:smCount(n, 'test', 'tests'), tag:smTag(st.split(' · ')[0], k === 'wait' ? '' : 'att', k === 'over' || k === 'nofax' ? 'alert' : k === 'neu' ? 'eye' : 'clock')}));
   });
-  var body = [].concat(smGroup('Overdue', G.over), smGroup('New / not reviewed', G.neu), smGroup('Awaiting results', G.wait), smGroup('Scheduled', G.sched));
-  var n = G.over.length + G.neu.length + G.wait.length + G.sched.length;
-  v2SetSec('pend', n, G.over.length ? smChip(G.over.length, 'overdue', 'att', 'clock') : G.neu.length ? smChip(G.neu.length, 'new', 'att', 'eye') : null, body, n > 0);
+  var body = [].concat(smGroup('Not sent', G.nofax), smGroup('Overdue', G.over), smGroup('New / not reviewed', G.neu), smGroup('Awaiting results', G.wait), smGroup('Scheduled', G.sched));
+  var n = G.nofax.length + G.over.length + G.neu.length + G.wait.length + G.sched.length;
+  v2SetSec('pend', n, G.nofax.length ? smChip(G.nofax.length, 'not sent', 'att', 'alert') : G.over.length ? smChip(G.over.length, 'overdue', 'att', 'clock') : G.neu.length ? smChip(G.neu.length, 'new', 'att', 'eye') : null, body, n > 0);
 }
 (function(){
   var r0 = renderLabOrders;
@@ -27674,7 +27713,7 @@ function cwKeypad(open){
   /* docked in the chart's header (18 Dec), the keypad opens downward */
   var dk = cwEl('callw') && cwEl('callw').classList.contains('cw-dock');
   pad.style.top = Math.round(dk ? r.bottom + 12 : Math.max(16, r.top - 12 - pad.offsetHeight)) + 'px';
-  pad.style.left = Math.round(Math.max(16, Math.min(window.innerWidth - 16 - 196, r.left + r.width / 2 - 98))) + 'px';
+  pad.style.left = Math.round(Math.max(16, Math.min(scVW() - 16 - 196, r.left + r.width / 2 - 98))) + 'px';
   pad.style.visibility = '';
   var f = pad.querySelector('.cw-k'); if(f) f.focus();
 }
@@ -27828,8 +27867,8 @@ function pcSplitOpen(caret){
   if(typeof wnMenu === 'function') wnMenu(m);
   m.style.visibility = 'hidden'; m.hidden = false;
   var r = PCS.wrap.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
-  var left = Math.max(8, Math.min(r.left, window.innerWidth - mw - 8));
-  var top = r.bottom + 6; if(top + mh > window.innerHeight - 8) top = Math.max(8, r.top - 6 - mh);
+  var left = Math.max(8, Math.min(r.left, scVW() - mw - 8));
+  var top = r.bottom + 6; if(top + mh > scVH() - 8) top = Math.max(8, r.top - 6 - mh);
   m.style.left = Math.round(left) + 'px'; m.style.top = Math.round(top) + 'px'; m.style.visibility = '';
   var cur = m.querySelector('[role="menuitem"].cur') || m.querySelector('[role="menuitem"]'); if(cur) cur.focus({preventScroll:true});
 }
@@ -28992,15 +29031,15 @@ baWrap('cwPlace', function(){
   if(!p.classList.contains('show') || getComputedStyle(p).display === 'none') return;
   var pr = p.getBoundingClientRect(), r0 = w.getBoundingClientRect(); if(!pr.width || !r0.width) return;
   /* where cwPlace just put it (its own rect may still be sliding) */
-  var rgt = window.innerWidth - (parseFloat(w.style.getPropertyValue('--cw-right')) || 24), btm = window.innerHeight - (parseFloat(w.style.getPropertyValue('--cw-bottom')) || 24);
+  var rgt = scVW() - (parseFloat(w.style.getPropertyValue('--cw-right')) || 24), btm = scVH() - (parseFloat(w.style.getPropertyValue('--cw-bottom')) || 24);
   var wr = {left:rgt - r0.width, right:rgt, top:btm - r0.height, bottom:btm, width:r0.width};
   var overlap = wr.left < pr.right && wr.right > pr.left && wr.top < pr.bottom && wr.bottom > pr.top; if(!overlap) return;
   var sb = document.getElementById('sidebar'), railR = sb ? sb.getBoundingClientRect().right : 0;
   if(pr.left - 12 - wr.width >= railR + 16){
-    w.style.setProperty('--cw-right', Math.round(window.innerWidth - pr.left + 12) + 'px');
+    w.style.setProperty('--cw-right', Math.round(scVW() - pr.left + 12) + 'px');
   } else {
-    w.style.setProperty('--cw-right', Math.round(Math.max(16, window.innerWidth - pr.right)) + 'px');
-    w.style.setProperty('--cw-bottom', Math.round(window.innerHeight - pr.top + 12) + 'px');
+    w.style.setProperty('--cw-right', Math.round(Math.max(16, scVW() - pr.right)) + 'px');
+    w.style.setProperty('--cw-bottom', Math.round(scVH() - pr.top + 12) + 'px');
   }
 });
 /* Daniel, 18 Dec (live clinic recording: "Oh, why is this down here?"): on the chart of the patient on the call, the call sits where Call
@@ -29014,7 +29053,7 @@ function cwDockHost(){
   if(!host) return null;
   /* the header scrolled out of sight (narrower windows scroll it away; Call opens the note): the call floats at the bottom until it is back */
   var r = host.getBoundingClientRect(), tb = document.querySelector('.topbar'), top = tb ? Math.max(0, tb.getBoundingClientRect().bottom) : 0;
-  return r.top >= top - 4 && r.bottom <= window.innerHeight ? host : null;
+  return r.top >= top - 4 && r.bottom <= scVH() ? host : null;
 }
 (function(){
   var raf = 0;
@@ -29743,7 +29782,10 @@ function sdPaintOld(name){
   }).join('') : '<p class="pc-empty">No active referrals.</p>';
 }
 function sdStat(e){
-  if(e.route === 'self') return 'sent by you, ' + e.at;
+  if(e.route === 'self'){
+    var F = faxOf(e.pt, e.id); if(!F) return 'sent by you, ' + e.at;
+    return F.st === 'sending' ? 'sending by fax' : F.st === 'ok' ? 'delivered, ' + F.at : F.moa ? 'faxed again by ' + sdMoa() : 'fax failed, with ' + sdMoa();
+  }
   var tk = e.task && typeof taskFind === 'function' ? taskFind(e.task) : null;
   return tk && tk.status === 'complete' ? 'sent by ' + sdMoa() : 'with ' + sdMoa() + ' to send';
 }
@@ -29767,7 +29809,7 @@ function sdDocsHtml(name){
       cap = e.urgent ? 'Urgent' : 'Routine';
     }
     /* 16 Nov: a row of Chart > Documents' design system table (csDocRow); who sent it is its tag */
-    return csDocRow({title:kind, date:e.iso, tags:[csSendTag(sdStat(e))], sub:cap + ' \u00b7 signed by ' + RX_DR + ', ' + e.at, body:'<ul class="cs-list">' + list + '</ul>'});
+    return csDocRow({title:kind, date:e.iso, tags:[csSendTag(sdStat(e))], sub:cap + ' \u00b7 signed by ' + RX_DR + ', ' + e.at, body:'<ul class="cs-list">' + list + '</ul>'}) + (e.route === 'moa' ? moaFaxRow(e, e.task && taskFind(e.task)) : '') + faxRows(name, e.id);
   }).join('');
 }
 
@@ -29783,7 +29825,9 @@ function odLabOrder(e){
 function sdOrderStatus(o){
   var e = o.out, moa = sdMoa(), tk = e.task && typeof taskFind === 'function' ? taskFind(e.task) : null;
   var sent = e.route === 'self' || (tk && tk.status === 'complete');
-  o.tests.forEach(function(t){ t.st = sent ? 'ordered' : 'with_moa'; });
+  var F = e.route === 'self' ? faxOf(e.pt, e.id) : null, bad = F && F.st === 'failed' && !F.moa;   /* Daniel, 19 Dec: "When a fax fails, we have to resend it" */
+  o.tests.forEach(function(t){ t.st = bad ? 'fax_failed' : sent ? 'ordered' : 'with_moa'; });
+  if(F) return bad ? ['Fax failed · with ' + moa, 'warn'] : F.st === 'sending' ? ['Sending by fax', 'neutral'] : F.st === 'ok' ? ['Delivered · ' + F.at, 'ok'] : ['Faxed again by ' + moa, 'ok'];
   return e.route === 'self' ? ['Sent by you · ' + e.at, 'ok'] : sent ? ['Sent by ' + moa, 'ok'] : ['With ' + moa + ' to send', 'neutral'];
 }
 /* the three overlays join the drawer stack once they exist */
@@ -29806,9 +29850,10 @@ function sdRefsHtml(name){
   /* 16 Nov (Ani, "not using proper UI components"): a design system table under Chart > Consults' header: the specialist, the reason and
      attachments under it, the date sent, who sent it and Urgent as tags */
   var o = SD.out[name]; if(!o || !o.refs.length || typeof csTable !== 'function') return '';
-  return csSub('Referrals sent', o.refs.length) + csTable('Referrals sent', ['Referral', 'Sent', 'Status'], o.refs.map(function(e){
+  var bad = o.refs.some(odFaxBad);
+  return csSub('Referrals sent', o.refs.length) + csTable('Referrals sent', ['Referral', 'Sent', 'Status'].concat(bad ? [''] : []), o.refs.map(function(e){
     return csTRow([csTextCell(e.spec + (e.to ? ' · ' + e.to : ''), 'Reason: ' + e.reason + (e.att.length ? ' · Attached: ' + e.att.join(', ') : ''), true),
-      csTextCell(e.iso), csTagCell([csSendTag(sdStat(e)), e.urgent ? ['warning', 'warning', 'Urgent'] : null])]);
+      csTextCell(e.iso), csTagCell([csSendTag(sdStat(e)), e.urgent ? ['warning', 'warning', 'Urgent'] : null])].concat(bad ? [csRawCell('<div class="cs-row-acts">' + (odFaxBad(e) ? faxAgainBtn(faxOf(e.pt, e.id)) : '') + '</div>')] : []));
   }).join(''));
 }
 
@@ -30191,11 +30236,36 @@ function opSign(route){
   toast(e.toast);
 }
 function opDoneHtml(title, lines, e){
-  return '<section class="op-done" role="status"><h3>' + rxIc('complete') + '<span>' + csEsc(title) + '</span></h3>' +
+  var F = e.route === 'self' ? faxOf(e.pt, e.id) : null, bad = F && F.st === 'failed' && !F.moa;
+  return '<section class="op-done' + (bad ? ' bad' : '') + '" role="status"><h3>' + rxIc(bad ? 'alert' : 'complete') + '<span>' + csEsc(title) + '</span></h3>' +
     lines.filter(Boolean).map(function(l){ return '<p>' + csEsc(l) + '</p>'; }).join('') +
-    (e.noted ? '<p>A line was added to the Plan of today’s note.</p>' : '') + '</section>';
+    (e.noted ? '<p>A line was added to the Plan of today’s note.</p>' : '') + (bad ? '<div class="op-mt8">' + faxAgainBtn(F) + '</div>' : '') + '</section>';
 }
 function opMoaTask(o){ return moaTask(o); }
+/* Daniel, 19 Dec ("When a fax fails, we have to resend it"): a lab, imaging or referral order is followed like any fax: on its way, then delivered
+   or failed. Lab and imaging show where the requisition goes, filled in from the directory; the number can be corrected before signing. */
+function opFxHtml(){
+  var f = OP.st.fx;
+  return '<section class="op-card op-fx" aria-labelledby="op-fx-h"><h3 id="op-fx-h">Fax to</h3><div class="op-grid">' + [['to', OP.kind === 'lab' ? 'Laboratory' : 'Imaging clinic', 'text'], ['num', 'Fax number', 'tel']].map(function(x){
+    return '<div class="op-f"><label for="op-fx-' + x[0] + '">' + x[1] + '</label><input type="' + x[2] + '" id="op-fx-' + x[0] + '" data-fk="fx-' + x[0] + '" autocomplete="off" value="' + csEsc(f[x[0]]) + '" oninput="OP.st.fx.' + x[0] + '=this.value;opSoft()"></div>'; }).join('') + '</div></section>';
+}
+function opFxWhy(){
+  var f = OP.st.fx;
+  if(!f.to.trim()) return {selfWhy:'Write where the fax goes. ' + sdMoa() + ' can still send it.'};
+  if(f.num.replace(/\D/g, '').length < 10) return {selfWhy:'Write the fax number with its area code. ' + sdMoa() + ' can still send it.'};
+  return {};
+}
+function opFxTo(e){ return (e.to || (e.kind === 'img' ? 'radiology' : 'the lab')) + (e.fax ? ' (fax ' + e.fax + ')' : ' (no fax number; please find it)'); }
+function opFxSent(name, e){ if(e.route === 'self') faxGo(name, e, e.to, e.fax); ufLoop(name, e); }
+function opFxTitle(e){
+  if(e.route === 'moa') return 'Signed and sent to ' + sdMoa();
+  var F = faxOf(e.pt, e.id); return !F || F.st === 'sending' ? 'Signed, the fax is on its way' : F.st === 'ok' ? 'Signed and delivered' : F.moa ? 'Signed, faxed again by ' + sdMoa() : 'Signed, but the fax failed';
+}
+function opFxLine(e, what){
+  var moa = sdMoa(); if(e.route === 'moa') return moa + ' has a task to ' + what + '. You can follow it in Tasks.';
+  var F = faxOf(e.pt, e.id), to = F ? F.to + ', fax ' + F.fax : ''; if(!F) return '';
+  return F.st === 'sending' ? 'To ' + to + '. If it fails, ' + moa + ' gets a task to fax it again.' : F.st === 'ok' ? 'Delivered to ' + to + ', ' + F.at + '.' : F.moa ? moa + ' faxed it again to ' + F.to + '.' : 'It did not reach ' + to + '. ' + moa + ' has a task to fax it again, or you can do it now.';
+}
 /* the paper header shared by the previews: who, for whom, signed by */
 function opPaperHead(title){
   var r = sdRow(), ch = ptChart(PC_CURRENT);
@@ -30318,7 +30388,7 @@ function lrFresh(name){
       site:{}, genhist:{}, genhistOther:'', stisite:{}, stiOther:'', derm:{}, dermSite:'', mycSite:''},
     /* T-033 (Daniel, 31 Oct): Diagnosis and Current medications are not pre-filled; Copy to is */
     dx:'', dxFrom:false, meds:'', medsFrom:false, ovOpen:true, ovr:{},
-    cc1:cc ? cc.t : '', ccFrom:cc ? cc.src : '', cc2:'', soEff:'', soExp:'', soDet:'', instr:'', instrEdited:false};
+    fx:{to:'LifeLabs', num:'250-555-0107'}, cc1:cc ? cc.t : '', ccFrom:cc ? cc.src : '', cc2:'', soEff:'', soExp:'', soDet:'', instr:'', instrEdited:false};
 }
 /* DEMO Copy to, pre-filled. Needs Daniel: his "pre-filled (from provider location)" (the demo uses the chart's other doctor who asked for the tests). */
 var LR_CC = {'Gloria Mcdonald, 74F': {t:'Dr. M. Ferreira, cardiology, St. Paul’s Cardiology, Vancouver · fax 604-555-0119', src:'From the care plan: cardiology asked for these results'}};
@@ -30402,15 +30472,15 @@ OP_K.lab = {
   valid:function(){
     if(!lrSel().length) return {why:'Choose at least one test.'};
     var m = lrMissing(); if(m.length) return {why:'Still needed: ' + m[0][0] + (m.length > 1 ? ' (and ' + (m.length - 1) + ' more)' : '') + '.'};
-    return {};
+    return opFxWhy();
   },
   main:function(){ return lrMain(); },
   rail:function(){ return lrRail(); },
   paper:function(){ return lrPaper(); },
   sign:function(route, name, at){ return lrSign(route, name, at); },
-  doneHtml:function(e){ return opDoneHtml(e.route === 'moa' ? 'Signed and sent to ' + sdMoa() : 'Signed and faxed to the lab',
+  doneHtml:function(e){ return opDoneHtml(opFxTitle(e),
     [e.items.map(function(t){ return t.n; }).join(', ') + (e.stat ? ' (STAT)' : '') + '.',
-     e.route === 'moa' ? sdMoa() + ' has a task to fax the requisition. You can follow it in Tasks.' : 'You faxed the requisition yourself.',
+     opFxLine(e, 'fax the requisition'),
      'Filed in Chart > Documents. It shows under Pending in the Patient summary, and in Chart > Results.'], e); }
 };
 function lrTest(it, ctx){
@@ -30564,7 +30634,7 @@ function lrMain(){
   }
   if(miss.length) h += '<ul class="op-need">' + miss.map(function(m){
     return '<li><button type="button" data-fk="go-' + m[1] + '" onclick="lrGo(\'' + m[1] + '\')">' + rxIc('alert') + '<span>' + csEsc(m[0]) + '</span></button></li>'; }).join('') + '</ul>';
-  h += '</section>';
+  h += '</section>' + opFxHtml();
   /* 6. every section of the provincial form: the likely ones open, the rest one tap away */
   h += '<h3 class="op-h3 op-formh" id="lr-form-h">All tests on the form</h3><div class="op-form" id="lr-form" role="group" aria-labelledby="lr-form-h">';
   LR_SECS.forEach(function(sec){
@@ -30647,17 +30717,18 @@ function lrPaper(){
 function lrSign(route, name, at){
   var s = OP.st, ids = lrSel(), names = ids.map(lrShort), moa = sdMoa();
   var e = {id:'od' + Date.now(), kind:'lab', ts:Date.now(), pt:name, items:ids.map(function(id){ return {n:lrShort(id), g:LR_IT[id].sec.t}; }), ind:sdPlain(s.dx), urgent:s.stat, stat:s.stat,
-    route:route, at:at, iso:rxIso(new Date()), date:sdDate(), other:sdPlain(s.other)};
+    route:route, at:at, iso:rxIso(new Date()), date:sdDate(), other:sdPlain(s.other), send:'fax', to:s.fx.to.trim(), fax:s.fx.num.trim()};
   if(e.other) e.items.push({n:'Other: ' + e.other, g:'Miscellaneous tests'});
   if(route === 'moa'){
     var t = opMoaTask({patient:name, type:'Lab Work', prio:s.stat ? 'urgent' : 'routine', title:'Fax lab requisition: ' + names.join(', '),
-      note:'Fax the lab requisition for ' + names.join(', ') + '.' + (s.stat ? ' STAT; the lab calls ' + s.phone + '.' : '') + ' Signed by ' + RX_DR + ' ' + at + '.'});
+      note:'Fax the lab requisition for ' + names.join(', ') + ' to ' + opFxTo(e) + '.' + (s.stat ? ' STAT; the lab calls ' + s.phone + '.' : '') + ' Signed by ' + RX_DR + ' ' + at + '.'});
     e.task = t.id;
   }
+  opFxSent(name, e);
   sdOut(name).orders.unshift(e);
   LAB_ORDERS.unshift(odLabOrder(e));
-  e.noteLine = 'Lab requisition: ' + names.join(', ') + (e.other ? ', other: ' + e.other : '') + (s.stat ? ' (STAT)' : '') + '. Signed by ' + RX_DR + ' ' + at + (route === 'moa' ? '; sent to ' + moa + ' (MOA) to fax.' : '; faxed to the lab.');
-  e.toast = route === 'moa' ? 'Signed · sent to ' + moa + ' to fax' : 'Signed · lab requisition faxed';
+  e.noteLine = 'Lab requisition: ' + names.join(', ') + (e.other ? ', other: ' + e.other : '') + (s.stat ? ' (STAT)' : '') + '. Signed by ' + RX_DR + ' ' + at + (route === 'moa' ? '; sent to ' + moa + ' (MOA) to fax.' : '; sent by fax to ' + (e.to || 'the lab') + '.');
+  e.toast = route === 'moa' ? 'Signed · sent to ' + moa + ' to fax' : 'Signed · faxing to ' + e.to;
   return e;
 }
 /* Chart > Documents: forms saved for later, not signed yet (Save for later replaces Daniel's "Carry Forward") */
@@ -30751,7 +30822,7 @@ function imFresh(name){
   var dm = metf || /type 2 diabetes/i.test(((PT_LAST[name] || {}).note || {}).A || '');
   var wt = ((PT_READINGS[name] || {}).wt || []), w = wt.length ? String(wt[wt.length - 1][1]) : '';
   var anti = meds.filter(function(m){ return IM_ANTI[m.drug]; });
-  return {mod:'', exam:'', prio:'routine', cq:cdOn('orders') ? imCq(name) : '', cqSt:cdOn('orders') ? 'draft' : 'man', note:true, site:{any:false, spec:''}, prev:'', copies:'', open:{},
+  return {mod:'', exam:'', prio:'routine', cq:cdOn('orders') ? imCq(name) : '', cqSt:cdOn('orders') ? 'draft' : 'man', note:true, fx:{to:'Island Imaging', num:'250-555-0119'}, site:{any:false, spec:''}, prev:'', copies:'', open:{},
     safe:{diab:dm ? 'yes' : '', diabFrom:dm ? (metf ? 'On metformin; type 2 diabetes on the chart' : 'Type 2 diabetes on the chart') : '',
       metf:metf ? 'yes' : 'no', metfFrom:metf ? 'On the medication list' : 'Not on the medication list',
       breast:'', preg:'', lmp:'', gpa:'', ht:'', wt:w, wtFrom:w ? 'Patient-reported, ' + wt[wt.length - 1][0] : '', rxn:'', rxnDet:'',
@@ -30924,6 +30995,7 @@ function imMain(){
   h += '<section class="op-card" aria-labelledby="im-cn-h"><h3 id="im-cn-h" class="op-vh">Consent and previous images</h3>' + imYN('consent', 'Able to give consent?', '') +
     '<p class="op-note">An interpreter must accompany a patient who does not speak English.</p>' +
     '<div class="op-f op-mt"><label for="im-prev">Previous images and location</label><input type="text" id="im-prev" data-fk="prev" placeholder="For example chest X-ray, Royal Columbian, 2025" value="' + csEsc(s.prev) + '" oninput="imIn(\'prev\', this.value)"></div></section>';
+  h += opFxHtml();
   /* 6. folded: copies, hospital transport */
   var cc = s.cc.filter(function(c){ return c.n.trim() || c.f.trim(); });
   h += imFold('cc', 'Copies', [cc.length ? cc.length + ' doctor' + (cc.length === 1 ? '' : 's') : '', s.copies.trim() ? 'report copies' : ''].filter(Boolean).join(' · '),
@@ -30978,27 +31050,28 @@ OP_K.img = {
   selfLabel:function(){ return 'Sign and fax to radiology'; },
   okLine:function(){ return 'Both buttons sign it. You choose who sends it.'; },
   pvNote:function(){ return 'The requisition exactly as it will be faxed. Every field of the standard form is on it, blank where it does not apply.'; },
-  valid:function(){ var m = imMissing(); return m.length ? {why:'Still needed: ' + m[0][0] + (m.length > 1 ? ' (and ' + (m.length - 1) + ' more)' : '') + '.'} : {}; },
+  valid:function(){ var m = imMissing(); return m.length ? {why:'Still needed: ' + m[0][0] + (m.length > 1 ? ' (and ' + (m.length - 1) + ' more)' : '') + '.'} : opFxWhy(); },
   main:function(){ return imMain(); },
   rail:function(){ return imRail(); },
   paper:function(){ return imPaper(); },
   sign:function(route, name, at){
     var s = OP.st, moa = sdMoa(), exam = s.mod + ': ' + s.exam.trim(), pr = {routine:'routine', urgent:'urgent', stat:'Stat'}[s.prio];
-    var e = {id:'od' + Date.now(), kind:'img', ts:Date.now(), pt:name, items:[{n:exam, g:'Imaging'}], ind:sdPlain(s.cq), urgent:s.prio !== 'routine', prio:s.prio, iso:rxIso(new Date()), date:sdDate(), at:at, route:route};
+    var e = {id:'od' + Date.now(), kind:'img', ts:Date.now(), pt:name, items:[{n:exam, g:'Imaging'}], ind:sdPlain(s.cq), urgent:s.prio !== 'routine', prio:s.prio, iso:rxIso(new Date()), date:sdDate(), at:at, route:route, send:'fax', to:s.fx.to.trim(), fax:s.fx.num.trim()};
     if(route === 'moa'){
       var t = opMoaTask({patient:name, type:'Imaging', prio:s.prio === 'routine' ? 'routine' : 'urgent', title:'Fax imaging requisition: ' + exam,
-        note:'Fax the imaging requisition (' + exam + ', ' + pr + ') to radiology' + (s.cc.some(function(c){ return c.f.trim(); }) ? ', with copies to ' + s.cc.filter(function(c){ return c.f.trim(); }).map(function(c){ return (c.n || 'a doctor') + ' (fax ' + c.f + ')'; }).join(' and ') : '') + '. Signed by ' + RX_DR + ' ' + at + '.'});
+        note:'Fax the imaging requisition (' + exam + ', ' + pr + ') to ' + opFxTo(e) + (s.cc.some(function(c){ return c.f.trim(); }) ? ', with copies to ' + s.cc.filter(function(c){ return c.f.trim(); }).map(function(c){ return (c.n || 'a doctor') + ' (fax ' + c.f + ')'; }).join(' and ') : '') + '. Signed by ' + RX_DR + ' ' + at + '.'});
       e.task = t.id;
     }
+    opFxSent(name, e);
     sdOut(name).orders.unshift(e);
     LAB_ORDERS.unshift(odLabOrder(e));
-    e.noteLine = 'Imaging requisition: ' + exam + ' (' + pr + '). Pertinent history: ' + sdPlain(s.cq) + ' Signed by ' + RX_DR + ' ' + at + (route === 'moa' ? '; sent to ' + moa + ' (MOA) to fax.' : '; faxed to radiology.');
-    e.toast = route === 'moa' ? 'Signed · sent to ' + moa + ' to fax' : 'Signed · imaging requisition faxed';
+    e.noteLine = 'Imaging requisition: ' + exam + ' (' + pr + '). Pertinent history: ' + sdPlain(s.cq) + ' Signed by ' + RX_DR + ' ' + at + (route === 'moa' ? '; sent to ' + moa + ' (MOA) to fax.' : '; sent by fax to ' + (e.to || 'radiology') + '.');
+    e.toast = route === 'moa' ? 'Signed · sent to ' + moa + ' to fax' : 'Signed · faxing to ' + e.to;
     return e;
   },
-  doneHtml:function(e){ return opDoneHtml(e.route === 'moa' ? 'Signed and sent to ' + sdMoa() : 'Signed and faxed to radiology',
+  doneHtml:function(e){ return opDoneHtml(opFxTitle(e),
     [e.items[0].n + ' (' + {routine:'routine', urgent:'urgent', stat:'Stat'}[e.prio] + ').',
-     e.route === 'moa' ? sdMoa() + ' has a task to fax the requisition. You can follow it in Tasks.' : 'You faxed the requisition yourself.',
+     opFxLine(e, 'fax the requisition'),
      'Filed in Chart > Documents. It shows under Pending in the Patient summary, and in Chart > Results.'], e); }
 };
 function imgOpen(){ opOpen('img'); }
@@ -31244,20 +31317,21 @@ OP_K.ref = {
   sign:function(route, name, at){
     var s = OP.st, w = rfWho(s), moa = sdMoa(), reason = sdPlain(s.reason);
     var att = rfDocs(name).filter(function(d){ return s.att[d.id]; }).map(function(d){ return d.n; });
-    var e = {id:'rf' + Date.now(), kind:'ref', ts:Date.now(), pt:name, spec:w.s, to:w.n, fax:w.f, reason:reason, urgent:s.urg, att:att, route:route, at:at, iso:rxIso(new Date()), date:sdDate()};
+    var e = {id:'rf' + Date.now(), kind:'ref', ts:Date.now(), pt:name, spec:w.s, to:w.n, fax:w.f, reason:reason, urgent:s.urg, att:att, route:route, at:at, iso:rxIso(new Date()), date:sdDate(), send:'fax'};
     if(route === 'moa'){
       var t = opMoaTask({patient:name, type:'Referrals', prio:s.urg ? 'urgent' : 'routine', title:'Send referral: ' + w.n + ' (' + w.s + ')',
         note:'Send the referral letter to ' + w.n + ', ' + w.s + (w.f ? ' (fax ' + w.f + ')' : ' (no fax number on the letter; please find it)') + '. Reason: ' + reason + '.' + (att.length ? ' Enclose: ' + att.join('; ') + '.' : '') + (s.urg ? ' Marked urgent.' : '') + ' Signed by ' + RX_DR + ' ' + at + '.'});
       e.task = t.id;
     }
+    opFxSent(name, e);
     sdOut(name).refs.unshift(e);
-    e.noteLine = 'Referral to ' + w.n + ' (' + w.s + ')' + (s.urg ? ', urgent' : '') + ': ' + reason + '. Signed by ' + RX_DR + ' ' + at + (route === 'moa' ? '; sent to ' + moa + ' (MOA) to send.' : '; faxed to the specialist.');
-    e.toast = route === 'moa' ? 'Signed · sent to ' + moa + ' to send' : 'Signed · referral faxed';
+    e.noteLine = 'Referral to ' + w.n + ' (' + w.s + ')' + (s.urg ? ', urgent' : '') + ': ' + reason + '. Signed by ' + RX_DR + ' ' + at + (route === 'moa' ? '; sent to ' + moa + ' (MOA) to send.' : '; sent by fax.');
+    e.toast = route === 'moa' ? 'Signed · sent to ' + moa + ' to send' : 'Signed · faxing to ' + w.n;
     return e;
   },
-  doneHtml:function(e){ return opDoneHtml(e.route === 'moa' ? 'Signed and sent to ' + sdMoa() : 'Signed and faxed to the specialist',
+  doneHtml:function(e){ return opDoneHtml(opFxTitle(e),
     ['Referral to ' + e.to + ', ' + e.spec + (e.urgent ? ' (urgent)' : '') + (e.att.length ? ', with ' + e.att.length + (e.att.length === 1 ? ' document' : ' documents') : '') + '.',
-     e.route === 'moa' ? sdMoa() + ' has a task to send the referral. You can follow it in Tasks.' : 'You faxed the referral yourself.',
+     opFxLine(e, 'send the referral'),
      'Filed in Chart > Documents and listed in Chart > Consults.'], e); }
 };
 function refOpen(){ opOpen('ref'); }
@@ -31300,18 +31374,65 @@ var FAX_LOG = {'K Arli Eyre, 41':[
   {id:'fx1', doc:'fi2', what:'Completed Form', to:'Pacific Blue Cross', fax:'604-555-0114', iso:'2026-09-30', st:'failed', by:'The number did not answer', redone:true}]};
 function faxLog(n){ return FAX_LOG[n] || (FAX_LOG[n] = []); }
 /* what the document is called inside the label: the first part of its own label */
-function faxWhat(e){ return dcLabel(e).split(' — ')[0]; }
+function faxWhat(e){ return {lab:'Lab Requisition', img:'Imaging Requisition', ref:'Referral'}[e.kind] || dcLabel(e).split(' — ')[0]; }
 /* the fax machine answers a moment later. Demo: a number that ends in 0000 does not answer */
 function faxGo(name, e, to, num){
-  var f = {id:'fx' + Date.now(), doc:e.id, what:faxWhat(e), form:e.k === 'upform' ? '' : e.form, to:to, fax:num, iso:rxIso(new Date()), st:'sending', by:'Faxed by ' + RX_DR}; faxLog(name).unshift(f);
-  setTimeout(function(){ faxEnd(name, f, !/0000$/.test(String(num).replace(/\D/g, ''))); }, 2500);
+  return faxSend(name, {doc:e.id, what:faxWhat(e), form:e.k === 'upform' ? '' : e.form, type:{lab:'Lab Work', img:'Imaging', ref:'Referrals'}[e.kind] || 'Documents', prio:e.urgent ? 'urgent' : 'routine', to:to, fax:num});
+}
+function faxSend(name, f){
+  f.id = 'fx' + Date.now(); f.iso = rxIso(new Date()); f.st = 'sending'; f.by = 'Faxed by ' + RX_DR; faxLog(name).unshift(f);
+  setTimeout(function(){ faxEnd(name, f, !/0000$/.test(String(f.fax).replace(/\D/g, ''))); }, 2500);
   return f;
 }
 function faxEnd(name, f, ok){
   f.st = ok ? 'ok' : 'failed'; f.at = rxNow();
-  if(!ok){ f.by = 'The fax did not go through'; var tk = opMoaTask({patient:name, type:'Documents', prio:'routine', title:'Fax again: ' + f.what + (f.form ? ', ' + f.form : ''), note:'The fax to ' + f.to + ' (' + f.fax + ') did not go through. Check the number with ' + f.to + ' and fax it again.'}); f.task = tk.id; }
-  if(PC_CURRENT === name && document.getElementById('cs-docs')) csRenderDocs(name);
+  if(!ok){ f.by = 'The fax did not go through'; var tk = opMoaTask({patient:name, type:f.type, prio:f.prio, title:'Fax again: ' + f.what + (f.form ? ', ' + f.form : ''), note:'The fax to ' + f.to + ' (' + f.fax + ') did not go through. Check the number with ' + f.to + ' and fax it again.'}); f.task = tk.id; }
+  faxPaint(name);
   toast(ok ? 'Delivered · ' + f.to : 'Fax failed · ' + sdMoa() + ' has a task to fax it again');
+}
+/* every place that shows the fax follows it: Documents, Results, Consults, Pending, the timeline and the open "Signed" panel */
+function faxPaint(name){
+  if(PC_CURRENT !== name) return;
+  sdRefresh(name);
+  if(typeof tlRender === 'function' && CS.fcTab === 'timeline') tlRender(name);
+  if(opIsOpen() && OP.done) opRender();
+}
+function faxFollow(){ if(typeof PC_CURRENT !== 'undefined' && PC_CURRENT && (faxLog(PC_CURRENT).length || SD.out[PC_CURRENT])) faxPaint(PC_CURRENT); }
+/* where a document's fax stands now: its first fax, or the one that replaced it. moa: Dolly has faxed it again */
+function faxOf(name, id){
+  var L = faxLog(name), f = L.filter(function(x){ return x.doc === id; }).pop(); if(!f) return null;
+  while(f.next) f = L.filter(function(x){ return x.id === f.next; })[0];
+  var tk = f.task && taskFind(f.task); return {id:f.id, st:f.st, to:f.to, fax:f.fax, at:f.at, moa:!!(tk && tk.status === 'complete')};
+}
+function odFaxBad(e){ var F = e.route === 'self' && faxOf(e.pt, e.id); return !!(F && F.st === 'failed' && !F.moa); }
+function odFaxBtn(e){ return odFaxBad(e) ? '<div class="lo2-fx">' + faxAgainBtn(faxOf(e.pt, e.id)) + '</div>' : ''; }
+function faxAgainBtn(f){ return caBtn('secondary-main', 'Fax again', 'faxAgainAsk(\'' + f.id + '\')', 'Check the number and fax it again yourself; ' + sdMoa() + '’s task then closes', 'send'); }
+/* the doctor faxes it again: same document, the number can be corrected. The MOA's task closes, so it is not sent twice */
+function faxAgainAsk(id){
+  var name = PC_CURRENT, f = faxLog(name).filter(function(x){ return x.id === id; })[0]; if(!f || f.next) return;
+  var tk = f.task && taskFind(f.task); if(tk && tk.status === 'complete'){ toast(sdMoa() + ' has already faxed it again'); faxPaint(name); return; }
+  var host = document.getElementById('fa-host'); if(!host){ host = document.createElement('div'); host.id = 'fa-host'; document.body.appendChild(host); }
+  host.innerHTML = SC.html('Drawer', {id:'fa-drw', title:'Fax again', description:f.what + '. The fax to ' + f.fax + ' did not go through' + (f.at ? ', ' + f.at : '') + '.', primaryAction:{label:'Fax', id:'fa-go'}, secondaryAction:{label:'Cancel', id:'fa-x'}},
+    SC.raw('<div style="display:grid;gap:16px">' + SC.html('Input', {label:'To', id:'fa-to'}) + SC.html('Input', {label:'Fax number', id:'fa-num', type:'tel'}) + '</div>'));
+  var d = document.getElementById('fa-drw'), $f = function(i){ return document.getElementById(i); };
+  $f('fa-to').value = f.to; $f('fa-num').value = f.fax;
+  d.addEventListener('click', function(ev){ if(ev.target === d) return d.close(); var b = ev.target.closest('button'); if(!b) return;
+    if(b.id === 'fa-go'){
+      var to = $f('fa-to').value.trim(), num = $f('fa-num').value.trim();
+      if(!to){ toast('Write where the fax goes'); $f('fa-to').focus(); return; }
+      if(num.replace(/\D/g, '').length < 10){ toast('Write the fax number with its area code'); $f('fa-num').focus(); return; }
+      d.close(); if(f.next) return;
+      f.redone = f.byDr = true; faxTaskClose(f);
+      f.next = faxSend(name, {doc:f.doc, what:f.what, form:f.form, type:f.type, prio:f.prio, to:to, fax:num}).id;
+      faxPaint(name); toast('Faxing to ' + to); return; }
+    if(b.id === 'fa-x' || b.getAttribute('aria-label') === 'Close') d.close(); });
+  d.showModal(); $f('fa-num').focus();
+}
+function faxTaskClose(f){
+  var tk = f.task && taskFind(f.task); if(!tk || tk.status === 'complete') return;
+  tk.status = 'complete'; renderTasks();
+  var d = sclGet(), x = d.tasks.filter(function(y){ return y.id === tk.sl; })[0]; if(!x) return;
+  x.status = x.moa = 'done'; (x.thread = x.thread || []).push({who:RX_DR, kind:'Done', text:'Faxed it again. Nothing left to do.', at:'Today, ' + sclHM()}); tk.seen = x.thread.length; sclPut(d);
 }
 /* the rows under the document they belong to */
 function faxRows(name, id){
@@ -31319,10 +31440,10 @@ function faxRows(name, id){
     if(f.st === 'sending') return '';
     var tk = f.task && typeof taskFind === 'function' ? taskFind(f.task) : null, redone = f.redone || (tk && tk.status === 'complete');
     var failed = f.st === 'failed', out = '';
-    if(failed && tk && redone) out = csDocRow({title:dcJoin('Delivery Receipt', f.what, f.to, dcIso(f.iso)), date:f.iso, tags:[['success', 'check-circle', 'Delivered']], sub:'Faxed again by ' + sdMoa()});
+    if(failed && tk && redone && !f.byDr) out = csDocRow({title:dcJoin('Delivery Receipt', f.what, f.to, dcIso(f.iso)), date:f.iso, tags:[['success', 'check-circle', 'Delivered']], sub:'Faxed again by ' + sdMoa()});
     return out + csDocRow({title:dcJoin(failed ? 'Fax Failed' : 'Delivery Receipt', f.what, f.to, dcIso(f.iso)), date:f.iso,
       tags:[failed ? (redone ? ['neutral', 'check-circle', 'Faxed again'] : ['warning', 'clock-time', 'With ' + sdMoa() + ' to fax again']) : ['success', 'check-circle', 'Delivered']],
-      sub:f.by + (f.fax ? '. Fax ' + f.fax : '') + (f.at ? ', ' + f.at : '')});
+      sub:f.by + (f.fax ? '. Fax ' + f.fax : '') + (f.at ? ', ' + f.at : ''), acts:failed && !redone ? faxAgainBtn(f) : ''});
   }).join('');
 }
 function faxBusy(name, id){ return faxLog(name).some(function(f){ return f.doc === id && f.st === 'sending'; }); }
@@ -31556,21 +31677,22 @@ function ufSign(route, name, at){
 }
 /* a referral, lab or imaging form is an order like any other: it stays an open loop until its report is reviewed (Daniel, 5 Dec: closing the loop) */
 function ufLoop(name, e){
-  var t = {'Referral':'ref', 'Lab Requisition':'lab', 'Imaging Requisition':'img'}[e.form]; if(!t) return;
-  var L = {id:'l' + e.id, t:t, n:(t === 'ref' ? '' : t === 'lab' ? 'Lab form · ' : 'Imaging form · ') + e.to, why:'', fac:e.to, up:e, acts:['remind', 'cancel'],
-    st:[['done', 'Today', '', 'Uploaded form'], ['wait', 'Not yet', 'Waiting for ' + e.to + ' to arrange it.', '']].concat(LP_STEPS[t].slice(2).map(function(){ return ['todo', '', '', '']; }))};
+  var od = e.kind !== 'doc', t = od ? e.kind : {'Referral':'ref', 'Lab Requisition':'lab', 'Imaging Requisition':'img'}[e.form]; if(!t) return;
+  var L = {id:'l' + e.id, t:t, n:od ? (t === 'ref' ? e.spec : odLabOrder(e).label) : (t === 'ref' ? '' : t === 'lab' ? 'Lab form · ' : 'Imaging form · ') + e.to, spec:od && t === 'ref' ? e.to : '', why:od ? e.reason || e.ind || '' : '', fac:e.to, up:e, acts:['remind', 'cancel'],
+    st:[['done', 'Today', '', ''], ['wait', 'Not yet', 'Waiting for ' + e.to + ' to arrange it.', '']].concat(LP_STEPS[t].slice(2).map(function(){ return ['todo', '', '', '']; }))};
   lpList(name).push(L); (TL_D[name] = TL_D[name] || {})[L.id] = ['today'];
 }
 /* its first step follows the fax: sent, on its way, or with the MOA to fax (again) */
 function ufLoopSync(name, L){
   if(L.st[1][0] === 'done') return;   /* it has moved on */
-  var e = L.up, tk = e.task && taskFind(e.task), fx = faxLog(name).filter(function(f){ return f.doc === e.id; })[0], ftk = fx && fx.task && taskFind(fx.task), ok = e.route === 'moa' ? tk && tk.status === 'complete' : fx && (fx.st === 'ok' || ftk && ftk.status === 'complete');
-  L.st[0] = ok ? ['done', 'Today', 'Form faxed to ' + e.to + '; delivery confirmed.', 'Fax confirmation'] : ['wait', 'Today', fx && fx.st === 'sending' ? 'The fax is on its way.' : fx ? 'The fax failed. ' + sdMoa() + ' is sending it again.' : sdMoa() + ' is faxing it.', 'Uploaded form'];
+  var e = L.up, tk = e.task && taskFind(e.task), fx = faxOf(name, e.id), ok = e.route === 'moa' ? tk && tk.status === 'complete' : fx && (fx.st === 'ok' || fx.moa);
+  var w = e.kind === 'doc' ? 'Form' : e.kind === 'ref' ? 'Referral' : 'Requisition', src = e.kind === 'doc' ? 'Uploaded form' : w;
+  L.st[0] = ok ? ['done', 'Today', w + ' faxed to ' + (fx ? fx.to : e.to) + '; delivery confirmed.', 'Fax confirmation'] : ['wait', 'Today', fx && fx.st === 'sending' ? 'The fax is on its way.' : fx ? 'The fax failed. ' + sdMoa() + ' is sending it again.' : sdMoa() + ' is faxing it.', src, fx && fx.st === 'sending' ? 'sending by fax' : fx ? 'today, fax failed' : 'with ' + sdMoa() + ' to fax'];
 }
 function ufDone(e){
   var moa = sdMoa();
-  return opDoneHtml(e.route === 'moa' ? 'Signed and sent to ' + moa : 'Signed, the fax is on its way', [
-    e.route === 'moa' ? moa + ' has a task to fax it to ' + e.to + '. You can follow it in Tasks.' : 'To ' + e.to + ', fax ' + e.fax + '. If it fails, ' + moa + ' gets a task to fax it again.',
+  return opDoneHtml(opFxTitle(e), [
+    e.route === 'moa' ? moa + ' has a task to fax it to ' + e.to + '. You can follow it in Tasks.' : opFxLine(e),
     'Filed in Chart > Documents as ' + dcLabel(e) + '.'], e);
 }
 /* Chart > Documents: look at an uploaded file, or fax one that is already in the chart */
@@ -31629,16 +31751,17 @@ OP_K.doc = {
     if(s.type === 'form') formAfter(name, e);
     if(s.send === 'fax' && route !== 'moa') faxGo(name, e, s.to.trim(), s.fax.trim());
     e.noteLine = 'Document: ' + title + ', ' + how + '. Signed by ' + RX_DR + ' ' + at + '.';
-    e.toast = route === 'moa' ? 'Signed · sent to ' + moa : s.send === 'fax' ? 'Signed · document faxed' : s.send === 'link' ? 'Signed · payment link sent' : s.send === 'email' ? 'Signed · emailed to the patient' : s.send === 'portal' ? 'Signed · in the patient’s portal' : s.send === 'print' ? 'Signed · sent to your printer' : 'Signed · saved in the chart';
+    e.toast = route === 'moa' ? 'Signed · sent to ' + moa : s.send === 'fax' ? 'Signed · faxing to ' + s.to.trim() : s.send === 'link' ? 'Signed · payment link sent' : s.send === 'email' ? 'Signed · emailed to the patient' : s.send === 'portal' ? 'Signed · in the patient’s portal' : s.send === 'print' ? 'Signed · sent to your printer' : 'Signed · saved in the chart';
     return e;
   },
   doneHtml:function(e){
     if(e.k === 'upform') return ufDone(e);
     var moa = sdMoa();
-    return opDoneHtml(e.route === 'moa' ? 'Signed and sent to ' + moa : e.send === 'fax' ? 'Signed and faxed' : e.send === 'link' ? 'Signed, payment link sent' : e.send === 'email' ? 'Signed and emailed to the patient' : e.send === 'portal' ? 'Signed and sent to the patient’s portal' : e.send === 'print' ? 'Signed and sent to your printer' : 'Signed and saved',
+    return opDoneHtml(e.route === 'moa' ? 'Signed and sent to ' + moa : e.send === 'fax' ? opFxTitle(e) : e.send === 'link' ? 'Signed, payment link sent' : e.send === 'email' ? 'Signed and emailed to the patient' : e.send === 'portal' ? 'Signed and sent to the patient’s portal' : e.send === 'print' ? 'Signed and sent to your printer' : 'Signed and saved',
       [e.title + '.',
        e.route === 'moa' ? moa + ' has a task to ' + (e.send === 'print' ? 'print and mail it' : 'fax it') + '. You can follow it in Tasks.' :
          e.send === 'portal' ? 'The email and the text say only: ' + (typeof MS_NOTICE !== 'undefined' ? MS_NOTICE : 'You have a new message from your care team') + '.' :
+         e.send === 'fax' ? opFxLine(e) :
          e.send === 'print' ? 'In this demo nothing prints.' : e.k === 'form' && !formSent(e) ? 'It keeps its Received Form label until it is sent.' : '',
        dcLabel(e) && (e.k !== 'form' || formSent(e)) ? 'Filed as ' + dcLabel(e) + '.' : '',
        'In Chart > Documents.'], e);
@@ -31714,8 +31837,8 @@ function opDocsRows(name){
     var tk = e.task && typeof taskFind === 'function' ? taskFind(e.task) : null, how = e.how;
     if(e.route === 'moa' && tk && tk.status === 'complete') how = 'sent by ' + sdMoa();
     /* a fax is "Faxed" only once its receipt is in */
-    var fx = e.send === 'fax' || e.sent === 'fax' ? faxLog(name).filter(function(f){ return f.doc === e.id; }).pop() : null, ftk = fx && fx.task && taskFind(fx.task);
-    if(fx && e.route !== 'moa'){ if(fx.st === 'sending') how = 'sending by fax'; else if(fx.st === 'failed') how = ftk && ftk.status === 'complete' ? 'faxed again by ' + sdMoa() : 'with ' + sdMoa() + ' to fax again'; }
+    var fx = e.send === 'fax' || e.sent === 'fax' ? faxOf(name, e.id) : null;
+    if(fx && e.route !== 'moa'){ if(fx.st === 'sending') how = 'sending by fax'; else if(fx.st === 'failed') how = fx.moa ? 'faxed again by ' + sdMoa() : 'with ' + sdMoa() + ' to fax again'; }
     if(e.k === 'form' && e.rcv && !formSent(e)) return '';   /* signed, not sent: it keeps only its Received Form label */
     var unsent = e.k === 'form' && !formSent(e);
     if(e.k === 'upform') return csDocRow({title:dcLabel(e), date:e.iso, tags:[csSendTag(how)], sub:'Uploaded form. Signed by ' + RX_DR + ', ' + e.at, acts:caBtn('secondary-main', 'View form', 'ufView(\'' + e.id + '\')', 'Look at the form that was faxed', 'eye-on')}) + moaFaxRow(e, tk) + faxRows(name, e.id);
@@ -31786,7 +31909,7 @@ function cv2Mount(){
 /* the patient's name and details ride in the top bar, beside the search, on wide screens (the chart's own header row goes) */
 function cv2TopSync(){
   var tb = document.querySelector('.topbar'), sc = document.getElementById('screen-patientchart'); if(!tb || !sc) return;
-  var on = typeof cv2On === 'function' && cv2On() && sc.classList.contains('active') && window.innerWidth >= 1260;   /* 29 Nov: under 1260 the name had no room beside the search and was covered; it takes its own row */
+  var on = typeof cv2On === 'function' && cv2On() && sc.classList.contains('active') && scVW() >= 1260;   /* 29 Nov: under 1260 the name had no room beside the search and was covered; it takes its own row */
   document.body.classList.toggle('pt-top', on);
   /* the call window joins the name line; Call and Chart move to the tabs line, above the History column (grid area "calls") */
   var v2w = v2El('v2'); if(v2w && v2w.offsetParent) v2w.classList.toggle('hx3', v2w.getBoundingClientRect().width >= 1150);   /* the History column's own test, run again: the chart may have been measured while hidden */
@@ -31811,7 +31934,7 @@ function cv2TopSync(){
   if(on){
     var tl = tb.querySelector('.tb-left'), rt = tb.querySelector('.topbar-right'), r = tb.getBoundingClientRect(), st = document.documentElement.style;
     st.setProperty('--tb-l', Math.round((tl || tb).getBoundingClientRect().left) + 'px');
-    st.setProperty('--tb-r', Math.round(window.innerWidth - (rt ? rt.getBoundingClientRect().left : r.right) + 24) + 'px');
+    st.setProperty('--tb-r', Math.round(scVW() - (rt ? rt.getBoundingClientRect().left : r.right) + 24) + 'px');
   }
   var psT = document.getElementById('ps-tb'); if(psT){ if(!psT.dataset.ph) psT.dataset.ph = psT.getAttribute('placeholder') || ''; psT.setAttribute('placeholder', on ? 'Search patients' : psT.dataset.ph); }   /* the chart's search is short: its words fit it */
   cv2HdFit();
@@ -32008,12 +32131,12 @@ function cv2Tip(btn){
        side with room. */
     var menu = btn.closest('[role="menu"], .sv-menu, .sv-menu-list, .ri-menu');
     if(menu && !btn.contains(menu)){
-      var m = menu.getBoundingClientRect(), right = m.right + 8 + 240 <= window.innerWidth - 8;
+      var m = menu.getBoundingClientRect(), right = m.right + 8 + 240 <= scVW() - 8;
       t.setAttribute('data-placement', right ? 'right' : 'left');
       t.style.left = Math.round(right ? m.right + 8 : m.left - 8) + 'px'; t.style.top = Math.round(r.top + r.height / 2) + 'px'; t.style.translate = right ? '0 -50%' : '-100% -50%';
     } else if(info){   /* info: under the icon, centred, kept inside the window */
       t.setAttribute('data-placement', 'bottom');
-      var w = Math.min(240, t.offsetWidth || 240), x = Math.max(8 + w / 2, Math.min(window.innerWidth - 8 - w / 2, r.left + r.width / 2));
+      var w = Math.min(240, t.offsetWidth || 240), x = Math.max(8 + w / 2, Math.min(scVW() - 8 - w / 2, r.left + r.width / 2));
       t.style.left = Math.round(x) + 'px'; t.style.top = Math.round(r.bottom + 8) + 'px'; t.style.translate = '-50% 0';
     } else {
       t.setAttribute('data-placement', 'right');
@@ -32086,7 +32209,7 @@ document.addEventListener('keydown', function(e){
    600px"). The doctor's own choice (sc-nav) is never written here; once they press Collapse or Expand, the chart leaves the nav alone. */
 function cv2NavAuto(){
   var sb = v2El('sidebar'); if(!sb) return;
-  var want = cv2On() && typeof csOnChart === 'function' && csOnChart() && window.innerWidth > 1200 && window.innerWidth <= 1440 && !CV2.navUser;
+  var want = cv2On() && typeof csOnChart === 'function' && csOnChart() && scVW() > 1200 && scVW() <= 1440 && !CV2.navUser;
   if(want && !sb.classList.contains('collapsed')){ sb.classList.add('collapsed'); sb.dataset.auto = '1'; if(typeof syncCollapseBtn === 'function') syncCollapseBtn(true); }
   else if(!want && sb.dataset.auto){ sb.classList.remove('collapsed'); delete sb.dataset.auto; if(typeof syncCollapseBtn === 'function') syncCollapseBtn(false); }
 }
@@ -33228,12 +33351,12 @@ function psGateClose(g){ var isRx = g.parentNode.id === 'rx-sheet'; g.removeAttr
     var H = host.getBoundingClientRect(), box = document.createElement('div'), n = 0, html = '';
     box.className = 'sc-ld-bars'; box.setAttribute('aria-hidden', 'true');
     var put = function(r, radius, row, h){
-      if(r.width < 4 || r.height < 4 || r.right > window.innerWidth + 2) return;
+      if(r.width < 4 || r.height < 4 || r.right > scVW() + 2) return;
       var hh = h || r.height;
       html += SC.html('Skeleton', {radius:radius, style:{left:Math.round(r.left - H.left) + 'px', top:Math.round(r.top - H.top + (r.height - hh) / 2) + 'px', width:Math.round(r.width) + 'px', height:Math.round(hh) + 'px', '--sk-i':row}});
     };
     host.querySelectorAll('.sv-table-body > tr:not(.sv-table-group-row)').forEach(function(tr){
-      var R = tr.getBoundingClientRect(); if(!R.height || R.top > window.innerHeight) return;
+      var R = tr.getBoundingClientRect(); if(!R.height || R.top > scVH()) return;
       var row = n++, lines = [];   /* text runs on one line join into one bar */
       var walk = function(el){
         var cs = getComputedStyle(el); if(cs.display === 'none' || el.classList.contains('sr-only') || el.matches('[data-reveal="hover"]')) return;
