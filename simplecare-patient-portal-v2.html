@@ -4,6 +4,28 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SimpleCare · Patient</title>
+<script>
+/* Big screens (Ani, 20 Dec; the same as the doctor and MOA portals). On a wide monitor the portal used to stretch: small text, wide gaps. From 1800 px wide the whole portal is drawn larger, like the browser's own
+   zoom (1.125, 1.25 from 2200, 1.4 from 2800), and the content keeps a readable width in the middle (the sc-big rules).
+   The page measures itself in many places (menus, pinned headers, tooltips); those measurements are given back in the page's own units,
+   so everything placed from them still lands in the right spot. Mouse positions stay the screen's: divide them by SC_ZOOM. */
+(function(){
+  var de = document.documentElement, k = 1, mm = function(q){ return window.matchMedia && window.matchMedia(q).matches; };
+  var g0 = Element.prototype.getBoundingClientRect;
+  function set(){
+    var z = mm('(min-width:2800px)') ? 1.4 : mm('(min-width:2200px)') ? 1.25 : mm('(min-width:1800px)') ? 1.125 : 1;
+    if(z === k) return; k = z; window.SC_ZOOM = z;
+    de.style.zoom = z === 1 ? '' : z; de.classList.toggle('sc-big', z > 1);
+  }
+  /* 100vh and 100vw grow with the zoom too: the CSS uses these two instead, the window's size in the page's own units */
+  function vp(){ if(k === 1){ de.style.removeProperty('--scvh'); de.style.removeProperty('--scvw'); } else { de.style.setProperty('--scvh', (window.innerHeight / k) + 'px'); de.style.setProperty('--scvw', (window.innerWidth / k) + 'px'); } }
+  window.SC_ZOOM = 1;
+  Element.prototype.getBoundingClientRect = function(){ var r = g0.call(this); return k === 1 ? r : new DOMRect(r.x / k, r.y / k, r.width / k, r.height / k); };
+  /* the window's size in the page's own units (window.innerWidth stays the screen's, so the mouse and test tools still line up) */
+  window.scVW = function(){ return window.innerWidth / k; }; window.scVH = function(){ return window.innerHeight / k; };
+  set(); vp(); window.addEventListener('resize', function(){ set(); vp(); });
+})();
+</script>
 <!--
   SimpleCare patient portal. Rebuilt 30 Nov 2026 on the design system, with the physician portal's shell, tables, drawers and row actions
   (assets/design-system + assets/portal-kit). Phone first. Every control is a design-system component; this page adds data and behaviour only.
@@ -68,7 +90,7 @@
   .pt-prog .sv-progress{width:100%;}
   .pt-prog .sv-progress > span:last-child{display:none;}
   .pt-count{font-size:28px;line-height:34px;font-weight:700;font-variant-numeric:tabular-nums;}
-  .pt-letter{white-space:pre-wrap;font-size:15.5px;line-height:24px;max-width:68ch;overflow-wrap:anywhere;outline:none;}
+  .pt-letter{white-space:pre-wrap;font-size:15.5px;line-height:24px;max-width:var(--read);overflow-wrap:anywhere;outline:none;}
   .pt-mail{padding:16px;border-radius:var(--radius-xs);background:var(--wash);display:grid;gap:8px;}
   .pt-edit{display:inline-flex;margin-left:6px;vertical-align:-3px;color:var(--ink-soft);}
   .pt-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;}
@@ -206,6 +228,28 @@
   .pt-why .f{padding:12px 16px 16px;}
   body:has(.pt-why:not([hidden])) #ai-launcher{display:none;}
   @media (max-width:767px){ .pt-why{inset:0;width:auto;max-height:none;border-radius:var(--radius-none);} .bk-row{flex-direction:column;align-items:stretch;} .bk-row > .bk-acts{margin-top:0;} .bk-row > .bk-acts .sv-button{flex:1;min-height:44px;} }
+</style>
+<style>
+/* Big screens (Daniel, 20 Dec): the content keeps a readable width in the middle, and full-height panels use the window's size in the page's own units */
+/* ===== Reading rules (Ani, 20 Dec; the same as the doctor portal): reading text at most about 65 characters a line, also in
+   tables (the spare width goes to the gaps); sentences 15 to 16 px; grey only for one short line; text wraps, never cut off. ===== */
+:root{--read:30em;}   /* about 70 letters a line: in Lato "65ch" (65 zeros) holds about 86 letters, so the measure is set in em */
+p, li, blockquote, figcaption{max-width:var(--read);}
+.pk-lines{font-size:15px;line-height:22px;}
+.pk-lines > *{max-width:var(--read);}
+html.sc-big{--big-cap:1440px;}
+html.sc-big .si-side{min-height:var(--scvh);}
+html.sc-big .pt-why{width:min(384px,calc(var(--scvw) - 48px));max-height:min(560px,calc(var(--scvh) - 48px));}
+html.sc-big body .main > .topbar, html.sc-big body .main > .main-inner{padding-left:max(34px, calc((100% - var(--big-cap)) / 2)) !important;padding-right:max(34px, calc((100% - var(--big-cap)) / 2)) !important;}
+html.sc-big .app{min-height:var(--scvh);}
+html.sc-big .sidebar{height:var(--scvh);}
+html.sc-big .pk-pop{max-height:calc(var(--scvh) - 96px);}
+html.sc-big .sv-modal{max-width:calc(var(--scvw) - 2 * var(--spacing-lg));max-height:calc(var(--scvh) - 2 * var(--spacing-lg));}
+html.sc-big .sv-modal.sv-drawer{height:calc(var(--scvh) - 2 * var(--spacing-lg));}
+html.sc-big .sv-modal.sv-drawer.pk-drw{width:min(560px,calc(var(--scvw) - 32px));}
+html.sc-big .sv-modal.sv-dialog{max-width:calc(var(--scvw) - 32px);}
+html.sc-big #pk-snack{max-width:calc(var(--scvw) - 32px);}
+html.sc-big #pk-snack .sv-snack{max-width:min(560px,calc(var(--scvw) - 32px));}
 </style>
 </head>
 <body class="mode-v1">
