@@ -556,6 +556,7 @@ function ptlPull(live){
   });
   for(var i = CALLBACKS.length - 1; i >= 0; i--) if(CALLBACKS[i].ptl && !d.calls.some(function(c){ return c.id === CALLBACKS[i].id; })) CALLBACKS.splice(i, 1);
   for(var j = FAXES.length - 1; j >= 0; j--) if(FAXES[j].ptl && !d.docs.some(function(u){ return u.id === FAXES[j].id; })) FAXES.splice(j, 1);
+  var cn = ptTalks().length * 1000 + ptAsks().length; if(live && cn > (window.CARE_N || 0)) news.push(ptTalks().length * 1000 > (window.CARE_N || 0) ? 'A patient wants to talk to a person' : 'Cedar prepared something to approve'); window.CARE_N = cn;
   if(READY){ renderCallbacks(); renderFaxes(); }
   news.forEach(function(t){ toast(t, 'information'); });
 }
@@ -674,8 +675,9 @@ function callRow(c){
 var CT_COLS = [['Patient', '18%'], ['Why', '24%'], ['What Cedar did', ''], ['Status', '15%'], ['', '204px']];
 function renderCallbacks(){
   var by = function(k){ return CALLBACKS.filter(function(c){ return c.st === k; }).sort(function(a, b){ return (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0); }).map(callRow); };
-  $('screen-callbacks').innerHTML = CALLBACKS.length ? pkTable('Contact', CT_COLS, [{label:'Cedar calling', rows:by('calling')}, {label:'With the Canadian desk', rows:by('desk')}, {label:'Done by Cedar, to review', rows:by('done')}], {pin:true}) : pkEmpty('Nothing to review', 'Cedar’s calls and messages to patients come here.');
-  pkFlag('callbacks', CALLBACKS.length, !CALLBACKS.some(function(c){ return c.urgent || c.st === 'desk'; }));
+  var K = ptTalks(), Q = ptAsks();
+  $('screen-callbacks').innerHTML = CALLBACKS.length + K.length + Q.length ? pkTable('Contact', CT_COLS, [{label:'Patients who want a person', rows:K.map(talkRow)}, {label:'Prepared by Cedar, to approve', rows:Q.map(askRow)}, {label:'Cedar calling', rows:by('calling')}, {label:'With the Canadian desk', rows:by('desk')}, {label:'Done by Cedar, to review', rows:by('done')}], {pin:true}) : pkEmpty('Nothing to review', 'Cedar’s calls and messages to patients come here.');
+  pkFlag('callbacks', CALLBACKS.length + K.length + Q.length, !K.length && !CALLBACKS.some(function(c){ return c.urgent || c.st === 'desk'; }));
   renderToday();
 }
 function openCall(id){
@@ -699,6 +701,38 @@ function ctProblem(id){
   pkClose(); renderCallbacks(); toast('Sent to ' + DOC + '’s Oversight · ' + who(c.patient));
 }
 function ctDesk(id){ var c = byId(CALLBACKS, id); c.st = 'desk'; c.did = c.did + ' Handed to the Canadian desk.'; pkClose(); renderCallbacks(); toast('Sent to the Canadian desk · ' + who(c.patient)); }
+/* ---------- what patients asked Cedar for in their portal (Daniel, 21 Dec) ----------
+   The patient asks, the conversation is saved to the chart, Cedar prepares, a medical office assistant approves here, Cedar confirms to the
+   patient in the same thread. "Talk to a person" hands over the whole conversation, and the assistant's answer shows in that thread.
+   A conversation can say anything about the patient, so only the Canadian desk reads and answers it; the engineer sees a case number. */
+function ptAsks(){ return (ptlGet().asks || []).filter(function(a){ return a.status === 'approve'; }); }
+function ptTalks(){   /* patients whose last word is waiting for a person */
+  var by = {}, C = ptlGet().chat || []; C.forEach(function(m){ var x = by[m.patient] = by[m.patient] || {patient:m.patient, open:false, last:null}; if(m.person) x.open = x.ask = true; else if(m.back) x.open = false; else if(m.who === 'Dolly') x.ask = false; else if(m.who === 'patient'){ x.last = m; if(x.open) x.ask = true; } });
+  return Object.keys(by).map(function(k){ return by[k]; }).filter(function(x){ return x.open && x.ask; });
+}
+function ptChat(name){ var L = (ptlGet().chat || []).filter(function(m){ return m.patient === name && !m.back; }).slice(-20);
+  return L.length ? '<ul class="pk-list">' + L.map(function(m){ return '<li><span class="s">' + (m.who === 'patient' ? scEsc(name) : m.who) + ' · ' + ptlHM(m.at) + '</span>' + scEsc(m.text) + '</li>'; }).join('') + '</ul>' : '<p>Asked from a button in the portal, with no conversation.</p>'; }
+function deskOnly(){ return {main:{label:'With Canadian desk', js:"toast('Only the Canadian desk opens patient conversations','information')", icon:'shield-check', title:'Only the Canadian desk opens patient conversations'}}; }
+function askRow(a){ return [pt(a.patient), pkCell('<span class="pk-lines">' + (ENG() ? 'Request from the patient portal' : scEsc(a.title)) + '</span>'), pkCell('<span class="pk-lines">' + (ENG() ? 'Prepared for the Canadian desk' : cdLine(a.what)) + '</span>'), pkTags(SC.html('Tag', {color:'information', startIcon:'clock-time'}, 'To approve')),
+  pkActs(ENG() ? deskOnly() : {icons:[{icon:'eye-on', js:"openAsk('" + a.id + "')", title:'Read the conversation first'}], main:{label:'Approve', icon:'check', js:"askDone('" + a.id + "')", title:'Approve it. Cedar does it and confirms to the patient'}})]; }
+function talkRow(x){ return [pt(x.patient), pkCell('<span class="pk-lines">' + (ENG() ? 'Wants to talk to a person' : x.last ? '“' + scEsc(x.last.text) + '”' : 'Wants to talk to a person') + '</span>'), pkCell('<span class="pk-lines">' + cdLine('Passed on the conversation with its history.') + '</span>'), pkTags(SC.html('Tag', {startIcon:'user'}, 'Wants a person')),
+  pkActs(ENG() ? deskOnly() : {main:{label:'Answer', js:"openTalk('" + scJs(x.patient) + "')", title:'Read the conversation and answer in the same thread', icon:'chat-message'}})]; }
+function askSet(id, o){ var d = ptlGet(), a = (d.asks || []).filter(function(x){ return x.id === id; })[0]; if(!a) return null; Object.assign(a, o, {by:'Dolly', doneAt:Date.now()}); ptlPut(d); renderCallbacks(); return a; }
+function askDone(id){ var a = askSet(id, {status:'done'}); pkClose(); if(a) toast('Approved · Cedar confirms to ' + a.patient); }
+function openAsk(id){
+  var a = (ptlGet().asks || []).filter(function(x){ return x.id === id; })[0]; if(!a) return;
+  pkDrawer({title:a.title, description:a.patient + ' · asked ' + ptlHM(a.at) + ' in the patient portal', body:cdCard('What Cedar prepared', '<p>' + scEsc(a.what) + '</p>') + pkSec('What the patient hears when you approve', '<p>' + scEsc(a.done) + '</p>') + pkSec('Conversation', ptChat(a.patient), 'Saved to the chart.') +
+    pkSec('Can’t be done?', '<div class="pk-form">' + pkArea({label:'Tell the patient why', id:'ask-why', placeholder:'For example: that time is full. Is tomorrow morning fine?'}) + '</div>'),
+    foot:[{label:'Don’t approve', js:"askNo('" + a.id + "')", icon:'x', title:'Send your reason to the patient instead'}, {label:'Approve', js:"askDone('" + a.id + "')", icon:'check', title:'Cedar does it and confirms to the patient'}]});
+}
+function askNo(id){ var v = ($('ask-why').value || '').trim(); if(!v){ pkErr('ask-why', 'Write the reason first. The patient reads it.'); return; } var a = askSet(id, {status:'declined', why:v}); pkClose(); if(a) toast('Sent to ' + a.patient); }
+function openTalk(name){
+  pkDrawer({title:name, description:'Conversation from the patient portal', body:pkSec('Conversation', ptChat(name), 'Saved to the chart.') + pkSec('Your answer', '<div class="pk-form">' + pkArea({label:'Message', id:'tk-ans', placeholder:'Hi, it’s Dolly at Dr. Pannozzo’s office.'}) + '</div>', 'It shows in the patient’s portal, in the same thread. They get a text or email with a link only.'),
+    foot:[{label:'Back to Cedar', js:"talkBack('" + scJs(name) + "')", icon:'ai', title:'You are done: Cedar answers this patient again'}, {label:'Send', js:"talkSend('" + scJs(name) + "')", icon:'send', title:'Send your answer to the patient'}], focus:'#tk-ans'});
+}
+function talkPush(name, o){ var d = ptlGet(); d.chat = d.chat || []; d.chat.push(Object.assign({id:'C' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), patient:name, at:Date.now(), who:'Dolly'}, o)); ptlPut(d); renderCallbacks(); }
+function talkSend(name){ var v = ($('tk-ans').value || '').trim(); if(!v){ pkErr('tk-ans', 'Write your answer first.'); return; } talkPush(name, {text:v}); pkClose(); toast('Sent to ' + name); }
+function talkBack(name){ talkPush(name, {who:'Cedar', text:'Back with Cedar.', back:true}); pkClose(); toast('Cedar answers ' + name + ' again'); }
 /* the demo's Cedar phones a patient who asked for a call in their portal */
 function cedarCall(c){
   setTimeout(function(){
