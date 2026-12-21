@@ -13507,10 +13507,11 @@ function taskCard(t){
   '</div>';
 }
 
-/* Daniel's four views (labels in sentence case) */
-var TK_FILTERS = ['All active', 'Assigned to team', 'Assigned to Dr. Pannozzo', 'Completed'];
+/* Daniel's views (labels in sentence case). Ani, 20 Dec: the doctor's own tasks come first and open by default; the All active tab is gone.
+   'All active' stays in TK_KEY only as the internal "no filter" the From Slack view uses. */
+var TK_FILTERS = ['Assigned to Dr. Pannozzo', 'Assigned to team', 'Completed'];
 var TK_KEY = {'All active':'all', 'Assigned to team':'team', 'Assigned to Dr. Pannozzo':'doc', 'Completed':'done'};
-var TK_ON = 'All active';
+var TK_ON = 'Assigned to Dr. Pannozzo';
 var TK_OPEN = {urgent:true, high:true, routine:true};
 function tkSet(f){ TK_ON = f; renderTasks(); }
 
@@ -17471,7 +17472,7 @@ DOC_TASKS.unshift(
 );
 (function(){
   if(typeof TK_FILTERS === 'undefined') return;
-  TK_FILTERS.splice(3, 0, 'From Slack'); TK_KEY['From Slack'] = 'slack';
+  TK_FILTERS.splice(TK_FILTERS.indexOf('Completed'), 0, 'From Slack'); TK_KEY['From Slack'] = 'slack';
   var _tkRow = tkRow;
   tkRow = function(t){
     var h = _tkRow(t);
@@ -17506,7 +17507,7 @@ function lopCedarLite(){
   box.innerHTML = '<div class="lop-clh"><span class="lop-clm" aria-hidden="true">' + (typeof AI_MARK !== 'undefined' ? AI_MARK : '') + '</span><b>Cedar Lite</b>' +
     scInfoHtml('Rules only, no AI and no clinical answers: overdue reminders, task status, routing to the person on duty and nudges about unsigned items. Ask "status of task 1042". CareConnect Rapid Access is one click from every chart.') + '</div>' +
     '<ul class="lop-cll">' + [back ? item(back, back === 1 ? 'task came back to you' : 'tasks came back to you', 'tkSet(\'Assigned to Dr. Pannozzo\')', 'Attempts ran out or a decision is needed') : '',
-      od ? item(od, od === 1 ? 'task overdue' : 'tasks overdue', 'tkSet(\'All active\')', 'Overdue tasks, on top in each band') : '',
+      od ? item(od, od === 1 ? 'task overdue' : 'tasks overdue', 'tkSet(\'' + (open.some(function(t){ return t.due === 'Overdue' && t.to.indexOf('Pannozzo') > -1; }) ? 'Assigned to Dr. Pannozzo' : 'Assigned to team') + '\')', 'Overdue tasks, on top in each band') : '',
       loops ? item(loops, loops === 1 ? 'result loop overdue' : 'result loops overdue', 'showScreen(\'inbox\');RI.tab=\'overdue\';riRender()', 'Open the Overdue tab in the Inbox') : '',
       uns ? item(uns, uns === 1 ? 'report waiting for your sign-off' : 'reports waiting for your sign-off', 'showScreen(\'inbox\');RI.tab=\'review\';riRender()', 'Open To review in the Inbox') : ''].join('') + '</ul>' +
     '<form class="lop-clq" onsubmit="event.preventDefault();lopAsk(this)">' + SC.html('Input', {label:'Ask Cedar Lite', id:'lop-q', placeholder:'Ask Cedar Lite: status of task 1042'}) + '</form><p class="lop-cla" id="lop-cla" aria-live="polite"></p>';
