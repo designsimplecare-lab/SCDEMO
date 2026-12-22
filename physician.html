@@ -8026,6 +8026,17 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
   /* Ani, 20 Nov ("scroll should not move tabs up"): in the Chart drawer the search line and the tabs stay at the top while the section scrolls */
   #screen-patientchart #pcv-c.cs-v2.v2-chart-open #v2p-chart .cs-fc-hd{position:sticky;top:-16px;z-index:6;margin-top:-16px;padding-top:16px;background:var(--paper);box-shadow:0 12px 0 var(--paper);}
   #screen-patientchart #pcv-c.cs-v2.v2-chart-open #v2p-chart #cs-tabs{position:sticky;top:56px;z-index:6;background:var(--paper);box-shadow:0 8px 0 var(--paper);}
+  /* Daniel, 22 Dec: twelve sections don't fit in a row; from 1000px they are a list on the left that stays put, narrower than that a row that scrolls */
+  @media (min-width:1000px){
+    #screen-patientchart #pcv-c.cs-v2.v2-chart-open #v2p-chart .cs-fc{grid-template-columns:192px minmax(0,1fr);column-gap:20px;align-items:start;}
+    #screen-patientchart #pcv-c.cs-v2.v2-chart-open #v2p-chart .cs-fc > *{grid-column:2;}
+    #screen-patientchart #pcv-c.cs-v2.v2-chart-open #v2p-chart .cs-fc > .cs-fc-hd{grid-column:1 / -1;}
+    #screen-patientchart #pcv-c.cs-v2.v2-chart-open #v2p-chart .cs-fc > #cs-tabs{grid-column:1;grid-row:2;top:60px;background:none;box-shadow:none;}
+    #screen-patientchart #pcv-c.cs-v2.v2-chart-open #v2p-chart .cs-fc > .cs-pane{grid-row:2;min-width:0;}
+    #screen-patientchart #pcv-c.cs-v2.v2-chart-open #v2p-chart #cs-tabs .sv-tablist{flex-direction:column;align-items:stretch;overflow:visible;}
+    #screen-patientchart #pcv-c.cs-v2.v2-chart-open #v2p-chart #cs-tabs .sv-tab{justify-content:flex-start;padding:0 12px;border-radius:var(--radius-xs,8px);}
+    #screen-patientchart #pcv-c.cs-v2.v2-chart-open #v2p-chart #cs-tabs .sv-tab[aria-selected="true"]{box-shadow:none;background:var(--panel);font-weight:600;}
+  }
   #tl2 .sv-tag,#tl2 .sv-tag .truncate{font-size:14px;}
   #tl2 .tl-tagbtn{padding:0;border:0;background:none;cursor:pointer;border-radius:var(--radius-2xs);}
   #tl2 .tl-tagbtn:hover .sv-tag{filter:brightness(.96);text-decoration:underline;text-underline-offset:2px;}
@@ -9427,6 +9438,8 @@ dialog#ri-drw{max-width:none;}
 <script src="assets/design-system/simplecare-icons.js?v=2026-11-29f"></script>
 <script src="assets/design-system/simplecare-ui.js?v=2026-11-29f" defer></script>
 <script src="assets/portal-kit/sc-fixes.js?v=2026-12-21" defer></script>
+<!-- Document labels (SC-LAB-001 v2.6) and the chart section each document goes to; shared with the MOA portal -->
+<script src="assets/portal-kit/labels.js?v=2026-12-22"></script>
 
 <style id="ui-audit-28nov">
 /* Portal-wide audit (Ani, 28 Nov: "audit everywhere and find similar issues"). Text at least 14px everywhere */
@@ -10292,11 +10305,14 @@ html.sc-big body .main > .topbar, html.sc-big body .main > .main-inner{padding-l
               <section class="v2-card cs-lv-card" aria-labelledby="cs-lv-h"><h4 class="v2-loh" id="cs-lv-h">Lab values</h4><div id="cs-lv"></div></section>
               <section class="v2-card cs-req-card" aria-labelledby="cs-req-h"><h4 class="v2-loh" id="cs-req-h">Labs by requisition</h4><div id="cs-req"></div></section>
               <section class="v2-card cs-lo-card" aria-labelledby="cs-lo-h"><h4 class="v2-loh" id="cs-lo-h">Orders</h4><div class="lab-orders-mount"></div></section>
+              <!-- Daniel, 22 Dec: every lab, microbiology, pathology, diagnostic and screening report, by its label; opens the source document -->
+              <section class="v2-card" aria-label="Reports"><div class="cs-dst" id="cs-f-results"></div></section>
               <div id="vcp-results"></div>
               <div class="vc-block" id="vc-resrail" hidden></div>
               <!-- Daniel, 26 Sep: "I get my patient's to work." Hidden when the patient has reported nothing. -->
               <div class="vc-block" id="vc-pr" hidden></div>
             </div>
+            <div class="cs-pane" id="csp-imaging" role="tabpanel" aria-labelledby="cst-imaging" tabindex="-1" hidden><div class="vc-block cs-dst" id="cs-f-imaging"></div></div>
             <div class="cs-pane" id="csp-medications" role="tabpanel" aria-labelledby="cst-medications" tabindex="-1" hidden>
               <div class="vc-block cs-dst" id="vc-medrail"></div>
             </div>
@@ -10310,6 +10326,8 @@ html.sc-big body .main > .topbar, html.sc-big body .main > .main-inner{padding-l
               <div class="vc-block cp-block care-plan-mount"></div>
             </div>
             <div class="cs-pane" id="csp-consults" role="tabpanel" aria-labelledby="cst-consults" tabindex="-1" hidden><div class="vc-block cs-dst" id="cs-consults"></div></div>
+            <div class="cs-pane" id="csp-procedures" role="tabpanel" aria-labelledby="cst-procedures" tabindex="-1" hidden><div class="vc-block cs-dst" id="cs-f-procedures"></div></div>
+            <div class="cs-pane" id="csp-surgical" role="tabpanel" aria-labelledby="cst-surgical" tabindex="-1" hidden><div class="vc-block cs-dst" id="cs-f-surgical"></div></div>
             <div class="cs-pane" id="csp-documents" role="tabpanel" aria-labelledby="cst-documents" tabindex="-1" hidden><div class="vc-block cs-dst" id="cs-docs"></div></div>
             <div class="cs-pane" id="csp-messages" role="tabpanel" aria-labelledby="cst-messages" tabindex="-1" hidden><div class="vc-block cs-dst" id="cs-msgs"></div></div>
             <div class="cs-pane cs-sres-p" id="csp-search" role="region" aria-label="Search results" tabindex="-1" hidden><div id="cs-sres"></div></div>
@@ -10706,7 +10724,7 @@ html.sc-big body .main > .topbar, html.sc-big body .main > .main-inner{padding-l
         <div class="doc-row"><span class="doc-kind rx">RX</span><span class="doc-name">Prescription &ndash; Shoppers Drug Mart &ndash; 2026.07.23</span><span class="doc-st ok">Fax Completed</span><span class="doc-t">07:18 PM</span></div>
         <div class="doc-row"><span class="doc-kind lab">LAB</span><span class="doc-name">Renal function panel &mdash; 2026.07.23</span><span class="doc-st warn">Fax Pending</span><span class="doc-t">06:54 PM</span></div>
         <div class="doc-row"><span class="doc-kind lab">LAB</span><span class="doc-name">Lab Work &mdash; 2026.07.23</span><span class="doc-st ok">Fax Delivered</span><span class="doc-t">06:25 PM</span></div>
-        <div class="doc-row"><span class="doc-kind img">IMG</span><span class="doc-name">Ultrasound &mdash; Abdomen complete &mdash; 2026.07.23</span><span class="doc-st ok">Fax Delivered</span><span class="doc-t">06:20 PM</span></div>
+        <div class="doc-row"><span class="doc-kind img">IMG</span><span class="doc-name">Imaging Requisition &mdash; Ultrasound Abdomen &mdash; 2026.07.23</span><span class="doc-st ok">Fax Delivered</span><span class="doc-t">06:20 PM</span></div>
         <div class="doc-row"><span class="doc-kind ref">REF</span><span class="doc-name">Referral &mdash; Dermatology &mdash; Vancouver &mdash; 2026.04.10</span><span class="doc-st warn">Fax Pending</span><span class="doc-t">06:18 PM</span></div>
         <div class="doc-row"><span class="doc-kind form">FORM</span><span class="doc-name">EI Note &mdash; 2026.04.09</span><span class="doc-st ok">Fax Completed</span><span class="doc-t">06:16 PM</span></div>
         <div class="doc-row"><span class="doc-kind form">FORM</span><span class="doc-name">Return To Work &mdash; 2026.04.09</span><span class="doc-st ok">Fax Completed</span><span class="doc-t">06:12 PM</span></div>
@@ -13136,7 +13154,7 @@ var TASK_PRIO = {
 var PRIO_ORDER = ['urgent','high','routine'];
 
 var DOC_TASKS = [
-  /* SC-LAB-001 v2.0: a Received Form gives the doctor a task; it closes when the form is signed and sent (to the patient, or by fax to the insurer when the patient asks) */
+  /* SC-LAB-001 v2.6: a Received Form gives the doctor a task. The form is Completed when signed; the task closes when it has also been sent (to the patient, or by fax to the insurer when the patient asks) */
   { id:'tf1', formId:'fi1', formChart:'Carol-Anne Feldman, 44F', title:'Complete form: Short Term Disability', type:'Documents', prio:'routine', age:0,
     to:'Dr. D. Pannozzo', role:'Physician', patient:'Carol-Anne Feldman', preferred:'Carol', chart:'#2251',
     verified:true, status:'open', carried:0, due:'This week', dueIn:7, note:'Received today from the patient. Sign it and send it to complete it.' },
@@ -13150,12 +13168,12 @@ var DOC_TASKS = [
     patient:'Louise Tam', preferred:'Chickadee', chart:'#4417',
     verified:true, status:'open', carried:2, due:'Overdue', dueIn:-4,
     note:'Specialist declined the original referral. Needs a new match, then confirm with her by phone.' },
-  { id:'t3', title:'Imaging Requisition — Chest X-ray', type:'Imaging', prio:'routine', age:0,
+  { id:'t3', title:'Imaging Requisition — X-ray Chest 2 Views', type:'Imaging', prio:'routine', age:0,
     to:'Amrisha Singh', role:'MOA',
     patient:'Behdis Maleki', preferred:'Behdis', chart:'#5120',
     verified:true, status:'open', carried:0, due:'Sep 24', dueIn:11,
     note:'Send to Royal Inland. Flag that the last requisition was rejected for a missing field.' },
-  { id:'t4', title:'Lab Requisition — Ferritin and complete blood count', type:'Lab Work', prio:'routine', age:1,
+  { id:'t4', title:'Lab Requisition — Hematology Profile, Ferritin', type:'Lab Work', prio:'routine', age:1,
     to:'Dolly', role:'MOA',
     patient:'Behdis Maleki', preferred:'Behdis', chart:'#5120',
     verified:true, status:'open', carried:1, due:'Sep 26', dueIn:13,
@@ -13169,7 +13187,7 @@ var DOC_TASKS = [
      line should say what is wrong in under five words -- "Don't keep it a mystery." -- and
      imaging and consult reports rarely need urgent review. There is no report behind it to
      draw a finding from, so it goes rather than being given an invented one. */
-  { id:'t7', title:'Imaging Report — Abdominal ultrasound, to sign off', type:'Imaging', prio:'routine', age:1,
+  { id:'t7', title:'Sign off: Imaging Report — Ultrasound Abdomen', type:'Imaging', prio:'routine', age:1,
     to:'Dr. D. Pannozzo', role:'Physician',
     patient:'Carol-Anne Feldman', preferred:'Carol', chart:'#2251',
     verified:true, status:'open', carried:1, due:'Overdue', dueIn:-2,
@@ -13742,13 +13760,21 @@ function sclFormIn(o){
     chart:'', verified:true, status:'open', carried:0, due:'This week', dueIn:7, note:'Received today, filed by Dolly. Sign it and send it to complete it.'});
   return true;
 }
+/* a consult, procedural or surgical report Dolly filed: in the inbox to sign off, and in its section of the chart (Daniel, 22 Dec) */
+function sclRow(x){
+  var t = {'Procedure Report':'Procedure', 'Operative Report':'Surgical'}[LB.type(x.label)], c = t && sclChart(x.patient), pt = '';
+  if(!c || RI_ROWS.some(function(r){ return r.id === x.id; })) return ''; for(var k in RI_PT) if(RI_PT[k].chart === c) pt = k; if(!pt) return '';
+  var D = new Date(x.at), d = (/(\d{4})\.(\d\d)\.(\d\d)/.exec(x.label) || []), day = function(m, n){ return n + ' ' + RI_MONTHS[m]; };
+  RI_ROWS.push({id:x.id, pt:pt, type:t, lbl:x.label, via:'Fax', fax:true, from:x.from, pages:'1 of 1', rec:day(D.getMonth(), D.getDate()) + ', ' + rxNow(), seenOn:d[3] ? day(+d[2] - 1, +d[3]) : '', text:(x.text || []).join(' ')});
+  return LB.type(x.label) + ' to sign off: ' + x.patient;
+}
 function sclFiled(live){
-  var n = [];
+  var n = [], nr = (sclGet().filed || []).map(sclRow).filter(Boolean); n = n.concat(nr); if(nr.length && typeof riRender === 'function') riRender();
   (sclGet().forms || []).forEach(function(o){ if(sclFormIn(o)) n.push('New form to complete: ' + o.form + ', ' + o.patient); });
   (ptlGet().docs || []).forEach(function(u){ if(u.status !== 'filed') return; var nm = u.name.replace(/\.[a-z0-9]{2,5}$/i, '');
     if(/form/i.test(nm)){ if(sclFormIn({id:u.id, patient:u.patient, form:nm.charAt(0).toUpperCase() + nm.slice(1), at:u.filedAt || u.at, from:'Added by the patient in the patient portal; filed by Dolly'})) n.push('New form to complete: ' + nm + ', ' + u.patient); return; }
     var c = sclChart(u.patient); if(!c) return; var L = PF[c] = PF[c] || []; if(L.some(function(f){ return f.id === u.id; })) return; var iso = rxIso(new Date(u.at));
-    L.unshift({id:u.id, cat:'other', n:'Patient Document — ' + nm + ' — ' + iso.replace(/-/g, '.'), d:lfpYmd(iso), iso:iso, pages:u.size || '1 page', read:'Filed by Dolly', text:['Uploaded by the patient in their portal.'], filed:sclHM()}); });
+    var G = LB.guess(nm); L.unshift({id:u.id, cat:{results:'lab', imaging:'imaging', consults:'consult', procedures:'procedure', surgical:'surgical'}[LB.sec(G.t)] || 'other', n:LB.build({t:G.t, de:G.de, rcv:iso}), d:lfpYmd(iso), iso:iso, pages:u.size || '1 page', read:'Filed by Dolly', text:['Uploaded by the patient in their portal.'], filed:sclHM()}); });
   if(!n.length) return; renderTasks(); if(live) n.forEach(function(t){ toast(t, 'information'); });
 }
 window.addEventListener('load', function(){ setTimeout(function(){ sclFiled(false); }, 50); });
@@ -16042,7 +16068,7 @@ RI_ROWS.push(
   /* Daniel, 28 Nov (further changes 5–7): pathology and procedure reports carry a suggested plan the doctor confirms on sign-off */
   {id:'r37', why:'211 Colon polyps', pt:'brandt', type:'Pathology', lab:'LifeLabs pathology', via:'Clinical Data Exchange', by:'Dr. K. Lam, Gastroenterology, Royal Jubilee', copy:true, acc:'LP-26-10214', col:'18 November, 10:40 AM', rec:'21 November, 4:15 PM', plan:'colon',
     bat:[{n:'Colon polyps, excision', r:[['Diagnosis', 'Tubular adenomas (3 polyps), low-grade dysplasia; no high-grade dysplasia or cancer', '', '', '']]}]},
-  {id:'r38', why:'211 Colon polyps', pt:'brandt', type:'Consult', via:'Fax', fax:true, from:'Gastroenterology, Dr. K. Lam', by:'Dr. K. Lam, Gastroenterology, Royal Jubilee', pages:'1–2 of 2', seenOn:'18 November', rec:'20 November, 2:30 PM', plan:'colon', proc:{size:12, n:3, complete:true},
+  {id:'r38', why:'211 Colon polyps', pt:'brandt', type:'Procedure', via:'Fax', fax:true, from:'Gastroenterology, Dr. K. Lam', by:'Dr. K. Lam, Gastroenterology, Royal Jubilee', pages:'1–2 of 2', seenOn:'18 November', rec:'20 November, 2:30 PM', plan:'colon', proc:{size:12, n:3, complete:true},
     text:'Colonoscopy: complete to the caecum, good preparation. 3 polyps removed completely (12 mm, 6 mm and 4 mm; sigmoid and transverse colon). No other findings.'},
   {id:'r39', why:'211 Colon polyps', pt:'olsen', type:'Pathology', lab:'LifeLabs pathology', via:'Clinical Data Exchange', by:'Dr. K. Lam, Gastroenterology, Royal Jubilee', copy:true, acc:'LP-26-10388', col:'20 November, 9:15 AM', rec:'22 November, 7:05 AM', plan:'colon',
     bat:[{n:'Colon polyp, excision', r:[['Diagnosis', 'Tubular adenoma (1 polyp), low-grade dysplasia', '', '', '']]}]},
@@ -16115,8 +16141,8 @@ function riIsNew(r){ return !!r.rec && riTime(r.rec) > riTime(RI_LASTVISIT); }
 function riDays(d){ var m = /(\d{1,2}) (\w+)( \d{4})?/.exec(d || ''); if(!m) return null; var t = /(\d{1,2}) (\w+)/.exec(RI_TODAY);
   return Math.round((Date.UTC(2026, RI_MONTHS.indexOf(t[2]), +t[1]) - Date.UTC(m[3] ? +m[3] : 2026, RI_MONTHS.indexOf(m[2]), +m[1])) / 864e5); }
 /* ============================================================================
-   Document labels (Simple Care Labelling Standard SC-LAB-001 v2.0, 30 Nov 2026; forms and medical notes are in Chart > Documents, dcLabel).
-   Label: Document Type — Description / Panel Name — Source — Date — Remaining (when verified) — source-identified amendment.
+   Document labels (Labelling Standard SC-LAB-001 v2.6, 22 Dec 2026; the rules are in assets/portal-kit/labels.js; forms and medical notes: dcLabel).
+   Label: Document Type — Description — Source — Date — Amendment. No laboratory or imaging facility, no college number, no "Remaining".
    Built from approved fields only; the original document is never changed. No patient names, health numbers, birth dates,
    results, diagnoses, internal identifiers or medication names in a label. Fields that are not available are left out, never guessed.
    ========================================================================= */
@@ -16127,6 +16153,8 @@ var RI_DIR = {
   'Valley Medical Laboratories':{name:'Valley Medical Laboratories'}, 'Coastal Diagnostics':{name:'Coastal Diagnostics'},
   'London Drugs, Fort Street':{name:'London Drugs, Fort Street', short:'London Drugs Fort St'}, 'Shoppers Drug Mart, Douglas Street':{name:'Shoppers Drug Mart, Douglas Street', short:'Shoppers Douglas St'},
   'Cardiology, Dr. S. Rao':{doc:'Dr. S. Rao', college:'CPSBC', reg:'31207', spec:'Cardiology'}, 'Nephrology, Dr. P. Wong':{doc:'Dr. P. Wong', college:'CPSBC', reg:'22907', spec:'Nephrology'},
+  'Urology, Dr. A. Singh':{doc:'Dr. A. Singh', college:'CPSBC', reg:'27745', spec:'Urology'}, 'Gynecology, Dr. H. Nakamura':{doc:'Dr. H. Nakamura', college:'CPSBC', reg:'33018', spec:'Gynecology'},
+  'Nephrology, Dr. T. Varga':{doc:'Dr. T. Varga', college:'CPSBC', reg:'29466', spec:'Nephrology'},
   'Dermatology, Dr. R. Ahmed':{doc:'Dr. R. Ahmed', college:'CPSBC', reg:'18354', spec:'Dermatology'},
   'Gastroenterology, Dr. K. Lam':{doc:'Dr. K. Lam', college:'CPSBC', reg:'31842', spec:'Gastroenterology'}, 'Emergency, Dr. M. Osei':{doc:'Dr. M. Osei', college:'CPSBC', reg:'40263', spec:'Emergency'}
 };
@@ -16135,29 +16163,44 @@ var RI_DOCTYPE = {Bloodwork:'Lab Report', Urine:'Lab Report', Microbiology:'Micr
 var RI_MON = {January:1, February:2, March:3, April:4, May:5, June:6, July:7, August:8, September:9, October:10, November:11, December:12};
 function riYMD(t){ var m = /(\d{1,2}) ([A-Z][a-z]+)/.exec(t || ''); if(!m || !RI_MON[m[2]]) return ''; var mo = RI_MON[m[2]], d = +m[1]; return '2026.' + (mo < 10 ? '0' : '') + mo + '.' + (d < 10 ? '0' : '') + d; }
 function riUpTo3(L){ return L.length > 3 ? L.slice(0, 3).join(', ') + ' +' + (L.length - 3) + ' more' : L.join(', '); }
-function riTitleCase(t){ return String(t).replace(/,/g, '').replace(/\b([a-z])/g, function(m){ return m.toUpperCase(); }); }
+/* a pathology report is named by site, side and what was done (v2.6, type 13) */
+var RI_PATH = {'Skin biopsy, left shoulder':'Skin Shoulder Left Biopsy', 'Colon polyps, excision':'Colon Polyp Excision', 'Colon polyp, excision':'Colon Polyp Excision'};
 function riLabel(r){
-  var parts = [RI_DOCTYPE[r.type] || 'Unlabelled Clinical Document'], flag = '';
-  var lab = r.ex && r.ex.k === 'nolab' ? (RI.fix[r.id] ? r.ex.letter : null) : (r.lab || r.from), D = lab && RI_DIR[lab];
-  var verified = r.by === 'you' && !(r.ex && (r.ex.k === 'noacc' || r.ex.k === 'unmatched') && !RI.fix[r.id]);
+  if(r.lbl) return {text:r.lbl, flag:''};   /* labelled when it was filed in the MOA portal */
+  if(r.type === 'Scoring form') return {text:'', flag:''};   /* a questionnaire answered in the portal is not a document that arrived */
+  var o = {t:RI_DOCTYPE[r.type] || 'Unlabelled Clinical Document', de:'', src:''}, flag = '';
+  var lab = r.ex && r.ex.k === 'nolab' ? (RI.fix[r.id] ? r.ex.letter : null) : (r.lab || r.from), D = (lab && RI_DIR[lab]) || null;
+  var name = function(){ return D ? D.doc || D.short || D.name : ''; };
   if(r.bat){
-    var names = r.bat.map(function(b){ return b.n; }).filter(function(v, i, a){ return a.indexOf(v) === i; });
-    if(r.type === 'Pathology' || r.type === 'Imaging' || r.type === 'ECG') parts.push(riTitleCase(names[0]).replace('Electrocardiogram', 'ECG 12 Lead'));
-    else parts.push(r.ix && verified ? r.ix : riUpTo3(names));
-  } else if(D && D.spec) parts.push(D.spec + (r.type === 'Referral response' ? ' Referral' : ''));
-  else if(r.type === 'Hospital document' && /^Admission/.test(r.text || '')) parts.push('Admission');
-  else if(r.type === 'Pharmacy request' && /^Renewal/.test(r.text || '')) parts.push('Renewal');
-  if(D) parts.push(D.doc ? D.doc + ' (' + D.college + ' ' + D.reg + ')' : (D.short || D.name));
-  else if(lab || (r.ex && r.ex.k === 'nolab')) flag = 'Source not in the facility directory';
-  var ev = r.bat ? riYMD(r.col) : '';
-  parts.push(ev || 'Received ' + riYMD(r.rec));
-  var pend = []; (r.bat || []).forEach(function(b){ (b.pend || []).forEach(function(p){ pend.push(p); }); });
-  if(pend.length && verified) parts.push('Remaining: ' + riUpTo3(pend));
-  if(r.amend) parts.push(r.amend);
-  return {text:parts.join(' — '), flag:flag};
+    var ns = []; r.bat.forEach(function(b){
+      if(/^(Pathology|Imaging|ECG|Diagnostic|Screening|Microbiology)$/.test(r.type) || /culture$/i.test(b.n)) return ns.push(b.n);
+      if(/^(complete blood count|urinalysis|lipid panel|urine albumin|hemoglobin a1c|glucose|ferritin|vitamin b12|prostate|fit\b)/i.test(b.n) || !(b.r || []).length) ns.push(b.n);
+      else b.r.forEach(function(x){ ns.push(x[0]); }); });
+    /* the exams and swabs keep their own order; the tests follow the requisition, and only the ones reported in this document are named */
+    o.de = r.type === 'Pathology' ? RI_PATH[ns[0]] || LB.exam('', ns[0]) : r.type === 'Imaging' ? LB.exam('', ns[0]) : /^holter/i.test(ns[0]) ? 'Holter Monitor 48 Hour' : LB.tests(ns);
+    if(r.type === 'Pathology') o.src = name();
+    if(o.t === 'Lab Report' && r.bat.every(function(b){ return /culture$/i.test(b.n); })) o.t = 'Microbiology Report';
+    o.iso = riYMD(r.col);
+  } else {
+    var ref = D && D.spec;
+    if(r.type === 'Consult'){ o.de = ref || ''; o.src = name(); o.iso = riYMD(r.seenOn); }
+    else if(r.type === 'Procedure'){ o.de = LB.exam('', (/^([A-Za-z ]+):/.exec(r.text || '') || ['', ''])[1]); o.src = name(); o.iso = riYMD(r.seenOn); }
+    else if(r.type === 'Appointment notice'){ o.de = ref || ''; o.src = name(); o.iso = riYMD(r.appt); }   /* the date is the appointment's, and can be in the future */
+    else if(r.type === 'Referral status'){ if(/declin/i.test(r.status || '')){ o.t = 'Requisition Returned'; o.de = 'Referral'; } else { o.t = 'Referral Acknowledgement'; o.de = ref || ''; } o.src = name(); }
+    else if(r.type === 'Referral response'){ o.de = 'Referral'; o.src = name(); }
+    else if(r.type === 'Requisition returned'){ o.de = LB.exam('', (/^(.+?) requisition\b/i.exec(r.text || '') || ['', ''])[1]); o.src = name(); }
+    else if(r.type === 'Hospital document'){ if(/^Admission/.test(r.text || '')) o.de = 'Admission'; o.src = name(); o.iso = riYMD(r.adm); }
+    else if(r.type === 'Pharmacy request'){ o.de = /^Renewal/.test(r.text || '') ? 'Renewal' : ''; o.src = name(); }
+    else if(r.type === 'Medical records') o.de = 'Previous Clinic Records Transfer';
+    else o.src = name();
+  }
+  if(!D && !o.de && (lab || r.ex)) flag = 'Sender not in the directory';
+  if(!o.iso) o.rcv = riYMD(r.rec);
+  o.am = r.amend || '';
+  return {text:LB.build(o), flag:flag};
 }
 function riLabelHtml(r){ var L = riLabel(r);
-  return '<span class="ri-lab">' + csEsc(L.text) + (L.flag ? ' · ' + csEsc(L.flag) + scInfoHtml('This sender is not in the facility directory yet, so the label leaves the source out. It is flagged for directory review.') : '') + scInfoHtml('Document label (Simple Care Labelling Standard SC-LAB-001): type, what it is, source and date, built from approved fields only.') + '</span>'; }
+  return '<span class="ri-lab">' + csEsc(L.text) + (L.flag ? ' · ' + csEsc(L.flag) + scInfoHtml('This sender is not in the directory yet, so the label leaves the name out until someone checks it.') : '') + scInfoHtml('Document label, by the labelling standard: type, what it is, who sent it when that is allowed, and the date.') + '</span>'; }
 
 /* Daniel, 28 Nov (2): PLIS Volume 4E LabTx9.4: every date as yyyy/MMM/dd hh:mm (24-hour, the laboratory's local time), never "Today" */
 function riD(y, mo, d, hh, mm){ var p = function(n){ return (n < 10 ? '0' : '') + n; }; return y + '/' + mo.slice(0, 3) + '/' + p(+d) + (hh != null ? ' ' + p(hh) + ':' + p(+mm) : ''); }
@@ -16404,7 +16447,7 @@ function riBody(r){
       pre.map(function(b){ return '<div class="ri-k ri-g">Preliminary, ' + riSeen(b.seen).replace('Seen', 'seen') + ': ' + b.r.map(function(x){ return csEsc(x[0] + ': ' + x[1]); }).join(' · ') + '</div>'; }).join('') + '</div>';
   }).join('');
 }
-function riDocTitle(r){ if(r.title) return r.title; if(r.type === 'Referral status') return 'Referral ' + r.status; return r.type === 'Consult' ? 'Consult Report' : r.type === 'Referral response' ? 'Referral Returned' : r.type === 'Procedure' ? riCase((/^([A-Za-z ]+):/.exec(r.text || '') || ['', 'Procedure Report'])[1]) : r.type === 'Hospital document' ? 'Hospital Admission' : riCase(r.type); }
+function riDocTitle(r){ if(r.title) return r.title; if(r.lbl) return r.lbl.split(' — ')[1] || LB.type(r.lbl); if(r.type === 'Referral status') return 'Referral ' + r.status; return r.type === 'Consult' ? 'Consult Report' : r.type === 'Referral response' ? 'Referral Returned' : r.type === 'Procedure' ? riCase((/^([A-Za-z ]+):/.exec(r.text || '') || ['', 'Procedure Report'])[1]) : r.type === 'Hospital document' ? 'Hospital Admission' : riCase(r.type); }
 function riDoctor(n){ var k = Object.keys(RI_DIR).filter(function(x){ return RI_DIR[x].doc && String(n).indexOf(RI_DIR[x].doc) > -1; })[0]; return k ? RI_DIR[k].doc + ' (' + RI_DIR[k].reg + ')' : ''; }
 /* Daniel, 29 Nov (answer 17): the exact words of LabTx7.9 (Volume 4E) */
 var RI_WD = ['The requested report has been withdrawn from the patient\'s health record by the reporting organization.', 'For more information contact the reporting laboratory.'];
@@ -16413,7 +16456,7 @@ function riPages(r){ var m = /^(\d+)(?:–(\d+))?/.exec(r.pages || ''); if(!m) r
 function riFacts(r){
   var au = riDoctor(r.from || ''), who = csEsc(au ? String(r.from).split(',')[0] + ', ' + au : r.from || ''), B = function(t){ return '<b class="ri-b">' + csEsc(t) + '</b>'; };
   var F = [who + (r.svc ? ', ' + csEsc(r.svc) : '')], two = r.facts || '';
-  if(r.type === 'Consult') F.push(r.seenOn ? 'seen ' + csEsc(r.seenOn) : '', riPages(r));
+  if(r.type === 'Consult' || r.type === 'Procedure' || r.type === 'Surgical') F.push(r.seenOn ? (r.type === 'Consult' ? 'seen ' : 'done ') + csEsc(r.seenOn) : '', riPages(r));
   else if(r.type === 'Referral response') F.push(r.refOn ? 'referral of ' + csEsc(r.refOn) : '', riPages(r));
   else if(r.type === 'Appointment notice'){ F.push(r.appt ? 'appointment ' + B(r.appt) : '', csEsc(r.place || '')); two = r.refOn ? 'For the referral of ' + r.refOn : ''; }
   else if(r.type === 'Hospital document') F.push(r.adm ? 'admitted ' + B(r.adm) : '', riPages(r));
@@ -16739,6 +16782,7 @@ function riMoveTab(k, to){ var L = riXTabs(), i = L.indexOf(k); if(i < 0 || to <
 })();
 function riRender(){
   scMoreClose();
+  if(typeof PC_CURRENT !== 'undefined' && PC_CURRENT && document.querySelector('.v2-chart-open')) csFiledAll(PC_CURRENT);   /* a report signed off while its chart is open */
   var root = document.getElementById('ri-root'); if(!root || !(window.SC && SC.html)) return;
   /* Daniel, 28 Nov (further changes 2): clinical tabs first, then Requests and Notices; filing has left for the MOA portal */
   var home = riHome, tabOf = function(r){ var t = riSt(r); return t === 'review' ? home(r) : t; };
@@ -17137,8 +17181,9 @@ var RI_FAXES = [
 (function(){ if(typeof RI_SHIFT === 'undefined' || !RI_SHIFT) return;
   RI_V2_ROWS.forEach(function(r){ ['col', 'rec'].concat(r.keepText ? [] : ['text']).forEach(function(k){ r[k] = riShiftStr(r[k]); }); });   /* a letter's own dates are not moved */
   RI_FAXES.forEach(function(f){ f.at = riShiftStr(f.at); }); })();
-RI_DOCTYPE['Referral status'] = 'Referral Status'; RI_DOCTYPE['Requisition returned'] = 'Requisition Returned'; RI_DOCTYPE['Medical records'] = 'Medical Records';
-RI_DOCTYPE['Clinic notice'] = 'Administrative Correspondence'; RI_DOCTYPE['Records request'] = 'Records Request'; RI_DOCTYPE.Diagnostic = 'Diagnostic Report';
+RI_DOCTYPE['Referral status'] = 'Referral Acknowledgement'; RI_DOCTYPE['Requisition returned'] = 'Requisition Returned'; RI_DOCTYPE['Medical records'] = 'Clinical Correspondence';
+RI_DOCTYPE.Surgical = 'Operative Report'; RI_TYPES.push('Surgical');
+RI_DOCTYPE['Clinic notice'] = 'Administrative Correspondence'; RI_DOCTYPE['Records request'] = 'Administrative Correspondence'; RI_DOCTYPE.Diagnostic = 'Diagnostic Report';
 RI_TYPES.push('Diagnostic', 'Referral status', 'Requisition returned', 'Medical records', 'Clinic notice', 'Records request');
 RI_NAMES['Holter monitor (48 hour)'] = ['Holter monitor (48 hour)', 'Holter'];
 RI_V2_ROWS.forEach(function(r){ r.v2 = true; RI_ROWS.push(r); });
@@ -17212,7 +17257,7 @@ function riFaxView(){
     var ok = n === f.pages;
     /* Daniel, 6 Dec call 01:03:36 to 01:06:04 ("it should be just the raw faxes as they come in… we're going to apply the standard nomenclature that
        we already have"): the fax keeps every page as SRFax delivered it, opens whole, and carries a standard label of its own */
-    return '<section class="ri-wlp ri-fx"><div class="ri-wlh"><div><span class="ri-wcn">' + csEsc(riFaxName(f)) + scInfoHtml('Document label (Simple Care Labelling Standard SC-LAB-001) for the fax as it arrived: Received Fax, the sender, the date and time it arrived, the pages. The documents found in it carry their own labels below.') + '</span><span class="ri-g">' + csEsc(f.num) + ' · arrived ' + csEsc(f.at) + '</span></div>' +
+    return '<section class="ri-wlp ri-fx"><div class="ri-wlh"><div><span class="ri-wcn">' + csEsc(riFaxName(f)) + scInfoHtml('The fax as it arrived. Each document found in it has its own label below.') + '</span><span class="ri-g">' + csEsc(f.num) + ' · arrived ' + csEsc(f.at) + '</span></div>' +
       '<div class="ri-wcd">' + SC.html('Tag', {color:ok ? 'success' : 'neutral', startIcon:ok ? 'check' : 'warning'}, ok ? 'All ' + f.pages + (f.pages === 1 ? ' page' : ' pages') + ' accounted for' : (f.pages - n) + ' pages not accounted for') +
       '<span class="ri-g">' + docs.length + (docs.length === 1 ? ' document' : ' documents') + (aside.length ? ' · ' + aside.length + (aside.length === 1 ? ' page' : ' pages') + ' not filed' : '') + '</span>' +
       riB('secondary-main', 'Open the fax', 'riFaxRaw(\'' + f.id + '\')', 'See the whole fax as SRFax delivered it, every page in order, before it was split', 'file') + '</div></div>' +
@@ -17264,8 +17309,8 @@ function sdOpen(o){
   });
   lab(); d.showModal();
 }
-/* the raw fax's own label, in the standard's order: type — source — date and time — pages */
-function riFaxName(f){ var t = /(\d{1,2}):(\d{2}) (AM|PM)/.exec(f.at || ''), hm = t ? riHM(f.at) : ''; return ['Received Fax', f.from, (riYMD(f.at) + (hm ? ' ' + hm : '')).trim(), f.pages + (f.pages === 1 ? ' page' : ' pages')].join(' — '); }
+/* the whole fax is a delivery, not one document: it has a plain name; the documents in it carry the labels */
+function riFaxName(f){ return 'Fax from ' + f.from + ' · ' + f.pages + (f.pages === 1 ? ' page' : ' pages'); }
 /* the whole fax, page by page, as it arrived: nothing renamed or split */
 function riFaxRaw(fid){
   var f = RI_FAXES.filter(function(x){ return x.id === fid; })[0]; if(!f) return;
@@ -17366,7 +17411,7 @@ function sfSendOpen(){
   d.showModal();
 }
 /* ---------- the inbox: a submitted form is a result to sign off ---------- */
-RI_DOCTYPE['Scoring form'] = 'Scoring Form'; RI_TYPES.push('Scoring form');
+RI_TYPES.push('Scoring form');
 Object.keys(SF).forEach(function(chart){ var pt = Object.keys(RI_PT).filter(function(k){ return RI_PT[k].chart === chart; })[0]; if(!pt) return;
   SF[chart].res.forEach(function(x){ if(!x.id) return; var D = SF_DEFS[x.k];
     RI_ROWS.push({id:x.id, pt:pt, type:'Scoring form', sfx:x, sfc:chart, title:D.n + ' · ' + D.what, via:'Patient portal', by:'you', rec:x.at}); }); });
@@ -17732,7 +17777,7 @@ function riOpen(id, from){
   if(!RI.opened[id] && !from) RI.opened[id] = riNow();
   var P = r.pt && RI_PT[r.pt], st = riSt(r), k = riActOpen(r), A = RI_ACT[k];
   var who = P ? P.n : (r.ex && r.ex.name) || (r.ex ? 'Not for me' : r.from || 'Not about a patient');
-  var facts = [['Label', riLabel(r).text], ['Patient', P ? P.n + ' · ' + P.dob + ' · PHN ' + P.phn : (r.ex && r.ex.k === 'critunm' ? r.ex.name + ' · ' + r.ex.dob + ' · as written, not yet matched' : r.ex && r.ex.k === 'unmatched' ? r.ex.name + ' · ' + r.ex.dob + ' · PHN unreadable' : '—')],
+  var facts = [riLabel(r).text ? ['Label', riLabel(r).text] : null, P && P.chart && riLabel(r).text ? ['In the chart', LB.secName(riLabel(r).text)] : null, ['Patient', P ? P.n + ' · ' + P.dob + ' · PHN ' + P.phn : (r.ex && r.ex.k === 'critunm' ? r.ex.name + ' · ' + r.ex.dob + ' · as written, not yet matched' : r.ex && r.ex.k === 'unmatched' ? r.ex.name + ' · ' + r.ex.dob + ' · PHN unreadable' : '—')],
     r.nameAs ? ['Name on the report', r.nameAs + ' · filed by PHN and date of birth'] : null,
     ['Lab', r.lab && r.lab !== 'unknown' ? r.lab : r.from || (r.ex && r.ex.letter) || '—'], ['Accession number', r.acc || 'Not found on the report'],
     ['Ordered by', r.by ? (r.by === 'you' ? 'You' : r.by) : '—'], r.copy ? ['Copy to', 'You · the ordering doctor is responsible for follow-up'] : null,
@@ -23313,14 +23358,15 @@ function rsGrid(name, list){
    need to go into the respective category"; blood work "under where we put labs". One card at the top of Review (under a critical result). Cedar
    names each file by the labelling standard and picks its section; the doctor opens, changes or files it, one by one or all together. A filed
    file shows once, in its own section. DEMO DATA. */
-var PF_CAT = {lab:['Lab report', 'Results', 'results'], consult:['Consult report', 'Consults', 'consults'], imaging:['Imaging report', 'Documents', 'documents'], other:['Other', 'Documents', 'documents']};
+var PF_CAT = {lab:['Lab report', 'Results', 'results'], imaging:['Imaging report', 'Imaging', 'imaging'], consult:['Consult report', 'Consults', 'consults'], procedure:['Procedural report', 'Procedural reports', 'procedures'],
+  surgical:['Surgical report', 'Surgical reports', 'surgical'], other:['Other', 'Documents', 'documents']};
 var PF = {
   'Behdis Maleki, 35F': [
-    {id:'pf1', cat:'lab', n:'Lab Report — Ferritin, Hemoglobin — LifeLabs — 2026.11.12 — Patient provided', d:'Nov 12', iso:'2026-11-12', pages:'1 page', read:'Ferritin 15 µg/L, low · Hemoglobin 117 g/L, low',
+    {id:'pf1', cat:'lab', n:'Lab Report — Hemoglobin, Ferritin — 2026.11.12', d:'Nov 12', iso:'2026-11-12', pages:'1 page', read:'Ferritin 15 µg/L, low · Hemoglobin 117 g/L, low',
       tests:[{n:'Ferritin', v:'15', u:'µg/L', ref:'30–300', f:'low'}, {n:'Hemoglobin', v:'117', u:'g/L', ref:'120–160', f:'low'}]},
-    {id:'pf2', cat:'lab', n:'Lab Report — Ferritin, Hemoglobin — LifeLabs — 2026.10.02 — Patient provided', d:'Oct 2', iso:'2026-10-02', pages:'1 page', read:'Ferritin 16 µg/L, low · Hemoglobin 119 g/L, low',
+    {id:'pf2', cat:'lab', n:'Lab Report — Hemoglobin, Ferritin — 2026.10.02', d:'Oct 2', iso:'2026-10-02', pages:'1 page', read:'Ferritin 16 µg/L, low · Hemoglobin 119 g/L, low',
       tests:[{n:'Ferritin', v:'16', u:'µg/L', ref:'30–300', f:'low'}, {n:'Hemoglobin', v:'119', u:'g/L', ref:'120–160', f:'low'}]},
-    {id:'pf3', cat:'consult', n:'Consult Report — Gastroenterology — Dr. K. Lam — 2026.11.20 — Patient provided', d:'Nov 20', iso:'2026-11-20', pages:'2 pages', read:'Iron deficiency, no bleeding source found yet; upper endoscopy being arranged',
+    {id:'pf3', cat:'consult', n:'Consult Report — Gastroenterology — Dr. K. Lam — 2026.11.20', d:'Nov 20', iso:'2026-11-20', pages:'2 pages', read:'Iron deficiency, no bleeding source found yet; upper endoscopy being arranged',
       text:['Reason for referral: iron deficiency with fatigue.', 'Impression: iron deficiency, no bleeding source found yet.', 'Plan: upper endoscopy is being arranged by this office. Continue oral iron and repeat ferritin in 3 months.']}]
 };
 function pfAll(name){ return PF[name || PC_CURRENT] || []; }
@@ -23352,21 +23398,15 @@ function pfPut(f){
   });
 }
 function pfDone(msg){
-  var n = PC_CURRENT; pfRender(n); renderResults(n); csRenderConsults(n); csRenderDocs(n); if(typeof v2Fit === 'function') v2Fit(); toast(msg);
+  var n = PC_CURRENT; pfRender(n); renderResults(n); csFiledAll(n); if(typeof v2Fit === 'function') v2Fit(); toast(msg);
 }
 function pfFile(id){ var f = pfOne(id); if(!f) return; pfPut(f); pfDone('Filed in the chart under ' + PF_CAT[f.cat][1]); }
 function pfFileAll(){ var L = pfAll().filter(function(f){ return !f.filed; }); L.forEach(pfPut); pfDone(L.length + ' files filed, each in its section'); }
-/* a filed file that is not lab values, in the tab of its section */
-function pfRows(name, tab){
-  return pfAll(name).filter(function(f){ return f.filed && PF_CAT[f.cat][2] === tab; }).map(function(f){
-    return csDocRow({title:f.n, sub:PF_CAT[f.cat][0] + ' · ' + f.read, date:f.iso, tags:[['neutral', 'user', 'Patient provided']], acts:caBtn('secondary-main', 'Open', 'pfOpen(\'' + f.id + '\')', 'See the file as the patient sent it', 'eye-on')});
-  }).join('');
-}
 function pfOpen(id){
   var f = pfOne(id); if(!f) return;
   var host = document.getElementById('pf-host'); if(!host){ host = document.createElement('div'); host.id = 'pf-host'; document.body.appendChild(host); }
   var who = caFull(PC_CURRENT), P = Object.keys(PF_CAT);
-  var doc = '<div class="pf-doc"><p><b>' + csEsc(f.n.split(' — ')[f.cat === 'consult' ? 1 : 2] || 'Document') + '</b></p><p>' + csEsc(who) + ' · ' + csEsc(f.d) + ', 2026 · ' + f.pages + '</p>' +
+  var doc = '<div class="pf-doc"><p><b>' + csEsc(f.n.split(' — ')[1] || 'Document') + '</b></p><p>' + csEsc(who) + ' · ' + csEsc(f.d) + ', 2026 · ' + f.pages + '</p>' +
     (f.tests ? lrTable(f.tests.map(function(t){ return Object.assign({prior:[]}, t); }), {label:'Report'}) : (f.text || []).map(function(t){ return '<p>' + csEsc(t) + '</p>'; }).join('')) + '</div>';
   var opt = function(k){ return {value:k, label:PF_CAT[k][0] + ' · goes to ' + PF_CAT[k][1]}; };
   var form = f.filed ? '' : '<label class="pf-f"><span>Name in the chart</span><input id="pf-name" type="text" value="' + scEsc(f.n) + '"></label><div class="pf-dd">' + scDdHtml('pf-cat-dd', 'Section', P.filter(function(k){ return k !== 'lab' || f.tests; }).map(opt), f.cat, '', 'pf-cat') + '</div>';
@@ -24726,8 +24766,10 @@ pcStartCall = function(){
 };
 
 /* ================= full chart, one step away ================= */
-var CS_TABS = [['history','History','tasks'],['timeline','Timeline','calendar'],['results','Results','chartup'],['medications','Medications','encounterlog'],['problems','Problems','tasks'],
-  ['careplan','Care plan','today'],['consults','Consults','registerpatient'],['documents','Documents','file'],['messages','Messages','chat']];
+/* Daniel, 22 Dec ("Add to this Procedural Reports, Surgical Reports"; "all documents incoming are to be labelled and ported to the appropriate section
+   of the chart"): twelve sections in a list down the side, with a section of its own for imaging, procedural and surgical reports. [key, name, icon] */
+var CS_TABS = [['history','History','clock-time'],['timeline','Timeline','calendar'],['results','Results','measure-beaker'],['imaging','Imaging','radiology'],['medications','Medications','medication'],['problems','Problems','checklist'],
+  ['careplan','Care plan','clipboard'],['consults','Consults','doctor'],['procedures','Procedural reports','medical'],['surgical','Surgical reports','file-heart'],['documents','Documents','file'],['messages','Messages','chat-message']];
 /* Chart tab (Ani, 7 Oct): the Search sub-tab merged into "Search the chart" at the top; each chart remembers its last section */
 CS.fcTabBy = {};
 function csOpenFull(tab, from){
@@ -24764,14 +24806,18 @@ function csTab(tab, noFocus, keepQ){
   var tabs = document.getElementById('cs-tabs');
   /* Ani, 16 Nov ("even the tab component is not accurate"): the design system's Tabs; each tab still controls its own panel */
   tabs.innerHTML = SC.html('Tabs', {defaultValue:srch ? '' : tab}, ['TabList', {'aria-label':'Chart sections'}].concat(CS_TABS.map(function(t){
-    return ['Tab', {value:t[0], id:'cst-' + t[0], 'data-cst':t[0], title:'Show ' + t[1].toLowerCase() + ' for this patient', startIcon:{history:'clock-time', timeline:'calendar', results:'measure-beaker', medications:'medication', problems:'checklist', careplan:'clipboard', consults:'doctor', documents:'file', messages:'chat-message'}[t[0]]}, t[1]]; })));
+    return ['Tab', {value:t[0], id:'cst-' + t[0], 'data-cst':t[0], title:'Show ' + t[1].toLowerCase() + ' for this patient', startIcon:t[2]}, t[1]]; })));
+  if(window.matchMedia('(min-width:1000px)').matches) tabs.querySelector('[role=tablist]').setAttribute('aria-orientation', 'vertical');
   tabs.querySelectorAll('[role=tab][data-cst]').forEach(function(b){ var k = b.getAttribute('data-cst'); b.setAttribute('aria-controls', 'csp-' + k); b.tabIndex = k === tab ? 0 : -1; });
+  /* narrow screens: the sections are one scrolling row; keep the open one in sight */
+  var on = tabs.querySelector('[role=tab][data-cst="' + tab + '"]'); if(on && on.offsetParent) for(var bx = on.parentElement; bx && bx !== document.body; bx = bx.parentElement) if(bx.scrollWidth > bx.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(bx).overflowX)){ bx.scrollLeft += on.getBoundingClientRect().left - bx.getBoundingClientRect().left - 40; break; }
   CS_TABS.forEach(function(t){ var p = document.getElementById('csp-' + t[0]); if(p) p.hidden = srch || t[0] !== tab; });
   var sp = document.getElementById('csp-search'); if(sp) sp.hidden = !srch;
   if(tab === 'history') hxRender();
   if(tab === 'results' && typeof riReqRender === 'function') riReqRender();
   if(tab === 'timeline' && typeof tlRender === 'function') tlRender(PC_CURRENT);
   if(tab === 'consults') csRenderConsults(PC_CURRENT);
+  if(/^(results|imaging|procedures|surgical)$/.test(tab)) csFiledPane(PC_CURRENT, tab);
   if(tab === 'documents') csRenderDocs(PC_CURRENT);
   if(tab === 'messages') csRenderMsgs(PC_CURRENT);
   paintPd(document.getElementById('cs-fc'));
@@ -24779,9 +24825,9 @@ function csTab(tab, noFocus, keepQ){
 }
 document.addEventListener('keydown', function(e){
   var t = e.target;
-  if(t && t.getAttribute && t.getAttribute('role') === 'tab' && t.closest && t.closest('#cs-tabs') && /^(ArrowRight|ArrowLeft|Home|End)$/.test(e.key)){
+  if(t && t.getAttribute && t.getAttribute('role') === 'tab' && t.closest && t.closest('#cs-tabs') && /^(ArrowRight|ArrowLeft|ArrowDown|ArrowUp|Home|End)$/.test(e.key)){
     var ids = CS_TABS.map(function(x){ return x[0]; }), i = ids.indexOf(CS.fcTab);
-    i = e.key === 'Home' ? 0 : e.key === 'End' ? ids.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + ids.length) % ids.length;
+    i = e.key === 'Home' ? 0 : e.key === 'End' ? ids.length - 1 : (i + (/Right|Down/.test(e.key) ? 1 : -1) + ids.length) % ids.length;
     csTab(ids[i]); e.preventDefault();
   }
   if(e.key === 'Escape' && csOnChart()){
@@ -24835,8 +24881,8 @@ function csRenderConsults(name){
   (CARE_PLAN[name] || []).filter(function(x){ return x.specialty !== 'Family practice'; }).forEach(function(x){
     var k = x.service + '|' + x.src; if(!by[k]){ by[k] = {service:x.service, src:x.src, items:[]}; groups.push(by[k]); } by[k].items.push(x);
   });
-  var P2 = CP_PENDING[name], nRef = typeof SD !== 'undefined' && SD.out[name] ? SD.out[name].refs.length : 0, nRep = groups.length + (P2 ? 1 : 0), nPf = pfAll(name).filter(function(f){ return f.filed && f.cat === 'consult'; }).length;
-  var h = csHd('Consults', [nRep + nPf ? (nRep + nPf) + ' consult report' + (nRep + nPf === 1 ? '' : 's') : 'No consult reports', nRef ? nRef + ' referral' + (nRef === 1 ? '' : 's') + ' sent' : ''].filter(Boolean).join(' &middot; '));
+  var P2 = CP_PENDING[name], nRef = typeof SD !== 'undefined' && SD.out[name] ? SD.out[name].refs.length : 0, nRep = groups.length + (P2 ? 1 : 0), docs = csFiledRows(name, 'consults'), nDoc = csFiled(name).filter(function(d){ return d.sec === 'consults'; }).length;
+  var h = csHd('Consults', [nDoc ? nDoc + (nDoc === 1 ? ' document' : ' documents') : '', nRef ? nRef + ' referral' + (nRef === 1 ? '' : 's') + ' sent' : ''].filter(Boolean).join(' &middot; '));
   if(P2) h += '<div class="cp-triage"><div><b>' + P2.recs.length + ' recommendation' + (P2.recs.length === 1 ? '' : 's') + ' not yet in your plan</b><p>' + csEsc(smText(P2.src)) + '</p></div>' +
     cpBtn('primary', 'Review in the care plan', 'csTab(&#39;careplan&#39;)', 'Open the care plan, where you decide who does each recommendation before it joins the plan') + '</div>';
   h += typeof sdRefsHtml === 'function' ? sdRefsHtml(name) : '';   /* 26 Oct: referrals signed from the Refer drawer */
@@ -24852,12 +24898,83 @@ function csRenderConsults(name){
     return csTRow([csRawCell(csWhat({title:smText(x.action), info:x.quote ? 'From the letter: ' + smText(x.quote) : ''})), csTextCell('Not decided'),
       csTagCell([['warning', 'clock-time', 'Not in your plan']])]);
   }).join('');
-  if(body) h += (nRef ? csSub('Consult reports', nRep) : '') + csTable('Consult reports', ['Recommendation', 'Who', 'Status'], body);
-  var pf = pfRows(name, 'consults'); if(pf) h += csSub('From the patient', nPf) + csTable('From the patient', ['Document', 'Date', 'Status', ''], pf);
-  if(!body && !nRef && !pf) h += '<p class="pc-empty">No consults on file.</p>';
+  if(docs) h += csSub('Letters', nDoc) + csTable('Letters', ['Document', 'Date', 'Status', ''], docs);
+  if(body) h += csSub('Recommendations, by letter', nRep) + csTable('Recommendations, by letter', ['Recommendation', 'Who', 'Status'], body);
+  if(!body && !nRef && !docs) h += '<p class="pc-empty">No consults on file.</p>';
   el.innerHTML = h;
   paintPd(el);
 }
+/* ---------- Documents that arrived, each in its section by its label (Daniel, 22 Dec) ----------
+   One list from every way in: the inbox (faxes and the feeds), files the patient sent, documents Dolly filed in the MOA portal, and what the chart already
+   had. The label is the title; the facility, which a label may not carry, is the line under it. The section comes from the type (LB.sec). */
+var CH_PAST = {   /* DEMO DATA: reports from before; dates only as exact as the chart has them */
+  'Gloria Mcdonald, 74F': [
+    {id:'cp1', o:{t:'Operative Report', de:'Cataract Surgery Left', iso:'2025-03-18'}, from:'Royal Jubilee Hospital', text:['Procedure: cataract surgery with lens implant, left eye. Day surgery.', 'No complications. Discharged home the same day.']},
+    {id:'cp2', o:{t:'Operative Report', de:'Cataract Surgery Right', iso:'2021'}, from:'Received with previous records', text:['Procedure: cataract surgery with lens implant, right eye.', 'No complications.']},
+    {id:'cp3', o:{t:'Operative Report', de:'Cholecystectomy', iso:'2009'}, from:'Received with previous records', text:['Procedure: laparoscopic cholecystectomy.', 'No complications.']},
+    {id:'cp4', o:{t:'Procedure Report', de:'Colonoscopy', iso:'2014-11'}, from:'Received with previous records', text:['Colonoscopy, complete to the caecum. No polyps found.', 'Next screening in 10 years.']},
+    {id:'cp5', o:{t:'Imaging Report', de:'X-ray Chest 2 Views', iso:'2026-11-03'}, from:'Royal Jubilee Hospital', text:['No acute findings.']},
+    {id:'cp6', o:{t:'Imaging Report', de:'Ultrasound Thyroid', iso:'2026-09-30'}, from:'Eagle Ridge Imaging', text:['A 9 mm nodule in the right thyroid lobe.']},
+    {id:'cp7', o:{t:'Imaging Report', de:'Bone Density', iso:'2025-08-14'}, from:'Island Health Medical Imaging', text:['Osteoporosis, lumbar spine.']},
+    {id:'cp8', o:{t:'Screening Result', de:'Breast', iso:'2025-10'}, from:'BC Cancer Screening', text:['Normal. Next screening in 2 years.']},
+    {id:'cp9', o:{t:'Consult Report', de:'Internal Medicine', src:'Dr. A. Whyte', iso:'2026-08-26'}, from:'Faxed by the specialist’s office', text:['The recommendations are in Consults, by letter.']},
+    {id:'cp10', o:{t:'Consult Report', de:'Cardiology', src:'Dr. M. Ferreira', iso:'2026-07-28'}, from:'St. Paul’s Cardiology', text:['The recommendations are in Consults, by letter.']}],
+  'Carol-Anne Feldman, 44F': [{id:'cp11', o:{t:'Operative Report', de:'Caesarean Section', iso:'2014'}, from:'Received with previous records', text:['Procedure: Caesarean section.', 'No complications.']}],
+  'Andrey Abushakhmanov, 24M': [{id:'cp12', o:{t:'Procedure Report', de:'Gastroscopy', src:'Dr. K. Lam', iso:'2025-03-11'}, from:'Received with previous records', text:['Gastroscopy, complete. No abnormality seen.']}]
+};
+function csFiled(name){
+  var out = [], nm = csBase(name).toLowerCase(), k = null; for(var x in RI_PT) if(RI_PT[x].chart === name) k = x;
+  var st = function(ok){ return ok ? ['success', 'check-circle', 'Signed off'] : ['warning', 'clock-time', 'To review']; };
+  var add = function(d){ d.sec = LB.sec(d.n); d.key = (/(\d{4}(?:\.\d\d){0,2})(?: — [A-Z][a-z]+)?$/.exec(d.n) || ['', ''])[1]; out.push(d); };
+  if(k && !(RI_PT[k].protected && !RI.unmask[k])) RI_ROWS.forEach(function(r){
+    if(r.pt !== k || r.order || r.type === 'Scoring form' || (r.ex && !RI.fix[r.id])) return;
+    if(r.id === 'r2' && (RI.noticeDone || {})[k]) return;   /* filed with its referral: riNoticeDocs has the fuller row */
+    var L = riLabel(r).text; if(!L) return;
+    add({n:L, from:r.lab || r.from || '', tag:r.withdrawn ? ['neutral', 'warning', 'Withdrawn'] : st(riSt(r) === 'signed' || RI.done[r.id]), js:'riOpen(\'' + r.id + '\')'}); });
+  /* results that live only on the chart's own list (not a second copy of an inbox report) */
+  INBOX_ITEMS.forEach(function(it, i){
+    if(it.type === 'Lab' || it.patient.toLowerCase() !== nm || (typeof riTwin === 'function' && riTwin(i))) return;
+    var c = it.cedar, o = {t:{Micro:'Microbiology Report', Trace:'Diagnostic Report', Screening:'Screening Result', Imaging:'Imaging Report', Consult:'Consult Report'}[it.type], de:'', rcv:rxIso(new Date())};
+    if(it.type === 'Consult'){ o.de = c && c.spec ? LB.exam('', c.spec) : ''; if(c){ o.src = c.who; o.iso = csLongIso(c.seen); } } else o.de = it.type === 'Imaging' ? (/^chest x-?ray/i.test(it.panel) ? 'X-ray Chest' : LB.exam('', it.panel)) : LB.tests([it.panel.replace(/ & .*$/, '')]);
+    add({n:LB.build(o), from:it.lab, tag:st(it.status !== 'received'), js:'openReview(' + i + ')'}); });
+  pfAll(name).forEach(function(f){ if(f.filed) add({n:f.n, from:'Sent by the patient', tag:['neutral', 'user', 'Patient provided'], js:'pfOpen(\'' + f.id + '\')', mine:PF_CAT[f.cat][2]}); });
+  (sclGet().filed || []).forEach(function(x){ if(sclChart(x.patient) === name && !RI_ROWS.some(function(r){ return r.id === x.id; })) add({n:x.label, from:x.from + ' · filed by Dolly', tag:st((RI.done || {})[x.id]), js:'csPastOpen(\'' + x.id + '\')'}); });
+  (CH_PAST[name] || []).forEach(function(p){ add({n:LB.build(p.o), from:p.from, tag:st(true), js:'csPastOpen(\'' + p.id + '\')'}); });
+  out.forEach(function(d){ if(d.mine) d.sec = d.mine; });   /* the doctor chose the section */
+  return out.sort(function(a, b){ return a.key < b.key ? 1 : a.key > b.key ? -1 : 0; });
+}
+function csLongIso(t){ var D = new Date(t); return isNaN(D) ? '' : rxIso(D); }
+function csFiledRows(name, sec){
+  return csFiled(name).filter(function(d){ return d.sec === sec; }).map(function(d){
+    return csDocRow({title:d.n, sub:d.from, date:/^\d{4}\.\d\d\.\d\d$/.test(d.key) ? lfpYmd(d.key.replace(/\./g, '-')) : d.key.replace('.', '/'), tags:[d.tag], acts:caBtn('secondary-main', 'Open', d.js, 'Open the source document', 'eye-on')}); }).join('');
+}
+var CS_FILED = {
+  results:['Reports', 'No reports on file.', 'Every laboratory, microbiology, pathology, diagnostic and screening report. Open one to see the source document.'],
+  imaging:['Imaging', 'No imaging reports on file.', 'X-ray, ultrasound, CT, MRI and other imaging reports come here by their label.'],
+  procedures:['Procedural reports', 'No procedural reports on file.', 'Scopes, injections and other procedures that are not operations, such as a colonoscopy.'],
+  surgical:['Surgical reports', 'No surgical reports on file.', 'A surgeon’s report of an operation. The date is the day of the operation.']};
+function csFiledPane(name, sec){
+  var el = document.getElementById('cs-f-' + sec), C = CS_FILED[sec]; if(!el || !C || !(window.SC && SC.html)) return;
+  var L = csFiled(name).filter(function(d){ return d.sec === sec; }), n = L.length, todo = L.filter(function(d){ return d.tag[2] === 'To review'; }).length;
+  el.innerHTML = csHd(C[0], n ? n + (n === 1 ? ' report' : ' reports') + (todo ? ' &middot; ' + todo + ' to review' : '') : '').replace('</h4>', scInfoHtml(C[2]) + '</h4>') +
+    (n ? csTable(C[0], ['Document', 'Date', 'Status', ''], csFiledRows(name, sec)) : '<p class="pc-empty">' + C[1] + '</p>');
+  paintPd(el);
+}
+/* a report that was already in the chart, or that Dolly filed today: its words, and Sign off when nobody has yet */
+function csPastOpen(id){
+  var p = null, x = (sclGet().filed || []).filter(function(y){ return y.id === id; })[0]; Object.keys(CH_PAST).forEach(function(n){ CH_PAST[n].forEach(function(y){ if(y.id === id) p = y; }); });
+  if(!p && !x) return; var L = x ? x.label : LB.build(p.o), open = x && !RI.done[id];
+  var host = document.getElementById('pf-host'); if(!host){ host = document.createElement('div'); host.id = 'pf-host'; document.body.appendChild(host); }
+  var o = {id:'pf-drw', title:L, description:(x ? x.from : p.from) + ' · ' + LB.secName(L), secondaryAction:{label:'Close', id:'pf-x'}}; if(open) o.primaryAction = {label:'Sign off', id:'pf-sg'};
+  host.innerHTML = SC.html('Drawer', o, SC.raw('<div class="pf-doc"><p><b>' + csEsc(L.split(' — ')[1] || LB.type(L)) + '</b></p><p>' + csEsc(caFull(PC_CURRENT)) + '</p>' + (x ? x.text || ['The document as it was received.'] : p.text).map(function(t){ return '<p>' + csEsc(t) + '</p>'; }).join('') + '</div>'));
+  var d = document.getElementById('pf-drw');
+  d.addEventListener('click', function(e){ if(e.target === d) return d.close(); var b = e.target.closest('button'); if(!b) return;
+    if(b.id === 'pf-sg'){ RI.done[id] = 'Signed off'; d.close(); csFiledAll(PC_CURRENT); toast('Signed off · in ' + LB.secName(L)); return; }
+    if(b.id === 'pf-x' || b.getAttribute('aria-label') === 'Close') d.close(); });
+  paintPd(d); d.showModal();
+}
+function csFiledAll(name){ if(!name) return; ['results', 'imaging', 'procedures', 'surgical'].forEach(function(s){ csFiledPane(name, s); }); csRenderConsults(name); csRenderDocs(name); }
+window.addEventListener('storage', function(){ if(typeof PC_CURRENT !== 'undefined' && PC_CURRENT) csFiledAll(PC_CURRENT); });
 /* Chart > Documents (Ani, 16 Nov): the header with Create a document and Upload (opDocsHead), then one design system table, newest kinds first as
    before: what was created or uploaded (opDocsRows), today's intake, prescriptions (rxDocsHtml), drafts, orders and referrals (sdDocsHtml), the call
    transcript (scTxDoc), the last signed visit note. Every row: the record and its lines, its date, where it stands as a tag, its action. */
@@ -24866,7 +24983,7 @@ function csRenderDocs(name){
   var r = csRow(), L = PT_LAST[name], f = csIntakeFlag(r), rows = '';
   var h = typeof opDocsHead === 'function' ? opDocsHead(name) : csHd('Documents and letters', '');   /* T-030: Create a document and Upload */
   if(typeof opDocsRows === 'function') rows += opDocsRows(name);   /* T-030: what was created or uploaded */
-  rows += pfRows(name, 'documents');
+  rows += csFiledRows(name, 'documents');
   rows += csDocRow({title:'Intake', date:'Today', tags:[f && f.words ? ['warning', 'warning', 'Flagged'] : null], body:'<dl class="cs-kv">' +
     '<dt>Clinical concern</dt><dd>' + csEsc(r ? r.concern : '') + '</dd>' +
     (AI_SUMMARY[name] ? '<dt>Summary</dt><dd>' + csEsc(csIntakeSummary(name)) + '</dd>' : '') +
@@ -24928,7 +25045,7 @@ function csHitText(n){
   return out.join(' ').replace(/\s+/g,' ').trim();
 }
 function csSearchHits(q){
-  csRenderConsults(PC_CURRENT); csRenderDocs(PC_CURRENT); csRenderMsgs(PC_CURRENT);
+  csRenderConsults(PC_CURRENT); csRenderDocs(PC_CURRENT); csRenderMsgs(PC_CURRENT); ['results', 'imaging', 'procedures', 'surgical'].forEach(function(s){ csFiledPane(PC_CURRENT, s); });
   var hits = [];
   CS_TABS.forEach(function(t){
     var p = document.getElementById('csp-' + t[0]); if(!p) return;
@@ -30008,8 +30125,7 @@ function sdPills(name, opts, cur, fn){
 function sdRefresh(name){
   if(typeof renderLabOrders === 'function') renderLabOrders();
   if(typeof v2On === 'function' && v2On() && typeof v2RenderSide === 'function') v2RenderSide(name);
-  if(typeof csRenderDocs === 'function') csRenderDocs(name);
-  if(typeof csRenderConsults === 'function') csRenderConsults(name);
+  if(typeof csFiledAll === 'function') csFiledAll(name);
   if(typeof csRenderMsgs === 'function') csRenderMsgs(name);
   sdPaintOld(name);
 }
@@ -30038,12 +30154,12 @@ function sdDocsHtml(name){
     var e = x.e, kind, list, cap;
     if(x.k === 'order'){
       var g = e.items.map(function(t){ return t.g; }).filter(function(v, i, a){ return a.indexOf(v) === i; });
-      kind = dcJoin(e.kind === 'lab' || (g.length === 1 && g[0] === 'Blood tests') ? 'Lab Requisition' : e.kind === 'img' || (g.length === 1 && g[0] === 'Imaging') ? 'Imaging Requisition' : 'Diagnostic Requisition', riUpTo3(e.items.map(function(t){ return t.n; })), dcIso(e.iso));   /* T-028: e.kind from the new forms */
+      kind = dcJoin(faxWhat(e), e.lb || LB.tests(e.items.map(function(t){ return t.n; })), dcIso(e.iso));   /* T-028: e.kind from the new forms */
       list = e.items.map(function(t){ return '<li>' + csEsc(t.n) + '</li>'; }).join('');
       cap = (e.ind ? (e.kind === 'lab' ? 'Diagnosis: ' : 'Reason: ') + e.ind + ' \u00b7 ' : '') + (e.stat ? 'STAT' : e.prio === 'stat' ? 'Stat' : e.urgent ? 'Urgent' : 'Routine');
     } else {
       var rd = Object.keys(RI_DIR).filter(function(k){ return RI_DIR[k].doc && e.to && e.to.indexOf(RI_DIR[k].doc) > -1; })[0];
-      kind = dcJoin('Referral', e.spec, rd ? RI_DIR[rd].doc + ' (' + RI_DIR[rd].college + ' ' + RI_DIR[rd].reg + ')' : '', dcIso(e.iso));   /* a specialist not in the directory is left out of the label; their name is in the row (T-029) */
+      kind = dcJoin('Referral', e.spec, rd ? RI_DIR[rd].doc : '', dcIso(e.iso));   /* a specialist not in the directory is left out of the label; their name is in the row (T-029) */
       list = (e.to ? '<li>To: ' + csEsc(e.to) + '</li>' : '') + '<li>Reason: ' + csEsc(e.reason) + '</li>' + (e.att.length ? '<li>Attached: ' + csEsc(e.att.join(', ')) + '</li>' : '');
       cap = e.urgent ? 'Urgent' : 'Routine';
     }
@@ -31005,17 +31121,21 @@ function labOpen(){ opOpen('lab'); }
    ============================================================ */
 var IM_MODS = ['X-Ray', 'Ultrasound', 'Echo', 'CT', 'Angio/Intv', 'Nuclear Medicine', 'Breast Imaging'];
 /* c: the exam uses contrast (asks the contrast questions); c:false says so explicitly */
-var IM_EXAMS = {   /* DEMO LIST until Daniel's radiology data */
-  'X-Ray': [{n:'Chest 2 Views'}, {n:'Chest 1 View'}, {n:'Abdomen'}, {n:'Cervical spine'}, {n:'Lumbar spine'}, {n:'Shoulder'}, {n:'Wrist'}, {n:'Hand'}, {n:'Hip and pelvis'}, {n:'Knee'}, {n:'Ankle'}, {n:'Foot'}],
-  'Ultrasound': [{n:'Abdomen complete'}, {n:'Pelvis'}, {n:'Renal'}, {n:'Thyroid'}, {n:'Scrotum'}, {n:'Soft tissue'}, {n:'Venous Doppler, leg'}, {n:'Obstetric'}],
+/* v2.6, section 10: X-ray and ultrasound use the fixed exam list (169 and 70), so the exam ordered is the name on the requisition, the label and the
+   report. IM_TOP: the ones shown before the doctor types. The other modalities are still a demo list. */
+var IM_EXAMS = {
+  'X-Ray': LB.XRAY.map(function(n){ return {n:n}; }), 'Ultrasound': LB.US.map(function(n){ return {n:n}; }),
   'Echo': [{n:'Transthoracic echocardiogram'}, {n:'Stress echocardiogram'}],
-  'CT': [{n:'Head without contrast', c:false}, {n:'Head with contrast', c:true}, {n:'Chest with contrast', c:true}, {n:'Abdomen and pelvis with contrast', c:true}, {n:'Sinuses without contrast', c:false}, {n:'Lumbar spine without contrast', c:false}],
+  'CT': [{n:'Head without contrast', c:false}, {n:'Head with contrast', c:true}, {n:'Chest with contrast', c:true}, {n:'Abdomen and Pelvis with contrast', c:true}, {n:'Sinuses without contrast', c:false}, {n:'Lumbar Spine without contrast', c:false}],
   'Angio/Intv': [{n:'Peripheral angiogram', c:true}, {n:'Image-guided biopsy', c:true}, {n:'Image-guided joint injection', c:true}],
-  'Nuclear Medicine': [{n:'Bone scan'}, {n:'Thyroid scan'}, {n:'Myocardial perfusion scan'}, {n:'Lung ventilation and perfusion scan'}, {n:'Hepatobiliary scan'}],
+  'Nuclear Medicine': [{n:'Bone Scan'}, {n:'Thyroid Scan'}, {n:'Myocardial Perfusion Scan'}, {n:'Lung Ventilation and Perfusion Scan'}, {n:'Hepatobiliary Scan'}],
   'Breast Imaging': [{n:'Screening mammogram'}, {n:'Diagnostic mammogram'}, {n:'Breast ultrasound'}]
 };
+var IM_TOP = {
+  'X-Ray': ['Chest 2 Views', 'Chest 1 View', 'Abdomen 2 Views', 'Cervical Spine', 'Lumbar Spine', 'Pelvis', 'Shoulder Left', 'Shoulder Right', 'Wrist Left', 'Wrist Right', 'Knee Left', 'Knee Right', 'Ankle Left', 'Ankle Right', 'Foot Left', 'Foot Right'],
+  'Ultrasound': ['Abdomen', 'Abdomen and Pelvis', 'Pelvis', 'Pelvis Transvaginal', 'Kidneys and Bladder', 'Thyroid', 'Scrotum with Doppler', 'Carotid Arteries with Doppler', 'Obstetric Dating', 'Superficial Soft Tissue']};
 /* DEMO: an exam the chart already asks for (Behdis's Aug 4 plan) */
-var IM_FROM = {'Behdis Maleki, 35F': {mod:'Ultrasound', exam:'Abdomen complete', why:'The Aug 4 plan lists an abdominal ultrasound for a source of iron loss. Not booked yet.', src:'Visit note, Aug 4'}};
+var IM_FROM = {'Behdis Maleki, 35F': {mod:'Ultrasound', exam:'Abdomen', why:'The Aug 4 plan lists an abdominal ultrasound for a source of iron loss. Not booked yet.', src:'Visit note, Aug 4'}};
 /* T-034 (Daniel, 31 Oct, section 3): "A bit too long." The clinical question and the pertinent history are ONE field on the form: a
    heavily synthesized one-liner of about 20 words or fewer ("Radiologists want the question, briefly"). Cedar drafts it; the doctor accepts
    or edits. The form is shorter: one column, the safety questions only when they apply, copies and hospital transport folded away.
@@ -31127,22 +31247,18 @@ function imOrderKid(){
   OP.back = 'img'; opOpen('lab', {pre:['cr'], from:'For the imaging requisition: eGFR and creatinine within 3 months.'});
 }
 function imUseFrom(){ var f = IM_FROM[PC_CURRENT]; if(!f) return; OP.st.mod = f.mod; OP.st.exam = f.exam; OP.focusNext = 'exam'; opRender(); }
-var IM_SIDED = ['Shoulder', 'Wrist', 'Hand', 'Knee', 'Ankle', 'Foot'];
 function imExamList(){
   var s = OP.st; if(!s.mod) return '';
-  var q = s.exam.trim().toLowerCase(), L = IM_EXAMS[s.mod] || [];
-  var hits = L.filter(function(x){ return !q || x.n.toLowerCase().indexOf(q) > -1 || q.split(/\s+/).every(function(w){ return x.n.toLowerCase().indexOf(w) > -1; }); });
-  var exact = L.some(function(x){ return x.n.toLowerCase() === q; });
-  if(exact) hits = L;
-  /* "left knee" finds Knee and keeps the side (Daniel, 18 Dec) */
-  var sd = (/\b(left|right|both|bilateral)\b/.exec(q) || [])[1], core = sd ? q.replace(sd, '').trim() : '';
-  if(sd && !hits.length) hits = L.filter(function(x){ return IM_SIDED.indexOf(x.n) > -1 && x.n.toLowerCase().indexOf(core) > -1; })
-    .map(function(x){ return {n:(sd === 'left' ? 'Left ' : sd === 'right' ? 'Right ' : 'Bilateral ') + x.n.toLowerCase()}; });
+  var q = s.exam.trim().toLowerCase(), L = IM_EXAMS[s.mod] || [], top = IM_TOP[s.mod], more = 0;
+  /* every word counts, in any order: "left knee" finds Knee Left (Daniel, 18 Dec) */
+  var ws = q.replace(/\bboth\b/g, 'bilateral').split(/\s+/).filter(Boolean), exact = L.some(function(x){ return x.n.toLowerCase() === q; });
+  var hits = !q || exact ? (top ? L.filter(function(x){ return top.indexOf(x.n) > -1 || x.n.toLowerCase() === q; }) : L) : L.filter(function(x){ var n = x.n.toLowerCase(); return ws.every(function(w){ return n.indexOf(w) > -1; }); });
+  if(hits.length > 18){ more = hits.length - 18; hits = hits.slice(0, 18); }
   if(!hits.length) return '<p class="op-note">Not on the ' + csEsc(s.mod) + ' list. It goes on the form as you typed it.</p>';
   return '<div class="op-chips" role="group" aria-label="' + csEsc(s.mod) + ' exams">' + hits.map(function(x, i){
     var on = x.n.toLowerCase() === q;
     return '<button type="button" class="op-chip" data-fk="ex-' + i + '" aria-pressed="' + on + '" onclick="imSet(\'exam\', ' + csEsc(JSON.stringify(x.n)) + ')">' + csEsc(x.n) + '</button>';
-  }).join('') + '</div>';
+  }).join('') + '</div>' + (more || (top && (!q || exact)) ? '<p class="op-note">' + (more ? more + ' more match. Keep typing.' : 'Type to search all ' + L.length + '.') + '</p>' : '');
 }
 var IM_LABN = {egfr:'eGFR', cr:'Creatinine', inr:'INR', plt:'Platelets'};
 function imMissing(){
@@ -31305,8 +31421,8 @@ OP_K.img = {
   rail:function(){ return imRail(); },
   paper:function(){ return imPaper(); },
   sign:function(route, name, at){
-    var s = OP.st, moa = sdMoa(), exam = s.mod + ': ' + s.exam.trim(), pr = {routine:'routine', urgent:'urgent', stat:'Stat'}[s.prio];
-    var e = {id:'od' + Date.now(), kind:'img', ts:Date.now(), pt:name, items:[{n:exam, g:'Imaging'}], ind:sdPlain(s.cq), urgent:s.prio !== 'routine', prio:s.prio, iso:rxIso(new Date()), date:sdDate(), at:at, route:route, send:'fax', to:s.fx.to.trim(), fax:s.fx.num.trim()};
+    var s = OP.st, moa = sdMoa(), lb = LB.exam(s.mod, s.exam), exam = lb + ((/ (with|without) contrast$/i.exec(s.exam.trim()) || [''])[0]), pr = {routine:'routine', urgent:'urgent', stat:'Stat'}[s.prio];
+    var e = {id:'od' + Date.now(), kind:'img', mod:s.mod, lb:lb, ts:Date.now(), pt:name, items:[{n:exam, g:'Imaging'}], ind:sdPlain(s.cq), urgent:s.prio !== 'routine', prio:s.prio, iso:rxIso(new Date()), date:sdDate(), at:at, route:route, send:'fax', to:s.fx.to.trim(), fax:s.fx.num.trim()};
     if(route === 'moa'){
       var t = opMoaTask({patient:name, type:'Imaging', prio:s.prio === 'routine' ? 'routine' : 'urgent', title:'Fax imaging requisition: ' + exam,
         note:'Fax the imaging requisition (' + exam + ', ' + pr + ') to ' + opFxTo(e) + (s.cc.some(function(c){ return c.f.trim(); }) ? ', with copies to ' + s.cc.filter(function(c){ return c.f.trim(); }).map(function(c){ return (c.n || 'a doctor') + ' (fax ' + c.f + ')'; }).join(' and ') : '') + '. Signed by ' + RX_DR + ' ' + at + '.'});
@@ -31595,10 +31711,11 @@ function rfOpen(){ refOpen(); }   /* the older callers' name */
    The drafts never name a diagnosis in a note for an employer or school (privacy by default); anything the AI cannot know is left in
    [square brackets], and signing waits until those are filled. The portal notice is the generic one (no health information in email or text).
    ============================================================ */
-/* Labelling Standard SC-LAB-001 v2.0 (Daniel, 30 Nov). Every item a patient can ask for is either a Form or a Medical Note.
-   A Form has two statuses: Received (the blank form arrived; it stays in the chart unchanged and gives the doctor a task) and Completed (signed AND sent to
-   the patient, by payment link or free, or faxed to the insurer at the patient's request; whether it is paid is billing's). Signed but not sent, it keeps only its Received Form label.
-   A Medical Note is written by SimpleCare: no status, nothing to open or close, dated the day it is signed. */
+/* Labelling Standard SC-LAB-001 v2.6 (Daniel, 22 Dec). Every item a patient can ask for is either a Form or a Medical Note.
+   A Form has two statuses: Received (the blank form arrived; it stays in the chart unchanged and gives the doctor a task) and Completed (labelled
+   the moment the doctor signs it, whether or not it has gone out; v2.6). Sending, payment and closing the task are separate: they show as the row's tag.
+   A Medical Note is written by SimpleCare: no status, nothing to open or close, dated the day it is signed. It can say who it is for, by kind only. */
+var MD_RCP = ['Employer', 'School', 'University', 'Insurer'];
 var MD_NOTES = ['Sick', 'Return to Work', 'Massage', 'Physiotherapy', 'Orthotics', 'Chiropractic'];
 var MD_FORMS = ['Employment Insurance', 'Functional Abilities', 'Short Term Disability', 'Driver\'s Medical', 'Disability Tax Credit', 'School or Camp', 'Long Term Care'];
 var DC_TYPES = [
@@ -31620,14 +31737,20 @@ var FORMS_IN = (function(){ var t = rxIso(new Date());
 /* Daniel, 1 Dec: each fax is recorded as its own document, Delivery Receipt or Fax Failed; the document it carries keeps the date it was signed.
    Dated the day of the fax. The example chart has one that failed and the one that went through. */
 var FAX_LOG = {'K Arli Eyre, 41':[
-  {id:'fx2', doc:'fi2', what:'Completed Form', to:'Pacific Blue Cross', fax:'604-555-0141', iso:'2026-10-01', st:'ok', by:'Faxed by Dolly'},
-  {id:'fx1', doc:'fi2', what:'Completed Form', to:'Pacific Blue Cross', fax:'604-555-0114', iso:'2026-09-30', st:'failed', by:'The number did not answer', redone:true}]};
+  {id:'fx2', doc:'fi2', what:'Completed Form', form:'Short Term Disability', to:'Pacific Blue Cross', fax:'604-555-0141', iso:'2026-10-01', st:'ok', by:'Faxed by Dolly'},
+  {id:'fx1', doc:'fi2', what:'Completed Form', form:'Short Term Disability', to:'Pacific Blue Cross', fax:'604-555-0114', iso:'2026-09-30', st:'failed', by:'The number did not answer', redone:true}]};
 function faxLog(n){ return FAX_LOG[n] || (FAX_LOG[n] = []); }
 /* what the document is called inside the label: the first part of its own label */
-function faxWhat(e){ return {lab:'Lab Requisition', img:'Imaging Requisition', ref:'Referral'}[e.kind] || dcLabel(e).split(' — ')[0]; }
+function faxWhat(e){ return e.kind === 'img' && e.mod === 'Echo' ? 'Diagnostic Requisition' : {lab:'Lab Requisition', img:'Imaging Requisition', ref:'Referral', order:'Diagnostic Requisition'}[e.kind] || (e.k ? LB.type(dcLabel(e)) : 'Diagnostic Requisition'); }
+/* v2.6, types 34 and 35: a receipt says which document it was. A form or a note is named by its own name; a referral, a requisition or a prescription by who
+   it went to, in the directory's short name; a recipient the directory does not have is left out */
+function faxLabel(kind, f){
+  var own = /^(Completed Form|Medical Note)$/.test(f.what), to = String(f.to || ''), k = own ? '' : Object.keys(RI_DIR).filter(function(x){ return to && (x === to || (RI_DIR[x].doc && to.indexOf(RI_DIR[x].doc) > -1) || (!RI_DIR[x].doc && to.indexOf(RI_DIR[x].name) > -1)); })[0];
+  return dcJoin(kind, f.what, own ? f.form : k ? RI_DIR[k].doc || RI_DIR[k].short || RI_DIR[k].name : /^Dr\. [A-Z]/.test(to) ? to.split(/[,·(]/)[0].trim() : '', own ? f.rcp : '', dcIso(f.iso));
+}
 /* the fax machine answers a moment later. Demo: a number that ends in 0000 does not answer */
 function faxGo(name, e, to, num){
-  return faxSend(name, {doc:e.id, what:faxWhat(e), form:e.k === 'upform' ? '' : e.form, type:{lab:'Lab Work', img:'Imaging', ref:'Referrals'}[e.kind] || 'Documents', prio:e.urgent ? 'urgent' : 'routine', to:to, fax:num});
+  return faxSend(name, {doc:e.id, what:faxWhat(e), form:e.k === 'upform' ? (LB.OUT.indexOf(e.form) > -1 ? '' : e.form) : e.form || (e.kind === 'doc' ? 'Patient Letter' : ''), rcp:e.rcp || '', type:{lab:'Lab Work', img:'Imaging', ref:'Referrals'}[e.kind] || 'Documents', prio:e.urgent ? 'urgent' : 'routine', to:to, fax:num});
 }
 function faxSend(name, f){
   f.id = 'fx' + Date.now(); f.iso = rxIso(new Date()); f.st = 'sending'; f.by = 'Faxed by ' + RX_DR; faxLog(name).unshift(f);
@@ -31673,7 +31796,7 @@ function faxAgainAsk(id){
       if(num.replace(/\D/g, '').length < 10){ toast('Write the fax number with its area code'); $f('fa-num').focus(); return; }
       d.close(); if(f.next) return;
       f.redone = f.byDr = true; faxTaskClose(f);
-      f.next = faxSend(name, {doc:f.doc, what:f.what, form:f.form, type:f.type, prio:f.prio, to:to, fax:num}).id;
+      f.next = faxSend(name, {doc:f.doc, what:f.what, form:f.form, rcp:f.rcp, type:f.type, prio:f.prio, to:to, fax:num}).id;
       faxPaint(name); toast('Faxing to ' + to); return; }
     if(b.id === 'fa-x' || b.getAttribute('aria-label') === 'Close') d.close(); });
   d.showModal(); $f('fa-num').focus();
@@ -31690,10 +31813,10 @@ function faxRows(name, id){
     if(f.st === 'sending') return '';
     var tk = f.task && typeof taskFind === 'function' ? taskFind(f.task) : null, redone = f.redone || (tk && tk.status === 'complete');
     var failed = f.st === 'failed', out = '';
-    if(failed && tk && redone && !f.byDr) out = csDocRow({title:dcJoin('Delivery Receipt', f.what, f.to, dcIso(f.iso)), date:f.iso, tags:[['success', 'check-circle', 'Delivered']], sub:'Faxed again by ' + sdMoa()});
-    return out + csDocRow({title:dcJoin(failed ? 'Fax Failed' : 'Delivery Receipt', f.what, f.to, dcIso(f.iso)), date:f.iso,
+    if(failed && tk && redone && !f.byDr) out = csDocRow({title:faxLabel('Delivery Receipt', f), date:f.iso, tags:[['success', 'check-circle', 'Delivered']], sub:'Faxed again by ' + sdMoa() + ' to ' + f.to});
+    return out + csDocRow({title:faxLabel(failed ? 'Fax Failed' : 'Delivery Receipt', f), date:f.iso,
       tags:[failed ? (redone ? ['neutral', 'check-circle', 'Faxed again'] : ['warning', 'clock-time', 'With ' + sdMoa() + ' to fax again']) : ['success', 'check-circle', 'Delivered']],
-      sub:f.by + (f.fax ? '. Fax ' + f.fax : '') + (f.at ? ', ' + f.at : ''), acts:failed && !redone ? faxAgainBtn(f) : ''});
+      sub:f.by + (f.to ? '. To ' + f.to : '') + (f.fax ? ', fax ' + f.fax : '') + (f.at ? ', ' + f.at : ''), acts:failed && !redone ? faxAgainBtn(f) : ''});
   }).join('');
 }
 function faxBusy(name, id){ return faxLog(name).some(function(f){ return f.doc === id && f.st === 'sending'; }); }
@@ -31705,9 +31828,9 @@ function formSent(e){ if(!e) return ''; if(e.sent) return e.sent; var tk = e.tas
 /* the label, built from the document's own fields: never a patient name, result, diagnosis or medication */
 function dcLabel(e){
   /* Daniel, 1 Dec: letters are medical notes too. The purpose names it; with none it is a Patient Letter */
-  if(e.k === 'work' || e.k === 'twimc' || e.k === 'patient') return dcJoin('Medical Note', e.form || 'Patient Letter', dcIso(e.iso));
-  if(e.k === 'upform') return dcJoin(e.form, e.to, dcIso(e.iso));
-  if(e.k === 'form') return formSent(e) ? dcJoin('Completed Form', e.form, dcIso(e.iso)) : e.rcv ? '' : e.form + ', signed, not sent';
+  if(e.k === 'work' || e.k === 'twimc' || e.k === 'patient') return dcJoin('Medical Note', e.form || 'Patient Letter', e.rcp, dcIso(e.iso));
+  if(e.k === 'upform'){ var t = LB.OUT.indexOf(e.form) > -1 ? e.form : 'Completed Form'; return dcJoin(t, t === e.form ? '' : e.form, dcIso(e.iso)); }
+  if(e.k === 'form') return dcJoin('Completed Form', e.form, dcIso(e.iso));
   return dcJoin('Clinical Correspondence', dcIso(e.iso));
 }
 var DC_SEND = [['portal', 'Patient’s portal'], ['print', 'Print'], ['fax', 'Fax'], ['save', 'Save in the chart only']];
@@ -31728,7 +31851,7 @@ function dcDraft(k, name){
     src:[asmt ? 'Today’s note, Assessment' : 'Today’s concern', 'Medication list', 'Allergies']};
 }
 function dcFresh(name, type){
-  var s = {type:'', text:'', src:[], textSt:'draft', send:'', to:'', fax:'', form:'', note:true, rcv:'', asked:false}, f0 = null;
+  var s = {type:'', text:'', src:[], textSt:'draft', send:'', to:'', fax:'', form:'', rcp:'', note:true, rcv:'', asked:false}, f0 = null;
   if(/^fi/.test(type || '')){ f0 = formIn(name, type); type = 'form'; }   /* opened from a Received Form */
   if(type) dcSetType(s, type, name);
   if(f0){ s.rcv = f0.id; s.form = f0.form; }
@@ -31751,6 +31874,9 @@ function dcCdSync(s){
 }
 /* the purpose in a letter's label is the purpose only, without the word Note or Letter */
 function dcPurp(s){ return String(s.form || '').trim().replace(/\s+(note|letter)$/i, '').replace(/(^|\s)([a-zà-ÿ])(?=[a-zà-ÿ]{2})/g, function(m, a, c){ return a + c.toUpperCase(); }); }
+function dcRcp(v){ var s = OP.st; s.rcp = s.rcp === v ? '' : v; OP.focusNext = 'rcp-' + v; opRender(); }
+function dcRcps(){ var s = OP.st; return '<div class="op-f" style="margin-bottom:12px"><div class="op-lrow" style="gap:4px"><span id="dc-rcp-l" class="op-lb">For (optional)</span>' + scInfoHtml('Who the note is for, by kind only. It goes in the label, after the purpose. Never a name.') + '</div><div class="op-seg" role="group" aria-labelledby="dc-rcp-l">' + MD_RCP.map(function(n){
+    return '<button type="button" class="op-sb" data-fk="rcp-' + n + '" title="' + (s.rcp === n ? 'Take it out of the label' : 'The label says it is for the ' + n.toLowerCase()) + '" aria-pressed="' + (s.rcp === n) + '" onclick="dcRcp(\'' + n + '\')">' + n + '</button>'; }).join('') + '</div></div>'; }
 function dcIsLetter(k){ return k === 'twimc' || k === 'patient'; }
 function dcPick(k){ dcSetType(OP.st, k, PC_CURRENT); OP.focusNext = k === 'upform' ? 'ufpick' : 'dctext'; opRender(); }
 /* which note, or which form; a form that is waiting in the chart is joined to it */
@@ -31804,9 +31930,9 @@ function dcMain(){
   var t = dcType(s.type);
   if(s.type === 'upform') return ufMain(s);
   h += '<section class="op-card" aria-labelledby="dc-tx-h"><div class="op-hrow"><h3 id="dc-tx-h">' + csEsc(t.n) + '</h3><button type="button" class="btn op-q" data-fk="dcchg" onclick="dcChange()">' + rxIc('edit') + 'Change type</button></div>';
-  if(s.type === 'work') h += dcNames(MD_NOTES);
+  if(s.type === 'work') h += dcNames(MD_NOTES) + dcRcps();
   if(s.type === 'form'){ h += dcNames(MD_FORMS, true); var fi = s.rcv && formIn(PC_CURRENT, s.rcv); if(fi) h += '<p class="op-note" style="margin:-4px 0 12px">' + csEsc(dcJoin('Received Form', fi.form, dcIso(fi.iso))) + '. The blank form stays in the chart unchanged.</p>'; }
-  if(dcIsLetter(s.type)) h += '<div class="op-f" style="margin-bottom:12px"><div class="op-lrow" style="gap:4px"><label for="dc-purp">Purpose</label>' + scInfoHtml('It names the letter in the chart: Medical Note — purpose — date signed. Left empty, it is filed as Patient Letter. Never a diagnosis, result or medication.') + '</div><input type="text" id="dc-purp" data-fk="dcpurp" placeholder="For example: Orthopedic Shoes" value="' + csEsc(s.form) + '" oninput="dcIn(\'form\', this.value)"></div>';
+  if(dcIsLetter(s.type)) h += '<div class="op-f" style="margin-bottom:12px"><div class="op-lrow" style="gap:4px"><label for="dc-purp">Purpose</label>' + scInfoHtml('It names the letter in the chart: Medical Note — purpose — date signed. Left empty, it is filed as Patient Letter. Never a diagnosis, result or medication.') + '</div><input type="text" id="dc-purp" data-fk="dcpurp" placeholder="For example: Orthopedic Shoes" value="' + csEsc(s.form) + '" oninput="dcIn(\'form\', this.value)"></div>' + dcRcps();
   h += '<div class="op-f"><div class="op-lrow"><label for="dc-text">The document</label><span id="dc-mk" class="op-lrow">' + opAiMk(s.textSt, 'dcok', 'dcOk()') + '</span></div>' +
     (s.textSt === 'man' ? cdOffLine('docs') : '') +
     '<textarea id="dc-text" rows="12" data-fk="dctext" oninput="dcIn(\'text\', this.value)">' + csEsc(s.text) + '</textarea>' +
@@ -31819,9 +31945,9 @@ function dcMain(){
   if(s.send === 'fax' && s.type === 'form') h += '<div style="margin-top:12px">' + SC.html('Checkbox', {label:sdPref() + ' asked for this form to be faxed to the insurer', id:'dc-ask', checked:!!s.asked}).replace('<input ', '<input data-fk="dcask" onchange="dcIn(\'asked\', this.checked)" ') + '</div>';
   if(s.send === 'portal') h += '<p class="op-note" style="margin-top:10px">It appears in ' + csEsc(sdPref()) + '’s portal. The email and the text say only: ' + csEsc(typeof MS_NOTICE !== 'undefined' ? MS_NOTICE : 'You have a new message from your care team') + '.</p>';
   if(s.send === 'print') h += '<p class="op-note" style="margin-top:10px">It goes to your printer when you sign. A copy stays in Chart > Documents.</p>';
-  if(s.send === 'link') h += '<p class="op-note" style="margin-top:10px">The patient gets a payment link for the form. It counts as completed when the link is sent; payment is followed up in Claims.</p>';
+  if(s.send === 'link') h += '<p class="op-note" style="margin-top:10px">The patient gets a payment link for the form. Payment is followed up in Claims.</p>';
   if(s.send === 'email') h += '<p class="op-note" style="margin-top:10px">The patient gets the form by email, free of charge.</p>';
-  if(s.send === 'save') h += '<p class="op-note" style="margin-top:10px">' + (s.type === 'form' ? 'Signed and kept. The form keeps its Received Form label until it is sent.' : 'Signed and kept in Chart > Documents. Nothing is sent.') + '</p>';
+  if(s.send === 'save') h += '<p class="op-note" style="margin-top:10px">' + (s.type === 'form' ? 'Signed and kept in Chart > Documents as a Completed Form. Your task stays open until it is sent.' : 'Signed and kept in Chart > Documents. Nothing is sent.') + '</p>';
   h += '</section>';
   return h;
 }
@@ -31991,7 +32117,7 @@ OP_K.doc = {
     var title = (s.type === 'work' ? s.form + ' note' : s.type === 'form' ? s.form.trim() + ' form' : t.n);
     var how = route === 'moa' ? (s.send === 'print' ? 'with ' + moa + ' to print and mail' : 'with ' + moa + ' to fax') :
       s.send === 'fax' ? 'faxed to ' + s.to : s.send === 'portal' ? 'in the patient’s portal' : s.send === 'link' ? 'payment link sent' : s.send === 'email' ? 'emailed, free' : s.send === 'print' ? 'printed' : s.type === 'form' ? 'signed, not sent' : 'saved in the chart';
-    var e = {id:'dc' + Date.now(), kind:'doc', ts:Date.now(), pt:name, type:t.n, title:title, text:s.text, send:s.send, to:s.to, fax:s.fax, route:route, at:at, iso:rxIso(new Date()), how:how, k:s.type, form:s.form.trim(), rcv:s.rcv, sent:s.type === 'form' && route !== 'moa' && /^(link|email|portal|fax)$/.test(s.send) ? s.send : ''};
+    var e = {id:'dc' + Date.now(), kind:'doc', ts:Date.now(), pt:name, type:t.n, title:title, text:s.text, send:s.send, to:s.to, fax:s.fax, route:route, at:at, iso:rxIso(new Date()), how:how, k:s.type, form:s.form.trim(), rcp:s.type === 'form' ? '' : s.rcp || '', rcv:s.rcv, sent:s.type === 'form' && route !== 'moa' && /^(link|email|portal|fax)$/.test(s.send) ? s.send : ''};
     if(route === 'moa'){
       var tk = opMoaTask({patient:name, type:'Documents', prio:'routine', title:(s.send === 'print' ? 'Print and mail: ' : 'Fax document: ') + title,
         note:(s.send === 'print' ? 'Print the signed ' + t.n.toLowerCase() + ' and mail it to the patient.' : 'Fax the signed ' + t.n.toLowerCase() + ' to ' + (s.to || 'the recipient') + (s.fax ? ' (fax ' + s.fax + ')' : ' (no fax number; please find it)') + '.') + ' Signed by ' + RX_DR + ' ' + at + '.'});
@@ -32012,8 +32138,8 @@ OP_K.doc = {
        e.route === 'moa' ? moa + ' has a task to ' + (e.send === 'print' ? 'print and mail it' : 'fax it') + '. You can follow it in Tasks.' :
          e.send === 'portal' ? 'The email and the text say only: ' + (typeof MS_NOTICE !== 'undefined' ? MS_NOTICE : 'You have a new message from your care team') + '.' :
          e.send === 'fax' ? opFxLine(e) :
-         e.send === 'print' ? 'In this demo nothing prints.' : e.k === 'form' && !formSent(e) ? 'It keeps its Received Form label until it is sent.' : '',
-       dcLabel(e) && (e.k !== 'form' || formSent(e)) ? 'Filed as ' + dcLabel(e) + '.' : '',
+         e.send === 'print' ? 'In this demo nothing prints.' : e.k === 'form' && !formSent(e) ? 'Not sent yet. Your task stays open until it is.' : '',
+       'Filed as ' + dcLabel(e) + '.',
        'In Chart > Documents.'], e);
   }
 };
@@ -32032,7 +32158,7 @@ function formSendAsk(eid, faxOnly){
   if(!e) return;
   var host = document.getElementById('fs-host'); if(!host){ host = document.createElement('div'); host.id = 'fs-host'; document.body.appendChild(host); }
   var O = [['link', 'Payment link'], ['email', 'Email, free'], ['portal', 'Patient’s portal, free'], ['fax', 'Fax to the insurer'], ['other', 'Another way, already done']];
-  host.innerHTML = SC.html('Drawer', {id:'fs-drw', title:faxOnly ? 'Fax the form to the insurer' : 'Send the form', description:e.form + ' · signed ' + e.at + (faxOnly ? '. The form keeps the date you signed it.' : '. It becomes a Completed Form, dated the day you signed it.'), primaryAction:{label:faxOnly ? 'Fax' : 'Send', id:'fs-go'}, secondaryAction:{label:'Cancel', id:'fs-x'}},
+  host.innerHTML = SC.html('Drawer', {id:'fs-drw', title:faxOnly ? 'Fax the form to the insurer' : 'Send the form', description:e.form + ' · signed ' + e.at + (faxOnly ? '. The form keeps the date you signed it.' : '. The form keeps the date you signed it.'), primaryAction:{label:faxOnly ? 'Fax' : 'Send', id:'fs-go'}, secondaryAction:{label:'Cancel', id:'fs-x'}},
     SC.raw('<div class="ri-aform">' + (faxOnly ? '' : SC.html.apply(SC, ['RadioGroup', {name:'fs-how', label:'How'}].concat(O.map(function(o){ return ['Radio', {value:o[0], id:'fs-' + o[0], label:o[1]}]; })))) +
       '<div id="fs-fx" class="ri-aform"' + (faxOnly ? '' : ' hidden') + '>' + SC.html('Input', {label:'Insurer', id:'fs-to', placeholder:'For example: Pacific Blue Cross'}) + SC.html('Input', {label:'Fax number', id:'fs-num', type:'tel'}) +
       SC.html('Checkbox', {label:'The patient asked for this form to be faxed to the insurer', id:'fs-ask'}) + '</div></div>'));
@@ -32048,7 +32174,7 @@ function formSendAsk(eid, faxOnly){
       }
       if(!faxOnly){ e.sent = c; e.how = {link:'payment link sent', email:'emailed, free', portal:'in the patient’s portal', fax:'faxed to ' + $f('fs-to').value.trim(), other:'given to the patient'}[c]; formAfter(PC_CURRENT, e); }
       if(c === 'fax') faxGo(PC_CURRENT, e, $f('fs-to').value.trim(), $f('fs-num').value.trim());
-      d.close(); csRenderDocs(PC_CURRENT); toast(faxOnly ? 'Faxing to ' + $f('fs-to').value.trim() : dcLabel(e)); return; }
+      d.close(); csRenderDocs(PC_CURRENT); toast(faxOnly ? 'Faxing to ' + $f('fs-to').value.trim() : 'Form sent · ' + e.how); return; }
     if(b.id === 'fs-x' || b.getAttribute('aria-label') === 'Close') d.close(); });
   d.showModal();
 }
@@ -32071,14 +32197,14 @@ function formFaxBtn(name, id){
 }
 /* the MOA's fax: its receipt, once the MOA's task is done */
 function moaFaxRow(e, tk){
-  return e.route === 'moa' && e.send === 'fax' && tk && tk.status === 'complete' ? csDocRow({title:dcJoin('Delivery Receipt', faxWhat(e), e.to, dcIso(e.iso)), date:e.iso, tags:[['success', 'check-circle', 'Delivered']], sub:'Faxed by ' + sdMoa()}) : '';
+  return e.route === 'moa' && e.send === 'fax' && tk && tk.status === 'complete' ? csDocRow({title:faxLabel('Delivery Receipt', {what:faxWhat(e), to:e.to, form:e.form || 'Patient Letter', rcp:e.rcp, iso:e.iso}), date:e.iso, tags:[['success', 'check-circle', 'Delivered']], sub:'Faxed by ' + sdMoa() + (e.to ? ' to ' + e.to : '')}) : '';
 }
 function opDocsRows(name){
   var o = SD.out[name] || {}, L = o.docs || [], blank = formsFor(name);
   var rcv = blank.map(function(f){
-    var e = formDoc(name, f), st = !e ? ['warning', 'clock-time', 'To complete'] : formSent(e) ? ['success', 'check-circle', 'Completed'] : ['warning', 'clock-time', e.route === 'moa' ? 'Signed, with ' + sdMoa() + ' to send' : 'Signed, not sent'];
-    return csDocRow({title:dcJoin('Received Form', f.form, dcIso(f.iso)), info:'The blank form, kept as it arrived. It becomes a Completed Form when you have signed it and it has been sent to the patient, or faxed to the insurer because the patient asked.', date:f.iso, tags:[st], sub:f.from,
-      acts:!e ? caBtn('secondary-main', 'Complete form', 'docOpen(\'' + f.id + '\')', 'Open this form, complete it and sign it', 'edit') : !formSent(e) && e.route !== 'moa' ? caBtn('secondary-main', 'Send form', 'formSendAsk(\'' + e.id + '\')', 'Choose how the signed form goes out; it is then completed', 'send') : ''});
+    var e = formDoc(name, f), st = !e ? ['warning', 'clock-time', 'To complete'] : ['success', 'check-circle', 'Completed'];
+    return csDocRow({title:dcJoin('Received Form', f.form, dcIso(f.iso)), info:'The blank form, kept as it arrived. The form you sign is filed as its own document, a Completed Form.', date:f.iso, tags:[st], sub:f.from,
+      acts:!e ? caBtn('secondary-main', 'Complete form', 'docOpen(\'' + f.id + '\')', 'Open this form, complete it and sign it', 'edit') : ''});
   }).join('');
   var pre = blank.filter(function(f){ return f.pre; }).map(function(f){ return csDocRow({title:dcJoin('Completed Form', f.form, dcIso(f.pre.iso)), date:f.pre.iso, tags:[csSendTag('payment link sent')], sub:'Signed by ' + RX_DR + '. Payment is followed up in Claims.', acts:formFaxBtn(name, f.id)}) + faxRows(name, f.id); }).join('');
   return L.map(function(e){
@@ -32089,13 +32215,12 @@ function opDocsRows(name){
     /* a fax is "Faxed" only once its receipt is in */
     var fx = e.send === 'fax' || e.sent === 'fax' ? faxOf(name, e.id) : null;
     if(fx && e.route !== 'moa'){ if(fx.st === 'sending') how = 'sending by fax'; else if(fx.st === 'failed') how = fx.moa ? 'faxed again by ' + sdMoa() : 'with ' + sdMoa() + ' to fax again'; }
-    if(e.k === 'form' && e.rcv && !formSent(e)) return '';   /* signed, not sent: it keeps only its Received Form label */
     var unsent = e.k === 'form' && !formSent(e);
     if(e.k === 'upform') return csDocRow({title:dcLabel(e), date:e.iso, tags:[csSendTag(how)], sub:'Uploaded form. Signed by ' + RX_DR + ', ' + e.at, acts:caBtn('secondary-main', 'View form', 'ufView(\'' + e.id + '\')', 'Look at the form that was faxed', 'eye-on')}) + moaFaxRow(e, tk) + faxRows(name, e.id);
     return csDocRow({title:dcLabel(e), date:e.iso, tags:[unsent ? ['warning', 'clock-time', e.route === 'moa' ? 'With ' + sdMoa() + ' to send' : 'Not sent'] : csSendTag(how)],
       body:'<p class="dl-txt">' + csEsc(e.text.length > 220 ? e.text.slice(0, 220).replace(/\s+\S*$/, '') + '…' : e.text) + '</p>' +
         '<p class="cs-what-sub">' + csEsc((/^(twimc|patient)$/.test(e.k) ? e.type + '. ' : '') + 'Signed by ' + RX_DR + ', ' + e.at) + '</p>',
-      acts:unsent && e.route !== 'moa' ? caBtn('secondary-main', 'Send form', 'formSendAsk(\'' + e.id + '\')', 'Choose how the signed form goes out; it is then completed', 'send') : e.k === 'form' && !unsent ? formFaxBtn(name, e.id) : ''}) + moaFaxRow(e, tk) + faxRows(name, e.id);
+      acts:unsent && e.route !== 'moa' ? caBtn('secondary-main', 'Send form', 'formSendAsk(\'' + e.id + '\')', 'Choose how the signed form goes out; your task then closes', 'send') : e.k === 'form' && !unsent ? formFaxBtn(name, e.id) : ''}) + moaFaxRow(e, tk) + faxRows(name, e.id);
   }).join('') + pre + rcv;
 }
 function opUpload(inp){

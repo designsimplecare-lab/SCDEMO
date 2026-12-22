@@ -48,6 +48,8 @@
 <script src="assets/design-system/simplecare-icons.js?v=2026-11-30"></script>
 <script src="assets/design-system/simplecare-ui.js?v=2026-11-30" defer></script>
 <script src="assets/portal-kit/sc-fixes.js?v=2026-12-21" defer></script>
+<!-- Document labels (SC-LAB-001 v2.6) and the chart section each document goes to; shared with the doctor portal -->
+<script src="assets/portal-kit/labels.js?v=2026-12-22"></script>
 <script src="assets/portal-kit/portal-kit.js?v=2026-12-21" defer></script>
 <style>
   .mx-chart{display:grid;gap:4px;margin:0;padding:0;border:0;}
@@ -252,31 +254,34 @@ var CALLBACKS = [
 /* ex: what the document says about the patient, as written on it */
 var FAXES = [
   /* Daniel, 29 Nov, 7:00 PM: a critical result always reaches the doctor, matched or not; the MOA matches it in parallel, so it is first here */
-  {id:'f10', crit:true, from:'LifeLabs', doc:'Lab Report — Electrolytes — LifeLabs — ' + dDot(0), pages:1, matched:'', ex:{name:'Harold Mercer', dob:'1947/Sep/09'}, ok:false, on:TODAY, at:'8:55 AM'},
-  {id:'f11', alert:true, from:'LifeLabs', doc:'Lab Report — Complete blood count — LifeLabs — ' + dDot(0), pages:1, matched:'', ex:{name:'Irene Castillo', dob:'1962/May/17'}, ok:false, on:TODAY, at:'8:30 AM'},   /* Daniel, 29 Nov (answer 5): an unmatched Alert reaches the doctor too */
-  {id:'f1', from:'LifeLabs', doc:'Lab Report — Renal function panel — LifeLabs — ' + dDot(0), pages:3, matched:'Behdis Maleki', ok:true, on:TODAY, at:'7:22 AM'},
+  {id:'f10', crit:true, from:'LifeLabs', doc:'Lab Report — Sodium, Potassium — ' + dDot(0), pages:1, matched:'', ex:{name:'Harold Mercer', dob:'1947/Sep/09'}, ok:false, on:TODAY, at:'8:55 AM'},
+  {id:'f11', alert:true, from:'LifeLabs', doc:'Lab Report — Hematology Profile — ' + dDot(0), pages:1, matched:'', ex:{name:'Irene Castillo', dob:'1962/May/17'}, ok:false, on:TODAY, at:'8:30 AM'},   /* Daniel, 29 Nov (answer 5): an unmatched Alert reaches the doctor too */
+  {id:'f1', from:'LifeLabs', doc:'Lab Report — Sodium, Potassium, Creatinine / eGFR +1 more — ' + dDot(0), pages:3, matched:'Behdis Maleki', ok:true, on:TODAY, at:'7:22 AM'},
   {id:'f2', from:'Eagle Ridge Imaging', doc:'Imaging Report — Received ' + dDot(0), pages:2, matched:'', ok:false, on:TODAY, at:'9:04 AM'},
-  {id:'f4', from:'Royal Columbian Hospital', doc:'Consult Report — Royal Columbian Hospital — Received ' + dDot(0), pages:2, matched:'', ex:{name:'Frank D.', partial:true}, ok:false, on:TODAY, at:'6:51 AM'},
-  {id:'f3', from:'Dr. Okafor (endocrinology)', doc:'Consult Report — Endocrinology — Dr. P. Okafor (CPSBC 40217) — Received ' + dDot(1), pages:4, matched:'Grace Lin', ok:true, on:dAgo(1), at:'4:40 PM'},
+  {id:'f4', from:'Royal Columbian Hospital', doc:'Consult Report — Royal Columbian — Received ' + dDot(0), pages:2, matched:'', ex:{name:'Frank D.', partial:true}, ok:false, on:TODAY, at:'6:51 AM'},
+  {id:'f3', from:'Dr. Okafor (endocrinology)', doc:'Consult Report — Endocrinology — Dr. P. Okafor — Received ' + dDot(1), pages:4, matched:'Grace Lin', ok:true, on:dAgo(1), at:'4:40 PM'},
   /* Daniel, 28 Nov (results inbox, further changes 9): filing is clerical, so it left the doctor's results inbox and lives here. A result
      reaches the doctor only once it is attached to a chart; a critical result is the exception and goes to the doctor straight away. */
-  {id:'f5', from:'Valley Medical Laboratories', doc:'Lab Report — Thyroid — Valley Medical Laboratories — Received ' + dDot(0), pages:1, matched:'', ex:{name:'Jennifer Paterson', dob:'1980/Apr/03', phn:'unreadable', close:'Jennifer Patterson, same date of birth'}, ok:false, on:TODAY, at:'7:15 AM'},
-  {id:'f6', from:'Coastal Diagnostics · fax 250 555 0147', doc:'Microbiology Report — Throat swab culture — Received ' + dDot(0), pages:2, k:'nolab', matched:'Peter Novak', ok:false, on:TODAY, at:'7:40 AM'},
+  {id:'f5', from:'Valley Medical Laboratories', doc:'Lab Report — TSH, fT4 — Received ' + dDot(0), pages:1, matched:'', ex:{name:'Jennifer Paterson', dob:'1980/Apr/03', phn:'unreadable', close:'Jennifer Patterson, same date of birth'}, ok:false, on:TODAY, at:'7:15 AM'},
+  {id:'f6', from:'Coastal Diagnostics · fax 250 555 0147', doc:'Microbiology Report — Throat Swab Culture — Received ' + dDot(0), pages:2, k:'nolab', matched:'Peter Novak', ok:false, on:TODAY, at:'7:40 AM'},
   {id:'f7', from:'London Drugs, Fort Street', doc:'Pharmacy Request — Renewal — London Drugs Fort St — ' + dDot(0), pages:1, k:'notforme', to:'Dr. L. Moreau', ok:false, on:TODAY, at:'8:02 AM'},
   {id:'f8', from:'Fax from 604 555 0199', doc:'Unlabelled Clinical Document — Received ' + dDot(0), pages:3, k:'unread', ok:false, on:TODAY, at:'8:47 AM'},
-  {id:'f9', from:'Island Health laboratory', doc:'Lab Report — Ferritin — Island Health Laboratory — Received ' + dDot(0), pages:2, k:'noacc', matched:'Hannah Lee', ok:false, on:TODAY, at:'8:20 AM'},
-  /* Labelling Standard SC-LAB-001 v2.0: a blank form is labelled Received Form, filed to the chart, and gives the doctor a task. Labels never carry a result. */
+  {id:'f9', from:'Island Health laboratory', doc:'Lab Report — Ferritin — Received ' + dDot(0), pages:2, k:'noacc', matched:'Hannah Lee', ok:false, on:TODAY, at:'8:20 AM'},
+  /* Daniel, 22 Dec: procedural and surgical reports have their own sections in the chart; the label decides which one */
+  {id:'f13', from:'Gastroenterology, Dr. K. Lam', doc:'Procedure Report — Gastroscopy — Dr. K. Lam — ' + dDot(4), pages:2, matched:'', ex:{name:'Behdis Maleki', dob:'1991/Feb/20'}, text:['Gastroscopy, complete.', 'Biopsies taken; the pathology report will follow.'], ok:false, on:TODAY, at:'8:12 AM'},
+  {id:'f14', from:'General surgery, Dr. E. Fraser', doc:'Operative Report — Hernia Repair Inguinal Left — Dr. E. Fraser — ' + dDot(6), pages:3, matched:'', ex:{name:'Andrey Abushakhmanov', dob:'2002/Mar/20'}, text:['Procedure: left inguinal hernia repair with mesh. Day surgery.', 'No complications.'], ok:false, on:TODAY, at:'8:18 AM'},
+  /* Labelling Standard SC-LAB-001 v2.6: a blank form is labelled Received Form, filed to the chart, and gives the doctor a task. Labels never carry a result. */
   {id:'f12', from:'Emailed by the patient', doc:'Received Form — Functional Abilities — ' + dDot(0), pages:3, k:'form', matched:'Andrey Abushakhmanov', ok:false, on:TODAY, at:'8:35 AM'}
 ];
 /* what each kind of filing problem needs: the tag, the one action, what happens, its icon, its hover text, the tag once done */
 var FAX_K = {
   form:['Blank form', 'File and task Dr. Pannozzo', function(x){ return 'Filed to ' + x.matched + '’s chart · Dr. Pannozzo has a task to complete it'; }, 'file-check', 'File this blank form to the chart and give Dr. Pannozzo the task of completing it', 'Filed'],
-  nolab:['Lab not recognised', 'Confirm lab', function(x){ return 'Coastal Diagnostics added to the lab directory · filed to ' + x.matched + '’s chart, now in Dr. Pannozzo’s inbox'; }, 'check', 'Add this lab to the lab directory and file the report to the chart', 'Filed'],
+  nolab:['Lab not recognised', 'Confirm lab', function(x){ return 'Coastal Diagnostics added to the lab directory · filed to ' + x.matched + '’s chart, in ' + LB.secName(x.doc) + ' · now in Dr. Pannozzo’s inbox'; }, 'check', 'Add this lab to the lab directory and file the report to the chart', 'Filed'],
   notforme:['Not for this clinic', 'Return to sender', function(x){ return 'Returned to ' + x.from + ' with the standard note · addressed to ' + x.to; }, 'send', 'Send it back with the standard note: it is addressed to another doctor', 'Returned'],
   unread:['Could not be read', 'Ask to resend', function(x){ return 'Resend requested from 604 555 0199'; }, 'send', 'Ask the sender to fax it again', 'Resend requested'],
   /* Ani, 8 Dec: a patient's upload from their portal. They signed in with their date of birth and PHN, so it is already matched; Dolly checks it and files it */
-  upload:['From the patient', 'File to chart', function(x){ return 'Filed to ' + x.matched + '’s chart · they see it is filed in their portal'; }, 'file-check', 'Check this upload and file it to the patient’s chart. They signed in with their date of birth and PHN', 'Filed'],
-  noacc:['Report number not found', 'File as new report', function(x){ return 'Filed to ' + x.matched + '’s chart as a new report, now in Dr. Pannozzo’s inbox'; }, 'file-add', 'File it to the chart as a new report', 'Filed']
+  upload:['From the patient', 'File to chart', function(x){ return 'Filed to ' + x.matched + '’s chart, in ' + LB.secName(x.doc) + ' · they see it is filed in their portal'; }, 'file-check', 'Check this upload and file it to the patient’s chart. They signed in with their date of birth and PHN', 'Filed'],
+  noacc:['Report number not found', 'File as new report', function(x){ return 'Filed to ' + x.matched + '’s chart as a new report, in ' + LB.secName(x.doc) + ' · now in Dr. Pannozzo’s inbox'; }, 'file-add', 'File it to the chart as a new report', 'Filed']
 };
 /* the charts "Match and file" searches: the physician portal's made-up patients */
 var CHARTS = [['Gloria Anne McDonald','1952/Oct/28','Female','9650 115 886'],['Robert Fenwick','1958/Jun/09','Male','9651 402 118'],['Behdis Maleki','1991/Feb/20','Female','9650 333 502'],['Manjit Dhaliwal','1968/May/20','Male','9650 293 478'],
@@ -499,6 +504,9 @@ function sclSave(t){ if(!t || !t.linked) return; var d = sclGet(), x = d.tasks.f
 function sclChat(text){ var d = sclGet(); d.chat = d.chat || SCL_CHAT0.slice(); d.chat.push({who:'moa', text:text, time:nowTime()}); sclPut(d); chatPaint(); }
 /* a blank form Dolly files: the doctor's chart and Tasks have it at once */
 function sclForm(x){ var d = sclGet(), n = x.doc.split(' — ')[1]; (d.forms = d.forms || []).push({id:'mf' + x.id, patient:x.matched, form:n, at:Date.now(), from:x.from + '; filed by Dolly'}); sclPut(d); }
+/* any other document filed to a chart: it is in the doctor's chart at once, in the section its label names (Daniel, 22 Dec) */
+function sclFile(x){ if(x.ptl || !x.matched || /^(form|notforme|unread)$/.test(x.k || '')) return; var d = sclGet(), L = d.filed = d.filed || []; if(L.some(function(y){ return y.id === 'mx' + x.id; })) return;
+  L.unshift({id:'mx' + x.id, patient:x.matched, label:x.doc, from:x.from, text:x.text, at:Date.now()}); sclPut(d); }
 /* a referral Dr. Pannozzo signed: here at once, on the row it belongs to if there is one */
 function sclRefs(d, live){
   var n = [];
@@ -568,7 +576,7 @@ function ptlPull(live){
   });
   d.docs.forEach(function(u){
     var f = byId(FAXES, u.id);
-    if(!f){ f = {id:u.id, ptl:true, from:'Uploaded by the patient in their portal', doc:'Patient Document — ' + u.name + ' — Received ' + dDot(0), pages:1, k:'upload', matched:u.patient, ok:false, on:TODAY, at:ptlHM(u.at)}; FAXES.unshift(f); if(live && u.status !== 'filed') news.push(who(u.patient) + ' uploaded ' + u.name); }
+    if(!f){ f = {id:u.id, ptl:true, from:'Uploaded by the patient in their portal', doc:(function(G){ return LB.build({t:G.t, de:G.de, rcv:dDot(0)}); })(LB.guess(u.name)), file:u.name, pages:1, k:'upload', matched:u.patient, ok:false, on:TODAY, at:ptlHM(u.at)}; FAXES.unshift(f); if(live && u.status !== 'filed') news.push(who(u.patient) + ' uploaded ' + u.name); }
     if(u.status === 'filed' && !f.ok){ f.ok = true; f.done = FAX_K.upload[2](f); }
   });
   for(var i = CALLBACKS.length - 1; i >= 0; i--) if(CALLBACKS[i].ptl && !d.calls.some(function(c){ return c.id === CALLBACKS[i].id; })) CALLBACKS.splice(i, 1);
@@ -864,7 +872,7 @@ function openFax(id){
     return;
   }
   var open = {label:'Open document', js:"toast('Opened " + scJs(x.doc) + " from " + scJs(x.from) + "','information')", icon:'file', title:'Open the document as it was received', quiet:true}, E = x.ex;
-  var b = pkSec('', pkDl([['From', scEsc(x.from)], ['Received', x.on + ', ' + x.at + ' · ' + pages(x)], x.ok && x.matched && ['Filed to', scEsc(x.matched)], x.ok && x.done && ['What happened', scEsc(x.done)], !x.ok && x.k && x.matched && ['Patient', scEsc(x.matched)], x.to && ['Addressed to', scEsc(x.to)], !x.ok && x.k && ['Problem', FAX_K[x.k][0]], (x.crit || x.alert) && !x.ok && ['Dr. Pannozzo', 'Already has it in ' + (x.crit ? 'Critical' : 'Alert')]])), f = [open];
+  var b = pkSec('', pkDl([['From', scEsc(x.from)], ['Received', x.on + ', ' + x.at + ' · ' + pages(x)], x.file && ['File', scEsc(x.file)], x.ok && x.matched && ['Filed to', scEsc(x.matched) + ' · ' + LB.secName(x.doc)], !x.ok && x.k !== 'notforme' && x.k !== 'unread' && ['Goes to', 'Chart, ' + LB.secName(x.doc)], x.ok && x.done && ['What happened', scEsc(x.done)], !x.ok && x.k && x.matched && ['Patient', scEsc(x.matched)], x.to && ['Addressed to', scEsc(x.to)], !x.ok && x.k && ['Problem', FAX_K[x.k][0]], (x.crit || x.alert) && !x.ok && ['Dr. Pannozzo', 'Already has it in ' + (x.crit ? 'Critical' : 'Alert')]])), f = [open];
   if(!x.ok && x.k) f.push({label:FAX_K[x.k][1], js:"pkClose();faxFix('" + x.id + "')", icon:FAX_K[x.k][3], title:FAX_K[x.k][4]});
   if(!x.ok && !x.k){
     MX = {id:id, q:E && !E.partial ? E.name : E ? E.name.replace(/\W.*$/, '') : '', pick:'', err:''};
@@ -892,7 +900,7 @@ function mxMore(){
   box.innerHTML = '<div class="pk-form"><p class="mx-warn">' + pkIcon('warning', 20) + '<span>' + (E && !E.partial ? 'The document says ' + scEsc(E.name) + ', the chart says ' + scEsc(p.n) + '.' : E ? 'The cover page says only ' + scEsc(E.name) + '.' : 'There is no name on the cover page.') + '</span></p>' +
     SC.html('Checkbox', {id:'fx-sure', label:E && !E.partial ? 'I called the sender and they confirmed it is the same person' : 'I opened the document and the full name in it is ' + p.n}) + '</div>';
 }
-function faxFix(id){ var x = byId(FAXES, id); if(!x) return; x.ok = true; x.done = FAX_K[x.k][2](x); if(x.ptl) ptlDoc(x); if(x.k === 'form') sclForm(x); renderFaxes(); toast(mask(x.done)); }
+function faxFix(id){ var x = byId(FAXES, id); if(!x) return; x.ok = true; x.done = FAX_K[x.k][2](x); if(x.ptl) ptlDoc(x); if(x.k === 'form') sclForm(x); sclFile(x); renderFaxes(); toast(mask(x.done)); }
 function fileFax(id){
   var x = byId(FAXES, id), p = byId(CHARTS, MX.pick), v = ($('fx-id').value || '').trim(), E = x.ex;
   if(!p){ pkErr('fx-pt', 'Choose a chart from the list.'); return; }
@@ -902,8 +910,8 @@ function fileFax(id){
   if(!dk && dg.length !== 10){ pkErr('fx-id', 'Write a date of birth like 1980/Jan/31, or a 10-digit PHN.'); return; }
   if(!same){ pkErr('fx-id', 'This is not the same as the chart. Don’t file it. Check the document, or call the sender.'); return; }
   var s = $('fx-sure'); if(s && !s.checked){ toast('Confirm the name first', 'warning'); s.focus(); return; }
-  x.ok = true; x.matched = p.n; x.done = 'Filed by Dolly today, ' + nowTime() + ' · checked by ' + (dk ? 'date of birth' : 'PHN');
-  pkClose(); renderFaxes(); toast('Filed to ' + p.n + '’s chart' + (x.crit || x.alert ? '. Dr. Pannozzo already has it in ' + (x.crit ? 'Critical' : 'Alert') : /^(Lab|Microbiology|Imaging|Pathology|Consult) Report/   /* Daniel, 1 Dec: results and Consult Reports go to To review once matched */.test(x.doc) ? ', now in Dr. Pannozzo’s inbox' : ''));
+  x.ok = true; x.matched = p.n; x.done = 'Filed by Dolly today, ' + nowTime() + ' · checked by ' + (dk ? 'date of birth' : 'PHN'); sclFile(x);
+  pkClose(); renderFaxes(); toast('Filed to ' + p.n + '’s chart, in ' + LB.secName(x.doc) + (x.crit || x.alert ? '. Dr. Pannozzo already has it in ' + (x.crit ? 'Critical' : 'Alert') : /^(Lab|Microbiology|Imaging|Pathology|Diagnostic|Consult|Procedure|Operative) Report/   /* Daniel, 1 Dec: results and Consult Reports go to To review once matched */.test(x.doc) ? ', now in Dr. Pannozzo’s inbox' : ''));
 }
 
 /* ============================================================ directory ============================================================ */
