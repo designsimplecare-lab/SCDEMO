@@ -151,16 +151,12 @@
     [].slice.call(root.querySelectorAll('.ad-card')).filter(vis).forEach(function(c){
       var h = c.querySelector('.ad-h'), td = c.querySelector('tbody tr:not(.sv-table-group-row) td'); if(!h || !td || !vis(td)) return;
       var hx = firstX(h), tx = firstX(td); if(hx != null && tx != null && Math.abs(hx - tx) > 2) add('table not on the card\'s edge', c, txt(h).slice(0, 40) + ' · title ' + hx + ' / table ' + tx); });
-    /* Ani, 29 Nov ("top everywhere"): in a table row, the first line of every cell starts at the same height */
-    var topOf = function(td){ var w = document.createTreeWalker(td, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT), n, best = 1e9;
-      while((n = w.nextNode())){
-        if(n.nodeType === 3){ var p = n.parentElement; if(!n.textContent.trim() || !vis(p) || p.closest('button,.sv-tag')) continue; var rg = document.createRange(); rg.selectNodeContents(n); var q = rg.getClientRects()[0];
-          if(q){ var lh = parseFloat(getComputedStyle(p).lineHeight) || q.height; best = Math.min(best, q.top - (lh - q.height) / 2); } }
-        else if(n.matches('button,.sv-tag,.sv-dropdown__field') && !n.closest('.sv-avatar-circle') && vis(n) && getComputedStyle(n).position !== 'absolute') best = Math.min(best, n.getBoundingClientRect().top); }
-      return best === 1e9 ? null : Math.round(best); };   /* an avatar's box is not a line of text: the name beside it is measured (Ani, 29 Nov) */
+    /* Ani, 21 Dec ("centre aligned in the table, everywhere"; replaces 29 Nov's "top everywhere"): what a cell holds sits in the middle of its row */
     [].slice.call(root.querySelectorAll('tbody tr')).filter(function(tr){ return vis(tr) && !tr.classList.contains('sv-table-group-row') && !tr.querySelector('td[colspan]'); }).forEach(function(tr){
-      var T = [].slice.call(tr.children).filter(function(td){ return td.getBoundingClientRect().width > 4 && !td.matches(':has(> [data-type="actions"])'); }).map(topOf)   /* Ani, 29 Nov: row buttons sit in the middle of a tall row; text reads from the top */.filter(function(x){ return x != null; });
-      if(T.length > 1 && Math.max.apply(null, T) - Math.min.apply(null, T) > 3) add('row cells do not start on one line', tr, T.join('/') + ' · ' + txt(tr).slice(0, 40)); });
+      var off = [].slice.call(tr.children).map(function(td){ var q = td.getBoundingClientRect(); if(q.width <= 4) return 0; var rg = document.createRange(); rg.selectNodeContents(td);
+        var L = [].slice.call(rg.getClientRects()).filter(function(c){ return c.width > 1 && c.height > 1; }); if(!L.length) return 0;
+        var top = Math.min.apply(null, L.map(function(c){ return c.top; })), bot = Math.max.apply(null, L.map(function(c){ return c.bottom; })); return Math.round((top + bot) / 2 - (q.top + q.bottom) / 2); });
+      if(Math.max.apply(null, off.map(Math.abs)) > 4) add('cell not in the middle of its row', tr, off.join('/') + ' · ' + txt(tr).slice(0, 40)); });
     /* Ani, 29 Nov ("align this"): in a cell with an avatar, every line under the name starts where the name starts, not under the avatar */
     [].slice.call(root.querySelectorAll('td')).filter(vis).forEach(function(td){
       var av = td.querySelector('.sv-avatar-circle'); if(!av || !vis(av)) return; var A = av.getBoundingClientRect();
@@ -182,9 +178,9 @@
     var sc = root.closest ? root : document.body; if(sc.scrollWidth > sc.clientWidth + 2) out.push({rule:'sideways scroll', what:sc.scrollWidth + ' > ' + sc.clientWidth, where:path(sc)});
     return out;
   };
-  window.scAuditAll = async function(){
+  window.scAuditAll = async function(only){   /* only: a RegExp of screen names, to run parts side by side */
     var res = {}, wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
-    var ids = [].slice.call(document.querySelectorAll('.screen')).map(function(s){ return s.id.replace(/^screen-/, ''); });
+    var ids = [].slice.call(document.querySelectorAll('.screen')).map(function(s){ return s.id.replace(/^screen-/, ''); }).filter(function(k){ return !only || only.test(k); });
     for(var i = 0; i < ids.length; i++){
       var id = ids[i];
       try { if(id === 'patientchart' && typeof openChart === 'function') openChart('Gloria Mcdonald, 74F'); else showScreen(id); } catch(e){ res[id] = [{rule:'screen failed to open', what:e.message}]; continue; }

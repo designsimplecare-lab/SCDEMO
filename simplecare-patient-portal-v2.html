@@ -323,12 +323,10 @@ html.sc-big #pk-snack .sv-snack{max-width:min(560px,calc(var(--scvw) - 32px));}
       <section class="screen" id="screen-queue"></section>
       <section class="screen" id="screen-messages"></section>
       <section class="screen" id="screen-appointments"></section>
-      <section class="screen" id="screen-activity"></section>
       <section class="screen" id="screen-documents"></section>
       <section class="screen" id="screen-bp"></section>
       <section class="screen" id="screen-family"></section>
       <section class="screen" id="screen-profile"></section>
-      <section class="screen" id="screen-carechoice"></section>
       <section class="screen" id="screen-booking"></section>
     </main>
   </div>
@@ -341,16 +339,14 @@ var PAGES = {
   dashboard:{label:'Dashboard', title:'Good afternoon, Ani', icon:'nav-home', tip:'Your visits, results and messages'},
   queue:{label:'Today’s visit', icon:'clock-time', tip:'Your place in line and today’s call', sub:'Dr. Daniel Pannozzo · Pacific time'},
   messages:{label:'Messages', icon:'mail', tip:'Messages from your doctor'},
-  appointments:{label:'Visit history', icon:'calendar', tip:'Your past visits'},
-  activity:{label:'Clinical activity', icon:'checklist-2', tip:'What happened in your care, by date', info:'Clinical notes and physician documentation aren’t shown here; they stay in your provider’s medical record.'},
+  appointments:{label:'Visit history', icon:'calendar', tip:'Your past visits, and what happened in your care by date'},
   bp:{label:'Blood pressure', icon:'vital-signs', tip:'Your home readings for the doctor'},
   documents:{label:'Health records', icon:'folder-open', tip:'Results, prescriptions, reports and your uploads', info:'Your doctor’s visit notes and clinical documentation stay in the medical record at their office. Ask them if you need a copy.'},
   family:{label:'Family members', icon:'user-group', tip:'People you book and manage care for'},
   profile:{label:'Profile', icon:'user', tip:'Your details'},
-  carechoice:{label:'Book a visit', title:'How do you want to use SimpleCare?'},
   booking:{label:'Book a visit', title:'Book a visit'}
 };
-var NAV = ['dashboard', 'queue', 'messages', 'appointments', 'documents', 'bp', 'activity', 'family'], SCREEN = 'dashboard', MODE = 'v1';
+var NAV = ['dashboard', 'queue', 'messages', 'appointments', 'documents', 'bp', 'family'], SCREEN = 'dashboard', MODE = 'v1';
 function pageInfo(k){ return k === 'family' ? (MODE === 'v1' ? 'You manage Leo’s record until he turns 19 (BC’s age of majority); then it becomes his own. Karen authorized you to manage hers and can revoke that at any time.' : '') : PAGES[k].info; }
 function setTitle(k){
   var P = PAGES[k], t = P.title || P.label, i = pageInfo(k) ? scInfoHtml(pageInfo(k)) : '', sub = k === 'booking' ? 'For ' + bookingState.who : P.sub || '';
@@ -358,10 +354,11 @@ function setTitle(k){
   $('m-title').innerHTML = '<span role="heading" aria-level="1">' + scEsc(t) + '</span>' + i + (sub ? '<span class="s">' + scEsc(sub) + '</span>' : '');
 }
 function showScreen(name){
+  if(name === 'activity'){ HVIEW = 'activity'; renderHistory(); name = 'appointments'; }   /* Clinical activity is a view of Visit history (Ani, 21 Dec) */
   if(!PAGES[name]) return; SCREEN = name;
   document.querySelectorAll('.screen').forEach(function(s){ s.classList.toggle('active', s.id === 'screen-' + name); });
   document.querySelectorAll('.nav-btn').forEach(function(b){ var on = b.dataset.screen === name; b.classList.toggle('active', on); if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  $('pt-menu-btn').classList.toggle('active', /^(messages|activity|bp|family|profile)$/.test(name));   /* on a phone these pages are in the Menu */
+  $('pt-menu-btn').classList.toggle('active', /^(messages|bp|family|profile)$/.test(name));   /* on a phone these pages are in the Menu */
   if(name === 'queue') renderQueue(); if(name === 'bp') renderBp();
   if(name !== 'documents' && Object.keys(RES_OPEN).length){ RES_OPEN = {}; recPaint(); }   /* a hidden result closes when you leave */
   setTitle(name); window.scrollTo(0, 0); scSettle();
@@ -394,7 +391,6 @@ var SUM = 'Visit summary would open here', VISITS = [
   ['2023/Feb/09', 'ani', 'Dr. Daniel Pannozzo', 'No show', 'Would explain the no show fee'], ['2022/Jun/17', 'ani', 'Dr. Daniel Pannozzo', 'Completed'], ['2022/Mar/04', 'ani', 'Dr. Priya Nadar', 'Completed'], ['2021/Mar/11', 'ani', 'Dr. Daniel Pannozzo', 'First visit']
 ].map(function(v){ return {d:v[0], who:v[1], doc:v[2], st:v[3], js:!v[4] ? sayJs(SUM) : /^openCase/.test(v[4]) ? v[4] : sayJs(v[4]), old:v[0] < '2026'}; });
 var CASES = {
-  today:{doc:'Dr. Daniel Pannozzo', date:'Saturday, July 18, 2026', status:'Waiting', note:'Visit in progress. Clinical actions appear here once it’s complete.', sections:[]},
   jun25:{doc:'Dr. Daniel Pannozzo', date:'Thursday, June 25, 2026', status:'Completed', sections:[
     {icon:'clipboard', title:'Intake', items:['Completed before the visit']}, {icon:'medication', title:'Prescription sent', items:['Amoxicillin 500mg']}, {icon:'vital-signs', title:'Lab tests ordered', items:['CBC', 'Ferritin', 'HbA1c']},
     {icon:'radiology', title:'Imaging ordered', items:['Chest X-ray']}, {icon:'user-assign', title:'Referral sent', items:['Cardiology']}, {icon:'file', title:'Document released', items:['Sick note']}]},
@@ -402,7 +398,6 @@ var CASES = {
 };
 var ACT = [
   {d:'2026/Jul/30', e:[['laboratory', 'Laboratory results reviewed']]}, {d:'2026/Jul/28', e:[['referral', 'Cardiology consultation report received']]}, {d:'2026/Jul/27', e:[['laboratory', 'Laboratory results received']]},
-  {d:'2026/Jul/18', e:[['appointment', 'Dr. Daniel Pannozzo, upcoming', "showScreen('appointments')", 'See your visits']]},
   {d:'2026/Jun/25', e:[['appointment', 'Dr. Daniel Pannozzo, completed', "openCase('jun25')", 'View visit'], ['medication', 'Prescription sent, Amoxicillin 500mg', 1], ['laboratory', 'Laboratory ordered, CBC, Ferritin, HbA1c', 1], ['imaging', 'Imaging ordered, Chest X-ray', 1], ['referral', 'Referral sent, Cardiology', 1], ['document', 'Sick note released', 1]]}
 ];
 var CATS = [['all', 'All', 'checklist'], ['appointment', 'Appointments', 'calendar'], ['medication', 'Medications', 'medication'], ['laboratory', 'Laboratory', 'measure-beaker'], ['imaging', 'Imaging', 'radiology'], ['referral', 'Referrals', 'user-assign'], ['document', 'Documents', 'file']];
@@ -424,6 +419,7 @@ function upRow(u){
 function cancelVisit(doc){ pkConfirm('Cancel this visit?', doc + '. There is no fee.', 'Cancel visit', function(){ toast('Cancelled · no fee'); }, 'Keep visit'); }
 function uploadArea(list, fn){ return '<div class="pt-upload">' + SC.html('UploadArea', {title:'Add a document', description:'PDF, JPG or PNG', multiple:true, icon:'attachment', browseLabel:'Choose a file'}).replace(/<input /, '<input onchange="' + fn + '(this.files,\'' + list + '\');this.value=\'\'" ').replace(/<button /, '<button title="Choose a file from this device" onclick="this.parentNode.querySelector(\'input\').click()" ') + '<div class="pt-files" id="' + list + '"></div></div>'; }
 function renderDashboard(){
+  navToday();
   var keep = $('dash-upload-list'), files = keep ? [].slice.call(keep.children) : [];
   var up = UPCOMING.filter(function(u){ return MODE === 'v2' ? u.who === 'ani' : DASH_WHO === 'all' || DASH_WHO === u.who; });
   var h = whoChips(DASH_WHO, 'filterProfile') + '<div class="pt-dash"><div class="pt-col">';
@@ -431,11 +427,7 @@ function renderDashboard(){
     btn('secondary-main', 'View results', "recGo('results');resOpen('renal')", 'See the lab’s results', 'eye-on') + btn('secondary-main', 'Ask for a call', "askCall('result')", 'Ask Dolly at the office to call you', 'phone') + '</div></div><span class="pt-x">' + scIconBtn({icon:'x', title:'Hide this notice', js:'BANNER=false;renderDashboard()', variant:'tertiary-main'}) + '</span></section>';
   var LV = ME ? myVisit() : null;
   if(LV) h += liveCard(LV);
-  else if(ME && ME.isNew) h += '<section class="card o1"><div class="card-hd"><h2>Today</h2></div><div class="pt-stack"><p class="soft">Nothing booked today.</p><div class="pt-btns">' + btn('primary', 'Book a visit', 'handleBookClick()', 'Book a visit with a BC doctor', 'add') + '</div></div></section>';
-  else h += '<section class="card o1"><div class="card-hd"><h2>Today' + (MODE === 'v1' ? ', for ' + meP() : '') + ' · Dr. Daniel Pannozzo</h2><span class="r">' + SC.html('Tag', {color:'information', startIcon:'clock-time'}, 'Waiting') + '</span></div><div class="pt-stack">' +
-    '<div><p class="pt-hero"><span>10:00 AM</span><span>to 2:00 PM</span></p><p class="soft">Your call window · #6 in line · Pacific time</p></div>' + textSwitch('sms-toggle') +
-    '<div class="pt-btns">' + btn('primary', 'Track live', "showScreen('queue')", 'See your place in line', 'clock-time') + btn('secondary-main', 'Case details', "openCase('today')", 'Open today’s visit', 'file') + btn('secondary-main', 'Reschedule', "askCall('visit')", 'Ask the office to call you and find another time', 'calendar') + '</div>' +
-    '<p class="small soft">Within 24 hours, cancel or reschedule by phone: <b>778 949 APPT</b></p></div></section>';
+  else h += '<section class="card o1"><div class="card-hd"><h2>Today</h2></div><div class="pt-stack"><p class="soft">Nothing booked today.</p><div class="pt-btns">' + btn('primary', 'Book a visit', 'handleBookClick()', 'Book a visit with a BC doctor', 'add') + '</div></div></section>';
   h += remCard() + bpCard();
   if(ME) h += linkCard();
   h += '<section class="card o1 pt-note" id="pp-msgcard" hidden>' + pkIcon('mail', 24) + '<div><h2>You have a new message from Dr. Pannozzo</h2><p class="soft">Your consultation report and next steps</p><div class="pt-btns">' + btn('secondary-main', 'Read message', "showScreen('messages')", 'Open the message', 'eye-on') + '</div></div></section>';
@@ -463,8 +455,12 @@ function visitRow(v){
   var f = FAMILY.filter(function(x){ return x.k === v.who; })[0], d = v.st === 'No show' || v.st === 'Cancelled', cells = [pkText(v.d, '', true), pkText(v.doc), pkTags(stTag(v.st)), pkActs({main:d ? {label:'Details', js:v.js, title:'See why this visit did not happen', icon:'information'} : {label:'View', js:v.js, title:'Open the summary of this visit'}})];
   if(MODE === 'v1') cells.splice(0, 0, pkText(f.n)); return cells;
 }
+var HVIEW = 'visits';
+function setHv(v){ HVIEW = v; renderHistory(); }
+function hvTabs(){ return '<div class="pk-tabs" style="margin-bottom:12px">' + pkTabs('Visit history', [{v:'visits', label:'Visits', icon:'calendar'}, {v:'activity', label:'Everything in your care', icon:'checklist-2'}], HVIEW, 'setHv') + '</div>'; }
 function renderHistory(){
-  $('screen-appointments').innerHTML = '<div class="pk-bar" style="flex-wrap:wrap">' + (MODE === 'v1' ? pkFilter('hw', 'Whose visits', [{v:'all', l:'Everyone'}].concat(FAMILY.filter(function(f){ return !f.added; }).map(function(f){ return {v:f.k, l:f.n}; })), HIST.who, 'histWho') : '') +
+  if(HVIEW === 'activity'){ $('screen-appointments').innerHTML = hvTabs() + '<div id="screen-activity"></div>'; renderActivity(); return; }
+  $('screen-appointments').innerHTML = hvTabs() + '<div class="pk-bar" style="flex-wrap:wrap">' + (MODE === 'v1' ? pkFilter('hw', 'Whose visits', [{v:'all', l:'Everyone'}].concat(FAMILY.filter(function(f){ return !f.added; }).map(function(f){ return {v:f.k, l:f.n}; })), HIST.who, 'histWho') : '') +
     pkFilter('hs', 'Filter by what happened', [['all', 'All visits'], ['Completed', 'Completed'], ['Cancelled', 'Cancelled'], ['No show', 'No show']].map(function(x){ return {v:x[0], l:x[1]}; }), HIST.st, 'histSt') +
     '<sc-search size="medium" id="hist-q" label="Search by doctor or date" placeholder="Search by doctor or date"></sc-search><span class="r">' + caBtn('primary', 'Book', 'handleBookClick()', 'Book a visit', 'add') + '</span></div><div id="hist-list"></div>';
   var s = $('hist-q'); s.value = HIST.q; ['input', 'change', 'keyup'].forEach(function(ev){ s.addEventListener(ev, function(){ if(String(s.value || '') !== HIST.q) histSearch(String(s.value || '')); }); });
@@ -563,15 +559,14 @@ function resVals(r){
 function resOpen(k){
   var r = RESULTS.filter(function(x){ return x.k === k; })[0]; if(!r) return; if(r.hidden && !RES_OPEN[k]){ wordAsk(k); return; }
   var up = r.v.filter(function(x){ return x[6]; }), tr = r.v.filter(function(x){ return x[5].length; });
-  var b = pkSec('', pkDl([['Collected', r.col], ['Lab', r.lab], r.by && ['Ordered by', r.by + ', ' + r.ord], r.signed && ['Signed off', r.signed]]));
+  var b = pkSec('', pkDl([['Collected', r.col + ', ' + r.lab], r.by && ['Ordered by', r.by + ', ' + r.ord], r.signed && ['Signed off', r.signed]]));
   if(r.gone) b += pkSec('', '<p>The lab withdrew this report on ' + plainDay(r.gone) + '. It is kept here for your records, without its values. Ask the office if you have a question.</p>');
   else b += '<section class="sv-drawer-section">' + resVals(r) + '</section>';
-  if(r.hidden) b += pkSec('', '<p>Opened by ' + scEsc(meName()) + ' today at ' + hm() + ', with your protective word. Every time a hidden result is opened, the record keeps who, when and why. It closes when you leave this page.</p>');
-  up.forEach(function(x){ b += pkSec('Updated result', '<p>The lab corrected ' + x[0].toLowerCase() + ' on ' + plainDay(x[6].on) + '. The version above is the new one.</p><p style="margin-top:8px">' + btn('secondary-main', 'See the old version', "resOld('" + k + "')", 'Show the result as the lab first sent it', 'eye-on') + '</p>'); });
+  if(r.hidden) b += pkSec('', '<p>Opened by ' + scEsc(meName()) + ' today at ' + hm() + ', with your protective word. It closes when you leave this page.</p>');
+  up.forEach(function(x){ b += pkSec('Updated result', '<p>The lab corrected ' + x[0].toLowerCase() + ' on ' + plainDay(x[6].on) + '.</p><p style="margin-top:8px">' + btn('secondary-main', 'See the old version', "resOld('" + k + "')", 'Show the result as the lab first sent it', 'eye-on') + '</p>'); });
   if(tr.length) b += pkSec('Over time', tr.map(function(x){ var P = x[5].concat([[r.col, x[1]]]), N = P.map(function(p){ return p[1]; }), lo = Math.min.apply(null, N.concat(x[3] == null ? [] : [x[3]])), hi = Math.max.apply(null, N.concat(x[4] == null ? [] : [x[4]])), pad = (hi - lo) * 0.2 || 1;
-    return '<div class="rs-g"><h4>' + x[0] + ', ' + x[2] + '</h4>' + SC.html('LineChart', {label:x[0], categories:P.map(function(p){ return p[0].slice(0, 8); }), series:[{label:x[0], data:N}], height:180, min:Math.max(0, Math.floor(lo - pad)), max:Math.ceil(hi + pad), references:[x[3] != null ? {value:x[3], label:'Lab’s range from ' + x[3]} : null, x[4] != null ? {value:x[4], label:'Lab’s range to ' + x[4]} : null].filter(Boolean)}) + '</div>'; }).join('') +
-    '<p class="small">Hidden results are never in a graph.</p>');
-  pkDrawer({title:resFull(r), description:'Your results as the lab sent them. Your doctor goes over them with you.', body:b, foot:r.gone || r.hidden ? [] : [{label:'Download', js:sayJs('Would download the PDF'), icon:'download', title:'Download these results as a PDF', quiet:true}]});
+    return '<div class="rs-g"><h4>' + x[0] + ', ' + x[2] + '</h4>' + SC.html('LineChart', {label:x[0], categories:P.map(function(p){ return p[0].slice(0, 8); }), series:[{label:x[0], data:N}], height:180, min:Math.max(0, Math.floor(lo - pad)), max:Math.ceil(hi + pad), references:[x[3] != null ? {value:x[3], label:'Lab’s range from ' + x[3]} : null, x[4] != null ? {value:x[4], label:'Lab’s range to ' + x[4]} : null].filter(Boolean)}) + '</div>'; }).join(''));
+  pkDrawer({title:resFull(r), description:'Your doctor goes over these with you', body:b, foot:r.gone || r.hidden ? [] : [{label:'Download', js:sayJs('Would download the PDF'), icon:'download', title:'Download these results as a PDF', quiet:true}]});
 }
 function resOld(k){
   var r = RESULTS.filter(function(x){ return x.k === k; })[0], x = r.v.filter(function(y){ return y[6]; })[0];
@@ -579,8 +574,8 @@ function resOld(k){
 }
 /* the word goes to the provincial system and is never kept here; Cedar never asks for it */
 function wordAsk(k){
-  pkDrawer({title:'Hidden result', description:'You set a protective word on this result', body:'<div class="pk-form">' + pkInput({label:'Your protective word', id:'pw-word', type:'password', autoComplete:'off'}) + pkRadios('pw-why', 'Why are you opening it?', [['own', 'To see my own result'], ['share', 'To show it to someone I choose']], 'own') +
-    '<p>We check the word with the provincial lab system and never keep it. Cedar and the office never ask you for it. Opening the result is recorded.</p></div>',
+  pkDrawer({title:'Hidden result', description:'Every opening is recorded', body:'<div class="pk-form">' + pkInput({label:'Your protective word', id:'pw-word', type:'password', autoComplete:'off'}) + pkRadios('pw-why', 'Why are you opening it?', [['own', 'To see my own result'], ['share', 'To show it to someone I choose']], 'own') +
+    '<p>Cedar and the office never ask you for this word.</p></div>',
     foot:[{label:'Cancel', js:'pkClose()', title:'Close without opening it'}, {label:'Open result', js:"wordGo('" + k + "')", icon:'eye-on', title:'Check the word and open this result'}], focus:'#pw-word'});
 }
 function wordGo(k){
@@ -623,8 +618,11 @@ function trackCard(x){
   return '<section class="card tk-c"><div class="card-hd"><h3>' + x.n + '</h3><span class="r">' + (done ? btn('secondary-main', 'Read report', img ? sayJs('Would open the radiologist report') : sayJs('Would open the consultant letter'), 'Open the report', 'eye-on') : '') + '</span></div><p>' + (img ? 'Requisition sent to ' : 'Referral sent to ') + x.to + '</p>' + steps(img ? IMG_ST : REF_ST, x.d, sub) +
     (x.next ? '<p>' + x.next + '</p>' : '') + '</section>';
 }
+/* the referrals Dr. Pannozzo signs today, from the shared record */
+function trackAll(){ return (ptlGet().refs || []).filter(function(x){ return x.patient === meName(); }).map(function(x){ return {t:'ref', n:x.spec, to:x.to, d:[recDay(new Date(x.at))], next:'Next: ' + x.to + '’s office confirms it and books you. We chase it if they don’t.'}; }).concat(ME && ME.isNew ? [] : TRACK); }
 function trackPane(){
-  if(ME && ME.isNew) return pkEmpty('Nothing to follow yet', 'When your doctor refers you or orders imaging, each step shows here with its date.', 'user-assign');
+  var TRACK = trackAll();
+  if(!TRACK.length) return pkEmpty('Nothing to follow yet', 'When your doctor refers you or orders imaging, each step shows here with its date.', 'user-assign');
   return '<div class="pt-cols"><div class="pt-side"><h2 class="sect-title">Referrals</h2>' + TRACK.filter(function(x){ return x.t === 'ref'; }).map(trackCard).join('') + '</div><div class="pt-side"><h2 class="sect-title">Imaging' + scInfoHtml('Imaging and pathology reports show here 7 days after they are finalized. If something needs attention sooner, your doctor calls you or sees you first.') + '</h2>' + TRACK.filter(function(x){ return x.t === 'img'; }).map(trackCard).join('') + '</div></div>';
 }
 
@@ -678,7 +676,7 @@ function remCard(){
   screenDue().forEach(function(x){ if(!REM_OFF[x[0]]) L.push([x[1] + ' is due', 'From the reminders Dr. Pannozzo set for his patients', btn('secondary-main', 'Book a visit', "remBook('" + x[1] + "')", 'Book a visit to arrange it', 'calendar'), x[0]]); });
   return L.length ? '<section class="card o1 pk-ai rm"><div class="card-hd"><h2>Reminders</h2><span class="r"><span class="rm-chip">' + pkIcon('ai', 16) + 'From Cedar</span></span></div><div class="pt-rows" data-align-acts>' + L.map(function(x){ return '<div class="pt-row"><div class="m"><b>' + x[0] + '</b><span>' + x[1] + '</span></div><div class="sc-acts">' + scIconBtn({icon:'x', title:'Hide this reminder', js:"remOff('" + x[3] + "')"}) + x[2] + '</div></div>'; }).join('') + '</div></section>' : '';
 }
-function remBook(t){ startBooking(meP(), 'scheduled'); $('intake-reason').value = t || 'Screening'; bookingGoTo(2); }
+function remBook(t){ startBooking(meP(), 'scheduled'); $('intake-reason').value = t || 'Screening'; }
 
 /* ---------- home blood pressure: 2 readings each morning and evening for 7 days (Hypertension Canada 2025) ----------
    The patient never sees a level, a colour or a comment. bpRoute writes, for the doctor's side only, where Cedar sends the readings:
@@ -715,7 +713,7 @@ function bpAdd(n, p){
   if(n == null){ var a = bpAll(); n = 0; p = bpNow(); if(a[bpKey(0, p)] && p === 'pm' && !a[bpKey(0, 'am')]) p = 'am'; }
   var f = function(i, t){ return '<div class="pt-stack wide"><h3 class="bp-h">' + t + '</h3><div class="si-two wide">' + pkInput({label:'Top number', id:'bp-s' + i, inputMode:'numeric', placeholder:'128', autoComplete:'off', maxLength:3}) + pkInput({label:'Bottom number', id:'bp-d' + i, inputMode:'numeric', placeholder:'82', autoComplete:'off', maxLength:3}) + '</div></div>'; };
   var opts = []; for(var i = 0; i < 7; i++){ var x = BP_START + i; if(x > 0) break; ['am', 'pm'].forEach(function(q){ if(!(x === 0 && q === 'pm' && bpNow() === 'am')) opts.push([x + '|' + q, (x === 0 ? 'Today' : x === -1 ? 'Yesterday' : 'Day ' + (i + 1)) + (q === 'am' ? ', morning' : ', evening')]); }); }
-  pkDrawer({title:'Add readings', description:'Two readings, one after the other', body:'<div class="pk-form">' + pkRadios('bp-slot', 'When did you take them?', opts, n + '|' + p) + f(1, 'First reading') + f(2, 'Second reading') + '<p>Dr. Pannozzo’s office gets your readings. For an emergency, call <b>911</b>.</p></div>',
+  pkDrawer({title:'Add readings', body:'<div class="pk-form">' + pkRadios('bp-slot', 'When did you take them?', opts, n + '|' + p) + f(1, 'First reading') + f(2, 'Second reading') + '<p>For an emergency, call <b>911</b>.</p></div>',
     foot:[{label:'Cancel', js:'pkClose()', title:'Close without saving'}, {label:'Save readings', js:'bpSave()', icon:'check', title:'Save both readings to your chart'}], focus:'#bp-s1'});
 }
 function bpSave(){
@@ -779,8 +777,9 @@ function attachUpload(files){ for(var i = 0; i < files.length; i++) renderUpload
 var CAT = 'all';
 function setCat(c){ CAT = c; renderActivity(); }
 function renderActivity(){
+  if(!$('screen-activity')) return;
   var G = [{label:'', rows:[].concat.apply([], ACT.map(function(d){ return d.e.filter(function(e){ return CAT === 'all' || e[0] === CAT; }).map(function(e, i){ return [pkCell(i ? '<span class="sr-only">' + d.d + '</span>' : d.d), ['TableCellContent', Object.assign({type:'icon-text', icon:catIcon(e[0]), label:e[1]}, e[2] === 1 ? {secondary:'From this visit'} : {})], typeof e[2] === 'string' ? pkActs({main:{label:e[3], js:e[2], title:e[3], icon:'eye-on'}}) : pkText('')]; }); }))}];
-  $('screen-activity').innerHTML = '<div class="pk-tabs only-d">' + pkTabs('Clinical activity', CATS.map(function(c){ return {v:c[0], label:c[1], icon:c[2]}; }), CAT, 'setCat') + '</div><div class="pk-bar only-m">' + pkFilter('cat', 'Filter by kind of activity', CATS.map(function(c){ return {v:c[0], l:c[0] === 'all' ? 'All activity' : c[1]}; }), CAT, 'setCat') + '</div><div style="height:4px"></div>' +
+  $('screen-activity').innerHTML = '<div class="pk-bar">' + pkFilter('cat', 'Filter by kind of activity', CATS.map(function(c){ return {v:c[0], l:c[0] === 'all' ? 'All activity' : c[1]}; }), CAT, 'setCat') + '</div><div style="height:4px"></div>' +
     (G.some(function(g){ return g.rows.length; }) ? pkTable('Clinical activity', [['Date', '148px'], ['What happened', ''], ['', '220px']], G, {pin:true}) : pkEmpty('Nothing here yet', ''));
 }
 
@@ -796,9 +795,9 @@ function renderFamily(){
     pkTable('Family members', [['Name', '26%'], ['Who they are', '150px'], ['About', ''], ['', '184px']], [{label:'', rows:famShown().map(famRow)}], {pin:true}) +
     (famShown().length < 2 ? '<div style="height:16px"></div>' + '<div class="pk-empty">' + SC.html('Empty', {icon:'user-add', title:'Add someone you manage', description:'Book visits for a parent, spouse or child. Each keeps their own record.', headingLevel:2}) + '</div>' : '');
 }
-var MINOR = 'Under 19: you manage their full record until they turn 19. No separate authorization needed.', ADULT = '19 or older: they’ll get an email to authorize you to manage their care. Until they accept, you can still book for them.';
+var MINOR = 'Under 19: you manage their record until they turn 19.', ADULT = '19 or older: we email them to give you access. You can book for them now.';
 function toggleFamForm(){
-  pkDrawer({title:'Add family member', description:'Book visits for a parent, spouse or child. Each keeps their own record.', body:'<div class="pk-form">' + pkInput({label:'Full name', id:'fam-name', placeholder:'Karen Walker', autoComplete:'off'}) + pkRadios('fam-rel', 'Relationship', [['Spouse', 'Spouse'], ['Child', 'Child'], ['Parent', 'Parent'], ['Other', 'Other']], 'Spouse') + pkInput({label:'Date of birth', id:'fam-dob', type:'date'}) + '<p class="small soft" id="fam-note">' + ADULT + '</p></div>',
+  pkDrawer({title:'Add family member', body:'<div class="pk-form">' + pkInput({label:'Full name', id:'fam-name', placeholder:'Karen Walker', autoComplete:'off'}) + pkRadios('fam-rel', 'Relationship', [['Spouse', 'Spouse'], ['Child', 'Child'], ['Parent', 'Parent'], ['Other', 'Other']], 'Spouse') + pkInput({label:'Date of birth', id:'fam-dob', type:'date'}) + '<p class="small soft" id="fam-note">' + ADULT + '</p></div>',
     foot:[{label:'Cancel', js:'pkClose()', title:'Close without adding anyone'}, {label:'Save', js:'addFamilyMember()', icon:'check', title:'Add this person to your family'}], focus:'#fam-name'});
   $('fam-dob').addEventListener('change', function(){ var age = (new Date() - new Date(this.value)) / (1000 * 60 * 60 * 24 * 365.25); $('fam-note').textContent = this.value && age < 19 ? MINOR : ADULT; });
 }
@@ -861,47 +860,46 @@ function openBookModal(){
   B[L.length].setAttribute('onclick', "closeBookModal();showScreen('family');toggleFamForm()"); B[L.length].title = 'Add a family member, then book';
 }
 function closeBookModal(){ pkClose(); }
-function handleBookClick(name){ if(MODE === 'v2'){ openCareChoice('Ani'); return; } if(name) openCareChoice(name); else openBookModal(); }
-function selectBookFor(name){ closeBookModal(); openCareChoice(name); }
+/* Ani, 21 Dec (audit 8 and 9): no "walk-in or family medicine" question, walk-in only. For yourself: the first call window with your reason;
+   for family: one page, then review. Nobody books without saying why. */
+function handleBookClick(name){ if(MODE === 'v2') bookFor(meP()); else if(name) bookFor(name); else openBookModal(); }
+function selectBookFor(name){ closeBookModal(); bookFor(name); }
+function bookFor(name){ var f = FAMILY.filter(function(x){ return x.n === name || x.full === name; })[0]; if(!f || f.rel === 'You'){ SI = {step:'doc', w:0}; siShow(true); } else startBooking(f.n, 'sameday'); }
 
 /* ============================================================ booking and intake ============================================================ */
-var careChoiceFor = 'Ani', TYPE_LABELS = {sameday:'Same-day care', scheduled:'Scheduled visit', followup:'Follow-up with Dr. Pannozzo'}, bookingState = {who:'Ani', type:'sameday', attachments:0}, STEP = 1;
+var TYPE_LABELS = {sameday:'Same-day care', scheduled:'Scheduled visit', followup:'Follow-up with Dr. Pannozzo'}, bookingState = {who:'Ani', type:'sameday', attachments:0}, STEP = 1;
 function backBtn(label){ return '<p style="margin:0 0 16px">' + btn('secondary-main', label, "showScreen('dashboard')", label === 'Cancel' ? 'Stop booking and go back to the dashboard' : 'Go back to the dashboard', 'arrow-direction-left') + '</p>'; }
-function openCareChoice(name){ careChoiceFor = name || 'Ani'; showScreen('carechoice'); }
-function renderCareChoice(){
-  $('screen-carechoice').innerHTML = backBtn('Cancel') + '<section class="card pt-narrow pt-pick">' + SC.html('List', {}, ['ListItem', {icon:'clock-time', label:'Just stopping by', secondary:'One-off care with the next available doctor', onClick:function(){}}], ['ListItem', {icon:'doctor', label:'Family medicine: ongoing care', secondary:'The same doctor for every visit', onClick:function(){}}]) + '</section>';
-  var B = $('screen-carechoice').querySelectorAll('.sv-list__item'); [['episodic', 'Book one-off care'], ['family', 'Book with the same doctor every time']].forEach(function(x, i){ B[i].setAttribute('onclick', "chooseCareMode('" + x[0] + "')"); B[i].title = x[1]; });
-}
-function chooseCareMode(mode){ if(mode === 'family'){ startBooking(careChoiceFor, 'followup'); bookingGoTo(2); toast('Paired with Dr. Daniel Pannozzo'); } else if(careChoiceFor === meP() || careChoiceFor === 'Ani'){ SI = {step:'doc', w:0}; siShow(true); } else startBooking(careChoiceFor, 'sameday'); }
 var FLAGS = ['Chest pain or pressure', 'Trouble breathing', 'Severe bleeding or fainting', 'Fever over 3 days', 'Rash or skin change'];
 function startBooking(who, presetType){
   bookingState = {who:who || 'Ani', type:presetType || 'sameday', attachments:0};
   var nav = function(back, next, label, js, icon){ return '<div class="pt-nav">' + (back ? btn('secondary-main', 'Back', 'bookingGoTo(' + back + ')', 'Go back one step', 'arrow-direction-left') : '<span></span>') + btn('primary', label || 'Continue', js || 'bookingGoTo(' + next + ')', label || 'Go to the next step', icon, label ? {id:'booking-confirm-btn'} : {}) + '</div>'; };
-  var opt = ['RadioGroup', {label:'What kind of visit?', name:'btype', defaultValue:bookingState.type}, ['Radio', {value:'sameday', label:'Same-day care', subLabel:'Join today’s queue', startIcon:'clock-time'}], ['Radio', {value:'scheduled', label:'Scheduled visit', subLabel:'Pick a day and a call window', startIcon:'calendar'}], ['Radio', {value:'followup', label:'Follow-up with my doctor', subLabel:'Dr. Pannozzo, for an existing issue', startIcon:'doctor'}]];
+  var opt = ['RadioGroup', {label:'When?', name:'btype', defaultValue:bookingState.type}, ['Radio', {value:'sameday', label:'Same-day care', subLabel:'Join today’s queue', startIcon:'clock-time'}], ['Radio', {value:'scheduled', label:'Scheduled visit', subLabel:'Pick a day and a call window', startIcon:'calendar'}], ['Radio', {value:'followup', label:'Follow-up with my doctor', subLabel:'Dr. Pannozzo, for an existing issue', startIcon:'doctor'}]];
   $('screen-booking').innerHTML = '<div class="pt-narrow">' + backBtn('Cancel') + '<div class="pt-prog" id="b-prog"></div>' +
-    '<div class="step-panel card" id="bstep-1"><div class="pt-step"><h2>What kind of visit?</h2><div class="pt-opt" onchange="bookingSelectType(event.target, event.target.value)">' + SC.html.apply(SC, opt) + '</div>' + nav(0, 2) + '</div></div>' +
-    '<div class="step-panel card" id="bstep-2"><div class="pt-step"><h2>What’s going on?' + scInfoHtml('Your doctor reads this before the call.') + '</h2>' + pkArea({label:'Your main concern, in your own words', id:'intake-reason'}) +
+    '<div class="step-panel card" id="bstep-1"><div class="pt-step"><h2>What’s going on?' + scInfoHtml('Your doctor reads this before the call.') + '</h2>' + pkArea({label:'Your main concern, in your own words', id:'intake-reason'}) +
+      uploadArea('intake-upload-list', 'attachUpload').replace('Add a document', 'Add a photo or file (optional)') +
       '<fieldset class="pt-checks" onchange="toggleCheck()"><legend>Any of these right now?</legend>' + FLAGS.map(function(f, i){ return SC.html('Checkbox', {id:'ck-' + i, label:f, value:f}); }).join('') + '</fieldset><div id="triage-alert" role="alert" hidden>' +
-      SC.html('Snack', {variant:'error', live:false}, SC.raw('What you described may need emergency care. SimpleCare is not for emergencies. Please call <b>911</b> or go to your nearest ER. You can still continue if this isn’t urgent.')) + '</div>' + nav(1, 3) + '</div></div>' +
-    '<div class="step-panel card" id="bstep-3"><div class="pt-step"><h2>Anything to attach?</h2><p class="soft">Optional: a photo, past result or form.</p>' + uploadArea('intake-upload-list', 'attachUpload').replace('Add a document', 'Add a photo or file') + nav(2, 4) + '</div></div>' +
-    '<div class="step-panel card" id="bstep-4"><div class="pt-step"><h2>Review and confirm</h2><div id="booking-review"></div><p class="small soft">By confirming, you agree that a no-show or a cancel inside 24 hours may carry a fee.</p>' + nav(3, 0, 'Confirm and join queue', 'bookingConfirm()', 'check') + '</div></div>' +
+      SC.html('Snack', {variant:'error', live:false}, SC.raw('What you described may need emergency care. SimpleCare is not for emergencies. Please call <b>911</b> or go to your nearest ER. You can still continue if this isn’t urgent.')) + '</div>' +
+      '<div class="pt-opt" onchange="bookingSelectType(event.target, event.target.value)">' + SC.html.apply(SC, opt) + '</div>' + nav(0, 2) + '</div></div>' +
+    '<div class="step-panel card" id="bstep-2"><div class="pt-step"><h2>Review and confirm</h2><div id="booking-review"></div><p class="small soft">By confirming, you agree that a no-show or a cancel inside 24 hours may carry a fee.</p>' + nav(1, 0, 'Confirm and join queue', 'bookingConfirm()', 'check') + '</div></div>' +
     '<div class="step-panel card" id="bstep-done"></div></div>';
   var a = $('triage-alert').querySelector('.sv-snack'); a.style.width = '100%';
   showScreen('booking'); bookingGoTo(1);
 }
+function whyOk(t){ return String(t || '').replace(/[^\w\u00C0-\uFFFF]/g, '').length >= 3; }
 function bookingGoTo(n){
+  if(n === 2 && !whyOk($('intake-reason').value)){ pkErr('intake-reason', 'Write a few words so the doctor can prepare.'); $('intake-reason').focus(); return; }
   STEP = n; document.querySelectorAll('#screen-booking .step-panel').forEach(function(p){ p.hidden = p.id !== 'bstep-' + n; });
-  $('b-prog').hidden = n === 'done'; if(n !== 'done') $('b-prog').innerHTML = '<span>Step ' + n + ' of 4</span>' + SC.html('Progress', {value:n * 25, 'aria-label':'Step ' + n + ' of 4'});
-  if(n === 4) bookingReviewFill();
+  $('b-prog').hidden = n === 'done'; if(n !== 'done') $('b-prog').innerHTML = '<span>Step ' + n + ' of 2</span>' + SC.html('Progress', {value:n * 50, 'aria-label':'Step ' + n + ' of 2'});
+  if(n === 2) bookingReviewFill();
   window.scrollTo(0, 0);
 }
 function bookingSelectType(el, val){ bookingState.type = val; }
-function checked(){ return [].slice.call(document.querySelectorAll('#bstep-2 input[type=checkbox]:checked')).map(function(i){ return i.value; }); }
+function checked(){ return [].slice.call(document.querySelectorAll('#bstep-1 input[type=checkbox]:checked')).map(function(i){ return i.value; }); }
 function redflag(){ return checked().some(function(c){ return FLAGS.indexOf(c) < 3; }); }
 function toggleCheck(){ $('triage-alert').hidden = !redflag(); }
 function bookingReviewFill(){
   var S = checked(), t = bookingState.type, when = t === 'sameday' ? 'Today, in the queue' : t === 'followup' ? 'Today, Dr. Pannozzo’s queue' : pkTwo(longDay(dayShift(9)) + ', 9:00 AM', 'to 1:00 PM');
-  $('booking-review').innerHTML = pkDl([['For', scEsc(bookingState.who)], ['Type', TYPE_LABELS[t]], ['When', when], ['Reason', scEsc($('intake-reason').value.trim() || 'Not specified')], ['Symptoms', S.length ? scEsc(S.join(', ')) : 'None'], ['Attachments', bookingState.attachments + (bookingState.attachments === 1 ? ' file' : ' files')]]);
+  $('booking-review').innerHTML = pkDl([['For', scEsc(bookingState.who)], ['Type', TYPE_LABELS[t]], ['When', when], ['Reason', scEsc($('intake-reason').value.trim())], ['Symptoms', S.length ? scEsc(S.join(', ')) : 'None'], ['Attachments', bookingState.attachments + (bookingState.attachments === 1 ? ' file' : ' files')]]);
   var b = $('booking-confirm-btn'), l = t === 'scheduled' ? 'Confirm visit' : 'Confirm and join queue'; (b.querySelector('.truncate') || b.lastChild).textContent = l; b.removeAttribute('data-tt'); b.title = t === 'scheduled' ? 'Book this visit' : 'Book this visit and join today’s line';
 }
 function bookingConfirm(){
@@ -929,10 +927,14 @@ var QUEUE = {
   done:{tag:['success', 'check-circle', 'Visit complete'], pos:'Done', msg:'Your summary and any orders are on their way to your records.', acts:[['primary', 'View summary', "openCase('jun25')", 'Open the summary of this visit', 'file']]},
   noshow:{tag:['', 'cancel', 'Marked as no-show'], pos:'Missed', msg:'We couldn’t connect, so this visit was closed. A no-show fee may apply.', acts:[['primary', 'Book again', 'handleBookClick()', 'Book another visit', 'add']]}
 };
-var queueState = 'waiting', graceTimer;
+var queueState = '', graceTimer;   /* '' = no visit today; the Walkthrough shows the other states */
 function setQueueState(s){ queueState = s; renderQueue(); }
+function visitToday(){ return !!queueState || !!(ME && myVisit()); }
+function navToday(){ var b = document.querySelector('#nav [data-screen="queue"]'); if(b) b.hidden = !visitToday(); }
 function renderQueue(){
+  navToday();
   var LV = ME ? myVisit() : null; if(LV){ clearInterval(graceTimer); liveQueue(LV); return; }
+  if(!queueState){ $('screen-queue').innerHTML = '<div class="pt-narrow">' + backBtn('Dashboard') + '<section class="card">' + SC.html('Empty', {icon:'calendar', title:'Nothing booked today', headingLevel:2}) + '<div class="pt-btns" style="justify-content:center">' + btn('primary', 'Book a visit', 'handleBookClick()', 'Book a visit with a BC doctor', 'add') + '</div></section></div>'; return; }
   var q = QUEUE[queueState] || QUEUE.waiting, T = {startIcon:q.tag[1]}; if(q.tag[0]) T.color = q.tag[0];
   $('screen-queue').innerHTML = '<div class="pt-narrow">' + backBtn('Dashboard') + '<section class="card" aria-live="polite"><div class="pt-stack">' + SC.html('Tag', T, q.tag[2]) + '<h2 class="pt-hero" id="q-pos" style="display:flex;align-items:center;gap:12px">' + (q.spin ? SC.html('Spinner', {size:24, label:'Connected'}) : '') + q.pos + '</h2>' + (q.count ? '<p class="pt-count" id="q-countdown">4:59</p>' : '') + '<p>' + q.msg + '</p>' + (q.acts.length ? '<div class="pt-btns">' + q.acts.map(function(a){ return btn.apply(null, a); }).join('') + '</div>' : '') + '</div></section>' +
     '<section class="card"><div class="card-hd"><h2>While you wait</h2></div>' + pkDl([['Call window', pkTwo('10:00 AM', 'to 2:00 PM')], ['Reason for visit', 'Sore throat, 4 days'], ['Intake', 'Completed'], ['Attachments', '1 photo']]) + '<div style="height:16px"></div>' + textSwitch('q-sms') + '</section></div>';
@@ -943,13 +945,13 @@ function startGrace(){
   graceTimer = setInterval(function(){ var el = $('q-countdown'); if(!el || queueState !== 'missed'){ clearInterval(graceTimer); return; } t--; if(t < 0){ clearInterval(graceTimer); setQueueState('noshow'); return; } el.textContent = Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }, 1000);
 }
 /* Ani, 8 Dec: a renewal is a short visit (Daniel, 29 Sep: Rx Renewal is a quick-book visit tile), so a refill books one with the reason filled in */
-function requestRefill(med){ startBooking(meP(), 'sameday'); $('intake-reason').value = 'Prescription renewal: ' + med; bookingGoTo(2); toast(med + ' is attached. A renewal is a short call with your doctor.', 'information'); }
+function requestRefill(med){ startBooking(meP(), 'sameday'); $('intake-reason').value = 'Prescription renewal: ' + med; toast(med + ' is attached. A renewal is a short call with your doctor.', 'information'); }
 
 /* ============================================================ Cedar, the patient's assistant: administration only (Daniel, 21 Dec) ============================================================ */
 var AI_LOG = [], AI_WAIT = false, AI_PH = '778 949 APPT';
 function openAI(){
-  if(!AI_LOG.length) AI_LOG = [{bot:'Hi ' + scEsc(meP()) + '. I can book, refill, pass on a form or tell you where things are. What do you need?', acts:[['Book a visit', "aiSend('I need to book a visit')", 'calendar'], ['Refill a medication', "aiSend('Refill my medication')", 'medication'], ['I have a form', "aiSend('I have a form for my doctor')", 'file'], ['Where is my referral?', "aiSend('Where is my referral?')", 'user-assign'], ['Talk to a person', "aiSend('I want to talk to a person')", 'user']]}];
-  var d = pkDrawer({id:'pt-ai', title:'Cedar', description:'Cedar is an AI. It helps with bookings, refills and forms, never medical advice. A person at the office checks its work.', body:'<div class="ai-log" id="ai-body" aria-live="polite"></div>'});
+  if(!AI_LOG.length) AI_LOG = [{bot:'Hi ' + scEsc(meP()) + '. What do you need?', acts:[['Book a visit', "aiSend('I need to book a visit')", 'calendar'], ['Refill a medication', "aiSend('Refill my medication')", 'medication'], ['I have a form', "aiSend('I have a form for my doctor')", 'file'], ['Where is my referral?', "aiSend('Where is my referral?')", 'user-assign'], ['Talk to a person', "aiSend('I want to talk to a person')", 'user']]}];
+  var d = pkDrawer({id:'pt-ai', title:'Cedar', description:'An AI for bookings, refills and forms. It never gives medical advice; a person checks its work.', body:'<div class="ai-log" id="ai-body" aria-live="polite"></div>'});
   d.querySelector('.sv-drawer__body').insertAdjacentHTML('beforeend', '<div class="ai-foot">' + SC.html('MessageInput', {id:'ai-input', hint:'Type here…', attach:false, voice:true, sendLabel:'Send'}) + '</div>');
   var i = d.querySelector('.ai-foot textarea'), B = d.querySelectorAll('.ai-foot button'), send = B[B.length - 1], mic = B[0]; i.id = 'ai-input'; i.setAttribute('aria-label', 'Write to Cedar');
   i.placeholder = 'Type here…'; i.oninput = function(){ send.disabled = !i.value.trim(); }; i.onkeydown = function(e){ if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); aiSend(); } };
@@ -1086,7 +1088,7 @@ function meSave(){ try{ sessionStorage.setItem('sc.pt.me', JSON.stringify(ME)); 
 function meLoad(){ try{ return JSON.parse(sessionStorage.getItem('sc.pt.me')); }catch(e){ return null; } }
 function applyMe(){
   var p = meP(), h = new Date().getHours(), g = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-  FAMILY[0].n = p; FAMILY[0].full = meName(); PAGES.dashboard.title = g + ', ' + p; careChoiceFor = p; bookingState.who = p;
+  FAMILY[0].n = p; FAMILY[0].full = meName(); PAGES.dashboard.title = g + ', ' + p; bookingState.who = p;
   $('profile-trigger').innerHTML = person(meName()) + pkIcon('arrow-dropdown-down', 20);
   var hd = document.querySelector('#profile-dropdown .sv-profile-menu-header, #profile-dropdown [class*="profile-menu-header"]');
   if(hd) hd.outerHTML = SC.html('ProfileMenuHeader', {name:meName(), role:'Patient'});
@@ -1134,7 +1136,7 @@ function siVerify(){
   ME = Object.assign({}, ME_DEMO, {phone:SI.phone}); meSave(); siDone();
 }
 function siDone(){ applyMe(); siShow(false); renderAll(); showScreen('dashboard'); toast('Signed in · welcome back, ' + meP()); }
-function renderAll(){ renderDashboard(); renderBp(); renderQueue(); renderHistory(); renderActivity(); renderDocuments(); renderFamily(); renderProfile(); renderCareChoice(); pprRender(); }
+function renderAll(){ renderDashboard(); renderBp(); renderQueue(); renderHistory(); renderActivity(); renderDocuments(); renderFamily(); renderProfile(); pprRender(); }
 
 /* ===== Book a free walk-in, as simplecare.ca books (Ani, 18 Dec: the demo covers what the live site does, release v0.38.4.0) =====
    The doctor and call window first, then "Confirm it's you": the phone and its code, the date of birth and PHN, then "You're booked!"
@@ -1154,8 +1156,8 @@ function bkRadios(name, label, opts, cur){ return SC.html.apply(SC, ['RadioGroup
 function bkHome(){ return ME ? siBtn('tertiary-main', 'Back to my dashboard', 'siShow(false)', 'Close this and go back to your dashboard', 'arrow-direction-left') : siBtn('tertiary-main', 'Back to sign in', "SI={step:'start'};siRender()", 'Go back to sign in', 'arrow-direction-left'); }
 function bkStep(s){
   var w = bkWin();
-  if(s === 'doc') return '<h1>Walk-in visit</h1>' + bkTicket(w, SC.html('Tag', SI.w ? {startIcon:'calendar'} : {color:'success', startIcon:'check-circle'}, SI.w ? 'Your pick' : 'First available')) + '<div class="si-form">' +
-    siBtn('primary', 'Book this visit', 'bkBook()', 'Book this time, then confirm it’s you', 'arrow-direction-right') + siBtn('tertiary-main', 'Choose another doctor or time', "SI.step='times';siRender()", 'See the other call windows', 'calendar') + '</div><div class="si-links">' + bkHome() + '</div>';
+  if(s === 'doc') return '<h1>Walk-in visit</h1>' + bkTicket(w, SC.html('Tag', SI.w ? {startIcon:'calendar'} : {color:'success', startIcon:'check-circle'}, SI.w ? 'Your pick' : 'First available')) + '<div class="si-form">' + (ME ? pkArea({label:'What brings you in?', id:'si-why'}) : '') +
+    siBtn('primary', 'Book this visit', 'bkBook()', 'Book this time, then confirm it’s you', 'arrow-direction-right') + siBtn('tertiary-main', 'Choose another doctor or time', "bkKeep();SI.step='times';siRender()", 'See the other call windows', 'calendar') + '</div><div class="si-links">' + bkHome() + '</div>';
   if(s === 'times') return '<h1>Choose a time</h1><div class="si-form"><div class="bk-res">' + bkRadios('si-win', 'Call windows with Dr. Daniel Pannozzo', WINS.map(function(x, i){ return {value:String(i), label:x.day + ', ' + x.from + ' – ' + x.to, subLabel:'Pacific Time (PT)'}; }), SI.w || 0) + '</div>' +
     '<div class="pt-nav">' + siBtn('secondary-main', 'Back', "SI.step='doc';siRender()", 'Keep the time you had', 'arrow-direction-left') + siBtn('primary', 'Use this time', "SI.w=+(pkRadioVal('si-win')||0);SI.step='doc';siRender()", 'Show this time on your booking', 'check') + '</div></div>';
   if(s === 'phone') return bkHd() + '<div class="si-form">' + pkInput({label:'Phone number', id:'si-phone', type:'tel', inputMode:'tel', autoComplete:'tel', placeholder:'604 555 0142', value:SI.phone || ''}) +
@@ -1180,14 +1182,14 @@ function bkStep(s){
   if(s === 'invdone') return '<h1>Your account is ready</h1><div class="si-form">' + pkDl([['Patient', INV.name], ['Phone', INV.phone], ['Email', INV.email]]) + siBtn('primary', 'Go to my dashboard', 'bkFinish()', 'Open your portal', 'arrow-direction-right') + '</div>';
   return lkStep(s);
 }
-function bkAfter(s){ if(s === 'booked' && !SI.done) bkGate(); }
+function bkAfter(s){ if(s === 'doc' && $('si-why')) $('si-why').value = SI.why || ''; if(s === 'booked' && !SI.done) bkGate(); }
 function bkKeep(){
-  ['addr', 'unit', 'dob', 'phn', 'ht-ft', 'ht-in', 'wt'].forEach(function(k){ var i = $('si-' + k); if(i) SI[k] = i.value.trim(); });
+  ['why', 'addr', 'unit', 'dob', 'phn', 'ht-ft', 'ht-in', 'wt'].forEach(function(k){ var i = $('si-' + k); if(i) SI[k] = i.value.trim(); });
   var e = $('si-email'); if(e) (SI.em = SI.em || {st:'enter'}).draft = e.value.trim();
   var p = $('si-pharm'); if(p) (SI.ph = SI.ph || {}).q = p.value.trim();
   var sm = pkRadioVal('si-smoke'); if(sm) SI.smoke = sm;
 }
-function bkBook(){ if(ME){ bkBooked(); return; } SI.step = 'phone'; siRender(); }
+function bkBook(){ if(ME){ bkKeep(); if(!whyOk(SI.why)){ pkErr('si-why', 'Write a few words so the doctor can prepare.'); $('si-why').focus(); return; } bkBooked(); return; } SI.step = 'phone'; siRender(); }
 function bkCode(){ var c = ($('si-code').value || '').replace(/\D/g, ''); if(c.length !== 6){ pkErr('si-code', 'Enter the 6 digits from the text.'); return; } SI.step = 'idv'; siRender(); toast('Phone number verified'); }
 function bkIdv(){
   bkKeep(); var phn = (SI.phn || '').replace(/\D/g, '');
@@ -1203,7 +1205,7 @@ function bkBooked(){
   if(ME) SI.done = true;
   else { var phn = (SI.phn || '').replace(/\D/g, ''), priv = SI.plan === 'private';
     ME = {first:'Alex', last:'Morgan', legal:'Alex Morgan', pref:'Alex', dob:SI.dob, sex:'', plan:priv ? 'Private' : 'MSP', card:priv ? 'private' : 'verified', phn:priv ? '' : phn.slice(0, 4) + ' ' + phn.slice(4, 7) + ' ' + phn.slice(7), phone:SI.phone, isNew:true}; meSave(); }
-  ptlJoin({who:meP(), patient:meName(), concern:'', flags:[], win:bkWin()});
+  ptlJoin({who:meP(), patient:meName(), concern:SI.why || '', flags:[], win:bkWin()});
   SI.step = 'booked'; siRender(); bkConfetti();
 }
 function bkConfetti(){
@@ -1345,7 +1347,7 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !$('p
 
 /* ===== joining today's queue: on Dr. Pannozzo's day sheet at once ===== */
 function ptlJoin(o){
-  var d = ptlGet(), fam = FAMILY.filter(function(f){ return f.n === o.who; })[0], self = !fam || fam.rel === 'You';
+  var d = ptlGet(), fam = FAMILY.filter(function(f){ return f.n === o.who || f.full === o.who; })[0], self = !fam || fam.rel === 'You';
   var v = {id:ptlId('V'), patient:self ? meName() : fam.full, by:meName(), who:o.who, legal:self ? (ME.legal || meName()) : fam.full, pref:self ? meP() : fam.n,
     dob:self ? ME.dob : '', sex:self ? ME.sex : '', age:self ? ageOf(ME.dob) : null, plan:self ? ME.plan : 'MSP', card:self ? ME.card : 'verified', phn:self ? ME.phn : '', phone:ME.phone,
     concern:o.concern || 'Not specified', flags:o.flags || [], win:o.win || null, redflag:(o.flags || []).some(function(c){ return FLAGS.indexOf(c) < 3; }), files:o.files || 0,
@@ -1402,9 +1404,9 @@ function liveCard(v){
 /* ===== asking the office for a call: Dolly's Callbacks ===== */
 var CALL_WHY = [['visit', 'A question about a visit'], ['result', 'A result'], ['rx', 'A prescription'], ['form', 'A note or a form'], ['billing', 'Billing or MSP'], ['other', 'Something else']];
 function askCall(pre){
-  pkDrawer({title:'Ask the office to call you', description:'Dolly, Dr. Pannozzo’s medical office assistant, calls you back. Usually the same day.', body:'<div class="pk-form">' +
+  pkDrawer({title:'Ask the office to call you', description:'Dolly calls you back, usually the same day', body:'<div class="pk-form">' +
     pkRadios('ac-why', 'What is it about?', CALL_WHY, pre || 'visit') + pkArea({label:'Anything she should know first? (optional)', id:'ac-note', placeholder:'For example: the best time to call'}) +
-    '<p class="small soft">She calls ' + scEsc(ME ? ME.phone : '') + '. For an emergency, call 911.</p></div>',
+    '<p class="small soft">On ' + scEsc(ME ? ME.phone : '') + '. For an emergency, call 911.</p></div>',
     foot:[{label:'Cancel', js:'pkClose()', title:'Close without asking'}, {label:'Ask for a call', js:'askCallSend()', icon:'phone', title:'Send this to the office'}]});
 }
 function askCallSend(){
@@ -1467,14 +1469,14 @@ var READY = false;
 /* the phone's menu: every page, as a list */
 function ppNav(open){
   if(!open){ pkClose(); return; }
-  var L = NAV.filter(function(k){ return k !== 'messages' || pprGet(); }).concat(['profile']).map(function(k){ return [PAGES[k].label, PAGES[k].icon, "pkClose();showScreen('" + k + "')", PAGES[k].tip]; }), dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  var L = NAV.filter(function(k){ return k === 'messages' ? pprGet() : k === 'queue' ? visitToday() : true; }).concat(['profile']).map(function(k){ return [PAGES[k].label, PAGES[k].icon, "pkClose();showScreen('" + k + "')", PAGES[k].tip]; }), dark = document.documentElement.getAttribute('data-theme') === 'dark';
   L.push(['Give feedback', 'message-question-mark', 'toggleFeedback()', 'Tell the SimpleCare team what is not working'], [dark ? 'Switch to light' : 'Switch to dark', dark ? 'light-mode' : 'dark-mode', 'pkThemeToggle();pkClose()', 'Change how the portal looks']);
   pkDrawer({title:'Menu', body:'<div class="pt-pick">' + SC.html.apply(SC, ['List', {}].concat(L.map(function(x){ return ['ListItem', {icon:x[1], label:x[0], onClick:function(){}}]; }))) + '</div>'});
   var B = document.querySelectorAll('#pk-drawer .sv-list__item'); L.forEach(function(x, i){ B[i].setAttribute('onclick', x[2]); B[i].title = x[3]; });
 }
 document.addEventListener('DOMContentLoaded', function(){
   pkLogo('brand', 'the dashboard', "showScreen('dashboard')"); pkLogo('tb-brand', 'the dashboard', "showScreen('dashboard')", 40);
-  $('nav').innerHTML = NAV.map(function(k){ return pkNavBtn({k:k, label:PAGES[k].label, icon:PAGES[k].icon, title:PAGES[k].tip, js:"showScreen('" + k + "')", hidden:k === 'messages'}, 'dashboard'); }).join('') + pkNavBtn({k:'menu', label:'Menu', icon:'menu-dots-horizontal', title:'Every page', js:'ppNav(true)'}, '').replace('<button ', '<button id="pt-menu-btn" ');
+  $('nav').innerHTML = NAV.map(function(k){ return pkNavBtn({k:k, label:PAGES[k].label, icon:PAGES[k].icon, title:PAGES[k].tip, js:"showScreen('" + k + "')", hidden:k === 'messages' || k === 'queue'}, 'dashboard'); }).join('') + pkNavBtn({k:'menu', label:'Menu', icon:'menu-dots-horizontal', title:'Every page', js:'ppNav(true)'}, '').replace('<button ', '<button id="pt-menu-btn" ');
   $('nav-foot').innerHTML = pkNavBtn({k:'feedback', label:'Give feedback', icon:'message-question-mark', title:'Tell the SimpleCare team what is not working', js:'toggleFeedback()'}, '');
   $('profile-trigger').innerHTML = person('Ani') + pkIcon('arrow-dropdown-down', 20);
   var it = function(l, i, js, t){ return pkMenuItem({label:l, icon:i, js:"toggleProfileMenu(false);" + js, title:t}); };
@@ -1482,7 +1484,7 @@ document.addEventListener('DOMContentLoaded', function(){
     pkMenuItem({label:'Sign out', icon:'logout', js:'signOut()', title:'Sign out of SimpleCare'})));
   $('ai-launcher').innerHTML = SC.html('Button', {variant:'secondary-main', size:'large', startIcon:'ai', title:'Ask Cedar to book, refill, pass on a form or find something'}, 'Ask Cedar').replace('<button ', '<button onclick="aiOrWhy()" ');
   pkTheme(document.documentElement.getAttribute('data-theme'));
-  renderDashboard(); renderQueue(); renderHistory(); renderActivity(); renderDocuments(); renderBp(); renderFamily(); renderProfile(); renderCareChoice(); READY = true; pprRender();
+  renderDashboard(); renderQueue(); renderHistory(); renderActivity(); renderDocuments(); renderBp(); renderFamily(); renderProfile(); READY = true; pprRender();
   ptlBoot();
   var h = location.hash.slice(1); showScreen(PAGES[h] && h !== 'booking' ? h : 'dashboard');
 });

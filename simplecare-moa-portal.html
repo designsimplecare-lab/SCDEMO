@@ -168,7 +168,9 @@ function ENG(){ return ROLE === 'eng'; }
 var CASE_N = {'Owen Brady':52046, 'Carol-Anne Feldman':66682, 'Manjit Dhaliwal':17366, 'K Arli Eyre':64253, 'Nadia Hassan':77812, 'Behdis Maleki':36635, 'Gloria Mcdonald':44357,
   'Harold Mercer':42657, 'Irene Castillo':44665, 'Teresa Alvarez':53466, 'Robert Fenwick':32162, 'Grace Lin':70002, 'Greg Whitmore':87325, 'Frank D.':24991, 'Jennifer Paterson':49830,
   'Peter Novak':14452, 'Hannah Lee':36227, 'Andrey Abushakhmanov':57842};
-function caseNo(name){ name = String(name || ''); if(!CASE_N[name]){ var h = 7; for(var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 89989; CASE_N[name] = 10000 + h; } return 'Case ' + CASE_N[name]; }
+/* one patient, one case number: "Gloria Mcdonald" and "Gloria Anne McDonald" are the same person */
+var CASE_K = {}; Object.keys(CASE_N).forEach(function(n){ var w = n.toLowerCase().split(/\s+/); CASE_K[w[0] + ' ' + w[w.length - 1]] = CASE_N[n]; });
+function caseNo(name){ name = String(name || ''); var w = name.toLowerCase().split(/\s+/), k = w[0] + ' ' + w[w.length - 1]; if(!CASE_N[name] && CASE_K[k]) CASE_N[name] = CASE_K[k]; if(!CASE_N[name]){ var h = 7; for(var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 89989; CASE_N[name] = 10000 + h; CASE_K[k] = CASE_N[name]; } return 'Case ' + CASE_N[name]; }
 function who(name){ return ENG() ? caseNo(name) : name; }
 /* any patient name in a sentence becomes its case number for the engineer */
 function mask(s){ s = String(s == null ? '' : s); if(!ENG()) return s; Object.keys(CASE_N).sort(function(a, b){ return b.length - a.length; }).forEach(function(n){ if(n.trim()) s = s.split(n).join(caseNo(n)); }); return s; }
@@ -277,7 +279,7 @@ var FAX_K = {
   noacc:['Report number not found', 'File as new report', function(x){ return 'Filed to ' + x.matched + '’s chart as a new report, now in Dr. Pannozzo’s inbox'; }, 'file-add', 'File it to the chart as a new report', 'Filed']
 };
 /* the charts "Match and file" searches: the physician portal's made-up patients */
-var CHARTS = [['Gloria Anne McDonald','1951/Oct/28','Female','9650 115 886'],['Robert Fenwick','1958/Jun/09','Male','9651 402 118'],['Behdis Maleki','1991/Feb/20','Female','9650 333 502'],['Manjit Dhaliwal','1968/May/20','Male','9650 293 478'],
+var CHARTS = [['Gloria Anne McDonald','1952/Oct/28','Female','9650 115 886'],['Robert Fenwick','1958/Jun/09','Male','9651 402 118'],['Behdis Maleki','1991/Feb/20','Female','9650 333 502'],['Manjit Dhaliwal','1968/May/20','Male','9650 293 478'],
   ['Teresa Alvarez','1965/Aug/02','Female','9652 118 340'],['Douglas Whitfield','1968/Jan/11','Male','9651 774 205'],['Grace Lin','1974/Jul/17','Female','9650 654 746'],['Andrey Abushakhmanov','2002/Mar/20','Male','9650 724 614'],
   ['Kathleen O’Brien','1977/May/05','Female','9652 330 961'],['Wei Zhang','1990/Sep/30','Male','9653 048 227'],['Lorraine Dubois','1953/Dec/14','Female','9651 260 774'],['Marcus Bell','1981/Mar/03','Male','9652 905 416'],
   ['Jennifer Patterson','1980/Apr/03','Female','9651 087 552'],['Hannah Lee','1994/Nov/19','Female','9653 611 470'],['Anita Sharma','1972/Feb/08','Female','9652 774 093'],['Peter Novak','1962/Jul/21','Male','9651 552 860'],
@@ -429,35 +431,34 @@ function logHtml(t){
 }
 function openTask(id){
   var t = byId(TASKS, id); if(!t) return;
-  var b = pkSec('', '<p>' + scEsc(mask(t.detail)) + '</p>' + (t.src ? '<p class="mx-note">Source: ' + scEsc(t.src) + ' · ' + {needs:'Needs you', cedar:'Cedar working', review:'To review', done:'Completed'}[t.status] + '</p>' : ''));
-  b += cdCard(t.status === 'review' || t.status === 'done' ? 'What Cedar did' : 'What Cedar does', t.status === 'review' || t.status === 'done'
-    ? '<p>' + scEsc(mask((t.thread.filter(function(m){ return m.who === 'Cedar'; }).pop() || {}).text || 'Cedar finished it.')) + '</p>'
-    : '<ol>' + (CEDAR_STEPS[t.type] || CEDAR_STEPS.other).map(function(x){ return '<li>' + scEsc(x) + '</li>'; }).join('') + '</ol>');
+  var b = pkSec('', '<p>' + scEsc(mask(t.detail)) + '</p>' + '');
+  var cd1 = (t.status === 'review' || t.status === 'done') && t.thread.filter(function(m){ return m.who === 'Cedar'; }).pop();   /* Ani, 21 Dec: less text in pop-ups, each fact once */
+  if(cd1) b += cdCard('What Cedar did', '<p>' + scEsc(mask(cd1.text)) + '</p><p class="mx-note">' + scEsc(cd1.at) + '</p>');
   /* Daniel, 5 Dec (closing the loop): every attempt is logged; after 3 the task goes back to the doctor. Only the Canadian desk phones patients itself. */
   if(!ENG() && t.max && t.status === 'needs'){ var na = tries(t).length;
     b += pkSec('Attempts · ' + na + ' of ' + t.max, '<div class="pk-form"><div class="pk-acts">' + caBtn('secondary-main', 'Reached', "tryLog('" + t.id + "','reached')", 'Log that you reached ' + t.patient + ' and close the task', 'check') +
       caBtn('secondary-main', 'No answer', "tryLog('" + t.id + "','none')", 'Log an attempt with no answer', 'phone') + caBtn('secondary-main', 'Left a message', "tryLog('" + t.id + "','msg')", 'Log an attempt where you left a message', 'chat-message') + caBtn('secondary-main', 'Wrong number', "tryLog('" + t.id + "','wrong')", 'Lock this number and ask the patient for the right one; the task goes back to Dr. Pannozzo', 'flag') + '</div></div>',
       'Each attempt shows on ' + DOC + '’s task. After ' + t.max + ' without reaching them, it goes back to him.'); }
-  if(t.type === 'pay') b += pkSec('Payment', pkDl([['Item', 'Form'], ['Payment link', 'Sent ' + dAgo(7) + (t.status === 'review' || t.status === 'done' ? ' · paid' : ' · unpaid')], ['When paid', 'Form released']]), 'Private pay only. MSP claims go to Japneet.');
-  if(t.type === 'ref'){ var r = REFERRALS.filter(function(x){ return x.patient === t.patient; })[0]; if(r) b += pkSec('Referral', pkDl([['Specialty', r.spec], ['Sent to', r.to + ' · ' + r.sent], ['Status', scEsc(mask(stageLabel(r)))]])); }
+  if(t.type === 'pay') b += pkSec('Payment', '<p>Payment link sent ' + dAgo(7) + (t.status === 'review' || t.status === 'done' ? ' · paid' : ' · unpaid') + '</p>', 'Private pay only. MSP claims go to Japneet.');
+  if(t.type === 'ref'){ var r = REFERRALS.filter(function(x){ return x.patient === t.patient; })[0]; if(r) b += pkSec('Referral', '<p>' + scEsc(r.spec + ' · ' + r.to) + '</p><p class="mx-note">' + scEsc(mask(stageLabel(r))) + '</p>'); }
   var x = [];
   if(t.type === 'ref') x.push(caBtn('secondary-main', 'Referrals', "pkClose();go('referrals')", 'Go to Referrals', 'user-assign'));
   if(t.type === 'img') x.push(caBtn('secondary-main', 'Imaging', "pkClose();go('imaging')", 'Go to Imaging', 'radiology'));
   if(!ENG() && t.type === 'call' && t.status === 'needs') x.push(caBtn('secondary-main', 'Call patient', "toast('Calling " + scJs(t.patient) + "','information')", 'Call ' + t.patient, 'phone'));
   if(x.length) b += '<div class="pk-form"><div class="pk-acts">' + x.join('') + '</div></div>';
-  b += pkSec('Log', logHtml(t));
+  var lg = t.thread.filter(function(m){ return m !== cd1; }); if(lg.length) b += pkSec('Log', logHtml({thread:lg}));
   var f = [];
   if(t.status === 'needs'){
-    b += pkSec('Message to ' + DOC, '<div class="pk-form">' + pkArea({label:'Message', id:'tk-msg', placeholder:EXAMPLES[t.type] || ''}) + '</div>', 'Send asks ' + DOC + ' on the task. Hand back to Cedar keeps your note in the log.');
+    b += pkSec('', '<div class="pk-form">' + pkArea({label:'Message to ' + DOC, id:'tk-msg', placeholder:EXAMPLES[t.type] || ''}) + '</div>');
     f = [{label:'Hand back to Cedar', js:"taskBack('" + t.id + "')", icon:'refresh-undo', title:'You fixed what blocked Cedar: give the task back to Cedar to finish', quiet:true},
       {label:'Send', js:"sendReply('" + t.id + "')", icon:'send', title:'Send this message to Dr. Pannozzo on the task'},
       {label:'Mark done', js:"completeTask('" + t.id + "')", icon:'check', title:'You finished it yourself: mark the task done and close it'}];
   } else if(t.status === 'review'){
-    b += pkSec('Problem?', '<div class="pk-form">' + pkArea({label:'What is wrong', id:'tk-prob', placeholder:'For example: the follow-up was booked with the wrong doctor'}) + '</div>', 'Problem sends the task to ' + DOC + '’s Oversight screen.');
+    b += pkSec('', '<div class="pk-form">' + pkArea({label:'If something is wrong, say what', id:'tk-prob', placeholder:'For example: the follow-up was booked with the wrong doctor'}) + '</div>');
     f = [{label:'Problem', js:"taskProblem('" + t.id + "')", icon:'flag', title:'Something is wrong: send this task to Dr. Pannozzo’s Oversight'},
       {label:'Correct', js:"taskCorrect('" + t.id + "')", icon:'check', title:'Cedar did it right: close the task'}];
   }
-  pkDrawer({title:t.label + ' · ' + who(t.patient), description:'From ' + DOC + ' · ' + t.at + (t.at2 ? ', ' + t.at2 : '') + (t.urgent && t.status !== 'done' ? ' · urgent' : '') + (t.status === 'done' ? ' · done' : ''), body:b, foot:f});
+  pkDrawer({title:t.label + ' · ' + who(t.patient), description:{needs:'Needs you', cedar:'Cedar working', review:'To review', done:'Done'}[t.status] + ' · ' + t.at + (t.at2 ? ', ' + t.at2 : '') + (t.urgent && t.status !== 'done' ? ' · urgent' : ''), body:b, foot:f});
 }
 function sendReply(id){
   var t = byId(TASKS, id), v = ($('tk-msg').value || '').trim(); if(!v){ pkErr('tk-msg', 'Write a message first.'); return; }
@@ -496,12 +497,26 @@ function sclSave(t){ if(!t || !t.linked) return; var d = sclGet(), x = d.tasks.f
   /* the doctor's portal knows open | done; Cedar's own status rides along as moa. Finished by Cedar counts as done for him. */
   x.status = t.status === 'done' || t.status === 'review' ? 'done' : 'open'; x.moa = t.status; x.thread = t.thread; x.back = !!t.back; sclPut(d); }
 function sclChat(text){ var d = sclGet(); d.chat = d.chat || SCL_CHAT0.slice(); d.chat.push({who:'moa', text:text, time:nowTime()}); sclPut(d); chatPaint(); }
+/* a blank form Dolly files: the doctor's chart and Tasks have it at once */
+function sclForm(x){ var d = sclGet(), n = x.doc.split(' — ')[1]; (d.forms = d.forms || []).push({id:'mf' + x.id, patient:x.matched, form:n, at:Date.now(), from:x.from + '; filed by Dolly'}); sclPut(d); }
+/* a referral Dr. Pannozzo signed: here at once, on the row it belongs to if there is one */
+function sclRefs(d, live){
+  var n = [];
+  (d.refs || []).forEach(function(x){
+    if(byId(REFERRALS, x.id)) return;
+    var o = {id:x.id, patient:x.patient, spec:x.spec, to:x.to, sent:TODAY, stage:'sent', reason:(x.route === 'moa' ? 'Signed by ' + DOC + ', to send' : 'Faxed by ' + DOC + ' today') + (x.urgent ? ' · urgent' : '')};
+    var s = REFERRALS.filter(function(r){ return r.patient === x.patient && r.to.split(' ').pop() === x.to.split(' ').pop() && r.stage === 'sent' && r.sent === TODAY; })[0];
+    if(s) REFERRALS.splice(REFERRALS.indexOf(s), 1); REFERRALS.unshift(o); n.push(o);
+  });
+  if(n.length && READY){ renderReferrals(); if(live) n.forEach(function(o){ toast('New referral from ' + DOC + ' · ' + o.spec + ' · ' + who(o.patient), 'information'); }); }
+}
 function sclPull(live){
   var d = sclGet(), news = [];
+  sclRefs(d, live);
   d.tasks.forEach(function(x){
     var t = byId(TASKS, x.id);
     caseNo(x.patient);
-    if(!t){ t = {id:x.id, linked:true, type:x.kind, label:KIND_L[x.kind] || 'Task', patient:x.patient, detail:x.title + (x.note ? '. ' + x.note : ''), at:x.at, at2:x.at2,
+    if(!t){ t = {id:x.id, linked:true, type:x.kind, label:KIND_L[x.kind] || 'Task', patient:x.patient, detail:x.note && x.note.indexOf(x.title) === 0 ? x.note : x.title + (x.note ? '. ' + x.note : ''), at:x.at, at2:x.at2,
       urgent:x.urgent, max:x.max, src:x.src ? 'Slack' : 'Sign-off', status:'cedar', thread:[]}; TASKS.unshift(t); if(live) news.push(t); }
     t.thread = x.thread || []; t.back = !!x.back;
     /* a new task from the doctor goes to Cedar first (Daniel, 15 Dec) */
@@ -599,11 +614,11 @@ function renderReferrals(){
 function openRef(id){
   var r = byId(REFERRALS, id); if(!r) return;
   var d = DIRECTORY.filter(function(x){ return x.name === r.to; })[0], alt = DIRECTORY.filter(function(x){ return x.spec === r.spec && x.accepting && x.name !== r.to; });
-  var b = pkSec('', pkDl([['Specialty', r.spec], ['Sent to', scEsc(r.to) + ' · ' + r.sent], ['Status', scEsc(mask(stageLabel(r)))], d && ['Note', scEsc(d.note)]])), f = [];
+  var b = pkSec('', pkDl([['Status', scEsc(mask(stageLabel(r)))], d && ['About the office', scEsc(d.note)]])), f = [];
   if(r.cedar) b += cdCard('What Cedar did', '<p>' + scEsc(r.cedar.replace(/^Cedar: /, '').replace(/^./, function(c){ return c.toUpperCase(); })) + '</p>');
   if(ENG()){
     if(r.cedar && !r.reviewed){
-      b += pkSec('Problem?', '<div class="pk-form">' + pkArea({label:'What is wrong', id:'rf-prob', placeholder:'For example: it went to a specialist outside the patient’s area'}) + '</div>', 'Problem sends it to ' + DOC + '’s Oversight screen.');
+      b += pkSec('', '<div class="pk-form">' + pkArea({label:'If something is wrong, say what', id:'rf-prob', placeholder:'For example: it went to a specialist outside the patient’s area'}) + '</div>');
       f = [{label:'Problem', js:"refProblem('" + r.id + "')", icon:'flag', title:'Something is wrong: send this referral to Dr. Pannozzo’s Oversight'}, {label:'Correct', js:"refCorrect('" + r.id + "')", icon:'check', title:'Cedar did it right'}];
     }
     pkDrawer({title:'Referral · ' + who(r.patient), description:r.spec + ' · ' + r.to, body:b, foot:f}); return;
@@ -647,7 +662,7 @@ function renderImaging(){
 }
 function openImg(id){
   var x = byId(IMAGING, id); if(!x) return;
-  var b = pkSec('', pkDl([['Test', x.test], ['Area', x.area], ['Status', scEsc(x.note)]])), f;
+  var b = pkSec('', '<p>' + scEsc(x.note) + '</p>'), f;
   if(x.status === 'booked') f = [{label:'Resend confirmation', js:"toast('Confirmation sent to " + scJs(who(x.patient)) + "')", icon:'send', title:'Send the patient the booking again', quiet:true}];
   else {
     b += pkSec('Booking', '<div class="pk-form">' + pkInput({label:'Facility, date and time', id:'im-where', placeholder:'Eagle Ridge, ' + dDay(-2) + ' ' + dAgo(-2) + ', 9:30 AM'}) + '</div>', 'The patient gets it by text, and ' + DOC + ' sees it in the chart.');
@@ -684,10 +699,10 @@ function renderCallbacks(){
 }
 function openCall(id){
   var c = byId(CALLBACKS, id); if(!c) return;
-  var b = pkSec('', pkDl([['Why', scEsc(mask(c.reason))], ['Added', scEsc(c.added)], c.billing && ['MSP question', 'Passed to Japneet. The patient was told Japneet will follow up.']])) +
+  var b = pkSec('', '<p>' + scEsc(mask(c.reason)) + '</p>') +
     cdCard(c.st === 'calling' ? 'What Cedar is doing' : 'What Cedar did', '<p>' + scEsc(mask(c.did)) + '</p>'), f = [];
   if(c.st === 'done'){
-    b += pkSec('Problem?', '<div class="pk-form">' + pkArea({label:'What is wrong', id:'ct-prob', placeholder:'For example: the follow-up was booked on the wrong day'}) + '</div>', 'Problem sends it to ' + DOC + '’s Oversight screen.');
+    b += pkSec('', '<div class="pk-form">' + pkArea({label:'If something is wrong, say what', id:'ct-prob', placeholder:'For example: the follow-up was booked on the wrong day'}) + '</div>');
     f = [{label:'Problem', js:"ctProblem('" + c.id + "')", icon:'flag', title:'Something is wrong: send this to Dr. Pannozzo’s Oversight'}, {label:'Correct', js:"ctCorrect('" + c.id + "')", icon:'check', title:'Cedar did it right: close it'}];
   } else if(!ENG()){
     b += pkSec('Outcome', '<div class="pk-form">' + pkRadios('cb-out', 'What happened?', [['reached', 'Reached'], ['vm', 'Voicemail'], ['none', 'No answer'], ['wrong', 'Wrong number']], 'reached') + '</div>', 'Wrong number locks the number and asks the patient by email for the right one.');
@@ -843,20 +858,20 @@ function openFax(id){
     if(!x.ok && x.k) fe.push({label:FAX_K[x.k][1], js:"pkClose();faxFix('" + x.id + "')", icon:FAX_K[x.k][3], title:FAX_K[x.k][4]});
     else if(!x.ok && !x.crit && !x.desk){ if(!x.resend) fe.push({label:'Ask to resend', js:"faxResend('" + x.id + "')", icon:'send', title:'Ask the sender to resend it with the health number'});
       fe.push({label:'Send to Canadian desk', js:"faxDesk('" + x.id + "')", icon:'shield-check', title:'Send it to the Canadian desk to match by name'}); }
-    pkDrawer({title:'Document', description:x.doc, body:pkSec('', pkDl([['From', scEsc(x.from)], ['Document', scEsc(x.doc) + ' · ' + pages(x)], ['Received', x.on + ', ' + x.at],
-      ['Patient', x.matched ? caseNo(x.matched) : x.ex ? caseNo(x.ex.name) + ' · not yet matched' : x.k ? '–' : 'No name on the cover page'], !x.ok && x.k && ['Problem', FAX_K[x.k][0]], ['Status', scEsc(mask(faxSub(x)) || (x.ok ? 'Filed' : ''))]]),
+    pkDrawer({title:'Document', description:x.doc, body:pkSec('', pkDl([['From', scEsc(x.from)], ['Received', x.on + ', ' + x.at + ' · ' + pages(x)],
+      ['Patient', x.matched ? caseNo(x.matched) : x.ex ? caseNo(x.ex.name) + ' · not yet matched' : x.k ? '' : 'No name on the cover page'], !x.ok && x.k && ['Problem', FAX_K[x.k][0]], ['Status', scEsc(mask(faxSub(x)) || (x.ok ? 'Filed' : ''))]].filter(function(q){ return q && q[1]; })),
       'You see the case number only. The report itself and who the patient is stay with the Canadian desk.'), foot:fe});
     return;
   }
   var open = {label:'Open document', js:"toast('Opened " + scJs(x.doc) + " from " + scJs(x.from) + "','information')", icon:'file', title:'Open the document as it was received', quiet:true}, E = x.ex;
-  var b = pkSec('', pkDl([['From', scEsc(x.from)], ['Document', scEsc(x.doc) + ' · ' + pages(x)], ['Received', x.on + ', ' + x.at], x.ok && x.matched && ['Filed to', scEsc(x.matched)], x.ok && x.done && ['What happened', scEsc(x.done)], !x.ok && x.k && x.matched && ['Patient', scEsc(x.matched)], x.to && ['Addressed to', scEsc(x.to)], !x.ok && x.k && ['Problem', FAX_K[x.k][0]], (x.crit || x.alert) && !x.ok && ['Dr. Pannozzo', 'Already has it in ' + (x.crit ? 'Critical' : 'Alert')]])), f = [open];
+  var b = pkSec('', pkDl([['From', scEsc(x.from)], ['Received', x.on + ', ' + x.at + ' · ' + pages(x)], x.ok && x.matched && ['Filed to', scEsc(x.matched)], x.ok && x.done && ['What happened', scEsc(x.done)], !x.ok && x.k && x.matched && ['Patient', scEsc(x.matched)], x.to && ['Addressed to', scEsc(x.to)], !x.ok && x.k && ['Problem', FAX_K[x.k][0]], (x.crit || x.alert) && !x.ok && ['Dr. Pannozzo', 'Already has it in ' + (x.crit ? 'Critical' : 'Alert')]])), f = [open];
   if(!x.ok && x.k) f.push({label:FAX_K[x.k][1], js:"pkClose();faxFix('" + x.id + "')", icon:FAX_K[x.k][3], title:FAX_K[x.k][4]});
   if(!x.ok && !x.k){
     MX = {id:id, q:E && !E.partial ? E.name : E ? E.name.replace(/\W.*$/, '') : '', pick:'', err:''};
     if(E && E.close) MX.q = E.close.split(',')[0];
     b += pkSec('As written on the document', pkDl([['Name', E ? scEsc(E.name) : 'Not on the cover page'], ['Date of birth', E && E.dob ? E.dob : 'Not on the cover page'], E && E.phn && ['Health number', 'Could not be read'], E && E.close && ['Closest chart', scEsc(E.close)]])) +
-      pkSec('1. Find the chart', '<div class="pk-form">' + pkInput({label:'Search by name, date of birth or PHN', id:'fx-pt', startIcon:'search', value:MX.q, autoComplete:'off'}) + '<div id="fx-list"></div></div>') +
-      pkSec('2. Check a second identifier', '<div class="pk-form">' + pkInput({label:'Date of birth or PHN, as written on the document', id:'fx-id', placeholder:'1980/Jan/31 or 9000 000 000', autoComplete:'off'}) + '<div id="fx-more"></div></div>', 'Read it on the document and type it here. The document is filed only if it is the same as the chart’s. If it is different, call the sender.');
+      pkSec('Find the chart', '<div class="pk-form">' + pkInput({label:'Search by name, date of birth or PHN', id:'fx-pt', startIcon:'search', value:MX.q, autoComplete:'off'}) + '<div id="fx-list"></div></div>') +
+      pkSec('Check a second identifier', '<div class="pk-form">' + pkInput({label:'Date of birth or PHN, as written on the document', id:'fx-id', placeholder:'1980/Jan/31 or 9000 000 000', autoComplete:'off'}) + '<div id="fx-more"></div></div>', 'Read it on the document and type it here. The document is filed only if it is the same as the chart’s. If it is different, call the sender.');
     f.push({label:'Match and file', js:"fileFax('" + x.id + "')", icon:'file-check', title:'File this document to the chosen chart, if the second identifier is the same'});
   }
   pkDrawer({title:x.ok || x.k ? 'Document' : 'Match to a chart', description:x.doc, body:b, foot:f, focus:x.ok || x.k ? null : '#fx-pt'});
@@ -877,7 +892,7 @@ function mxMore(){
   box.innerHTML = '<div class="pk-form"><p class="mx-warn">' + pkIcon('warning', 20) + '<span>' + (E && !E.partial ? 'The document says ' + scEsc(E.name) + ', the chart says ' + scEsc(p.n) + '.' : E ? 'The cover page says only ' + scEsc(E.name) + '.' : 'There is no name on the cover page.') + '</span></p>' +
     SC.html('Checkbox', {id:'fx-sure', label:E && !E.partial ? 'I called the sender and they confirmed it is the same person' : 'I opened the document and the full name in it is ' + p.n}) + '</div>';
 }
-function faxFix(id){ var x = byId(FAXES, id); if(!x) return; x.ok = true; x.done = FAX_K[x.k][2](x); if(x.ptl) ptlDoc(x); renderFaxes(); toast(mask(x.done)); }
+function faxFix(id){ var x = byId(FAXES, id); if(!x) return; x.ok = true; x.done = FAX_K[x.k][2](x); if(x.ptl) ptlDoc(x); if(x.k === 'form') sclForm(x); renderFaxes(); toast(mask(x.done)); }
 function fileFax(id){
   var x = byId(FAXES, id), p = byId(CHARTS, MX.pick), v = ($('fx-id').value || '').trim(), E = x.ex;
   if(!p){ pkErr('fx-pt', 'Choose a chart from the list.'); return; }
