@@ -34,10 +34,11 @@
 <link rel="stylesheet" href="assets/design-system/simplecare-tokens.css?v=2026-11-30">
 <link rel="stylesheet" href="assets/design-system/portal-bridge.css?v=2026-11-30">
 <link rel="stylesheet" href="assets/design-system/simplecare-ui.css?v=2026-11-30">
-<link rel="stylesheet" href="assets/portal-kit/portal-kit.css?v=2026-12-01">
+<link rel="stylesheet" href="assets/portal-kit/portal-kit.css?v=2026-12-21">
 <script src="assets/design-system/simplecare-icons.js?v=2026-11-30"></script>
 <script src="assets/design-system/simplecare-ui.js?v=2026-11-30" defer></script>
-<script src="assets/portal-kit/portal-kit.js?v=2026-12-01" defer></script>
+<script src="assets/portal-kit/sc-fixes.js?v=2026-12-21" defer></script>
+<script src="assets/portal-kit/portal-kit.js?v=2026-12-21" defer></script>
 <style>
   .pt-dash{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start;}
   .pt-col{display:grid;gap:16px;min-width:0;}
@@ -98,7 +99,7 @@
   .pt-cols .pk-dl,#ptab .pk-dl{grid-template-columns:minmax(0,1fr);gap:0;}
   #ptab .pk-dl dt{font-size:14px;line-height:20px;}
   #ptab .pk-dl dd{margin:0 0 12px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;}
-  .pt-ask{position:fixed;right:34px;bottom:24px;z-index:40;}
+  .pt-ask{display:inline-flex;}
   .pt-ask .sv-button{border-color:transparent;background:var(--gradient-ai) !important;color:var(--color-on-ai) !important;box-shadow:var(--shadow-elevation-2);}
   .pt-ask .sv-button *{color:inherit !important;}
   .ai-log{display:grid;gap:12px;align-content:start;}
@@ -126,7 +127,7 @@
     .pt-cols{grid-template-columns:minmax(0,1fr);}
     .sidebar .nav-btn:is([data-screen=messages],[data-screen=activity],[data-screen=bp],[data-screen=family]){display:none;}
     #pt-menu-btn{display:flex;}
-    .pt-ask{right:16px;bottom:calc(84px + env(safe-area-inset-bottom));}
+    .pt-ask{position:fixed;z-index:40;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));}
     .pt-btns .sv-button,.pt-nav .sv-button{min-height:44px;}
     .pt-row .sc-acts{width:100%;justify-content:flex-start;}
     .pt-row .sc-acts > .sv-button{flex:1 1 auto;min-height:44px;}
@@ -310,6 +311,7 @@ html.sc-big #pk-snack .sv-snack{max-width:min(560px,calc(var(--scvw) - 32px));}
     <header class="topbar">
       <div class="tb-left"><span class="tb-brand" id="tb-brand"></span><h1 class="tb-title" id="tb-title"></h1><span class="tb-meta" id="tb-meta"></span></div>
       <div class="tb-right">
+        <div class="pt-ask" id="ai-launcher"></div>   <!-- 21 Dec: in the top bar, as in the doctor portal; it no longer covers the page. On a phone it stays by the thumb -->
         <div class="pk-tb" id="bell"></div>
         <span class="pk-tb" id="pk-theme"></span>
         <div class="pk-tb"><button type="button" class="pk-profile" id="profile-trigger" aria-label="Your account" title="Your profile, family, the other portals and sign out" aria-haspopup="menu" aria-expanded="false" aria-controls="profile-dropdown" onclick="toggleProfileMenu()"></button><div class="pk-pop" id="profile-dropdown" hidden></div></div>
@@ -331,7 +333,6 @@ html.sc-big #pk-snack .sv-snack{max-width:min(560px,calc(var(--scvw) - 32px));}
     </main>
   </div>
 </div>
-<div class="pt-ask" id="ai-launcher"></div>
 <section class="pt-why" id="pt-why" role="dialog" aria-labelledby="pt-why-h" hidden></section>
 <script>
 function $(id){ return document.getElementById(id); }
@@ -375,7 +376,7 @@ function person(n){ return SC.html('AvatarCircle', {name:n, size:'medium', decor
 
 /* ============================================================ data ============================================================ */
 var FAMILY = [
-  {k:'ani', n:'Ani', full:'Ani', rel:'You', sub:'Born 1957 · patient since 2025 · 27 visits'},
+  {k:'ani', n:'Ani', full:'Ani', rel:'You', sub:'Born 1968 · patient since 2025 · 27 visits'},
   {k:'karen', n:'Karen', full:'Karen Walker', rel:'Mother', sub:'Born 1957 · added June 2023 · 8 visits'},
   {k:'leo', n:'Leo', full:'Leo Walker', rel:'Son', minor:true, sub:'Born 2015, age 11 · added June 2023 · 4 visits'}
 ];
@@ -439,13 +440,13 @@ function renderDashboard(){
   if(ME) h += linkCard();
   h += '<section class="card o1 pt-note" id="pp-msgcard" hidden>' + pkIcon('mail', 24) + '<div><h2>You have a new message from Dr. Pannozzo</h2><p class="soft">Your consultation report and next steps</p><div class="pt-btns">' + btn('secondary-main', 'Read message', "showScreen('messages')", 'Open the message', 'eye-on') + '</div></div></section>';
   h += '<section class="card o1 pt-card-list" id="pp-coming" aria-labelledby="pp-coming-h" hidden><div class="card-hd"><h2 id="pp-coming-h">Coming up' + scInfoHtml('We email you when there is a new message. You get messages by portal and email because you agreed to this when you registered.') + '</h2></div><div id="pp-cu"></div></section>';
-  h += '<section class="card o3"><div class="card-hd"><h2>Lab work' + scInfoHtml(RES_NOTE) + '</h2><span class="r">' + btn('secondary-main', 'View all', "recGo('results')", 'Go to Health records', 'arrow-direction-right') + '</span></div><div id="dash-lab-list">' + labBrief() + '</div></section>';
+  h += '<section class="card o3"><div class="card-hd"><h2>Lab work' + scInfoHtml(RES_NOTE) + '</h2><span class="r">' + btn('secondary-main', 'See all', "recGo('results')", 'Go to Health records', 'arrow-direction-right') + '</span></div><div id="dash-lab-list">' + labBrief() + '</div></section>';
   h += '</div><div class="pt-col">';
   h += '<section class="card o2"><div class="card-hd"><h2>Upcoming</h2><span class="r">' + btn('secondary-main', 'See all', "showScreen('appointments')", 'Go to Visit history', 'arrow-direction-right') + btn('primary', 'Book', 'handleBookClick()', 'Book a visit', 'add') + '</span></div><div class="pt-rows" data-align-acts>' + (LV && LV.win ? '<div class="pt-row"><div class="m"><b>' + LV.win.day + ', ' + LV.win.from + ' – ' + LV.win.to + '</b><span class="s">Dr. Daniel Pannozzo · Walk-in visit</span></div></div>' : '') + (up.length ? up.map(upRow).join('') : LV && LV.win ? '' : '<p class="soft">Nothing booked.</p>') + '</div></section>';
   h += officeCard();
   if(MODE === 'v2') h += '<section class="card o2 pt-note">' + pkIcon('user-group', 24) + '<div><h2>Booking for someone else too?</h2><p class="soft">Add a partner, parent or child.</p><div class="pt-btns">' + btn('secondary-main', 'Add family', "showScreen('family')", 'Go to Family members', 'user-add') + '</div></div></section>';
   h += '<section class="card o2"><div class="card-hd"><h2>Documents</h2><span class="r">' + btn('secondary-main', 'See all', "recGo('docs')", 'Go to Documents and forms', 'arrow-direction-right') + '</span></div>' + uploadArea('dash-upload-list', 'handleDashUpload') + '<div class="pt-sent-box">' + sentHtml() + '</div></section>';
-  if(!(ME && ME.isNew)) h += '<section class="card o4 pt-card-list"><div class="card-hd"><h2>Recent activity</h2><span class="r">' + btn('secondary-main', 'View all', "showScreen('activity')", 'Go to Clinical activity', 'arrow-direction-right') + '</span></div>' +
+  if(!(ME && ME.isNew)) h += '<section class="card o4 pt-card-list"><div class="card-hd"><h2>Recent activity</h2><span class="r">' + btn('secondary-main', 'See all', "showScreen('activity')", 'Go to Clinical activity', 'arrow-direction-right') + '</span></div>' +
     SC.html('List', {}, ['ListItem', {icon:'measure-beaker', label:'Laboratory results reviewed', secondary:'2026/Jul/30'}], ['ListItem', {icon:'user-assign', label:'Cardiology consultation report received', secondary:'2026/Jul/28'}], ['ListItem', {icon:'measure-beaker', label:'Laboratory results received', secondary:'2026/Jul/27'}]) + '</section>';   /* a new patient has no history yet */
   h += '</div></div>';
   $('screen-dashboard').innerHTML = h; files.forEach(function(f){ $('dash-upload-list').appendChild(f); });
@@ -778,9 +779,9 @@ function attachUpload(files){ for(var i = 0; i < files.length; i++) renderUpload
 var CAT = 'all';
 function setCat(c){ CAT = c; renderActivity(); }
 function renderActivity(){
-  var G = ACT.map(function(d){ return {label:d.d, rows:d.e.filter(function(e){ return CAT === 'all' || e[0] === CAT; }).map(function(e){ return [['TableCellContent', Object.assign({type:'icon-text', icon:catIcon(e[0]), label:e[1]}, e[2] === 1 ? {secondary:'From this visit'} : {})], typeof e[2] === 'string' ? pkActs({main:{label:e[3], js:e[2], title:e[3], icon:'eye-on'}}) : pkText('')]; })}; });
+  var G = [{label:'', rows:[].concat.apply([], ACT.map(function(d){ return d.e.filter(function(e){ return CAT === 'all' || e[0] === CAT; }).map(function(e, i){ return [pkCell(i ? '<span class="sr-only">' + d.d + '</span>' : d.d), ['TableCellContent', Object.assign({type:'icon-text', icon:catIcon(e[0]), label:e[1]}, e[2] === 1 ? {secondary:'From this visit'} : {})], typeof e[2] === 'string' ? pkActs({main:{label:e[3], js:e[2], title:e[3], icon:'eye-on'}}) : pkText('')]; }); }))}];
   $('screen-activity').innerHTML = '<div class="pk-tabs only-d">' + pkTabs('Clinical activity', CATS.map(function(c){ return {v:c[0], label:c[1], icon:c[2]}; }), CAT, 'setCat') + '</div><div class="pk-bar only-m">' + pkFilter('cat', 'Filter by kind of activity', CATS.map(function(c){ return {v:c[0], l:c[0] === 'all' ? 'All activity' : c[1]}; }), CAT, 'setCat') + '</div><div style="height:4px"></div>' +
-    (G.some(function(g){ return g.rows.length; }) ? pkTable('Clinical activity', [['What happened', ''], ['', '220px']], G, {pin:true}) : pkEmpty('Nothing here yet', ''));
+    (G.some(function(g){ return g.rows.length; }) ? pkTable('Clinical activity', [['Date', '148px'], ['What happened', ''], ['', '220px']], G, {pin:true}) : pkEmpty('Nothing here yet', ''));
 }
 
 /* ============================================================ family ============================================================ */

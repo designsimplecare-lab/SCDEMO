@@ -44,10 +44,11 @@
 <link rel="stylesheet" href="assets/design-system/simplecare-tokens.css?v=2026-11-30">
 <link rel="stylesheet" href="assets/design-system/portal-bridge.css?v=2026-11-30">
 <link rel="stylesheet" href="assets/design-system/simplecare-ui.css?v=2026-11-30">
-<link rel="stylesheet" href="assets/portal-kit/portal-kit.css?v=2026-12-01">
+<link rel="stylesheet" href="assets/portal-kit/portal-kit.css?v=2026-12-21">
 <script src="assets/design-system/simplecare-icons.js?v=2026-11-30"></script>
 <script src="assets/design-system/simplecare-ui.js?v=2026-11-30" defer></script>
-<script src="assets/portal-kit/portal-kit.js?v=2026-12-01" defer></script>
+<script src="assets/portal-kit/sc-fixes.js?v=2026-12-21" defer></script>
+<script src="assets/portal-kit/portal-kit.js?v=2026-12-21" defer></script>
 <style>
   .mx-chart{display:grid;gap:4px;margin:0;padding:0;border:0;}
   .mx-row{display:flex;align-items:flex-start;gap:12px;padding:10px 12px;border-radius:var(--radius-xs);background:var(--wash);}
@@ -185,17 +186,17 @@ var TYPES = { call:{ic:'phone'}, book:{ic:'calendar'}, ref:{ic:'user-assign'}, i
 var TASKS = [
   {id:'t1', type:'call', src:'Sign-off', label:'Call patient', patient:'Gloria Mcdonald', detail:'Dr. Pannozzo reviewed her troponin. Ask her to come in today and confirm she has a ride.', at:'8 min ago', urgent:true, status:'cedar',
     thread:[{who:'Cedar', kind:'Attempt', text:'Phoned twice, no answer; voicemail with the callback number only. Trying again.', at:'Today, 8:52 AM'}]},
-  {id:'t2', type:'ref', src:'Fax', label:'Reroute referral', patient:'Carol-Anne Feldman', detail:'Dr. Yu declined: not accepting new gynaecology referrals. Send it to the next name on the list.', at:'25 min ago', urgent:true, status:'review',
-    thread:[{who:'Cedar', kind:'Done', text:'Sent to the next accepting gynaecologist in the Directory, letter and attachments unchanged; receipt confirmed.', at:'Today, 8:41 AM'}]},
+  {id:'t2', type:'ref', src:'Fax', label:'Reroute referral', patient:'Carol-Anne Feldman', detail:'Dr. Yu declined: not accepting new gynecology referrals. Send it to the next name on the list.', at:'25 min ago', urgent:true, status:'review',
+    thread:[{who:'Cedar', kind:'Done', text:'Sent to the next accepting gynecologist in the Directory, letter and attachments unchanged; receipt confirmed.', at:'Today, 8:41 AM'}]},
   {id:'t3', type:'img', src:'Slack', label:'Book imaging', patient:'Behdis Maleki', detail:'Abdominal ultrasound. Find somewhere in Coquitlam or Port Moody with room this week.', at:'1 hr ago', status:'cedar',
     thread:[{who:'Cedar', kind:'Attempt', text:'Asked 3 imaging sites by fax and email; waiting for openings.', at:'Today, 8:10 AM'}]},
-  {id:'t4', type:'call', src:'Sign-off', label:'Call patient', patient:'Manjit Dhaliwal', detail:'Haemoglobin is low. Book a follow-up in the next 48 hours.', at:'2 hrs ago', status:'review',
+  {id:'t4', type:'call', src:'Sign-off', label:'Call patient', patient:'Manjit Dhaliwal', detail:'Hemoglobin is low. Book a follow-up in the next 48 hours.', at:'2 hrs ago', status:'review',
     thread:[{who:'Cedar', kind:'Done', text:'Phoned the patient; identity confirmed by code; follow-up booked for tomorrow 11:30 AM.', at:'Today, 7:35 AM'}]},
   /* Daniel, 5 Oct: the payment link is followed up and can be escalated. This is the task the physician portal's
      "Ask the MOA to follow up" sends (Claims > Private pay, K Arli Eyre's form). */
   {id:'t8', type:'pay', src:'Overdue clock', label:'Follow up payment link', patient:'K Arli Eyre', detail:'Form payment link (sent ' + dAgo(7) + ') still unpaid. Remind her; escalate if it stays unpaid.', at:dAgo(4), at2:'10:05 AM', status:'review',
     thread:[{who:'Cedar', kind:'Done', text:'Texted a reminder with the payment link; paid this morning; form released.', at:'Today, 9:20 AM'}]},
-  {id:'t6', type:'ref', src:'Overdue clock', label:'Chase referral', patient:'Owen Brady', detail:'Orthopaedics referral sent 9 days ago, no acknowledgement. Call the office.', at:'Yesterday', status:'needs',
+  {id:'t6', type:'ref', src:'Overdue clock', label:'Chase referral', patient:'Owen Brady', detail:'Orthopedics referral sent 9 days ago, no acknowledgement. Call the office.', at:'Yesterday', status:'needs',
     thread:[{who:'Cedar', kind:'Attempt', text:'Resent the fax to Dr. Sandhu’s office twice; no receipt. Cedar does not phone facilities until the lawyer clears it.', at:'Yesterday, 3:40 PM'},
       {who:'Cedar', kind:'Escalated', text:'Could not confirm receipt after 2 tries. Needs you.', at:'Today, 8:05 AM'}]},
   {id:'t7', type:'call', src:'Sign-off', label:'Call patient', patient:'Greg Whitmore', detail:'Confirm his pharmacy for the renewal.', at:'Yesterday', status:'done',
@@ -221,14 +222,14 @@ var REFERRALS = [
      date: the office gave a date or a time frame; seen: the patient has been seen.
      late: overdue the way the doctor's Overdue tab counts it (not acknowledged, past its time frame, or seen with no report) */
   /* Daniel, 15 Dec: cedar = what Cedar did on the referral today; the engineer reviews it */
-  {id:'r1', patient:'Carol-Anne Feldman', spec:'Gynaecology', to:'Dr. Wong', sent:TODAY, stage:'sent', reason:'Dr. Yu declined: Cedar sent it to the next accepting specialist today, receipt confirmed', cedar:'Cedar: fax the referral again and ask for an acknowledgement (done today)'},
-  {id:'r2', patient:'Owen Brady', spec:'Orthopaedics', to:'Dr. Sandhu', sent:dAgo(9), stage:'sent', late:true, reason:'Not acknowledged in 9 days', cedar:'Cedar: fax the referral again and ask for an acknowledgement (done today)'},
-  {id:'r3', patient:'Gloria Mcdonald', spec:'Cardiology', to:'Dr. Aziz', sent:TODAY, stage:'sent', reason:'Urgent, flagged by Dr. Pannozzo', cedar:'Cedar: fax the referral again and ask for an acknowledgement (done today)'},
-  {id:'r7', patient:'Teresa Alvarez', spec:'Rheumatology', to:'Dr. Lam', sent:dAgo(12), stage:'ack', reason:'Acknowledged ' + dAgo(8) + ' · no date yet', cedar:'Cedar: fax the referral again and ask for an acknowledgement (done today)'},
+  {id:'r1', patient:'Carol-Anne Feldman', spec:'Gynecology', to:'Dr. Wong', sent:TODAY, stage:'sent', reason:'Dr. Yu declined', cedar:'Cedar: sent to Dr. Wong today, receipt confirmed'},
+  {id:'r2', patient:'Owen Brady', spec:'Orthopedics', to:'Dr. Sandhu', sent:dAgo(9), stage:'sent', late:true, reason:'Not acknowledged in 9 days', cedar:'Cedar: faxed again today'},
+  {id:'r3', patient:'Gloria Mcdonald', spec:'Cardiology', to:'Dr. Ferreira', sent:TODAY, stage:'sent', reason:'Urgent, flagged by Dr. Pannozzo', cedar:'Cedar: faxed today, receipt confirmed'},
+  {id:'r7', patient:'Teresa Alvarez', spec:'Rheumatology', to:'Dr. Lam', sent:dAgo(12), stage:'ack', reason:'Acknowledged ' + dAgo(8) + ' · no date yet', cedar:'Cedar: asked the office for a date today'},
   {id:'r8', patient:'Robert Fenwick', spec:'Urology', to:'Dr. Brar', sent:dAgo(15), stage:'ack', date:true, reason:'Acknowledged ' + dAgo(11) + ' · to be seen within 6 weeks'},
-  {id:'r4', patient:'Behdis Maleki', spec:'Haematology', to:'Dr. Chen', sent:dAgo(27), stage:'ack', date:true, seen:true, late:true, reason:'Seen ' + dAgo(6) + ' · no consult report yet', cedar:'Cedar: fax the office for the consult report (done today)'},
+  {id:'r4', patient:'Behdis Maleki', spec:'Hematology', to:'Dr. Chen', sent:dAgo(27), stage:'ack', date:true, seen:true, late:true, reason:'Seen ' + dAgo(6) + ' · no consult report yet', cedar:'Cedar: asked for the consult report today'},
   {id:'r5', patient:'Grace Lin', spec:'Endocrinology', to:'Dr. Okafor', sent:dAgo(34), stage:'received', reason:'Consult report received ' + dAgo(1) + ' · closed'},
-  {id:'r6', patient:'Nadia Hassan', spec:'Dermatology', to:'Dr. Patel', sent:dAgo(20), stage:'declined', reason:'Declined: outside the catchment area', cedar:'Cedar: send it to the next accepting specialist in the Directory, letter and attachments unchanged (done today)'}
+  {id:'r6', patient:'Nadia Hassan', spec:'Dermatology', to:'Dr. Patel', sent:dAgo(20), stage:'declined', reason:'Declined: outside the catchment area', cedar:'Cedar: sent to the next accepting specialist today'}
 ];
 var IMAGING = [
   {id:'i1', patient:'Behdis Maleki', test:'Abdominal ultrasound', area:'Coquitlam / Port Moody', status:'scouting', note:'Two clinics contacted, waiting on a callback.'},
@@ -240,7 +241,7 @@ var IMAGING = [
 var CALLBACKS = [
   {id:'c1', patient:'Gloria Mcdonald', reason:'Troponin result: Dr. Pannozzo asked for same-day contact.', urgent:true, added:'8 min ago', st:'calling',
     did:'Phoned twice; no answer. Voicemail left with the callback number only. Next try in 30 minutes; if no answer, the Canadian desk takes over.'},
-  {id:'c2', patient:'Manjit Dhaliwal', reason:'Low haemoglobin: book a follow-up within 48 hours.', added:'2 hrs ago', st:'done', did:'Phoned the patient; identity confirmed by code; follow-up booked tomorrow, 11:30 AM.'},
+  {id:'c2', patient:'Manjit Dhaliwal', reason:'Low hemoglobin: book a follow-up within 48 hours.', added:'2 hrs ago', st:'done', did:'Phoned the patient; identity confirmed by code; follow-up booked tomorrow, 11:30 AM.'},
   /* a billing question goes to the billing agent (Daniel, 5 Oct; Ani, 6 Oct) */
   {id:'c5', patient:'Owen Brady', reason:'Called about a letter from MSP on his ' + dAgo(42) + ' visit.', billing:true, added:'3 hrs ago', st:'done', did:'Billing question: passed to Japneet with the case number; the patient was told Japneet will follow up.'},
   {id:'c3', patient:'Greg Whitmore', reason:'Confirm his pharmacy for the renewal.', added:'Yesterday', st:'done', did:'Asked by text: the patient replied with his pharmacy. Renewal faxed and receipt confirmed.'},
@@ -289,10 +290,11 @@ var CHARTS = [['Gloria Anne McDonald','1951/Oct/28','Female','9650 115 886'],['R
 ].map(function(c, i){ return {id:'p' + i, n:c[0], dob:c[1], sex:c[2], phn:c[3]}; });
 var DIRECTORY = [
   {id:'d1', name:'Dr. Aziz', spec:'Cardiology', accepting:true, wait:3, note:'Takes urgent referrals by phone. Call first, then fax.'},
-  {id:'d7', name:'Dr. Wong', spec:'Gynaecology', accepting:true, wait:6, note:'Accepts faxed referrals and confirms receipt by fax.'},
-  {id:'d2', name:'Dr. Yu', spec:'Gynaecology', accepting:false, wait:null, note:'Closed to new referrals since June. Don’t send.'},
-  {id:'d3', name:'Dr. Sandhu', spec:'Orthopaedics', accepting:true, wait:14, note:'Slow to acknowledge. Always follow up at day 7.'},
-  {id:'d4', name:'Dr. Chen', spec:'Haematology', accepting:true, wait:5, note:'Reliable. Accepts a fax without a phone call.'},
+  {id:'d8', name:'Dr. Ferreira', spec:'Cardiology', accepting:true, wait:4, note:'St. Paul’s Cardiology. Already follows some of our patients.'},   /* the same specialist the doctor portal suggests */
+  {id:'d7', name:'Dr. Wong', spec:'Gynecology', accepting:true, wait:6, note:'Accepts faxed referrals and confirms receipt by fax.'},
+  {id:'d2', name:'Dr. Yu', spec:'Gynecology', accepting:false, wait:null, note:'Closed to new referrals since June. Don’t send.'},
+  {id:'d3', name:'Dr. Sandhu', spec:'Orthopedics', accepting:true, wait:14, note:'Slow to acknowledge. Always follow up at day 7.'},
+  {id:'d4', name:'Dr. Chen', spec:'Hematology', accepting:true, wait:5, note:'Reliable. Accepts a fax without a phone call.'},
   {id:'d5', name:'Dr. Patel', spec:'Dermatology', accepting:false, wait:null, note:'Burnaby addresses only.'},
   {id:'d6', name:'Dr. Okafor', spec:'Endocrinology', accepting:true, wait:8, note:'Prefers referrals with recent labs attached.'}
 ];
@@ -585,7 +587,7 @@ function refRow(r){
       : r.stage === 'sent' || (r.stage === 'ack' && !r.date) ? {icons:[call], main:{label:'Chase', js:q, title:'Open this referral to call the office or fax it again'}}
       : {main:{label:'Details', js:q, title:'Open this referral'}})];
 }
-var REF_COLS = [['Patient', '20%'], ['Specialty', '14%'], ['Status', '14%'], ['What happened', ''], ['Sent', '11%'], ['', '244px']];
+var REF_COLS = [['Patient', '16%'], ['Specialty', '12%'], ['Status', '12%'], ['What happened', ''], ['Sent', '10%'], ['', '228px']];
 function renderReferrals(){
   var n = {all:REFERRALS.length}; STAGES.forEach(function(s){ n[s.k] = REFERRALS.filter(function(r){ return r.stage === s.k; }).length; });
   var G = STAGES.filter(function(s){ return REF_T === 'all' || REF_T === s.k; }).map(function(s){ return {label:REF_T === 'all' ? s.l : '', rows:REFERRALS.filter(function(r){ return r.stage === s.k; }).map(refRow)}; });
@@ -667,7 +669,7 @@ function callRow(c){
   var q = "openCall('" + c.id + "')";
   return [pt(c.patient), pkCell('<span class="pk-lines">' + scEsc(mask(c.reason)) + '</span>'), pkCell('<span class="pk-lines">' + cdLine(c.did) + '</span>'), pkTags(ctTag(c)),
     pkActs(c.st === 'done' ? {main:{label:'Review', js:q, title:'Review what Cedar did with this patient'}}
-      : c.st === 'desk' ? (ENG() ? {main:{label:'With Canadian desk', js:"toast('The Canadian desk is phoning this patient','information')", icon:'shield-check', title:'The Canadian desk has this one: it phones the patient'}}
+      : c.st === 'desk' ? (ENG() ? {}   /* the status column says who has it */
         : {main:{label:'Call back', js:q, title:'Call ' + c.patient + ' and record what happened'}})
       : ENG() ? {main:{label:'Details', js:q, title:'See what Cedar is doing. Nothing is needed from you'}}
       : {icons:[{icon:'phone', js:q, title:'Take over the call from Cedar'}], main:{label:'Details', js:q, title:'See what Cedar is doing'}})];
@@ -712,7 +714,7 @@ function ptTalks(){   /* patients whose last word is waiting for a person */
 }
 function ptChat(name){ var L = (ptlGet().chat || []).filter(function(m){ return m.patient === name && !m.back; }).slice(-20);
   return L.length ? '<ul class="pk-list">' + L.map(function(m){ return '<li><span class="s">' + (m.who === 'patient' ? scEsc(name) : m.who) + ' · ' + ptlHM(m.at) + '</span>' + scEsc(m.text) + '</li>'; }).join('') + '</ul>' : '<p>Asked from a button in the portal, with no conversation.</p>'; }
-function deskOnly(){ return {main:{label:'With Canadian desk', js:"toast('Only the Canadian desk opens patient conversations','information')", icon:'shield-check', title:'Only the Canadian desk opens patient conversations'}}; }
+function deskOnly(){ return {tag:'With Canadian desk', icon:'shield-check', title:'Only the Canadian desk opens patient conversations'}; }
 function askRow(a){ return [pt(a.patient), pkCell('<span class="pk-lines">' + (ENG() ? 'Request from the patient portal' : scEsc(a.title)) + '</span>'), pkCell('<span class="pk-lines">' + (ENG() ? 'Prepared for the Canadian desk' : cdLine(a.what)) + '</span>'), pkTags(SC.html('Tag', {color:'information', startIcon:'clock-time'}, 'To approve')),
   pkActs(ENG() ? deskOnly() : {icons:[{icon:'eye-on', js:"openAsk('" + a.id + "')", title:'Read the conversation first'}], main:{label:'Approve', icon:'check', js:"askDone('" + a.id + "')", title:'Approve it. Cedar does it and confirms to the patient'}})]; }
 function talkRow(x){ return [pt(x.patient), pkCell('<span class="pk-lines">' + (ENG() ? 'Wants to talk to a person' : x.last ? '“' + scEsc(x.last.text) + '”' : 'Wants to talk to a person') + '</span>'), pkCell('<span class="pk-lines">' + cdLine('Passed on the conversation with its history.') + '</span>'), pkTags(SC.html('Tag', {startIcon:'user'}, 'Wants a person')),
@@ -770,17 +772,17 @@ function faxNeedsMatch(x){ return !x.ok && !x.k; }
 function faxSub(x){
   if(x.ok) return x.done || '';
   if(ENG()){
-    if(x.crit) return 'Critical: straight to Dr. Pannozzo and the Canadian desk.';
-    if(x.desk) return 'With the Canadian desk.' + (x.alert ? ' Dr. Pannozzo has it.' : '');
+    if(x.crit) return 'Dr. Pannozzo has it.';
+    if(x.desk) return x.alert ? 'Dr. Pannozzo has it.' : '';
     if(x.resend) return 'Cedar asked the sender to resend it with the health number.';
-    if(x.alert) return 'Cedar could not match it exactly. Dr. Pannozzo has it.';
-    return x.k ? '' : 'Cedar could not match it exactly.';
+    if(x.alert) return 'Dr. Pannozzo has it.';
+    return '';   /* the tag says it needs a patient match */
   }
   if(x.crit) return 'Match now. Dr. Pannozzo has it.';
   if(x.alert) return 'Match today. Dr. Pannozzo has it.' + (x.desk ? ' Sent to you by the engineer.' : '');
   if(x.desk) return 'Sent to you by the engineer. Match it to a chart.';
   if(x.resend) return 'Resend asked for, with the health number.';
-  return x.k ? '' : 'Cedar could not match it exactly.';
+  return '';
 }
 function faxPatient(x){
   if(x.matched) return pt(x.matched);
@@ -789,14 +791,14 @@ function faxPatient(x){
   return pkText(x.ex ? x.ex.name : 'No name on the cover page', 'Not yet matched', !!x.ex);
 }
 function faxRow(x){
-  var q = "openFax('" + x.id + "')", st = faxSub(x), desk = {label:'With Canadian desk', js:"toast('The Canadian desk has it: only it can match a document to a chart','information')", icon:'shield-check', title:'Locked: the Canadian desk has it. Only it sees who the patient is'};
+  var q = "openFax('" + x.id + "')", st = faxSub(x), desk = {tag:'With Canadian desk', icon:'shield-check', title:'Locked: the Canadian desk has it. Only it sees who the patient is'};
   return [pkCell('<span class="pk-lines"><b>' + scEsc(x.doc) + '</b><span class="s">' + scEsc(x.from) + ' · ' + pages(x) + '</span></span>'),
     faxPatient(x),
     pkCell('<span class="pk-lines">' + faxTag(x) + (st ? '<span class="s">' + scEsc(mask(st)) + '</span>' : '') + '</span>'),
     pkCell(pkTwo(x.on, x.at)),
     pkActs(x.ok ? {main:{label:'View', js:q, title:'Open the details of this document'}}
       : x.k ? {icons:[{icon:'eye-on', js:q, title:'See the details of this document'}], main:{label:FAX_K[x.k][1], js:"faxFix('" + x.id + "')", title:FAX_K[x.k][4], icon:FAX_K[x.k][3]}}
-      : ENG() ? (x.crit || x.desk ? {main:desk}
+      : ENG() ? (x.crit || x.desk ? desk
         : {icons:x.resend ? [] : [{icon:'send', js:"faxResend('" + x.id + "')", title:'Ask the sender to resend it with the health number'}], main:{label:'Send to Canadian desk', js:"faxDesk('" + x.id + "')", icon:'shield-check', title:'Send it to the Canadian desk to match by name'}})
       : {main:{label:'Match patient', js:q, title:'Find the right chart and file this document there', icon:'user-check'}})];
 }

@@ -31,6 +31,8 @@ function scRowActs(o){
   o = o || {};
   var icons = (o.icons || []).slice(0, 2), more = (o.more || []).concat((o.icons || []).slice(2).map(function(x){ return {label:x.title, js:x.js, title:x.title}; }));
   return '<div class="sc-acts">' + (more.length ? scMore(more) : '') + icons.map(scIconBtn).join('') +
+    /* a state the row is in, where its button would be: a tag, never a button that does nothing */
+    (o.tag ? SC.html('Tag', {startIcon:o.icon}, o.tag).replace('<span ', '<span title="' + scEsc(o.title || o.tag) + '" ') : '') +
     (o.main ? caBtn('secondary-main', o.main.label, o.main.js, o.main.title || o.main.label, scActIcon(o.main.label, o.main.icon)) : '') + '</div>';
 }
 function scMoreClose(){ var p = document.getElementById('sc-pop'); if(p){ var b = document.querySelector('[data-sc-more][aria-expanded="true"]'); if(b) b.setAttribute('aria-expanded', 'false'); p.remove(); } }

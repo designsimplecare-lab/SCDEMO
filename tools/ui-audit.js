@@ -7,7 +7,7 @@
   var vis = function(e){ if(!e || !e.getBoundingClientRect) return false; var b = e.getBoundingClientRect(); if(b.width < 1 || b.height < 1) return false;
     for(var n = e; n && n !== document.body; n = n.parentElement){ var cs = getComputedStyle(n); if(cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return false; } return true; };
   var path = function(e){ var p = []; for(var n = e; n && n !== document.body && p.length < 4; n = n.parentElement){ p.unshift(n.tagName.toLowerCase() + (n.id ? '#' + n.id : '') + (n.className && typeof n.className === 'string' ? '.' + n.className.trim().split(/\s+/).slice(0, 2).join('.') : '')); } return p.join(' > '); };
-  var txt = function(e){ return (e.innerText || e.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 70); };
+  var txt = function(e){ if(e.tagName === 'TH' && e.getAttribute('data-type') === 'empty') return '';   /* the button column's heading is for screen readers only */ return (e.innerText || e.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 70); };
   /* Ani, 1 Dec: text on a tag, badge or button must be readable (WCAG AA, 4.5 to 1). Colours are read through a canvas, so any colour space works;
      a gradient behind the text is skipped, and so is a disabled control */
   var cx = document.createElement('canvas').getContext('2d', {willReadFrequently:true});
@@ -106,6 +106,7 @@
       var hr = t.querySelector('thead tr'); if(!hr) return;
       var rows = [].slice.call(t.querySelectorAll('tbody tr')).filter(function(tr){ return vis(tr) && !tr.querySelector('td[colspan]') && tr.children.length === hr.children.length; });
       [].slice.call(hr.children).forEach(function(th, i){
+        if(th.getAttribute('data-type') === 'empty') return;   /* a heading for screen readers only */
         var acts = rows.map(function(tr){ return tr.children[i]; }).filter(function(td){ return td && td.querySelector('.ri-acts,.sc-acts,.ad-acts'); });
         if(acts.length > rows.length / 2){   /* an action column: buttons sit on the right, so a named header ends there too */
           var hr2 = lastX(th), br = acts.map(function(td){ var b = [].slice.call(td.querySelectorAll('button,.ri-acts-st')).filter(vis).pop(); return b ? Math.round(b.getBoundingClientRect().right) : null; }).filter(function(x){ return x != null; });
