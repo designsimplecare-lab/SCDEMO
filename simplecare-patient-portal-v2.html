@@ -501,7 +501,9 @@ function careRepaint(){ if(!READY) return; renderDashboard(); if($('rec-pane')) 
 function askTag(a){ return a.status === 'done' ? SC.html('Tag', {color:'success', startIcon:'check-circle'}, 'Done') : a.status === 'declined' ? SC.html('Tag', {startIcon:'cancel'}, 'Not done') : SC.html('Tag', {color:'information', startIcon:'clock-time'}, 'With the office to approve'); }
 
 /* ---------- medications: when each one runs out, from the last fill and the days supplied ---------- */
-var REMIND_DAYS = 7;   /* the clinic's setting, in the doctor's admin */
+/* the doctor's settings: Admin > Readings and reminders in the doctor portal writes them to the shared record; these are what he starts with */
+function careRules(){ return ptlGet().rules || {}; }
+function remindDays(){ return careRules().days || 7; }
 var MEDS = [
   {k:'metformin', n:'Metformin 500 mg', how:'1 tablet, twice a day', filled:-84, days:90, left:2, ph:'Main Street Pharmacy'},
   {k:'amlodipine', n:'Amlodipine 5 mg', how:'1 tablet, once a day', filled:-85, days:90, left:0, ph:'Main Street Pharmacy'},
@@ -509,7 +511,7 @@ var MEDS = [
 ];
 function medOut(m){ return m.filled + m.days; }   /* days from today */
 function medAsk(m){ return careMine('asks').filter(function(a){ return a.kind === 'refill' && a.med === m.k; }).pop(); }
-function medDue(m){ return medOut(m) <= REMIND_DAYS && !medAsk(m); }
+function medDue(m){ return medOut(m) <= remindDays() && !medAsk(m); }
 function medBtn(m, v){
   return m.left ? btn(v || 'secondary-main', 'Request refill', "refillAsk('" + m.k + "')", 'Ask ' + m.ph + ' to refill it. The office approves the request first', 'send')
     : btn(v || 'secondary-main', 'Book renewal', "requestRefill('" + scJs(m.n) + "')", 'No refills left: book a short call with your doctor, with this medication attached', 'calendar');
@@ -665,26 +667,30 @@ function labBrief(){
 
 /* ---------- reminders from Cedar: running out, and screening the doctor's rules say is due. A reminder only, never advice ---------- */
 var REM_OFF = {};
+/* who is due follows the doctor's screening rules: [key, words, last done, from age, to age, every so many years] */
+var SCREENS = [['colon', 'Colon screening', '2023-11-14', 50, 74, 2], ['breast', 'Breast screening', '2025-10-02', 40, 74, 2], ['cervix', 'Cervix screening', '2023-05-18', 25, 69, 5]], SCREEN_AGE = 58;
+function screenDue(){ var S = careRules().screen || {}; return SCREENS.filter(function(x){ var r = S[x[0]] || {on:true, from:x[3], to:x[4], yrs:x[5]}, n = new Date(x[2] + 'T12:00'); n.setFullYear(n.getFullYear() + r.yrs); return r.on && SCREEN_AGE >= r.from && SCREEN_AGE <= r.to && n <= new Date(); }); }
 function remOff(k){ REM_OFF[k] = 1; renderDashboard(); toast('Reminder hidden', 'information'); }
 function remCard(){
   if(!ME || ME.isNew) return '';
   var L = MEDS.filter(medDue).filter(function(m){ return !REM_OFF[m.k]; }).sort(function(a, b){ return medOut(a) - medOut(b); }).map(function(m){ return [m.n + ' runs out ' + (medOut(m) <= 0 ? 'today' : 'in ' + medOut(m) + (medOut(m) === 1 ? ' day' : ' days')), m.left ? m.left + (m.left === 1 ? ' refill left' : ' refills left') + ' at ' + m.ph : 'No refills left, so your doctor renews it on a short call', medBtn(m), m.k]; });
-  if(!REM_OFF.colon) L.push(['Colon screening is due', 'From the reminders Dr. Pannozzo set for his patients', btn('secondary-main', 'Book a visit', "remBook()", 'Book a visit to arrange it', 'calendar'), 'colon']);
+  screenDue().forEach(function(x){ if(!REM_OFF[x[0]]) L.push([x[1] + ' is due', 'From the reminders Dr. Pannozzo set for his patients', btn('secondary-main', 'Book a visit', "remBook('" + x[1] + "')", 'Book a visit to arrange it', 'calendar'), x[0]]); });
   return L.length ? '<section class="card o1 pk-ai rm"><div class="card-hd"><h2>Reminders</h2><span class="r"><span class="rm-chip">' + pkIcon('ai', 16) + 'From Cedar</span></span></div><div class="pt-rows" data-align-acts>' + L.map(function(x){ return '<div class="pt-row"><div class="m"><b>' + x[0] + '</b><span>' + x[1] + '</span></div><div class="sc-acts">' + scIconBtn({icon:'x', title:'Hide this reminder', js:"remOff('" + x[3] + "')"}) + x[2] + '</div></div>'; }).join('') + '</div></section>' : '';
 }
-function remBook(){ startBooking(meP(), 'scheduled'); $('intake-reason').value = 'Colon screening'; bookingGoTo(2); }
+function remBook(t){ startBooking(meP(), 'scheduled'); $('intake-reason').value = t || 'Screening'; bookingGoTo(2); }
 
 /* ---------- home blood pressure: 2 readings each morning and evening for 7 days (Hypertension Canada 2025) ----------
    The patient never sees a level, a colour or a comment. bpRoute writes, for the doctor's side only, where Cedar sends the readings:
    any single reading 180/110 or higher: critical; average 140/90 or higher (or 130 systolic when the heart risk is high): for the doctor to
    review; average 130/80 or higher: noted for the next visit; below: filed. The limits are the doctor's to change in admin.
    What to tell the patient about a very high reading is still Daniel's to decide, so the emergency line is always on the page, whatever is typed. */
-var BP_LIM = {crit:[180, 110], review:[140, 90], note:[130, 80], risk:130}, BP_START = -2;
+function bpLim(){ return Object.assign({crit:[180, 110], review:[140, 90], note:[130, 80], risk:130}, careRules()); }
+var BP_START = -2;
 var BP_SEED = {'-2|am':[[134, 82], [131, 80]], '-2|pm':[[128, 79], [130, 81]], '-1|am':[[136, 84], [133, 82]], '-1|pm':[[129, 78], [127, 80]]};
 function bpKey(n, p){ return recDay(dayShift(n)) + '|' + p; }
 function bpAll(){ var o = {}; if(!(ME && ME.isNew)) Object.keys(BP_SEED).forEach(function(k){ var a = k.split('|'); o[bpKey(+a[0], a[1])] = BP_SEED[k]; }); careMine('bp').forEach(function(b){ o[b.slot] = b.r; }); return o; }
 function bpRoute(all, high){
-  var R = [], c = false; Object.keys(all).forEach(function(k){ R = R.concat(all[k]); }); if(!R.length) return 'none';
+  var BP_LIM = bpLim(), R = [], c = false; Object.keys(all).forEach(function(k){ R = R.concat(all[k]); }); if(!R.length) return 'none';
   R.forEach(function(r){ if(r[0] >= BP_LIM.crit[0] || r[1] >= BP_LIM.crit[1]) c = true; }); if(c) return 'critical';
   var av = function(i){ return R.reduce(function(s, r){ return s + r[i]; }, 0) / R.length; }, s = av(0), d = av(1);
   return s >= BP_LIM.review[0] || d >= BP_LIM.review[1] || (high && s >= BP_LIM.risk) ? 'review' : s >= BP_LIM.note[0] || d >= BP_LIM.note[1] ? 'note' : 'filed';
@@ -717,7 +723,7 @@ function bpSave(){
     if(!bad){ if(!(s >= 50 && s <= 300)){ pkErr('bp-s' + i, 'Type the top number, like 128.'); bad = 1; } else if(!(d >= 30 && d <= 200)){ pkErr('bp-d' + i, 'Type the bottom number, like 82.'); bad = 1; } else if(d >= s){ pkErr('bp-d' + i, 'The bottom number is smaller than the top one. Check the screen.'); bad = 1; } } R.push([s, d]); });
   if(bad) return;
   var a = pkRadioVal('bp-slot').split('|'), slot = bpKey(+a[0], a[1]), d = ptlGet(); d.bp = (d.bp || []).filter(function(b){ return !(b.patient === meName() && b.slot === slot); }); ptlPut(d);
-  var b = carePush('bp', {slot:slot, r:R}), all = bpAll(), dd = ptlGet(); dd.bp.forEach(function(x){ if(x.id === b.id) x.route = bpRoute(all, false); }); ptlPut(dd);
+  var b = carePush('bp', {slot:slot, r:R}), all = bpAll(), dd = ptlGet(); dd.bp.forEach(function(x){ if(x.id === b.id) x.route = bpRoute(all, !!(careRules().high || {})[meName()]); }); ptlPut(dd);
   pkClose(); renderBp(); renderDashboard(); toast('Saved. Dr. Pannozzo’s office has them.');
 }
 function bpCard(){

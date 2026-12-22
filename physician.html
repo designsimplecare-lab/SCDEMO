@@ -9440,6 +9440,16 @@ dialog#ri-drw{max-width:none;}
   :is(#attn-clip,#signoff-clip) .sv-tag{flex:none;max-width:none;}   /* never squeezed, so its width can be measured */
   :is(#attn-clip,#signoff-clip) .sc-tight :is(th,td):last-child{padding-left:4px;padding-right:8px;}
   :is(#attn-clip,#signoff-clip) .sc-tight td:last-child .sv-button{width:36px;min-width:36px !important;padding:0;gap:0;font-size:0;}
+  /* 21 Dec: Admin > Readings and reminders, and the home blood pressure drawer */
+  .ct-lim{display:grid;grid-template-columns:minmax(0,1fr) 128px 128px;gap:12px 16px;align-items:end;padding:12px 0;max-width:760px;}
+  .ct-lim + .ct-lim{border-top:1px solid var(--line);}
+  .ct-lim.ct-sc{grid-template-columns:minmax(0,1fr) 112px 112px 128px;}
+  .ct-d table{table-layout:fixed;} .ct-d th:first-child{width:24%;}
+  .ct-lt{align-self:center;display:grid;gap:2px;font-size:15px;line-height:22px;color:var(--ink);} .ct-lt span{color:var(--ink);}
+  .ct-one{max-width:240px;} #cs-msgs .cs-what > .ai-chip:first-child{margin-left:0;}
+  .ct-d{display:grid;gap:16px;} .ct-lv{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;font-size:15px;line-height:22px;color:var(--ink);}
+  .ct-r{display:flex;align-items:center;gap:8px;font-size:15px;line-height:28px;font-variant-numeric:tabular-nums;}
+  @media (max-width:760px){ .ct-lim,.ct-lim.ct-sc{grid-template-columns:1fr 1fr;} .ct-lt{grid-column:1 / -1;} }
   .ts-slot.ts-card{margin:-6px 0;flex-shrink:0;--search-width:200px;}   /* the header keeps its height, so titles side by side stay level */
   .ts-slot.ts-card:has(+ *){margin-right:-8px;}   /* 8 to the button beside it */
   .lfpc-hd > .ts-slot.ts-card:has(+ *){margin-right:0;}
@@ -12015,28 +12025,47 @@ function renderCriticals(){
     rows.push({rank:2, act:'claim', claim:cl.id, who:cl.who, sub:t23F(cl.date) + ' visit', what:L.length > 1 ? L.length + ' MSP claims not submitted' : 'MSP claim not submitted', val:'',
       sev:['DeadlineTag', {daysLeft:t23DaysLeft(cl)}]});
   }
+  /* Daniel, 21 Dec (patient portal document): "The one place for everything that needs the doctor now, in this order: 1. Critical results.
+     2. Doctor's tasks that are overdue. 3. Team tasks overdue and escalated." This replaces 29 Sep's "tasks live on the Tasks screen, not on
+     Home". The intake safety flag, which he does not list, stays right after the critical results. A critical home blood pressure is a critical
+     result; an average to review waits in To sign off. */
+  if(typeof ctHomeRows === 'function') rows = rows.concat(ctHomeRows());
+  rows.forEach(function(r){ if(r.act === 'intake') r.rank = 0.5; });
+  (typeof DOC_TASKS !== 'undefined' ? DOC_TASKS : []).forEach(function(t){
+    if(t.status === 'complete' || !(t.due === 'Overdue' || t.dueIn < 0)) return;
+    var mine = String(t.to).indexOf('Pannozzo') > -1, esc = !taskIsDoc(t) && (t.prio === 'urgent' || t.carried >= 2 || (t.tries || []).length >= 3); if(!mine && !esc) return;
+    var late = Math.max(1, Math.abs(t.dueIn || 1));
+    rows.push({rank:mine ? 2 : 3, now:true, act:'task', task:t.id, who:t.patient, sub:t.chart, what:t.title, whatSub:mine ? 'Your task' : 'With ' + t.to + (t.carried ? ', carried forward ' + (t.carried === 1 ? 'once' : t.carried + ' times') : ''),
+      val:late + (late === 1 ? ' day late' : ' days late'), sev:['Tag', {color:'error', startIcon:'clock-time'}, 'Overdue']});
+  });
   rows.sort(function(a, b){ return a.rank - b.rank; });
   /* Daniel, 18 Dec ("only if it's critical does anything go in Needs Attention ... the results need to be reviewed and signed off. Call it: To sign
      off"; this replaces 29 Nov's Alert section): Critical results, and the intake safety flag, stay in Needs your attention. An Alert result and
      the claim about to go stale are in To sign off. */
-  var BTN = {result:['eye-on', 'Review result'], intake:['eye-on', 'Review intake'], claim:['file', 'Open in Claims']};
+  var BTN = {result:['eye-on', 'Review result'], intake:['eye-on', 'Review intake'], claim:['file', 'Open in Claims'], bp:['eye-on', 'Review readings'], task:['arrow-direction-right', 'Open task']};
   var table = function(title, L){ return SC.html('Table', {'aria-label':title, framed:false},
-    ['TableHeader', {}, ['TableHeaderRow', {}, ['TableHead', {}, 'Patient'], ['TableHead', {}, 'What'], ['TableHead', {}, 'Result'], ['TableHead', {}, 'Severity'], ['TableHead', {type:'empty', 'aria-label':'Actions'}, '']]],
+    ['TableHeader', {}, ['TableHeaderRow', {}, ['TableHead', {}, 'Patient'], ['TableHead', {}, 'What'], ['TableHead', {}, L.some(function(r){ return r.act === 'task'; }) ? 'Result or delay' : 'Result'], ['TableHead', {}, 'Severity'], ['TableHead', {type:'empty', 'aria-label':'Actions'}, '']]],
     ['TableBody', {}].concat(L.map(function(r){
-      return ['TableRow', {tabIndex:0, 'data-attn':r.act, 'data-idx':r.idx != null ? String(r.idx) : '', 'data-who':r.who, 'data-claim':r.claim || '', 'aria-label':BTN[r.act][1] + ': ' + r.who},
+      return ['TableRow', {tabIndex:0, 'data-attn':r.act, 'data-idx':r.idx != null ? String(r.idx) : '', 'data-who':r.who, 'data-claim':r.claim || '', 'data-task':r.task || '', 'aria-label':BTN[r.act][1] + ': ' + r.who},
         ['TableCell', {}, ptCell(r.who, r.sub)],
         ['TableCell', {}, ['TableCellContent', {label:r.what, secondary:r.whatSub || undefined}]],
         ['TableCell', {}, r.val ? ['TableCellContent', {strong:true, label:r.val + (r.dir || ''), secondary:r.ref || undefined}] : ['TableCellContent', {label:'—'}]],
         ['TableCell', r.why ? {title:r.why} : {}, ['TableCellContent', {type:'tags'}, r.sev]],
         ['TableCell', {}, ['TableCellContent', {type:'actions', revealOnHover:true}, ['Button', {variant:'secondary-main', size:'medium', startIcon:BTN[r.act][0], 'data-go':'1', title:BTN[r.act][1]}, BTN[r.act][1]]]]];   /* Ani, 14 Nov: shows on hover and keyboard focus, like the day sheet's row actions */
     }))); };
-  var now = rows.filter(function(r){ return r.rank === 0 || r.act === 'intake'; }), so = rows.filter(function(r){ return now.indexOf(r) < 0; });
-  box.innerHTML = now.length ? table('Needs your attention', now) : '<p class="attn-none">Nothing critical right now</p>';
+  var now = rows.filter(function(r){ return r.now || r.act === 'intake' || (r.act === 'result' && r.rank === 0); }), so = rows.filter(function(r){ return now.indexOf(r) < 0; });
+  box.innerHTML = now.length ? table('Needs your attention', now) : '<p class="attn-none">Nothing needs you right now</p>';
   var sb = document.getElementById('signoff-clip'), sw = document.getElementById('signoff-wrap'), sc = document.getElementById('so-count');
   if(sb) sb.innerHTML = so.length ? table('To sign off', so) : '';
   if(sw) sw.hidden = !so.length;
   if(sc) sc.textContent = so.length;
   syncAttnFold();
+}
+/* an overdue task opens on the Tasks screen, in its tab, with the row in view */
+function attnTask(id){
+  var t = DOC_TASKS.filter(function(x){ return x.id === id; })[0]; if(!t) return;
+  showScreen('tasks'); TK_OPEN[t.prio] = true; tkSet(t.to.indexOf('Pannozzo') > -1 ? 'Assigned to Dr. Pannozzo' : 'Assigned to team');
+  setTimeout(function(){ var b = document.querySelector('#tk-list [data-tkact="complete"][data-tkid="' + id + '"]'); b = b && b.closest('tr'); if(b){ b.tabIndex = -1; b.scrollIntoView({block:'center'}); b.focus({preventScroll:true}); } }, 60);   /* the row, never its Complete button: a second Enter must not close the task */
 }
 /* a row and its one button do the same thing */
 function attnGo(tr){
@@ -12044,6 +12073,8 @@ function attnGo(tr){
   if(k === 'result') openReview(+tr.getAttribute('data-idx'));
   else if(k === 'intake') openBrief(tr.getAttribute('data-who'));
   else if(k === 'claim') t23GoClaim(tr.getAttribute('data-claim'));
+  else if(k === 'bp') ctOpen(tr.getAttribute('data-who'));
+  else if(k === 'task') attnTask(tr.getAttribute('data-task'));
 }
 (function(){
   ['attn-clip', 'signoff-clip'].forEach(function(id){
@@ -12831,6 +12862,7 @@ function ptlPos(d){
 function ptlStatus(row){ var d = ptlGet(), v = d.visits.filter(function(x){ return x.id === row.ptId; })[0]; if(!v) return; v.status = row.status; v.stBy = 'dr'; v.stAt = Date.now(); ptlPos(d); ptlPut(d); }
 function ptlRow(v){
   var a = v.age, sx = v.sex === 'Female' ? 'F' : v.sex === 'Male' ? 'M' : v.sex ? 'X' : '', name = v.patient + (a != null ? ', ' + a + sx : ''), n = 2;
+  for(var qi = QUEUE_DATA.length - 1; qi >= 0; qi--) if(QUEUE_DATA[qi].psOff && QUEUE_DATA[qi].name === name) QUEUE_DATA.splice(qi, 1);   /* their chart, opened from search, gives way to today's row */
   while(QUEUE_DATA.some(function(r){ return r.name === name; })) name = v.patient + ' (' + (n++) + ')' + (a != null ? ', ' + a + sx : '');
   var priv = v.plan === 'Private', pd = String(v.phn || '').replace(/\D/g, '');
   var r = {pos:QUEUE_DATA.length + 1, name:name, legal:v.legal || v.patient, pref:v.pref || v.patient.split(' ')[0], age:a != null ? a + 'Y' : '', sex:v.sex || '', plan:priv ? 'Private' : 'MSP',
@@ -13052,22 +13084,22 @@ var DOC_TASKS = [
   { id:'tf1', formId:'fi1', formChart:'Carol-Anne Feldman, 44F', title:'Complete form: Short Term Disability', type:'Documents', prio:'routine', age:0,
     to:'Dr. D. Pannozzo', role:'Physician', patient:'Carol-Anne Feldman', preferred:'Carol', chart:'#2251',
     verified:true, status:'open', carried:0, due:'This week', dueIn:7, note:'Received today from the patient. Sign it and send it to complete it.' },
-  { id:'t1', title:'Referral for HSAT', type:'Referrals', prio:'routine', age:0,
+  { id:'t1', title:'Referral — Home sleep apnea test', type:'Referrals', prio:'routine', age:0,
     to:'Amrisha Singh', role:'MOA',
     patient:'Lorraine Anne Verville', preferred:'Lori (Lorraine) Verville', chart:'#6448',
     verified:true, status:'open', carried:0, due:'Sep 19', dueIn:6,
     note:'Persistent fatigue and non-restorative sleep for over four years, with sleep-app recordings suggestive of apnoea. Home Sleep Apnea Test.' },
-  { id:'t2', title:'Rebook EDS referral', type:'Referrals', prio:'urgent', age:3,
+  { id:'t2', title:'Referral — Ehlers-Danlos syndrome, new specialist', type:'Referrals', prio:'urgent', age:3,
     to:'Dolly', role:'MOA',
     patient:'Louise Tam', preferred:'Chickadee', chart:'#4417',
     verified:true, status:'open', carried:2, due:'Overdue', dueIn:-4,
     note:'Specialist declined the original referral. Needs a new match, then confirm with her by phone.' },
-  { id:'t3', title:'Chest X-ray requisition', type:'Imaging', prio:'routine', age:0,
+  { id:'t3', title:'Imaging Requisition — Chest X-ray', type:'Imaging', prio:'routine', age:0,
     to:'Amrisha Singh', role:'MOA',
     patient:'Behdis Maleki', preferred:'Behdis', chart:'#5120',
     verified:true, status:'open', carried:0, due:'Sep 24', dueIn:11,
     note:'Send to Royal Inland. Flag that the last requisition was rejected for a missing field.' },
-  { id:'t4', title:'Repeat ferritin and CBC', type:'Lab Work', prio:'routine', age:1,
+  { id:'t4', title:'Lab Requisition — Ferritin and complete blood count', type:'Lab Work', prio:'routine', age:1,
     to:'Dolly', role:'MOA',
     patient:'Behdis Maleki', preferred:'Behdis', chart:'#5120',
     verified:true, status:'open', carried:1, due:'Sep 26', dueIn:13,
@@ -13081,10 +13113,10 @@ var DOC_TASKS = [
      line should say what is wrong in under five words -- "Don't keep it a mystery." -- and
      imaging and consult reports rarely need urgent review. There is no report behind it to
      draw a finding from, so it goes rather than being given an invented one. */
-  { id:'t7', title:'Sign off imaging', type:'Imaging', prio:'routine', age:1,
+  { id:'t7', title:'Imaging Report — Abdominal ultrasound, to sign off', type:'Imaging', prio:'routine', age:1,
     to:'Dr. D. Pannozzo', role:'Physician',
     patient:'Carol-Anne Feldman', preferred:'Carol', chart:'#2251',
-    verified:true, status:'open', carried:1, due:'Sep 15', dueIn:2,
+    verified:true, status:'open', carried:1, due:'Overdue', dueIn:-2,
     note:'Ultrasound reported. Needs my sign-off before it releases to her.' },
   { id:'t8', title:'Second opinion — atypical rash', type:'Documents', prio:'routine', age:2,
     to:'Dr. S. Okonkwo', role:'Physician',
@@ -20975,6 +21007,10 @@ var RX_MEDS = {
      plan:{dose:'50 mg', src:'Jun 24 plan: titrated to 50 mg twice daily'}},
     {drug:'Ramipril', dose:'10 mg', freq:'once daily', form:'capsules', last:'Jun 26'},
     {drug:'Atorvastatin', dose:'20 mg', freq:'once daily', form:'tablets', last:'Jun 26'}],
+  'Julia Walker, 58F': [
+    {drug:'Metformin', dose:'500 mg', freq:'twice daily', form:'tablets', last:'Sep 28'},
+    {drug:'Amlodipine', dose:'5 mg', freq:'once daily', form:'tablets', last:'Sep 27'},
+    {drug:'Atorvastatin', dose:'20 mg', freq:'once daily', form:'tablets', last:'Nov 20'}],
   'Manjit': [
     {drug:'Levothyroxine', dose:'75 mcg', freq:'once daily', form:'tablets', last:'Aug 14', intake:true}]
 };
@@ -22978,7 +23014,7 @@ function renderPtReadings(name){
     var lb = bp[bp.length - 1];
     rows += row('Home BP', bp.length + (bp.length > 1 ? ' readings since ' + bp[0][0] : ' reading'),
       prSpark([bp.map(function(r){ return +r[1].split('/')[0]; }), bp.map(function(r){ return +r[1].split('/')[1]; })], 72, 40),
-      lb[1], lb[2] ? 'Today, on call' : lb[0]);
+      lb[1], lb[2] === 'call' ? 'Today, on call' : lb[0]);
   }
   if(wt.length){
     var lw = wt[wt.length - 1], dv = lw[1] - wt[0][1];
@@ -27318,6 +27354,7 @@ function lrInvHtml(name){
   if(bp.length){
     var last = bp[bp.length - 1];
     home.push(smRow({t:'Home BP', aside:'<b>' + last[1] + '</b> mmHg', s:last[0] + ' · ' + smCount(bp.length, 'reading', 'readings') + ' since ' + bp[0][0], go:'csOpenFull(\'results\',this)'}));
+    var ct = typeof ctSumRow === 'function' ? ctSumRow(name) : null; if(ct) home.push(ct);   /* 21 Dec: the 7-day average of what the patient sent from their portal */
   }
   return {h:[].concat(smGroup('Out of range', out), smGroup('Within range', inr), smGroup('Home readings', home)), n:out.length + inr.length + home.length, out:out.length, crit:crit};
 }
@@ -32634,6 +32671,8 @@ var PS_PEOPLE = {
 /* patients who are not on today's day sheet: the earlier and later day sheets (OTHER_DAYS), then the invented ones that show each state.
    seen: the day sheet they were on (-2, -1) or are booked on (+1, +2). state: inactive | deceased | duplicate. panel 'other': not on your panel. */
 var PS_OFF = [
+  /* 21 Dec: the example patient of the patient portal, so what she sends there has a chart here */
+  {name:'Julia Walker, 58F', legal:'Julia Marie Walker', pref:'Julia', sex:'Female', dob:'1968-03-03', city:'Vancouver', phn:'9000 000 001', pharm:'Main Street Pharmacy, Vancouver', last:'2026-06-25', why:'Cough and fever'},
   {name:'Priya Raman, 39F', legal:'Priya Raman', sex:'Female', dob:'1987-06-12', city:'Burnaby', phn:'9650 214 563', pharm:'London Drugs, Burnaby', seen:-2},
   {name:'Tom Alvarez, 61M', legal:'Thomas Alvarez', pref:'Tom', sex:'Male', dob:'1965-02-08', city:'Surrey', phn:'9650 302 781', pharm:'Shoppers Drug Mart, Surrey', seen:-2},
   {name:'Nadia Hassan, 28F', legal:'Nadia Hassan', sex:'Female', dob:'1998-03-30', city:'Richmond', phn:'9650 455 019', last:'2026-04-09', why:'Prescription renewal'},
@@ -33631,6 +33670,238 @@ function psGateClose(g){ var isRx = g.parentNode.id === 'rx-sheet'; g.removeAttr
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ init(); admin(); }); else { init(); admin(); }
   if(typeof showScreen === 'function'){ var was = showScreen; window.showScreen = function(n){ Object.keys(window.TS_CLEAR || {}).forEach(function(k){ if(k !== n) window.TS_CLEAR[k](); }); var r = was.apply(this, arguments); if(n === 'inbox' && typeof riStick === 'function'){ riStick(); riNewFade(); }   /* the pinned table head sits right under the filters */ return r; }; }
 })();
+</script>
+<script>
+/* ============================================================================
+   Care tools: the doctor's side of Daniel's "Simple Care Patient Portal" (21 Dec 2026)
+   - Home blood pressure the patient sends from their portal: averaged over 7 days and routed by the doctor's limits (Hypertension Canada 2025
+     to start with). Below the first limit it is filed; from 130/80 it is noted for the next visit; from 140/90 (130 systolic when the heart risk
+     is high) it waits in To sign off; any single reading of 180/110 or higher is Critical, on Home. The patient never sees a level.
+   - What the patient asked Cedar for, and the conversation, saved to Chart > Messages.
+   - Admin > Readings and reminders: those limits, the refill reminder, the screening rules. The patient portal reads the same record.
+   All in sc.pt.v1, the record the three portals share. Example data throughout.
+   ========================================================================= */
+var CT_DEF = {crit:[180, 110], review:[140, 90], note:[130, 80], risk:130, days:7, screen:{colon:{on:true, from:50, to:74, yrs:2}, breast:{on:true, from:40, to:74, yrs:2}, cervix:{on:true, from:25, to:69, yrs:5}}, high:{}};
+var CT_SCREEN = [['colon', 'Colon screening', ''], ['breast', 'Breast screening', 'Female'], ['cervix', 'Cervix screening', 'Female']];
+/* the example patient's first readings, the same ones her own portal starts with */
+var CT_JULIA = 'Julia Walker', CT_SEED = {'-2|am':[[134, 82], [131, 80]], '-2|pm':[[128, 79], [130, 81]], '-1|am':[[136, 84], [133, 82]], '-1|pm':[[129, 78], [127, 80]]};
+/* last screening dates on file (invented); null: no date on file. Only these charts are in the example list */
+var CT_LAST = {'Julia Walker, 58F':{colon:'2023-11-14', breast:'2025-10-02', cervix:'2023-05-18', sent:'colon'}, 'Karen Anderson, 58F':{colon:'2025-06-20', breast:'2024-09-11', cervix:'2024-02-06', sent:'breast'},
+  'Tom Alvarez, 61M':{colon:null}, 'Grace Lin, 52F':{colon:'2025-03-04', breast:'2026-01-22', cervix:'2021-04-15'}, 'Marcus Webb, 66M':{colon:'2024-08-30'}, 'Stephanie Calibaba, 41F':{breast:null, cervix:'2024-07-09'}};
+
+function ctRules(){ var r = ptlGet().rules || {}, o = Object.assign({}, CT_DEF, r); o.screen = {}; CT_SCREEN.forEach(function(s){ o.screen[s[0]] = Object.assign({}, CT_DEF.screen[s[0]], (r.screen || {})[s[0]]); }); o.high = Object.assign({}, r.high); return o; }
+function ctRulesPut(o){ var d = ptlGet(); d.rules = Object.assign({}, d.rules, o); ptlPut(d); }
+function ctPat(name){ return String(name || '').split(',')[0].replace(/ \(\d+\)$/, '').trim(); }
+/* the chart of a portal patient: today's day sheet first, then the directory */
+function ctChart(p){
+  var r = QUEUE_DATA.filter(function(x){ return ctPat(x.name) === p; })[0]; if(r) return r.name;
+  var d = psDir().filter(function(x){ return x.chart && ctPat(x.key) === p; })[0]; return d ? d.key : '';
+}
+function ctAgeSex(name){ var r = QUEUE_DATA.filter(function(x){ return x.name === name; })[0]; if(r && r.age) return r.age.replace(/Y$/, '') + (r.sex ? ', ' + r.sex : ''); var p = psPerson(name); return p ? (p.dob ? psAge(p.dob) : '') + (p.sex ? ', ' + p.sex : '') : ''; }
+
+/* ---------- home blood pressure ---------- */
+function ctDay(n){ var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + n); return d; }
+function ctSlotKey(d, p){ return d.getFullYear() + '/' + d.toLocaleDateString('en-US', {month:'short'}) + '/' + ('0' + d.getDate()).slice(-2) + '|' + p; }
+function ctSlotDay(slot){ var m = /^(\d{4})\/([A-Z][a-z]{2})\/(\d{2})\|(am|pm)$/.exec(slot || ''); return m ? {d:new Date(m[2] + ' ' + m[3] + ', ' + m[1]), p:m[4]} : null; }
+function ctShort(d){ return d.toLocaleDateString('en-US', {month:'short', day:'numeric'}); }
+function ctPatients(){ var L = [CT_JULIA]; (ptlGet().bp || []).forEach(function(b){ if(L.indexOf(b.patient) < 0) L.push(b.patient); }); return L; }
+/* one entry per morning or evening, oldest first, the last 7 days of the series */
+function ctBp(p){
+  var o = {}; if(p === CT_JULIA) Object.keys(CT_SEED).forEach(function(k){ var a = k.split('|'); o[ctSlotKey(ctDay(+a[0]), a[1])] = {r:CT_SEED[k], at:0}; });
+  (ptlGet().bp || []).forEach(function(b){ if(b.patient === p && ctSlotDay(b.slot) && b.r && b.r.length) o[b.slot] = {r:b.r, at:b.at || 0}; });
+  var L = Object.keys(o).map(function(k){ var s = ctSlotDay(k); return {d:s.d, p:s.p, r:o[k].r, at:o[k].at}; }).sort(function(a, b){ return a.d - b.d || (a.p === 'am' ? 0 : 1) - (b.p === 'am' ? 0 : 1); });
+  var end = L.length ? +L[L.length - 1].d : 0; return L.filter(function(x){ return end - x.d < 6.5 * 864e5; });
+}
+/* the average is rounded first, so what the doctor reads is what the limit is checked against */
+function ctSum(p){
+  var L = ctBp(p); if(!L.length) return null;
+  var T = ctRules(), seen = (ptlGet().bpSeen || {})[p] || null, R = [], hot = null, top = null;
+  L.forEach(function(x){ x.r.forEach(function(v){ R.push(v); if(!top || v[0] > top.v[0]) top = {v:v, x:x}; if((v[0] >= T.crit[0] || v[1] >= T.crit[1]) && (!seen || x.at > seen.at) && (!hot || Math.max(v[0] / T.crit[0], v[1] / T.crit[1]) > Math.max(hot.v[0] / T.crit[0], hot.v[1] / T.crit[1]))) hot = {v:v, x:x};   /* the worst one, not the last */ }); });
+  var av = [0, 1].map(function(i){ return Math.round(R.reduce(function(s, v){ return s + v[i]; }, 0) / R.length); }), high = !!T.high[p], fresh = !seen || L.some(function(x){ return x.at > seen.at; });
+  var lv = av[0] >= T.review[0] || av[1] >= T.review[1] || (high && av[0] >= T.risk) ? 'review' : av[0] >= T.note[0] || av[1] >= T.note[1] ? 'note' : 'filed';
+  return {p:p, L:L, n:R.length, av:av, top:top, hot:hot, lv:lv, high:high, seen:seen, open:hot ? 'critical' : lv === 'review' && fresh ? 'review' : '', T:T};
+}
+function ctBP(v){ return v[0] + '/' + v[1]; }
+function ctWhen(x){ return (+x.d === +ctDay(0) ? 'Today' : +x.d === +ctDay(-1) ? 'Yesterday' : ctShort(x.d)) + (x.p === 'am' ? ', morning' : ', evening'); }
+function ctTagOf(s){ return s.open === 'critical' ? ['Tag', {color:'error', startIcon:'error'}, 'Critical'] : s.open === 'review' ? ['Tag', {color:'warning', startIcon:'warning'}, 'To review']
+  : s.seen && (s.lv === 'review' || s.seen.crit) ? ['Tag', {color:'success', startIcon:'check-circle'}, 'Reviewed'] : s.lv === 'note' ? ['Tag', {color:'information', startIcon:'clipboard'}, 'For the next visit'] : null; }
+function ctWhy(s){
+  var T = s.T;
+  return s.hot ? 'One reading at or above ' + ctBP(T.crit) : s.lv === 'review' ? (s.av[0] >= T.review[0] || s.av[1] >= T.review[1] ? 'Average at or above ' + ctBP(T.review) : 'High heart risk: average at or above ' + T.risk + ' systolic')
+    : s.lv === 'note' ? 'Average at or above ' + ctBP(T.note) : 'Average below ' + ctBP(T.note);
+}
+/* Home: a critical reading, or an average to review */
+function ctHomeRows(){
+  return ctPatients().map(ctSum).filter(function(s){ return s && s.open; }).map(function(s){
+    var c = s.open === 'critical', name = ctChart(s.p); if(!name) return null;
+    return {rank:c ? 0 : 1, now:c, act:'bp', who:s.p, sub:ctAgeSex(name), what:c ? 'Home blood pressure' : 'Home blood pressure, 7-day average', whatSub:ctWhy(s) + (c ? ' · ' + ctWhen(s.hot.x).toLowerCase() : ''),
+      val:ctBP(c ? s.hot.v : s.av) + ' mmHg', sev:ctTagOf(s)};
+  }).filter(Boolean);
+}
+/* the patient summary's line under Home readings */
+function ctSumRow(name){
+  var s = ctSum(ctPat(name)); if(!s || ctChart(s.p) !== name) return null;
+  return smRow({t:'7-day average', aside:'<b>' + ctBP(s.av) + '</b> mmHg', s:s.L.length + ' of 14 times · from the patient portal', tag:ctTagOf(s), go:'ctOpen(PC_CURRENT)'});
+}
+/* the chart's own list of home readings takes the portal's too */
+function ctReadings(){
+  ctPatients().forEach(function(p){ var name = ctChart(p); if(!name) return; var R = PT_READINGS[name] = PT_READINGS[name] || {};
+    R.bp = (R.bp || []).filter(function(x){ return x[2] !== 'portal'; }).concat([].concat.apply([], ctBp(p).map(function(x){ return x.r.map(function(v){ return [ctShort(x.d), ctBP(v), 'portal']; }); }))); });
+}
+function ctDrawer(o){
+  var host = document.getElementById('ct-host'); if(!host){ host = document.createElement('div'); host.id = 'ct-host'; document.body.appendChild(host); }
+  host.innerHTML = SC.html('Drawer', o.p, SC.raw(o.body)); var d = host.querySelector('dialog');
+  (o.tips || []).forEach(function(t){ var b = document.getElementById(t[0]); if(b) b.title = t[1]; });
+  d.addEventListener('click', function(e){ if(e.target === d) return d.close(); var b = e.target.closest('button'); if(!b) return; if(b.getAttribute('aria-label') === 'Close') return d.close(); if(o.on[b.id]) o.on[b.id](d); });
+  d.showModal(); return d;
+}
+function ctOpen(who){
+  var p = ctPat(who), s = ctSum(p), name = ctChart(p); if(!s) return;
+  var days = [], by = {}; s.L.forEach(function(x){ var k = +x.d; if(!by[k]){ by[k] = {d:x.d}; days.push(by[k]); } by[k][x.p] = x; });
+  var cell = function(x){ return !x ? '–' : x.r.map(function(v){ var c = v[0] >= s.T.crit[0] || v[1] >= s.T.crit[1]; return '<span class="ct-r">' + (c ? '<b>' + ctBP(v) + '</b> ' + SC.html('Tag', {color:'error', startIcon:'error'}, 'Critical') : ctBP(v)) + '</span>'; }).join(''); };
+  var tg = ctTagOf(s), here = PC_CURRENT === name && document.getElementById('screen-patientchart').classList.contains('active');
+  var body = '<div class="ct-d">' + adStats([['7-day average', ctBP(s.av), 'mmHg'], ['Highest', ctBP(s.top.v), ctWhen(s.top.x)], ['Times done', s.L.length + ' of 14', s.n + ' readings']]) +
+    '<p class="ct-lv">' + (tg ? SC.html.apply(SC, tg) : '') + '<span>' + ctWhy(s) + '</span>' + scInfoHtml('Cedar only sorts the readings by your limits in Admin, Readings and reminders. ' + p.split(' ')[0] + ' sees the readings, never a level or a comment.') + '</p>' +
+    (s.seen ? '<p class="ct-lv"><span>Reviewed by you ' + csEsc(s.seen.on) + (s.seen.out ? ' · ' + csEsc(s.seen.out) : '') + '</span></p>' : '') +
+    adTable('Home blood pressure readings', ['Day', 'Morning', 'Evening'], days.slice().reverse().map(function(x){ return [+x.d === +ctDay(0) ? 'Today' : ctShort(x.d), cell(x.am), cell(x.pm)]; })) +
+    '<div class="ad-checks">' + SC.html('Checkbox', {label:'High heart risk: review from ' + s.T.risk + ' systolic', id:'ct-high', checked:s.high}) + '</div></div>';
+  var pr = {id:'ct-bp', title:p, description:'Home blood pressure, sent from the patient portal'};
+  if(s.open) pr.primaryAction = {label:'Mark reviewed', id:'ct-rev'};
+  if(!here) pr.secondaryAction = {label:'Open chart', id:'ct-chart'}; else if(!s.open) pr.secondaryAction = {label:'Close', id:'ct-x'};
+  var d = ctDrawer({p:pr, body:body, tips:[['ct-rev', s.open === 'critical' ? 'Record what you did about the critical reading' : 'Take it off your list. A new reading brings it back'], ['ct-chart', 'Open ' + p + '’s chart'], ['ct-x', 'Close']], on:{
+    'ct-rev':function(d){ d.close(); if(s.open === 'critical') critOut(p, 'home blood pressure ' + ctBP(s.hot.v), function(t){ ctSeen(p, t, true); }); else ctSeen(p, '', false); },
+    'ct-chart':function(d){ d.close(); openChart(name); }, 'ct-x':function(d){ d.close(); }}});
+  var h = document.getElementById('ct-high'); if(h) h.addEventListener('change', function(){ var o = ctRules().high; if(h.checked) o[p] = true; else delete o[p]; ctRulesPut({high:o}); d.close(); ctPaint(); ctOpen(p); toast(h.checked ? 'High heart risk saved' : 'Usual limits apply'); });
+}
+function ctSeen(p, out, crit){ var d = ptlGet(); d.bpSeen = d.bpSeen || {}; d.bpSeen[p] = {at:Date.now(), on:ctShort(new Date()) + ', ' + new Date().toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}), out:out, crit:crit}; ptlPut(d); ctPaint(); toast('Reviewed · home blood pressure for ' + p); }
+
+/* ---------- the chart: a row in Needs attention or To sign off ---------- */
+(function(){
+  var _al = renderChartAlerts;
+  renderChartAlerts = function(name){
+    var r = _al.apply(this, arguments), s = !CS.empty && name ? ctSum(ctPat(name)) : null; if(!s || !s.open || ctChart(s.p) !== name) return r;
+    var c = s.open === 'critical', el = document.getElementById(c ? 'vc-alerts' : 'vc-signoff'); if(!el) return r;
+    if(el.hidden || !el.innerHTML){ el.hidden = false; el.innerHTML = '<h3 class="cs-h3" id="' + (c ? 'cs-na-h' : 'cs-so-h') + '">' + (c ? 'Needs attention' : 'To sign off') + '</h3><div class="cv2-na-cols" aria-hidden="true"><span>Severity</span><span>Finding</span><span>Reference</span><span>Received</span><span></span></div>'; }
+    var w = c ? 'Critical' : 'To review', v = c ? s.hot.v : s.av, x = c ? s.hot.x : s.L[s.L.length - 1];
+    el.insertAdjacentHTML('beforeend', '<div class="cs-group"><div class="vca-row v2-nar cs-' + (c ? 'crit' : 'todo') + '"><span class="ic vca-ic" role="img" aria-label="' + w + '" data-pdic="' + (c ? 'crit' : 'alert') + '"></span><div class="vca-main"><p class="v2-na-k">' + w + '</p><span class="cv2-na-sev" aria-hidden="true">' + SC.html.apply(SC, ctTagOf(s)) + '</span>' +
+      '<p class="vca-t"><span class="cv2-fv"><b>' + (c ? 'Home blood pressure' : 'Home blood pressure, average') + '</b> <span class="vca-v">' + ctBP(v) + ' mmHg</span></span><span class="v2-na-ref"><span class="cv2-refk">Reference </span>&lt;' + (c ? ctBP(s.T.crit) : s.av[0] >= s.T.review[0] || s.av[1] >= s.T.review[1] ? ctBP(s.T.review) : s.T.risk + ' systolic') + '</span><span class="cv2-na-dt"><span class="vh">Received </span>' + ctWhen(x) + '</span></p></div>' +
+      '<div class="cs-side"><p class="cs-stage">' + csIc('clock') + '<span>Not reviewed</span></p><button type="button" class="cv2-na-go" onclick="ctOpen(PC_CURRENT)" aria-haspopup="dialog" title="Open the readings"><span class="vh">Review readings</span>' + csIc('chevr') + '</button></div></div></div>');
+    paintPd(el); return r;
+  };
+})();
+
+/* always in the chart, whatever the level: a section in the History panel, and the way in from Results > Weight and BP */
+(function(){
+  var _hc = hxRenderCompact;
+  hxRenderCompact = function(){
+    var r = _hc.apply(this, arguments), el = document.getElementById('hx-compact'), s = PC_CURRENT ? ctSum(ctPat(PC_CURRENT)) : null; if(!el || !el.innerHTML || !s || ctChart(s.p) !== PC_CURRENT) return r;
+    var tg = ctTagOf(s);
+    el.insertAdjacentHTML('beforeend', '<section class="hxc-sec"><button type="button" class="hxc-h" onclick="ctOpen(PC_CURRENT)" title="Open the readings sent from the patient portal"><span class="hxc-t"><span class="smh-ic" aria-hidden="true">' + SC.icon('vital-signs', {size:20}) + '</span>Home blood pressure' + SC.icon('arrow-dropdown-right', {size:16}) + '</span></button>' +
+      '<div class="hxc-row"><span class="hxc-l">' + ctBP(s.av) + ' mmHg</span><span class="hxc-v">7-day average</span></div>' + (tg ? '<div class="hxc-row">' + SC.html.apply(SC, tg) + '</div>' : '') + '</section>');
+    return r;
+  };
+  var _pr = renderPtReadings;
+  renderPtReadings = function(name){
+    var r = _pr.apply(this, arguments), el = document.getElementById('vc-pr'), s = name ? ctSum(ctPat(name)) : null, by = el && el.querySelector('.pr-by'); if(!by || !s || ctChart(s.p) !== name) return r;
+    by.insertAdjacentHTML('afterend', '<div class="ct-lv"><b>' + ctBP(s.av) + ' mmHg</b><span>7-day average from the patient portal</span>' + (ctTagOf(s) ? SC.html.apply(SC, ctTagOf(s)) : '') + adB('secondary-main', 'Open readings', 'ctOpen(PC_CURRENT)', 'See every reading, morning and evening', 'eye-on') + '</div>');
+    return r;
+  };
+})();
+
+/* ---------- Chart > Messages: what the patient asked Cedar for, and the conversation ---------- */
+function ctAt(t){ var d = new Date(t); return (+new Date(d).setHours(0, 0, 0, 0) === +ctDay(0) ? 'Today' : ctShort(d)) + ', ' + d.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}); }
+function ctCedar(){ return '<span class="ai-chip ai-chip-sm">' + (typeof AI_SPARKLE_FILL !== 'undefined' ? AI_SPARKLE_FILL : '') + 'Cedar</span>'; }
+(function(){
+  var _ms = csRenderMsgs;
+  csRenderMsgs = function(name){
+    _ms.apply(this, arguments); var el = document.getElementById('cs-msgs'), p = ctPat(name); if(!el || !name || ctChart(p) !== name) return;
+    var d = ptlGet(), of = function(k){ return (d[k] || []).filter(function(x){ return x.patient === p; }).sort(function(a, b){ return b.at - a.at; }); }, A = of('asks'), C = of('chat').filter(function(m){ return m.text; }), V = of('views'), h = '';
+    if(A.length) h += csSub('Asked through Cedar', A.length) + csTable('Asked through Cedar', ['Request', 'When', 'Status'], A.map(function(a){
+      return csTRow([csRawCell(csWhat({title:a.title, chip:ctCedar(), sub:a.status === 'declined' && a.why ? 'The office answered: ' + a.why : a.what})), csTextCell(ctAt(a.at), a.doneAt ? (a.status === 'done' ? 'Approved by ' : 'Answered by ') + (a.by || 'the office') : ''),
+        csTagCell([a.status === 'done' ? ['success', 'check-circle', 'Done'] : a.status === 'declined' ? ['neutral', 'cancel', 'Not done'] : ['information', 'clock-time', 'With the office']])]); }).join(''));
+    if(C.length) h += csSub('Conversation in the patient portal', C.length) + csTable('Conversation in the patient portal', ['Message', 'When', 'Status'], C.map(function(m){
+      return csTRow([m.who === 'Cedar' ? csRawCell('<div class="cs-what">' + ctCedar() + '<p class="cs-what-sub">' + csEsc(m.text) + '</p></div>') : csTextCell('“' + m.text + '”', m.who === 'patient' ? p : m.who + ', medical office assistant'), csTextCell(ctAt(m.at)), csTagCell(m.person ? [['neutral', 'user', 'Wants a person']] : [])]); }).join(''));
+    if(V.length) h += csSub('Hidden results opened', V.length) + csTable('Hidden results opened', ['What', 'When', 'Who'], V.map(function(v){ return csTRow([csTextCell(v.what, v.why), csTextCell(ctAt(v.at)), csTextCell(v.by)]); }).join(''));
+    if(!h) return;
+    var no = el.querySelector(':scope > .pc-empty'); if(no) no.remove();
+    el.insertAdjacentHTML('beforeend', h); paintPd(el);
+  };
+})();
+/* a form Cedar filed and the office approved is the doctor's to complete: a task with a due date */
+function ctTasks(){
+  var d = ptlGet(), changed = false;
+  (d.asks || []).forEach(function(a){ if(a.kind !== 'form' || a.status !== 'done') return; var id = 'pt' + a.id, t = DOC_TASKS.filter(function(x){ return x.id === id; })[0]; if(t) return;
+    var P = psPerson(ctChart(a.patient)) || {}, due = new Date((a.doneAt || a.at) + 7 * 864e5), left = Math.ceil((due - Date.now()) / 864e5), ph = String(P.phn || '').replace(/\D/g, '');
+    DOC_TASKS.unshift({id:id, askId:a.id, title:'Complete form: sent from the patient portal', type:'Documents', prio:'routine', age:0, to:'Dr. D. Pannozzo', role:'Physician', patient:a.patient, preferred:a.patient.split(' ')[0], chart:ph ? '#' + ph.slice(-4) : '#—', verified:true,
+      status:a.drDone ? 'complete' : 'open', carried:0, due:a.drDone ? a.drDone : left < 0 ? 'Overdue' : ctShort(due), dueIn:left, note:'Cedar labelled and filed it, ' + (a.by || 'the office') + ' approved. You fill in the medical part and sign.'}); changed = true; });
+  for(var i = DOC_TASKS.length - 1; i >= 0; i--) if(DOC_TASKS[i].askId && !(d.asks || []).some(function(a){ return a.id === DOC_TASKS[i].askId; })){ DOC_TASKS.splice(i, 1); changed = true; }
+  return changed;
+}
+(function(){
+  var _rt = renderTasks;
+  renderTasks = function(){
+    var d = ptlGet(), put = false; DOC_TASKS.forEach(function(t){ if(!t.askId) return; var a = (d.asks || []).filter(function(x){ return x.id === t.askId; })[0]; if(!a) return;
+      if(t.status === 'complete' && !a.drDone){ a.drDone = ctShort(new Date()); put = true; } else if(t.status !== 'complete' && a.drDone){ delete a.drDone; put = true; } });
+    if(put) ptlPut(d); var r = _rt.apply(this, arguments); renderCriticals(); return r;   /* Home follows: a finished task leaves Needs your attention */
+  };
+})();
+
+/* ---------- Admin > Readings and reminders ---------- */
+function ctNum(id, label, v, max){ return SC.html('Input', {label:label, id:id, type:'number', value:String(v)}).replace('<input ', '<input min="0" max="' + (max || 300) + '" '); }
+function ctDue(T){
+  var out = [], now = new Date(); CT_SCREEN.forEach(function(s){ var R = T.screen[s[0]]; if(!R.on) return;
+    Object.keys(CT_LAST).forEach(function(k){ var P = psPerson(k), L = CT_LAST[k]; if(!P || (s[2] && P.sex !== s[2])) return; var age = psAge(P.dob); if(age < R.from || age > R.to) return;
+      var last = L[s[0]] ? new Date(L[s[0]] + 'T12:00') : null; if(last){ var nx = new Date(last); nx.setFullYear(nx.getFullYear() + R.yrs); if(nx > now) return; }
+      out.push([k, P, s[1], last, L.sent === s[0]]); }); });
+  return out;
+}
+function ctAdmin(){
+  var T = ctRules(), row = function(id, t, s, v){ return '<div class="ct-lim"><div class="ct-lt"><b>' + t + '</b><span>' + s + '</span></div>' + (v.length ? ctNum('ct-' + id + '0', 'Top number', v[0]) + ctNum('ct-' + id + '1', 'Bottom number', v[1]) : ctNum('ct-' + id + '0', 'Top number', v) + '<span></span>') + '</div>'; };
+  var bp = adCard('Home blood pressure limits', 'Patients type or upload 2 readings each morning and evening for 7 days. Cedar sorts them by these limits and never explains them to the patient. The starting limits are Hypertension Canada 2025.',
+    row('crit', 'Critical', 'Any single reading, on Home at once', T.crit) + row('review', 'For you to review', '7-day average, in To sign off', T.review) + row('risk', 'For you to review, high heart risk', '7-day average, for patients you mark', T.risk) + row('note', 'For the next visit', '7-day average, noted in the chart', T.note) +
+    '<div class="ad-acts">' + adB('secondary-main', 'Save', 'ctSaveBp()', 'Save these limits', 'check') + adB('tertiary-main', 'Use the starting limits', 'ctResetBp()', 'Go back to the Hypertension Canada 2025 limits', 'refresh-undo') + '</div>');
+  var rf = adCard('Refill reminders', 'Simple works out when each long-term medication runs out, from the last fill and the days supplied in PharmaNet. Cedar then sends a link to the portal. With refills left, the patient asks the pharmacy; with none, they book a renewal visit.',
+    '<div class="ct-one">' + ctNum('ct-days', 'Days before it runs out', T.days, 30) + '</div><div class="ad-acts">' + adB('secondary-main', 'Save', 'ctSaveDays()', 'Save when patients are reminded', 'check') + '</div>');
+  var sc = adCard('Screening rules', 'You decide who is reminded and how often. Simple finds who is due, and Cedar sends the reminder only. Check the ages and years against the current BC guidance before you rely on them.',
+    CT_SCREEN.map(function(s){ var R = T.screen[s[0]]; return '<div class="ct-lim ct-sc"><div class="ct-lt">' + SC.html('Checkbox', {label:s[1], id:'ct-s-' + s[0], checked:!!R.on}) + '</div>' + ctNum('ct-sf-' + s[0], 'From age', R.from, 120) + ctNum('ct-st-' + s[0], 'To age', R.to, 120) + ctNum('ct-sy-' + s[0], 'Every, in years', R.yrs, 20) + '</div>'; }).join('') +
+    '<div class="ad-acts">' + adB('secondary-main', 'Save', 'ctSaveSc()', 'Save who is reminded', 'check') + '</div>');
+  var D = ctDue(T), du = adCard('Due for screening', 'Patients who match your rules today. Example data.', D.length ? adTable('Due for screening', ['Patient', 'Screening', 'Last done', 'Reminder'], D.map(function(x){
+    return [adM(csEsc(ctPat(x[0])), psAge(x[1].dob) + ', ' + x[1].sex), x[2], x[3] ? x[3].getFullYear() + '/' + x[3].toLocaleDateString('en-US', {month:'short'}) + '/' + ('0' + x[3].getDate()).slice(-2) : 'No date on file', x[4] ? SC.html('Tag', {color:'success', startIcon:'send'}, 'Sent') : SC.html('Tag', {color:'neutral', startIcon:'clock-time'}, 'Goes out today')]; })) : '<p class="ad-p" style="margin:0">Nobody is due.</p>', ctCedar());
+  return bp + rf + sc + du;
+}
+function ctV(id){ var e = document.getElementById(id); return e ? parseInt(e.value, 10) : NaN; }
+function ctBad(id, m){ var e = document.getElementById(id); toast(m); if(e) e.focus(); }
+function ctSaveBp(){
+  var g = function(k){ return [ctV('ct-' + k + '0'), ctV('ct-' + k + '1')]; }, c = g('crit'), r = g('review'), n = g('note'), k = ctV('ct-risk0');
+  var all = {crit:c, review:r, note:n}; for(var q in all) for(var i = 0; i < 2; i++) if(!(all[q][i] >= 40 && all[q][i] <= 300)) return ctBad('ct-' + q + i, 'Type a number from 40 to 300');
+  if(!(c[0] > r[0] && c[1] > r[1])) return ctBad('ct-crit0', 'Critical has to be higher than For you to review');
+  if(!(r[0] > n[0] && r[1] > n[1])) return ctBad('ct-review0', 'For you to review has to be higher than For the next visit');
+  if(!(k >= n[0] && k <= r[0])) return ctBad('ct-risk0', 'High heart risk has to be between ' + n[0] + ' and ' + r[0]);
+  ctRulesPut({crit:c, review:r, note:n, risk:k}); ctPaint(); toast('Blood pressure limits saved');
+}
+function ctResetBp(){ ctRulesPut({crit:CT_DEF.crit, review:CT_DEF.review, note:CT_DEF.note, risk:CT_DEF.risk}); ctPaint(); adPaint(); toast('Hypertension Canada 2025 limits are back'); }
+function ctSaveDays(){ var n = ctV('ct-days'); if(!(n >= 1 && n <= 30)) return ctBad('ct-days', 'Type a number of days from 1 to 30'); ctRulesPut({days:n}); toast('Saved · patients are reminded ' + n + (n === 1 ? ' day' : ' days') + ' before'); }
+function ctSaveSc(){
+  var o = {}; for(var i = 0; i < CT_SCREEN.length; i++){ var k = CT_SCREEN[i][0], f = ctV('ct-sf-' + k), t = ctV('ct-st-' + k), y = ctV('ct-sy-' + k);
+    if(!(f >= 0 && t <= 120 && f <= t)) return ctBad('ct-sf-' + k, 'From age has to be lower than To age'); if(!(y >= 1 && y <= 20)) return ctBad('ct-sy-' + k, 'Type a number of years from 1 to 20');
+    o[k] = {on:document.getElementById('ct-s-' + k).checked, from:f, to:t, yrs:y}; }
+  ctRulesPut({screen:o}); adPaint(); toast('Screening rules saved');
+}
+AD_TABS.push({k:'care', g:'setup', label:'Readings and reminders', always:true}); AD_ICON.care = 'vital-signs'; AD_RENDER.care = ctAdmin;
+
+/* ---------- keep everything in step ---------- */
+function ctPaint(){
+  ctReadings(); if(ctTasks()) renderTasks(); else renderCriticals();
+  if(PC_CURRENT && document.getElementById('screen-patientchart').classList.contains('active')){ renderChartAlerts(PC_CURRENT); if(typeof renderPtReadings === 'function') renderPtReadings(PC_CURRENT); hxRenderCompact(); if(typeof v2Render === 'function') v2Render(); if(typeof CS !== 'undefined' && CS.fcTab === 'messages') csRenderMsgs(PC_CURRENT); }
+}
+var CT_HOT = {};
+function ctPull(live){
+  ctPatients().forEach(function(p){ var s = ctSum(p), h = s && s.hot ? ctBP(s.hot.v) + s.hot.x.at : ''; if(live && h && CT_HOT[p] !== h) toast('Critical home blood pressure from ' + p + ' · on Home', 'warning'); CT_HOT[p] = h; });
+  ctPaint();
+}
+window.addEventListener('load', function(){ setTimeout(function(){ ctPull(false); }, 0); });
+window.addEventListener('storage', function(e){ if(e.key === PTL_KEY || e.key === null) ctPull(true); });
+(function(){ var _rs = sclReset; sclReset = function(){ DOC_TASKS.forEach(function(t){ if(!t.askId) t.status = t.id === 't9' ? 'complete' : 'open'; }); _rs.apply(this, arguments); ctPull(false); }; })();
 </script>
 </body>
 </html>
