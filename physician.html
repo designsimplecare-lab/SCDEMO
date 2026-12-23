@@ -8291,6 +8291,7 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
   /* the info icon: 16px glyph in a 24px target, caption grey, navy on hover and focus */
   .sc-info{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-left:4px;padding:0;border:0;border-radius:var(--radius-round);
     background:transparent;color:var(--color-ink-600);cursor:help;vertical-align:middle;}
+  #cv2-tip{inset:auto;margin:0;border:0;overflow:visible;}   /* in the top layer: without the browser's own popover box */
   .sc-info:hover,.sc-info:focus-visible{color:var(--color-navy-900);background:var(--color-surface-tertiary-main-hovered);}
   .sc-info:focus-visible{outline:var(--border-width-md) solid var(--color-border-default-darkest);outline-offset:2px;}
   .sc-info svg{width:16px;height:16px;}
@@ -9582,7 +9583,7 @@ dialog#ri-drw{max-width:none;}
     else if(T[sid + ':' + txt]) b.title = T[sid + ':' + txt];
     else if(T[txt]) b.title = T[txt];
     else if(b.classList.contains('ern-num')) b.title = 'Show what makes up this amount';
-    else if(b.getAttribute('aria-label') && !txt) b.title = b.getAttribute('aria-label');
+    else if(b.getAttribute('aria-label') && !txt && !b.matches('.sc-info')) b.title = b.getAttribute('aria-label');
   }); }
   /* Ani, 28 Nov ("why do the drop-downs not work"): a section toggle always works. The inbox keeps what you collapsed; any other table
      that draws section rows without its own handler gets this one: it hides or shows the rows up to the next section */
@@ -32505,14 +32506,17 @@ function cv2Tip(btn){
     t = d.querySelector('.sv-tooltip'); if(!t) return;
     t.setAttribute('aria-hidden', 'true');   /* the button's aria-label already names it */
     t.style.position = 'fixed'; t.style.right = 'auto'; t.style.bottom = 'auto'; t.style.zIndex = '2000'; t.hidden = true;   /* above the sticky top bar (60) */
+    /* Ani, 23 Dec: in a pop-up the tooltip opened behind it. A pop-up is in the browser's top layer, so the tooltip goes there too */
+    if(t.showPopover) t.setAttribute('popover', 'manual');
     document.body.appendChild(t);
   }
   clearTimeout(CV2_TIP.t);
-  if(!btn){ t.hidden = true; return; }
+  if(!btn){ if(t.hidePopover && t.matches(':popover-open')) t.hidePopover(); t.hidden = true; return; }
   CV2_TIP.t = setTimeout(function(){
-    if(!btn.isConnected) return;
+    if(!btn.isConnected || !btn.getClientRects().length) return;   /* gone, or its pop-up has closed */
     var r = btn.getBoundingClientRect(), lbl = t.querySelector('span'), tt = btn.hasAttribute('data-tt'), info = btn.classList.contains('sc-info') || tt;
     if(lbl){ if(tt) lbl.textContent = btn.getAttribute('data-tt'); else if(info) lbl.innerHTML = btn.getAttribute('data-tip') || ''; else lbl.textContent = btn.getAttribute('aria-label') || ''; }
+    t.hidden = false; if(t.showPopover){ if(t.matches(':popover-open')) t.hidePopover(); t.showPopover(); }   /* again each time, so it is above a pop-up opened since */
     /* Ani, 29 Nov: a menu item's tooltip opened under the item, behind the rest of its menu. It opens beside the menu instead, on the
        side with room. */
     var menu = btn.closest('[role="menu"], .sv-menu, .sv-menu-list, .ri-menu');
@@ -32521,14 +32525,14 @@ function cv2Tip(btn){
       t.setAttribute('data-placement', right ? 'right' : 'left');
       t.style.left = Math.round(right ? m.right + 8 : m.left - 8) + 'px'; t.style.top = Math.round(r.top + r.height / 2) + 'px'; t.style.translate = right ? '0 -50%' : '-100% -50%';
     } else if(info){   /* info: under the icon, centred, kept inside the window */
-      t.setAttribute('data-placement', 'bottom');
+      var up = r.bottom + 8 + t.offsetHeight > scVH() - 8;   /* near the foot of the window it opens above */
+      t.setAttribute('data-placement', up ? 'top' : 'bottom');
       var w = Math.min(240, t.offsetWidth || 240), x = Math.max(8 + w / 2, Math.min(scVW() - 8 - w / 2, r.left + r.width / 2));
-      t.style.left = Math.round(x) + 'px'; t.style.top = Math.round(r.bottom + 8) + 'px'; t.style.translate = '-50% 0';
+      t.style.left = Math.round(x) + 'px'; t.style.top = Math.round(up ? r.top - 8 : r.bottom + 8) + 'px'; t.style.translate = up ? '-50% -100%' : '-50% 0';
     } else {
       t.setAttribute('data-placement', 'right');
       t.style.left = Math.round(r.right + 8) + 'px'; t.style.top = Math.round(r.top + r.height / 2) + 'px'; t.style.translate = '0 -50%';
     }
-    t.hidden = false;
   }, 300);
 }
 (function(){
@@ -32551,6 +32555,8 @@ function cv2Tip(btn){
   document.addEventListener('mouseout', function(e){ var T2 = TIPS + ', [data-cut]'; if(e.target.closest && e.target.closest(T2) && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest(T2))) cv2Tip(null); });
   document.addEventListener('focusout', function(e){ if(e.target.closest && e.target.closest(TIPS)) cv2Tip(null); });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape') cv2Tip(null); });
+  document.addEventListener('close', function(){ cv2Tip(null); }, true);   /* a closing pop-up takes its tooltip with it */
+  document.addEventListener('click', function(e){ var i = e.target.closest && e.target.closest('.sc-info'); if(i) cv2Tip(i); });   /* a click or tap shows it too (Safari does not focus a clicked button) */
   document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('#cv2-rail .cv2-rb')) cv2Tip(null); }, true);
 })();
 function cv2RailGo(k){
