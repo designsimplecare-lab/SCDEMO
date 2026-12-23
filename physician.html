@@ -13760,13 +13760,24 @@ function sclFormIn(o){
     chart:'', verified:true, status:'open', carried:0, due:'This week', dueIn:7, note:'Received today, filed by Dolly. Sign it and send it to complete it.'});
   return true;
 }
-/* a consult, procedural or surgical report Dolly filed: in the inbox to sign off, and in its section of the chart (Daniel, 22 Dec) */
+/* any report Dolly filed: in the inbox to sign off, and in its section of the chart (Daniel, 22 Dec). A report the inbox already holds (x.dr)
+   is released with its values, never added twice. Requests, notices and forms have their own way in. */
+var SCL_TYPE = {'Lab Report':'Bloodwork', 'Microbiology Report':'Microbiology', 'Pathology Report':'Pathology', 'Imaging Report':'Imaging', 'Diagnostic Report':'ECG', 'Consult Report':'Consult', 'Procedure Report':'Procedure', 'Operative Report':'Surgical'};
+function sclPt(x){
+  var n = String(x.patient || '').replace(/’/g, "'"), k = Object.keys(RI_PT).filter(function(p){ return RI_PT[p].n === n; })[0]; if(k) return k;
+  var b = String(x.dob || '').split('/'), mo = RI_MONTHS.filter(function(q){ return q.slice(0, 3) === b[1]; })[0]; if(!mo) return '';
+  k = 'mx' + String(x.phn).replace(/\D/g, ''); RI_PT[k] = {n:n, dob:+b[2] + ' ' + mo + ' ' + b[0], sex:x.sex, phn:x.phn, chart:sclChart(n) || undefined}; return k;
+}
 function sclRow(x){
-  var t = {'Procedure Report':'Procedure', 'Operative Report':'Surgical'}[LB.type(x.label)], c = t && sclChart(x.patient), pt = '';
-  if(!c || RI_ROWS.some(function(r){ return r.id === x.id; })) return ''; for(var k in RI_PT) if(RI_PT[k].chart === c) pt = k; if(!pt) return '';
-  var D = new Date(x.at), d = (/(\d{4})\.(\d\d)\.(\d\d)/.exec(x.label) || []), day = function(m, n){ return n + ' ' + RI_MONTHS[m]; };
-  RI_ROWS.push({id:x.id, pt:pt, type:t, lbl:x.label, via:'Fax', fax:true, from:x.from, pages:'1 of 1', rec:day(D.getMonth(), D.getDate()) + ', ' + rxNow(), seenOn:d[3] ? day(+d[2] - 1, +d[3]) : '', text:(x.text || []).join(' ')});
-  return LB.type(x.label) + ' to sign off: ' + x.patient;
+  var ty = LB.type(x.label), t = SCL_TYPE[ty], o = x.dr && riRow(x.dr), pt; if(!t || (o && (!o.ex || RI.fix[o.id])) || RI_ROWS.some(function(r){ return r.id === x.id; })) return '';
+  pt = sclPt(x); if(!pt) return '';
+  if(o){ RI.fix[o.id] = 1; if(!o.pt){ o.pt = pt; o.nameAs = o.ex.name === RI_PT[pt].n ? '' : o.ex.name; } if(o.ex.k === 'nolab') o.lab = o.ex.letter; }
+  else {
+    var D = new Date(x.at), d = /Received \d{4}/.test(x.label) ? [] : (/(\d{4})\.(\d\d)\.(\d\d)/.exec(x.label) || []), day = function(m, n){ return n + ' ' + RI_MONTHS[m]; }, pg = x.pages || 1;
+    RI_ROWS.push({id:x.id, pt:pt, type:t, lbl:x.label, via:'Fax', fax:true, from:x.from, pages:pg > 1 ? '1–' + pg + ' of ' + pg : '1 of 1', rec:day(D.getMonth(), D.getDate()) + ', ' + D.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}), seenOn:d[3] ? day(+d[2] - 1, +d[3]) : '',
+      text:(x.text || ['Faxed report, as received.']).join(' ')});
+  }
+  return ty + ' to sign off: ' + x.patient;
 }
 function sclFiled(live){
   var n = [], nr = (sclGet().filed || []).map(sclRow).filter(Boolean); n = n.concat(nr); if(nr.length && typeof riRender === 'function') riRender();
@@ -16447,7 +16458,7 @@ function riBody(r){
       pre.map(function(b){ return '<div class="ri-k ri-g">Preliminary, ' + riSeen(b.seen).replace('Seen', 'seen') + ': ' + b.r.map(function(x){ return csEsc(x[0] + ': ' + x[1]); }).join(' · ') + '</div>'; }).join('') + '</div>';
   }).join('');
 }
-function riDocTitle(r){ if(r.title) return r.title; if(r.lbl) return r.lbl.split(' — ')[1] || LB.type(r.lbl); if(r.type === 'Referral status') return 'Referral ' + r.status; return r.type === 'Consult' ? 'Consult Report' : r.type === 'Referral response' ? 'Referral Returned' : r.type === 'Procedure' ? riCase((/^([A-Za-z ]+):/.exec(r.text || '') || ['', 'Procedure Report'])[1]) : r.type === 'Hospital document' ? 'Hospital Admission' : riCase(r.type); }
+function riDocTitle(r){ if(r.title) return r.title; if(r.lbl){ var p1 = r.lbl.split(' — ')[1] || ''; return /\d{4}/.test(p1) || String(r.from).indexOf(p1) === 0 ? LB.type(r.lbl) : p1; } if(r.type === 'Referral status') return 'Referral ' + r.status; return r.type === 'Consult' ? 'Consult Report' : r.type === 'Referral response' ? 'Referral Returned' : r.type === 'Procedure' ? riCase((/^([A-Za-z ]+):/.exec(r.text || '') || ['', 'Procedure Report'])[1]) : r.type === 'Hospital document' ? 'Hospital Admission' : riCase(r.type); }
 function riDoctor(n){ var k = Object.keys(RI_DIR).filter(function(x){ return RI_DIR[x].doc && String(n).indexOf(RI_DIR[x].doc) > -1; })[0]; return k ? RI_DIR[k].doc + ' (' + RI_DIR[k].reg + ')' : ''; }
 /* Daniel, 29 Nov (answer 17): the exact words of LabTx7.9 (Volume 4E) */
 var RI_WD = ['The requested report has been withdrawn from the patient\'s health record by the reporting organization.', 'For more information contact the reporting laboratory.'];
@@ -24938,7 +24949,7 @@ function csFiled(name){
     if(it.type === 'Consult'){ o.de = c && c.spec ? LB.exam('', c.spec) : ''; if(c){ o.src = c.who; o.iso = csLongIso(c.seen); } } else o.de = it.type === 'Imaging' ? (/^chest x-?ray/i.test(it.panel) ? 'X-ray Chest' : LB.exam('', it.panel)) : LB.tests([it.panel.replace(/ & .*$/, '')]);
     add({n:LB.build(o), from:it.lab, tag:st(it.status !== 'received'), js:'openReview(' + i + ')'}); });
   pfAll(name).forEach(function(f){ if(f.filed) add({n:f.n, from:'Sent by the patient', tag:['neutral', 'user', 'Patient provided'], js:'pfOpen(\'' + f.id + '\')', mine:PF_CAT[f.cat][2]}); });
-  (sclGet().filed || []).forEach(function(x){ if(sclChart(x.patient) === name && !RI_ROWS.some(function(r){ return r.id === x.id; })) add({n:x.label, from:x.from + ' · filed by Dolly', tag:st((RI.done || {})[x.id]), js:'csPastOpen(\'' + x.id + '\')'}); });
+  (sclGet().filed || []).forEach(function(x){ if(sclChart(x.patient) === name && !RI_ROWS.some(function(r){ return r.id === x.id || r.id === x.dr; })) add({n:x.label, from:x.from + ' · filed by Dolly', tag:st((RI.done || {})[x.id]), js:'csPastOpen(\'' + x.id + '\')'}); });
   (CH_PAST[name] || []).forEach(function(p){ add({n:LB.build(p.o), from:p.from, tag:st(true), js:'csPastOpen(\'' + p.id + '\')'}); });
   out.forEach(function(d){ if(d.mine) d.sec = d.mine; });   /* the doctor chose the section */
   return out.sort(function(a, b){ return a.key < b.key ? 1 : a.key > b.key ? -1 : 0; });

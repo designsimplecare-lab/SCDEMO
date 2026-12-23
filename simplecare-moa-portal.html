@@ -252,21 +252,22 @@ var CALLBACKS = [
   {id:'c4', patient:'Nadia Hassan', reason:'Dermatology referral declined: explain the delay.', added:'Yesterday', st:'done', did:'Secure message sent explaining the decline and that the referral went to the next specialist. Read yesterday.'}
 ];
 /* ex: what the document says about the patient, as written on it */
+/* dr: the same report in the doctor's inbox data; filing it here releases that row, with its values, to the doctor */
 var FAXES = [
   /* Daniel, 29 Nov, 7:00 PM: a critical result always reaches the doctor, matched or not; the MOA matches it in parallel, so it is first here */
-  {id:'f10', crit:true, from:'LifeLabs', doc:'Lab Report — Sodium, Potassium — ' + dDot(0), pages:1, matched:'', ex:{name:'Harold Mercer', dob:'1947/Sep/09'}, ok:false, on:TODAY, at:'8:55 AM'},
-  {id:'f11', alert:true, from:'LifeLabs', doc:'Lab Report — Hematology Profile — ' + dDot(0), pages:1, matched:'', ex:{name:'Irene Castillo', dob:'1962/May/17'}, ok:false, on:TODAY, at:'8:30 AM'},   /* Daniel, 29 Nov (answer 5): an unmatched Alert reaches the doctor too */
+  {id:'f10', dr:'r40', crit:true, from:'LifeLabs', doc:'Lab Report — Sodium, Potassium — ' + dDot(0), pages:1, matched:'', ex:{name:'Harold Mercer', dob:'1947/Sep/09'}, ok:false, on:TODAY, at:'8:55 AM'},
+  {id:'f11', dr:'r51', alert:true, from:'LifeLabs', doc:'Lab Report — Hematology Profile — ' + dDot(0), pages:1, matched:'', ex:{name:'Irene Castillo', dob:'1962/May/17'}, ok:false, on:TODAY, at:'8:30 AM'},   /* Daniel, 29 Nov (answer 5): an unmatched Alert reaches the doctor too */
   {id:'f1', from:'LifeLabs', doc:'Lab Report — Sodium, Potassium, Creatinine / eGFR +1 more — ' + dDot(0), pages:3, matched:'Behdis Maleki', ok:true, on:TODAY, at:'7:22 AM'},
-  {id:'f2', from:'Eagle Ridge Imaging', doc:'Imaging Report — Received ' + dDot(0), pages:2, matched:'', ok:false, on:TODAY, at:'9:04 AM'},
-  {id:'f4', from:'Royal Columbian Hospital', doc:'Consult Report — Royal Columbian — Received ' + dDot(0), pages:2, matched:'', ex:{name:'Frank D.', partial:true}, ok:false, on:TODAY, at:'6:51 AM'},
+  {id:'f2', from:'Eagle Ridge Imaging', doc:'Imaging Report — X-ray Chest 2 Views — Received ' + dDot(0), pages:2, text:['X-ray chest, 2 views. Heart size is normal. The lungs are clear.'], matched:'', ok:false, on:TODAY, at:'9:04 AM'},
+  {id:'f4', from:'Royal Columbian Hospital', doc:'Consult Report — Royal Columbian — Received ' + dDot(0), pages:2, text:['Seen in the outpatient clinic. No change to treatment. Returned to your care.'], matched:'', ex:{name:'Frank D.', partial:true}, ok:false, on:TODAY, at:'6:51 AM'},
   {id:'f3', from:'Dr. Okafor (endocrinology)', doc:'Consult Report — Endocrinology — Dr. P. Okafor — Received ' + dDot(1), pages:4, matched:'Grace Lin', ok:true, on:dAgo(1), at:'4:40 PM'},
   /* Daniel, 28 Nov (results inbox, further changes 9): filing is clerical, so it left the doctor's results inbox and lives here. A result
      reaches the doctor only once it is attached to a chart; a critical result is the exception and goes to the doctor straight away. */
-  {id:'f5', from:'Valley Medical Laboratories', doc:'Lab Report — TSH, fT4 — Received ' + dDot(0), pages:1, matched:'', ex:{name:'Jennifer Paterson', dob:'1980/Apr/03', phn:'unreadable', close:'Jennifer Patterson, same date of birth'}, ok:false, on:TODAY, at:'7:15 AM'},
-  {id:'f6', from:'Coastal Diagnostics · fax 250 555 0147', doc:'Microbiology Report — Throat Swab Culture — Received ' + dDot(0), pages:2, k:'nolab', matched:'Peter Novak', ok:false, on:TODAY, at:'7:40 AM'},
+  {id:'f5', dr:'r17', from:'Valley Medical Laboratories', doc:'Lab Report — TSH, fT4 — Received ' + dDot(0), pages:1, matched:'', ex:{name:'Jennifer Paterson', dob:'1980/Apr/03', phn:'unreadable', close:'Jennifer Patterson, same date of birth'}, ok:false, on:TODAY, at:'7:15 AM'},
+  {id:'f6', dr:'r19', from:'Coastal Diagnostics · fax 250 555 0147', doc:'Microbiology Report — Throat Swab Culture — Received ' + dDot(0), pages:2, k:'nolab', matched:'Peter Novak', ok:false, on:TODAY, at:'7:40 AM'},
   {id:'f7', from:'London Drugs, Fort Street', doc:'Pharmacy Request — Renewal — London Drugs Fort St — ' + dDot(0), pages:1, k:'notforme', to:'Dr. L. Moreau', ok:false, on:TODAY, at:'8:02 AM'},
   {id:'f8', from:'Fax from 604 555 0199', doc:'Unlabelled Clinical Document — Received ' + dDot(0), pages:3, k:'unread', ok:false, on:TODAY, at:'8:47 AM'},
-  {id:'f9', from:'Island Health laboratory', doc:'Lab Report — Ferritin — Received ' + dDot(0), pages:2, k:'noacc', matched:'Hannah Lee', ok:false, on:TODAY, at:'8:20 AM'},
+  {id:'f9', dr:'r20', from:'Island Health laboratory', doc:'Lab Report — Ferritin — Received ' + dDot(0), pages:2, k:'noacc', matched:'Hannah Lee', ok:false, on:TODAY, at:'8:20 AM'},
   /* Daniel, 22 Dec: procedural and surgical reports have their own sections in the chart; the label decides which one */
   {id:'f13', from:'Gastroenterology, Dr. K. Lam', doc:'Procedure Report — Gastroscopy — Dr. K. Lam — ' + dDot(4), pages:2, matched:'', ex:{name:'Behdis Maleki', dob:'1991/Feb/20'}, text:['Gastroscopy, complete.', 'Biopsies taken; the pathology report will follow.'], ok:false, on:TODAY, at:'8:12 AM'},
   {id:'f14', from:'General surgery, Dr. E. Fraser', doc:'Operative Report — Hernia Repair Inguinal Left — Dr. E. Fraser — ' + dDot(6), pages:3, matched:'', ex:{name:'Andrey Abushakhmanov', dob:'2002/Mar/20'}, text:['Procedure: left inguinal hernia repair with mesh. Day surgery.', 'No complications.'], ok:false, on:TODAY, at:'8:18 AM'},
@@ -506,7 +507,8 @@ function sclChat(text){ var d = sclGet(); d.chat = d.chat || SCL_CHAT0.slice(); 
 function sclForm(x){ var d = sclGet(), n = x.doc.split(' — ')[1]; (d.forms = d.forms || []).push({id:'mf' + x.id, patient:x.matched, form:n, at:Date.now(), from:x.from + '; filed by Dolly'}); sclPut(d); }
 /* any other document filed to a chart: it is in the doctor's chart at once, in the section its label names (Daniel, 22 Dec) */
 function sclFile(x){ if(x.ptl || !x.matched || /^(form|notforme|unread)$/.test(x.k || '')) return; var d = sclGet(), L = d.filed = d.filed || []; if(L.some(function(y){ return y.id === 'mx' + x.id; })) return;
-  L.unshift({id:'mx' + x.id, patient:x.matched, label:x.doc, from:x.from, text:x.text, at:Date.now()}); sclPut(d); }
+  var c = CHARTS.filter(function(p){ return p.n === x.matched; })[0] || {};
+  L.unshift({id:'mx' + x.id, dr:x.dr, patient:x.matched, dob:c.dob, sex:c.sex, phn:c.phn, label:x.doc, from:x.from, pages:x.pages, text:x.text, at:Date.now()}); sclPut(d); }
 /* a referral Dr. Pannozzo signed: here at once, on the row it belongs to if there is one */
 function sclRefs(d, live){
   var n = [];
