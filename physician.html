@@ -5170,6 +5170,8 @@
   :is(#tm-overlay,#ao-overlay,#cp-overlay,#cd-panel,#kb-overlay) .drw-ft .btn{min-height:44px;font-size:14px;display:inline-flex;align-items:center;gap:6px;}
   /* a toast raised while a drawer is open ("Answer the question first.") shows above it */
   #toast{z-index:400;}
+  #toast[popover]{top:auto;right:auto;margin:0;border:0;overflow:visible;}
+  body:has(dialog.sv-drawer[open]) #toast{bottom:104px;}   /* clear of the drawer's buttons */
   :root[data-theme="dark"] #sidebar .nav-btn.active svg{color:#fff !important;}   /* the open screen's icon was navy on blue */
   :root[data-theme="dark"] #toast{background:#F0F1F4;color:#17181C;}   /* it was white on light grey (19 Dec) */
   /* nothing a physician reads under 14 px (Ani's rule) inside the converted forms */
@@ -8424,6 +8426,8 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
 :is(#np-drawer,#rs-drawer) .np-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--spacing-lg)}
 #np-drawer .np-h{margin:var(--spacing-sm) 0 0;font:inherit;font-weight:600;color:var(--ink)}
 #np-drawer .np-h:first-child{margin-top:0}
+#np-card{display:flex;align-items:center;flex-wrap:wrap;gap:var(--spacing-sm);min-height:32px}
+#np-card .np-card-t{font-size:15px;color:var(--ink)}
 #np-drawer .sv-drawer__content{padding-bottom:calc(84px + var(--spacing-lg))}
 @media (max-width: 640px){ :is(#np-drawer,#rs-drawer) .np-grid{grid-template-columns:1fr} }
 #queue-mount .q-visit :has(> .q-moved){flex-wrap:wrap;row-gap:4px}
@@ -12755,19 +12759,50 @@ function npHTML(){
   var msp = NP.v.payer !== 'private';
   return SC.html('Drawer', {id:'np-drawer', title:'New patient',
       primaryAction:{label:'Save patient', id:'np-save', title:'Save the patient and add them to today’s day sheet'}, secondaryAction:{label:'Cancel', id:'np-cancel'}},
+    /* Daniel, 23 Dec (video: "the PHN and the date of birth need to be close by ... we need this and this to verify this"): the health card comes
+       first, the two side by side, and the legal name fills in from it */
+    npSec('Health card'),
+    npRadios('payer', 'Who pays', [['msp','MSP (BC health card)'], ['private','Private pay']]),
+    msp ? npRow(npField('phn', 'Personal Health Number (PHN)', {required:true, inputMode:'numeric', autoComplete:'off'}), npField('dob', 'Date of birth', {required:true}))
+      : npRow(npField('dob', 'Date of birth', {required:true}), ''),
+    msp ? SC.raw('<div id="np-card" role="status">' + npCardLine() + '</div>') : '',
     npSec('Patient'),
     npRow(npField('first', 'Legal first name', {required:true, autoComplete:'off'}), npField('last', 'Legal last name', {required:true, autoComplete:'off'})),
-    npRow(npField('pref', 'Preferred name (optional)', {autoComplete:'off'}), npField('dob', 'Date of birth', {required:true})),
+    npRow(npField('pref', 'Preferred name (optional)', {autoComplete:'off'}), ''),
     npRadios('sex', 'Sex', [['Female','Female'], ['Male','Male'], ['X','X']]),
     NP.err.sex ? SC.raw(npErrLine(NP.err.sex)) : '',
-    npSec('Coverage'),
-    npRadios('payer', 'Who pays', [['msp','MSP (BC health card)'], ['private','Private pay']]),
-    msp ? npRow(npField('phn', 'Personal Health Number (PHN)', {required:true, inputMode:'numeric', autoComplete:'off'}), '') : '',
     npSec('Contact'),
     npRow(npField('phone', 'Mobile number', {type:'tel', autoComplete:'off'}), npField('email', 'Email (optional)', {type:'email', autoComplete:'off'})),
     npSec('Visit'),
     npRadios('win', 'Call window', WIN_ORDER.map(function(w){ return [w, NP_WIN_LABEL[w]]; })),
     npField('concern', 'Reason for visit', {required:true, autoComplete:'off'}));
+}
+/* The card check says so under its two fields, never in a message behind the drawer (Daniel, 23 Dec: "look where it has verified health card, in the
+   middle of the grey area"). It runs by itself once both are in. Demo: any valid PHN is verified, and an empty legal name gets an invented one. */
+function npCardLine(){
+  var c = NP.card || {};
+  if(c.st === 'busy') return '<span class="np-card-t">Checking with MSP…</span>';
+  if(c.st === 'ok') return SC.html('Tag', {color:'success', startIcon:'check-circle'}, 'Health card verified') + (c.filled ? '<span class="np-card-t">Legal name filled in from MSP</span>' : '');
+  return '<span class="np-card-t">Checked with MSP once both are in</span>';
+}
+function npCardPaint(){ var h = document.getElementById('np-card'); if(h) h.innerHTML = npCardLine(); }
+function npCardCheck(){
+  npRead();
+  var v = NP.v, c = NP.card || (NP.card = {}), phn = (v.phn || '').replace(/\s/g, ''), ok = v.payer !== 'private' && /^9\d{9}$/.test(phn) && npAge(v.dob) !== null, key = ok ? phn + '|' + v.dob : '';
+  if(key === (c.key || '')) return;
+  clearTimeout(c.t);
+  if(c.filled) ['first', 'last'].forEach(function(k){ var i = document.getElementById('np-' + k); if(i && i.value === c.filled[k]) i.value = NP.v[k] = ''; });   /* another card: the name it gave goes too */
+  NP.card = c = {key:key, st:ok ? 'busy' : ''};
+  npCardPaint();
+  if(ok) c.t = setTimeout(function(){
+    if(NP.card !== c) return;
+    npRead(); c.st = 'ok';
+    if(!NP.v.first && !NP.v.last){
+      c.filled = {first:'Rowan', last:'Ellery'};
+      ['first', 'last'].forEach(function(k){ NP.v[k] = c.filled[k]; delete NP.err[k]; var i = document.getElementById('np-' + k); if(i) i.value = c.filled[k]; });
+    }
+    npCardPaint();
+  }, 900);
 }
 function npRead(){
   var d = document.getElementById('np-drawer'); if(!d) return;
@@ -12797,10 +12832,11 @@ function npRender(focusId){
     var b = e.target.closest('button'); if(!b) return;
     if(b.id === 'np-save') npSave(); else if(b.id === 'np-cancel' || b.getAttribute('aria-label') === 'Close') npClose();
   });
-  d.addEventListener('change', function(e){ if(e.target.name === 'np-payer'){ npRead(); npRender('np-payer'); } });
+  d.addEventListener('change', function(e){ if(e.target.name === 'np-payer'){ npCardCheck(); npRender('np-payer'); } else npCardCheck(); });
+  d.addEventListener('input', function(){ npCardCheck(); });
   npDecorate(d);
   d.showModal();
-  var fi = d.querySelector('#np-first'); if(fi) fi.focus();
+  var fi = d.querySelector('#np-phn'); if(fi) fi.focus();
 }
 function npDecorate(d){
   /* the radio error line belongs to its group for screen readers */
@@ -12833,14 +12869,14 @@ function npSave(){
   if(v.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) e.email = 'Check the email address';
   if(!v.concern) e.concern = 'Say why they’re booking';
   NP.err = e;
-  var bad = ['first','last','dob','sex','phn','phone','email','concern'].filter(function(k){ return e[k]; });
+  var bad = ['phn','dob','first','last','sex','phone','email','concern'].filter(function(k){ return e[k]; });
   if(bad.length){ npRender(bad[0] === 'sex' ? 'np-sex' : 'np-' + bad[0]); if(bad[0] === 'sex'){ var r = document.querySelector('input[name="np-sex"]'); if(r) r.focus(); } return; }
   var sx = v.sex === 'Female' ? 'F' : (v.sex === 'Male' ? 'M' : 'X');
   var name = v.first + ' ' + v.last + ', ' + age + sx, n = 2;
   while(QUEUE_DATA.some(function(r){ return r.name === name; })) name = v.first + ' ' + v.last + ' (' + (n++) + '), ' + age + sx;
   var priv = v.payer === 'private';
   QUEUE_DATA.push({pos:QUEUE_DATA.length + 1, name:name, legal:v.first + ' ' + v.last, pref:v.pref || v.first, age:age + 'Y', sex:v.sex === 'X' ? 'X' : v.sex,
-    plan:priv ? 'Private' : 'MSP', card:priv ? 'private' : 'pending',   /* Daniel 16 Nov: a new card is Not yet checked until MSP answers */
+    plan:priv ? 'Private' : 'MSP', card:priv ? 'private' : NP.card && NP.card.st === 'ok' ? 'verified' : 'pending',   /* Daniel 16 Nov: a new card is Not yet checked until MSP answers */
     phn:priv ? '' : v.phn.replace(/\s/g, ''), dob:v.dob, phone:v.phone || '', email:v.email || '',
     concern:v.concern, win:v.win || '8-10', status:'waiting', wait:'0 min', redflag:false, isNew:true});
   var pd = priv ? '' : v.phn.replace(/\D/g, '');
@@ -12987,6 +13023,8 @@ function calPaint(){
 
 function toast(msg){
   var t=document.getElementById('toast');
+  /* in the browser's top layer, again each time, so it is above an open drawer or pop-up and not in the grey behind it (Daniel, 23 Dec) */
+  if(t.showPopover){ t.setAttribute('popover','manual'); if(t.matches(':popover-open')) t.hidePopover(); t.showPopover(); }
   t.textContent=msg; t.classList.add('show');
   clearTimeout(window._t); window._t=setTimeout(function(){ t.classList.remove('show'); },2000);
 }
