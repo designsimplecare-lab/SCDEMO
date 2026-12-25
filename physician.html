@@ -7751,6 +7751,7 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
 .topbar #ps-safe-tb:hover{background:var(--wash);}
 .topbar #ps-safe-tb:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 .topbar #ps-safe-tb .ps-safe-l{display:none;}
+.topbar #ps-safe-tb:not(.on){display:none;}   /* Daniel, 24 Dec ("do we need this? What the hell does this do?"): it is turned on from the profile menu */
 .topbar #ps-safe-tb.on{width:auto;padding:0 20px 0 16px;background:var(--accent);color:#fff;}
 .topbar #ps-safe-tb.on .ps-safe-l{display:inline;}
 /* chart states on the patient card (spec §8) */
@@ -7985,12 +7986,38 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
   #screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-hd #v2-pt .cs-who > .vc-sub{display:flex;align-items:center;gap:0 20px;margin:0;height:24px;font-size:14px;line-height:20px;font-weight:400;color:var(--ink-soft);white-space:nowrap;}
   body.pt-top #screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-hd #v2-pt .cs-who > .vc-sub{flex-wrap:nowrap !important;gap:0 16px;min-width:0;}
   body.pt-top #screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-hd #v2-pt .cs-snap{flex-wrap:nowrap !important;}
-  #cv2-hd .hf{display:inline-flex;align-items:center;gap:6px;flex:none;font-size:14px;line-height:20px;font-weight:400;color:var(--ink-soft);white-space:nowrap;font-variant-numeric:tabular-nums;}
-  #cv2-hd .hf > svg{flex:none;width:16px;height:16px;color:var(--ink-soft);}
-  #cv2-hd .hf-ok > svg{color:var(--good);}
-  #cv2-hd .hf-al{gap:4px;}
-  #cv2-hd .hf-al .sv-tag{height:24px;max-width:none;flex:none;}
-  #cv2-hd .hf-al .sv-button{width:24px;min-width:24px;height:24px;padding:0;}
+  :is(#cv2-hd,#cv2-alg) .hf{display:inline-flex;align-items:center;gap:6px;flex:none;font-size:14px;line-height:20px;font-weight:400;color:var(--ink-soft);white-space:nowrap;font-variant-numeric:tabular-nums;}
+  :is(#cv2-hd,#cv2-alg) .hf > svg{flex:none;width:16px;height:16px;color:var(--ink-soft);}
+  :is(#cv2-hd,#cv2-alg) .hf-ok > svg{color:var(--good);}
+  :is(#cv2-hd,#cv2-alg) .hf-al{gap:4px;}
+  :is(#cv2-hd,#cv2-alg) .hf-al .sv-tag{height:24px;max-width:none;flex:none;}
+  :is(#cv2-hd,#cv2-alg) .hf-al .sv-button{width:24px;min-width:24px;height:24px;padding:0;}
+  #cv2-alg{display:inline-flex;align-items:center;flex:none;margin:0 12px 0 8px;}
+  #cv2-alg[hidden]{display:none;}
+  #screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-nav #v2-head{flex:0 1 auto;}
+  /* results in the chart, laid out like the inbox */
+  #screen-patientchart #pcv-c.cs-v2.chart-v2 :is(#v2-na,#v2-so) :is(.cv2-na-cols,.cri-row){display:grid;grid-template-columns:minmax(0,1fr) 104px minmax(176px,22%) 144px;gap:4px 16px;align-items:center;}
+  #screen-patientchart #pcv-c.cs-v2.chart-v2 :is(#v2-na,#v2-so) .cri-row{padding:12px 0;border-top:0;}
+  #screen-patientchart #pcv-c.cs-v2.chart-v2 :is(#v2-na,#v2-so) .cs-group + .cs-group,.cri-row + .cri-row{border-top:1px solid var(--line);}
+  #screen-patientchart #pcv-c.cs-v2.chart-v2 :is(#v2-na,#v2-so) :is(#vc-alerts,#vc-signoff) .cs-relh:not(.cs-sech){display:none;}
+  #screen-patientchart #pcv-c.cs-v2.chart-v2 :is(#v2-na,#v2-so) .cri-critical{box-shadow:inset 3px 0 0 var(--crit);padding-left:12px;}
+  #screen-patientchart #pcv-c.cs-v2.chart-v2 :is(#v2-na,#v2-so) .cri-alert{box-shadow:inset 3px 0 0 var(--sc-alert);padding-left:12px;}
+  .cri-row .cri-go{display:flex;justify-content:flex-end;}
+  .cri-row .ri-when{width:auto;}
+  .cri-row .cri-t{margin:0;max-width:var(--read);font-size:15px;line-height:22px;color:var(--ink);}
+  @media (max-width:1240px){ #screen-patientchart #pcv-c.cs-v2.chart-v2 :is(#v2-na,#v2-so) .cv2-na-cols{display:none;} #screen-patientchart #pcv-c.cs-v2.chart-v2 :is(#v2-na,#v2-so) .cri-row{grid-template-columns:minmax(0,1fr) auto;} }
+  /* the details line: how to reach the patient, and the pharmacy */
+  #pt-facts{display:grid;grid-template-columns:repeat(3,auto) minmax(0,1fr) auto;align-items:center;gap:8px 32px;margin:0 0 8px;padding:10px 8px 10px 16px;border-radius:var(--radius-xs);background:var(--panel);color:var(--ink);font-size:15px;line-height:22px;}
+  #pt-facts[hidden]{display:none;}
+  #screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-hd:has(> #pt-facts){flex-wrap:wrap;height:auto;} #cv2-hd > #pt-facts{flex:0 0 100%;box-sizing:border-box;margin:0;}
+  #pt-facts .pdl{display:grid;grid-template-columns:20px minmax(0,1fr);gap:0 8px;min-width:0;}
+  #pt-facts .pdl > svg{width:20px;height:20px;margin-top:1px;color:var(--ink-soft);}
+  #pt-facts .pdl > div{min-width:0;}
+  #pt-facts p{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
+  #pt-facts p b{font-weight:600;}
+  #pt-facts .none{color:var(--ink-soft);}
+  @media (max-width:1240px){ #pt-facts{grid-template-columns:repeat(3,minmax(0,auto)) auto;} #pt-facts .pdl-ph{grid-column:1 / -1;grid-row:2;} }
+  @media (max-width:760px){ #pt-facts{grid-template-columns:minmax(0,1fr) auto;} #pt-facts .pdl{grid-column:1;grid-row:auto;} #pt-facts .pdl-ed{grid-column:2;grid-row:1;} }
   #cv2-hd #cs-goes{flex:none;font-size:15px;line-height:24px;font-weight:400;color:var(--ink-soft);}
   #cv2-hd #cs-goes[hidden],#screen-patientchart #pcv-c.cs-v2.chart-v2 #cv2-hd #v2-pt .cs-facts #cs-allergy,#pcv-c .cs-nmrow #cs-goes[hidden]{display:none !important;}
   /* what gives way when there is little room, in this order; the hover keeps the full words */
@@ -8428,6 +8455,16 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
 #np-drawer .np-h:first-child{margin-top:0}
 #np-card{display:flex;align-items:center;flex-wrap:wrap;gap:var(--spacing-sm);min-height:32px}
 #np-card .np-card-t{font-size:15px;color:var(--ink)}
+dialog.sv-drawer .sv-drawer-bottom-actions{z-index:2}   /* a field's label showed over Cancel and Save while the form scrolled */
+#np-fam{display:grid;gap:var(--spacing-sm)}
+#np-fam > .sv-button{justify-self:start}
+#np-fam .np-fam-on{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 12px;border-radius:var(--radius-xs);background:var(--wash)}
+#np-fam .np-fam-on > div{flex:1;min-width:0} #np-fam p{margin:0;font-size:14px;line-height:20px;color:var(--ink-soft)}
+#np-famr{display:grid;gap:4px} #np-famr:empty{display:none}
+#np-famr .np-fam-r{display:grid;gap:2px;width:100%;padding:8px 12px;border:0;border-radius:var(--radius-xs);background:var(--wash);color:var(--ink);font:inherit;font-size:15px;line-height:20px;text-align:left;cursor:pointer}
+#np-famr .np-fam-r span{font-size:14px;color:var(--ink-soft)} #np-famr .np-fam-r:hover{background:var(--color-surface-tertiary-main-hovered)}
+#np-famr .np-fam-r:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#np-fam .np-alone{display:flex;align-items:center;gap:4px}
 #np-drawer .sv-drawer__content{padding-bottom:calc(84px + var(--spacing-lg))}
 @media (max-width: 640px){ :is(#np-drawer,#rs-drawer) .np-grid{grid-template-columns:1fr} }
 #queue-mount .q-visit :has(> .q-moved){flex-wrap:wrap;row-gap:4px}
@@ -8462,7 +8499,7 @@ body:has(#screen-patientchart.active #pcv-c.chart-v2) .main-inner{padding-top:0;
 #screen-today .q-toolbar-top .qf-wrap .sv-filter__bar{background-color:var(--color-surface-card-white);}
 /* Ani, 17 Nov ("do not have stroke for these components"): the toolbar's controls are white with no outline: call windows, filters, the date
    (its inner dividers stay, they separate the arrows from the date) and New patient */
-#screen-today .q-toolbar-top #qwin sc-toggle{--color-border-table-cell-default:transparent;}
+#screen-today .q-toolbar-top #qwin sc-toggle{--color-border-table-cell-default:transparent;--spacing-lg:12px;}   /* five choices with Add-ons: tighter, so New patient keeps its words at 1440 */
 #screen-today .q-toolbar-top .qf-wrap .sv-filter__bar{border-color:transparent !important;}
 #screen-today .q-toolbar-top .day-nav .dn-group{border:0;background:var(--color-surface-card-white);}
 #screen-today .q-toolbar-top .day-nav .dn-group > button{height:36px;}
@@ -8695,8 +8732,8 @@ body.ad-ffs #brk-slot{display:none;}
 #ri-root .ri-bn{letter-spacing:0;text-transform:none;font-size:15px;line-height:22px;color:var(--ink);margin-right:8px;}
 #screen-inbox #ri-root .ri-sub .sv-button,#screen-inbox #ri-root .ri-reqd summary{white-space:normal;height:auto;text-align:left;}
 #screen-inbox #ri-root .ri-fv,#screen-inbox #ri-root .ri-fv span{font-size:14px;line-height:20px;white-space:normal;min-width:0;}
-#ri-root .ri-fc{font-weight:600;color:var(--crit-text);}
-#ri-root .ri-fa,#ri-root .ri-ab{font-size:14px;line-height:20px;font-weight:600;color:var(--ink);}
+:is(#ri-root,.ri-in) .ri-fc{font-weight:600;color:var(--crit-text);}
+:is(#ri-root,.ri-in) .ri-fa,:is(#ri-root,.ri-in) .ri-ab{font-size:14px;line-height:20px;font-weight:600;color:var(--ink);}
 #ri-root .ri-nf{font-size:14px;line-height:20px;font-style:italic;color:var(--ink-soft);}
 #ri-root .ri-flg{display:grid;gap:4px;justify-items:start;}
 #ri-root .ri-clk{font-size:14px;line-height:20px;color:var(--ink-soft);}
@@ -8872,7 +8909,7 @@ body:has(:is(#screen-inbox,#screen-admin,#screen-tasks,#screen-claims).active) .
 #screen-inbox #ri-root .ri-n1 .ri-dob{flex:0 0 100%;}   /* Ani, 29 Nov: the date of birth is on line two, under the name */
 #screen-inbox #ri-root .ri-n1 .ri-ap{flex:0 0 100%;min-width:0;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;contain:inline-size;}   /* Daniel, 8 Dec: the A&P item from the ordering visit, under the code */
 #ri-root .ri-dob{color:var(--ink-soft);white-space:nowrap;}
-#ri-root .ri-nb, #ri-root .ri-rg{white-space:nowrap;}
+:is(#ri-root,.ri-in) .ri-nb, :is(#ri-root,.ri-in) .ri-rg{white-space:nowrap;}
 #ri-root .ri-sg{gap:6px;}
 #ri-root .ri-sg > div, #ri-root .ri-v{min-width:0;}
 #ri-root .ri-sg .ri-v, #ri-root .ri-v:has(.ri-cor){white-space:normal;}   /* a narrow column moves the range to a second line; the value itself never splits */
@@ -8885,31 +8922,31 @@ body:has(:is(#screen-inbox,#screen-admin,#screen-tasks,#screen-claims).active) .
 #ri-root .ri-eye{display:inline-flex;align-items:center;color:var(--ink-soft);}
 #ri-root .ri-tl{padding:0;min-width:0;gap:0 8px;}
 #screen-inbox #ri-root .ri-tl .ri-bn{margin:0;font-size:16px;line-height:20px;font-weight:700;color:var(--ink);text-transform:none;letter-spacing:0;}
-#ri-root .ri-sect + .ri-sect{margin-top:10px;}
-#ri-root :is(.ri-o,.ri-k){font-size:14px;line-height:22px;}
-#ri-root .ri-o{font-weight:400;color:var(--ink);}
-#ri-root .ri-b{font-weight:700;}
-#ri-root .ri-g .ri-b{color:var(--ink);white-space:nowrap;}
-#ri-root .ri-o.ri-fc .ri-b{color:var(--color-text-tag-default-error-default);}
-#ri-root .ri-o.ri-fw .ri-b{color:var(--sc-alert);}
-#ri-root .ri-bt + .ri-bt{margin-top:6px;}
+:is(#ri-root,.ri-in) .ri-sect + .ri-sect{margin-top:10px;}
+:is(#ri-root,.ri-in) :is(.ri-o,.ri-k){font-size:14px;line-height:22px;}
+:is(#ri-root,.ri-in) .ri-o{font-weight:400;color:var(--ink);}
+:is(#ri-root,.ri-in) .ri-b{font-weight:700;}
+:is(#ri-root,.ri-in) .ri-g .ri-b{color:var(--ink);white-space:nowrap;}
+:is(#ri-root,.ri-in) .ri-o.ri-fc .ri-b{color:var(--color-text-tag-default-error-default);}
+:is(#ri-root,.ri-in) .ri-o.ri-fw .ri-b{color:var(--sc-alert);}
+:is(#ri-root,.ri-in) .ri-bt + .ri-bt{margin-top:6px;}
 /* Ani, 1 Dec ("what is this?"): on a new row the design system paints every blue tag with the pale unread blue, also the solid one, whose light text
    then cannot be read. The solid tag (Corrected, which LabTx6.1 wants prominent) keeps its own fill. Proper fix: Simple - master, table.css */
 #ri-root .sv-table-row[data-unread] .sv-tag[data-color="information"][data-contrast]{background-color:var(--color-surface-tag-contrast-info-default);}
-#ri-root .ri-vg{display:grid;grid-template-columns:minmax(0,54%) minmax(0,1fr);column-gap:16px;align-items:baseline;white-space:normal !important;}
+:is(#ri-root,.ri-in) .ri-vg{display:grid;grid-template-columns:minmax(0,54%) minmax(0,1fr);column-gap:16px;align-items:baseline;white-space:normal !important;}
 /* Daniel, 6 Dec call 00:57:33 ("I want my eye to track alongside… it's really far away", on a big monitor): the name column stops at 240px, so the
    value (and Pending) sits right after the name at any width, line by line */
-#ri-root .ri-vg{grid-template-columns:minmax(0,min(54%,240px)) minmax(0,1fr);}
-#ri-root .ri-vg .ri-vn{min-width:0;}
-#ri-root .ri-vg .ri-vv{min-width:0;}
-#ri-root .ri-vg .ri-rg{white-space:nowrap;}
-#ri-root .ri-cat{margin:0 0 2px;font-size:14px;line-height:20px;font-weight:600;color:var(--ink);}   /* Ani, 2 Dec: black, not grey */   /* Ani, 2 Dec: no line under the heading */
-#ri-root .ri-when .ri-by{white-space:normal;color:var(--ink-soft);}
+:is(#ri-root,.ri-in) .ri-vg{grid-template-columns:minmax(0,min(54%,240px)) minmax(0,1fr);}
+:is(#ri-root,.ri-in) .ri-vg .ri-vn{min-width:0;}
+:is(#ri-root,.ri-in) .ri-vg .ri-vv{min-width:0;}
+:is(#ri-root,.ri-in) .ri-vg .ri-rg{white-space:nowrap;}
+:is(#ri-root,.ri-in) .ri-cat{margin:0 0 2px;font-size:14px;line-height:20px;font-weight:600;color:var(--ink);}   /* Ani, 2 Dec: black, not grey */   /* Ani, 2 Dec: no line under the heading */
+:is(#ri-root,.ri-in) .ri-when .ri-by{white-space:normal;color:var(--ink-soft);}
 #ri-root .ri-noflag th:nth-child(3){width:15%;}
 #ri-root .ri-noflag th:nth-child(4){width:240px;}
 #ri-root .ri-noflag th:nth-child(5){width:auto;}
 #ri-root [role=tab][draggable=true]{cursor:grab;}
-#ri-root .ri-o .ri-rg{font-weight:400;color:var(--ink-soft);}
+:is(#ri-root,.ri-in) .ri-o .ri-rg{font-weight:400;color:var(--ink-soft);}
 #ri-root .ri-v:not(.ri-vw){white-space:nowrap;}
 #ri-root .ri-bat{margin-right:4px;}
 #ri-root .ri-rem b{color:var(--ink);font-weight:400;}   /* Daniel's Alert rule 2: amber is for Alert and nothing else (his blood work note had this amber) */
@@ -8924,10 +8961,10 @@ body:has(:is(#screen-inbox,#screen-admin,#screen-tasks,#screen-claims).active) .
 #ri-root .ri-sg .ri-o{color:var(--ink-soft);}
 #ri-root .ri-br{flex:none;width:8px;height:auto;align-self:stretch;color:var(--ink-soft);}
 #ri-root .ri-sd{display:flex;align-items:center;padding-left:10px;border-left:1px solid var(--line-strong);font-size:14px;line-height:20px;color:var(--ink-soft);white-space:nowrap;}
-#ri-root .ri-tr{cursor:default;border-radius:2px;}
-#ri-root .ri-tr:focus-visible{outline:2px solid var(--color-border-default-darkest);outline-offset:2px;}
+:is(#ri-root,.ri-in) .ri-tr{cursor:default;border-radius:2px;}
+:is(#ri-root,.ri-in) .ri-tr:focus-visible{outline:2px solid var(--color-border-default-darkest);outline-offset:2px;}
 #ri-root abbr[title], #ri-root abbr[data-tt]{text-decoration:underline dotted;text-underline-offset:3px;text-decoration-thickness:1px;}
-#ri-root .ri-gap{margin-left:-9px;padding-left:8px;border-left:1px solid var(--line-strong);color:var(--ink-soft);}
+:is(#ri-root,.ri-in) .ri-gap{margin-left:-9px;padding-left:8px;border-left:1px solid var(--line-strong);color:var(--ink-soft);}
 #ri-trend{position:fixed;z-index:3000;padding:12px 16px;border-radius:var(--radius-sm);background:var(--color-surface-card-white);box-shadow:var(--shadow-elevation-3);font-size:14px;line-height:20px;color:var(--ink);}
 #ri-trend[hidden]{display:none;}
 #ri-trend table{border-collapse:collapse;}
@@ -8983,7 +9020,7 @@ body:has(:is(#screen-inbox,#screen-admin,#screen-tasks,#screen-claims).active) .
 #ri-root .ri-cm{margin:2px 0 4px;font-size:14px;line-height:20px;font-style:italic;color:var(--ink-soft);}
 #ri-root .ri-corr{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--ink);}
 #ri-root .ri-corr s{color:var(--ink-faint);}
-#ri-root .ri-ab{font-size:14px;font-weight:600;color:var(--ink);}
+:is(#ri-root,.ri-in) .ri-ab{font-size:14px;font-weight:600;color:var(--ink);}
 /* Daniel, 28 Nov (further changes 3, 5, 10): short section headings; the lab beside the title; the suggested plan in the AI look */
 #ri-root .ri-gcap{margin-left:8px;font-size:14px;line-height:20px;font-weight:400;color:var(--ink-soft);}
 .ri-plan{position:relative;overflow:hidden;margin-top:8px;max-width:560px;padding:14px 12px 10px;border-radius:var(--radius-xs);background:color-mix(in srgb, var(--color-brand-ai-start) 22%, var(--color-surface-card-white));font-size:14px;line-height:20px;color:var(--ink);cursor:default;}
@@ -9004,7 +9041,7 @@ body:has(:is(#screen-inbox,#screen-admin,#screen-tasks,#screen-claims).active) .
 .ri-plan .sv-checkbox{min-height:0;}
 .ri-dbody > .ri-plan{margin:0 0 16px;}
 #ri-root .ri-src b{font-size:14px;line-height:20px;font-weight:600;color:var(--ink);}
-#ri-root .ri-when{display:grid;gap:1px;width:132px;font-size:14px;line-height:20px;color:var(--ink);}
+:is(#ri-root,.ri-in) .ri-when{display:grid;gap:1px;width:132px;font-size:14px;line-height:20px;color:var(--ink);}
 #ri-root .ri-acts{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:126px;}
 #ri-root .ri-ord .ri-g b{color:var(--ink);}
 #ri-root .ri-foot{margin:0;}
@@ -9019,7 +9056,7 @@ body:has(:is(#screen-inbox,#screen-admin,#screen-tasks,#screen-claims).active) .
 #ri-root tr.ri-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
 #ri-root .ri-ty b{display:block;}
 #ri-root .ri-ty b .sc-info{display:inline-flex;vertical-align:-3px;margin-left:4px;}
-#ri-root .ri-when span{white-space:nowrap;}
+:is(#ri-root,.ri-in) .ri-when span{white-space:nowrap;}
 #ri-root .ri-bkst{margin-top:4px;}
 #ri-root tr.ri-row > td{padding-top:16px;padding-bottom:16px;}
 #ri-root .ri-bk{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;}
@@ -9076,8 +9113,8 @@ dialog#ri-drw{width:min(1080px,calc(var(--scvw,100vw) * 0.96));}
 
 /* Results inbox, Version 2 */
 #ri-root .ri-chk, #ri-drw .ri-chk{display:inline-flex;vertical-align:middle;margin-left:6px;}
-#ri-root .ri-vv[data-src]{cursor:pointer;}
-#ri-root .ri-vv[data-src]:hover .ri-nb{text-decoration:underline;text-underline-offset:3px;}
+:is(#ri-root,.ri-in) .ri-vv[data-src]{cursor:pointer;}
+:is(#ri-root,.ri-in) .ri-vv[data-src]:hover .ri-nb{text-decoration:underline;text-underline-offset:3px;}
 #ri-drw .ri-chks{margin:16px 0 0;padding:16px;border-radius:var(--radius-sm);background:var(--wash);}
 #ri-drw .ri-chkr{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:20px;color:var(--ink);}
 #ri-drw .ri-chkr:first-of-type{border-top:0;}
@@ -9179,8 +9216,8 @@ dialog#ri-drw{width:min(1080px,calc(var(--scvw,100vw) * 0.96));}
 /* 21 Dec (Ani: "find noise on the screen, messy pages, and make a compact, beautiful UI"): the compact pass, on existing tokens */
 #screen-inbox #ri-root .ri-wrap td,#screen-inbox #ri-root .ri-wrap th{padding-left:16px;padding-right:16px;}   /* the same side padding as every other table */
 #ri-root tr.ri-row > td{padding-top:12px !important;padding-bottom:12px !important;}
-#ri-root .ri-o{max-width:var(--read);}   /* values out of range line up with the others */
-@media (min-width:1241px){ #ri-root .ri-vg{grid-template-columns:minmax(0,min(54%,204px)) minmax(0,1fr);} }   /* the longest test name on one line, and the range beside its value */
+:is(#ri-root,.ri-in) .ri-o{max-width:var(--read);}   /* values out of range line up with the others */
+@media (min-width:1241px){ :is(#ri-root,.ri-in) .ri-vg{grid-template-columns:minmax(0,min(54%,204px)) minmax(0,1fr);} }   /* the longest test name on one line, and the range beside its value */
 #ri-root .ri-tabs [data-ri-x1]{margin-left:16px;}   /* the doctor's own tabs stand a little apart from the clinical ones */
 #ri-root .ri-wladd{margin-left:0;}
 #screen-inbox #ri-root td .ri-when{width:auto;}   /* the lab and who ordered it on one line when they fit */
@@ -9705,7 +9742,7 @@ html.sc-big body .main > .topbar, html.sc-big body .main > .main-inner{padding-l
       <!-- Breaks (Daniel v4, 23 Nov; brought in 24 Nov): Take a break, never counted as paid time -->
       <span id="brk-slot"></span>
       <sc-search id="ps-tb" start-icon="search" placeholder="Search by name, PHN or date of birth" aria-keyshortcuts="Control+K Meta+K"></sc-search>
-      <button type="button" class="ps-tbb ps-safe-tb" id="ps-safe-tb" onclick="psSafe()" aria-pressed="false" title="Safe mode for screen sharing" aria-label="Safe mode for screen sharing"><span class="ic" data-pdic="eyeoff"></span><span class="ps-safe-l">Safe mode</span></button>
+      <button type="button" class="ps-tbb ps-safe-tb" id="ps-safe-tb" onclick="psSafe()" aria-pressed="false" title="Patient names are hidden in search while you share your screen. Click to show them again"><span class="ic" data-pdic="eyeoff"></span><span class="ps-safe-l">Names hidden</span></button>
       <button class="chat-fab theme-btn" id="theme-btn" onclick="toggleTheme()" title="Switch to dark" aria-label="Switch to dark"><span class="ic" id="theme-icon"></span></button>
       <!-- Ani, 30 Sep: the Cedar sits in the top bar, and the MOA chat is the floating button -->
       <button class="chat-fab ai-fab" id="ai-fab" onclick="openAI()" title="Cedar" aria-label="Cedar"><span class="ic ai-fab-ic"></span></button>
@@ -9737,6 +9774,7 @@ html.sc-big body .main > .topbar, html.sc-big body .main > .main-inner{padding-l
           <button class="pd-item" onclick="toggleProfileMenu();showScreen('profile')"><span class="pd-ic" data-pdic="user"></span> View profile</button>
           <!-- Batch A (4): a discreet way in to the shortcuts -->
           <button class="pd-item" id="pd-kb" onclick="toggleProfileMenu();kbOpen()"><span class="pd-ic" data-pdic="keyboard"></span> Keyboard shortcuts</button>
+          <button class="pd-item pd-sw" id="ps-safe-pd" role="switch" aria-checked="false" onclick="psSafe()" title="For when you share your screen: search stops suggesting patients until you type a full PHN, or a full name and date of birth"><span class="pd-ic" data-pdic="eyeoff"></span> Hide names in search <span class="pd-swv">Off</span></button>
           <div class="pd-divider"></div>
           <!-- T-038 (Daniel, 18 Oct Loom: "turn on the AI for the note-taking, but turn it off for the prescriptions ... activate it where we want it
                activated"; 31 Oct: doctors "can toggle on or off in their control panel ... this is where doctors have autonomy"): one group of
@@ -10347,7 +10385,7 @@ html.sc-big body .main > .topbar, html.sc-big body .main > .main-inner{padding-l
                  MOA chat covered it at the bottom), and the AI suggestion is a slim banner above the note. -->
             <div class="vc-h cs-nh"><span class="ic" data-pcic="edit"></span><h3 id="cs-note-h" tabindex="-1">Today&rsquo;s note</h3>
               <span class="right cs-nh-r"><span class="cs-saved" id="cs-saved" aria-live="polite"></span>
-                <button type="button" class="cs-tb" id="cs-scribe-btn" onclick="scTurnOn()" title="Cedar listens to the call, drafts the note and proposes orders. Nothing goes in without you."><span class="cs-scdot" aria-hidden="true"></span>Cedar</button>
+                <button type="button" class="cs-tb" id="cs-scribe-btn" onclick="scTurnOn()" title="Cedar records the conversation, drafts the note and proposes orders. It also starts by itself when you press Call. Nothing goes in without you."><span class="cs-scdot" aria-hidden="true"></span>Record the call</button>
                 <button type="button" class="cs-tb" id="cs-dict-btn" aria-pressed="false" onclick="dictToggle()" title="Speak your note; the words go into the note box"><span class="ic" data-pdic="mic"></span><span class="cs-dict-l">Dictate</span></button>
                 <button type="button" class="cs-tb" id="vc-savedraft" title="Save this note as a draft; nothing is signed" onclick="csDraft();toast('Draft saved')"><span class="ic" data-pdic="edit"></span>Save draft</button></span></div>
             <!-- v2.5 §7: AI text is visually distinct from chart facts until accepted -->
@@ -11242,7 +11280,7 @@ html.sc-big body .main > .topbar, html.sc-big body .main > .main-inner{padding-l
     <div class="ps-clues" id="ps-clues"></div>
     <div class="ps-body" id="ps-body"></div>
     <div class="ps-foot" id="ps-foot">
-      <button type="button" class="ps-safe" id="ps-safe" role="switch" aria-checked="false" onclick="psSafe()"><span class="ic" data-pdic="eyeoff"></span>Safe mode</button>
+      <button type="button" class="ps-safe" id="ps-safe" role="switch" aria-checked="false" onclick="psSafe()"><span class="ic" data-pdic="eyeoff"></span>Hide names</button>
     </div>
     <p class="vh" id="ps-live" role="status" aria-live="polite" aria-atomic="true"></p>
   </div>
@@ -11344,7 +11382,9 @@ var QUEUE_DATA = [
   {pos:7, name:'Manjit', legal:'Manjit Kaur Dhillon', pref:'Manjit', age:'66Y', sex:'Female', plan:'Private', card:'private',
    concern:'Lab follow-up', win:'5-7', status:'done', wait:'—', redflag:false, bill:'pri-paid'},
   {pos:8, name:'Korynn', legal:'Korynn Elise Baptiste', pref:'Korynn', age:'29Y', sex:'Female', plan:'Private', card:'private',
-   concern:'Standard visit', win:'5-7', status:'noshow', wait:'—', redflag:false, bill:'pri-review'}
+   concern:'Standard visit', win:'5-7', status:'noshow', wait:'—', redflag:false, bill:'pri-review'},
+  {pos:9, name:'Theo Lindqvist, 51M', legal:'Theo Lindqvist', pref:'Theo', age:'51Y', sex:'Male', plan:'MSP', card:'verified',
+   concern:'Follow up appointment', win:'add', status:'waiting', wait:'0 min', redflag:false, bill:'msp-submit'}
 ];
 /* Daniel's two status sets. Health card says who is paying and whether
    that is settled; billing says where the money is. Billing always names
@@ -11747,7 +11787,7 @@ function renderTopClock(){
 setInterval(renderTopClock, 30000);
 document.addEventListener('DOMContentLoaded', renderTopClock);
 
-var WIN_ORDER = ['8-10','10-2','2-5','5-7'];
+var WIN_ORDER = ['8-10','10-2','2-5','5-7','add'];   /* 'add': Add-ons, beside the call windows (Daniel, 24 Dec: "boom, boom, boom, and then add-ons here") */
 var QV = 'current';
 function currentWin(){
   /* The call windows are BC windows. Reading them off the doctor's own
@@ -11788,8 +11828,8 @@ function renderWinBar(){
 /* 21 Oct (Daniel, video 5: "I wouldn't say 'later today', I would want to know what call window you are referring to. So there's the first, this would be
    the second, and so on"): the queue is grouped by call window, named First, Second ... with its time. */
 var WIN_ORDINAL = ['First','Second','Third','Fourth','Fifth','Sixth'];
-function winName(w){ var i = WIN_ORDER.indexOf(w); return (WIN_ORDINAL[i] || ('Window ' + (i + 1))) + ' call window'; }
-function winTitle(w){ return winName(w) + ' \u00b7 ' + winLabel(w); }
+function winName(w){ if(w === 'add') return 'Add-ons'; var i = WIN_ORDER.indexOf(w); return (WIN_ORDINAL[i] || ('Window ' + (i + 1))) + ' call window'; }
+function winTitle(w){ return w === 'add' ? 'Add-ons' : winName(w) + ' \u00b7 ' + winLabel(w); }
 /* the doctor's own open or closed choice per window; with none, only the current window is open */
 var QWIN_OPEN = {};
 var QWIN_FIN = {};   /* an earlier window's finished visits: folded until the doctor opens them */
@@ -11830,7 +11870,7 @@ function winPick(w){
   QF.win = []; QV = 'current';
   var q = (typeof queueSearch === 'string') ? queueSearch.trim() : '';
   if(!document.querySelector('#queue-body tr.q-win[data-win="' + w + '"]')){
-    if(typeof toast === 'function') toast('No patients in the ' + winName(w).toLowerCase() + ' right now');
+    if(typeof toast === 'function') toast(w === 'add' ? 'No add-ons yet. New patient or Reschedule puts one here' : 'No patients in the ' + winName(w).toLowerCase() + ' right now');
     return;
   }
   qwinSet(w, true);
@@ -11870,7 +11910,7 @@ function renderQueue(){
     if(!q) return true;
     return (r.name+' '+r.concern+' '+concernLine(r)+' '+(r.phn||'')+' '+(r.dob||'')).toLowerCase().indexOf(q) !== -1;
   });
-  var WIN_LABEL = {'8-10':'8:00–10:00','10-2':'10:00–2:00','2-5':'2:00–5:00','5-7':'5:00–7:00'};
+  var WIN_LABEL = {'8-10':'8:00–10:00','10-2':'10:00–2:00','2-5':'2:00–5:00','5-7':'5:00–7:00', add:'Add-ons'};
   /* "Anything red is at the top." */
   rows.sort(function(a,b){ return (b.redflag?1:0) - (a.redflag?1:0); });
   var qSeq = 0;
@@ -11889,6 +11929,7 @@ function renderQueue(){
   var late = function(w){ return today && QV === 'current' && WIN_ORDER.indexOf(w) < cwi; };
   if(today && QV === 'current'){
     WIN_ORDER.slice(0, cwi + 1).some(function(w){ QUEUE_NEXT = rows.filter(function(r){ return r.win === w && isOpen(r); })[0] || null; return QUEUE_NEXT; });
+    if(!QUEUE_NEXT) QUEUE_NEXT = rows.filter(function(r){ return r.win === 'add' && isOpen(r); })[0] || null;   /* the windows are done: the add-ons are next */
   } else {
     QUEUE_NEXT = rows.filter(isOpen)[0] || null;
   }
@@ -12408,7 +12449,7 @@ function callPatient(name){
 /* WIN_TEXT is assigned further down the file than the first render, so the
    labels fall back to their raw keys ('2-5') on first paint. The map lives
    here too, where it cannot be outrun. */
-var WIN_FALLBACK = {'8-10':'8:00\u201310:00','10-2':'10:00\u20132:00','2-5':'2:00\u20135:00','5-7':'5:00\u20137:00'};
+var WIN_FALLBACK = {'8-10':'8:00\u201310:00','10-2':'10:00\u20132:00','2-5':'2:00\u20135:00','5-7':'5:00\u20137:00', add:'Add-ons'};
 function winLabel(w){
   return (typeof WIN_TEXT !== 'undefined' && WIN_TEXT[w]) || WIN_FALLBACK[w] || w;
 }
@@ -12701,7 +12742,7 @@ function rsSave(){
   if(off === here){
     row.win = RS.win; if(statusClosed(row.status)) row.status = 'waiting'; QWIN_OPEN[RS.win] = true;
     renderQueue(); if(row.ptId) ptlStatus(row);
-    toast(who + ' moved to ' + when + (off === 0 ? ' today' : ''));
+    toast(who + ' moved to ' + (RS.win === 'add' ? 'Add-ons' : when) + (off === 0 ? ' today' : ''));
   } else {
     var copy = {}; for(var k in row) if(['ptId', 'viaPortal', 'moved', 'note', 'signed', 'pos'].indexOf(k) < 0) copy[k] = row[k];
     copy.win = RS.win; copy.status = off === 0 ? 'waiting' : 'scheduled'; copy.wait = '—';
@@ -12730,7 +12771,7 @@ renderClaims();
    and see it in a table"). Everything is the design system's: Drawer, Input, DateInput, RadioGroup, Button. Save puts the patient on today's
    day sheet, in the call window chosen, In queue, and shows the row. Demo only: nothing leaves the page. ===== */
 var NP = {v:{}, err:{}};
-var NP_WIN_LABEL = {'8-10':'8:00–10:00', '10-2':'10:00–2:00', '2-5':'2:00–5:00', '5-7':'5:00–7:00'};
+var NP_WIN_LABEL = {'8-10':'8:00–10:00', '10-2':'10:00–2:00', '2-5':'2:00–5:00', '5-7':'5:00–7:00', add:'Add-on'};
 function npField(id, label, extra){
   var p = {label:label, id:'np-' + id, name:id, value:(id !== 'dob' && NP.v[id]) || undefined};   /* DateInput wants a Date; npDecorate puts the typed date back */
   for(var k in (extra || {})) p[k] = extra[k];
@@ -12746,6 +12787,12 @@ function npField(id, label, extra){
   return ['Input', p];
 }
 function npIso(mdy){ var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(mdy || ''); return m ? m[3] + '-' + m[1].padStart(2, '0') + '-' + m[2].padStart(2, '0') : ''; }
+/* the small x in a field empties it: static markup has the button, this gives it its action (24 Dec) */
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('.sv-field__clear'); if(!b || b.closest('sc-date-input,sc-input,sc-search')) return;
+  for(var h = b.parentElement, i = null; h && !(i = h.querySelector('input,textarea')); h = h.parentElement); if(!i || !i.value) return;
+  i.value = ''; i.dispatchEvent(new Event('input', {bubbles:true})); i.dispatchEvent(new Event('change', {bubbles:true})); i.focus();
+});
 function npMdy(iso){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? m[2] + '/' + m[3] + '/' + m[1] : ''; }
 function npRadios(name, label, opts){
   var cur = NP.v[name];
@@ -12772,7 +12819,9 @@ function npHTML(){
     npRadios('sex', 'Sex', [['Female','Female'], ['Male','Male'], ['X','X']]),
     NP.err.sex ? SC.raw(npErrLine(NP.err.sex)) : '',
     npSec('Contact'),
+    SC.raw('<div id="np-fam">' + npFamHTML() + '</div>'),
     npRow(npField('phone', 'Mobile number', {type:'tel', autoComplete:'off'}), npField('email', 'Email (optional)', {type:'email', autoComplete:'off'})),
+    npField('address', 'Home address', {autoComplete:'off'}),
     npSec('Visit'),
     npRadios('win', 'Call window', WIN_ORDER.map(function(w){ return [w, NP_WIN_LABEL[w]]; })),
     npField('concern', 'Reason for visit', {required:true, autoComplete:'off'}));
@@ -12788,6 +12837,7 @@ function npCardLine(){
 function npCardPaint(){ var h = document.getElementById('np-card'); if(h) h.innerHTML = npCardLine(); }
 function npCardCheck(){
   npRead();
+  var mn = npMinor(); if(mn !== !!NP.minor){ NP.minor = mn; if(!NP.fam) npFamPaint(); }   /* a child's birth date asks for the parent */
   var v = NP.v, c = NP.card || (NP.card = {}), phn = (v.phn || '').replace(/\s/g, ''), ok = v.payer !== 'private' && /^9\d{9}$/.test(phn) && npAge(v.dob) !== null, key = ok ? phn + '|' + v.dob : '';
   if(key === (c.key || '')) return;
   clearTimeout(c.t);
@@ -12804,9 +12854,35 @@ function npCardCheck(){
     npCardPaint();
   }, 900);
 }
+/* Daniel, 24 Dec (adding a child: "I just need a way to get this information in here quickly"): find the parent, and their phone, email and address fill
+   in. Under 19 (the age of majority in BC) the form asks for the parent, with an exception the doctor chooses case by case. */
+function npMinor(){ var a = npAge(NP.v.dob); return a !== null && a < 19; }
+function npFamHTML(){
+  var f = NP.fam, minor = npMinor(), esc = csEsc;
+  if(f) return '<div class="np-fam-on">' + SC.html('AvatarCircle', {size:'medium', name:f.legal, decorative:true}) + '<div><b>' + esc(f.legal) + '</b><p>Family account · phone, email and address filled in</p></div>' +
+    SC.html('Button', {variant:'tertiary-main', size:'medium', startIcon:'clear-close-cross'}, 'Remove').replace('<button ', '<button type="button" onclick="npFamSet(null)" title="Take the patient off this family account and clear the details it filled in" ') + '</div>';
+  if(!minor && !NP.famOpen) return SC.html('Button', {variant:'secondary-main', size:'medium', startIcon:'user-add'}, 'Add to a family account').replace('<button ', '<button type="button" id="np-fam-b" onclick="npFamOpen()" title="Find a parent or family member and reuse their phone, email and address" ');
+  var p = {label:minor ? 'Parent or guardian' : 'Family member', id:'np-famq', placeholder:'Name, PHN or phone number', autoComplete:'off'}; if(NP.err.fam) p.error = NP.err.fam;
+  return SC.html('Input', p).replace('<input ', '<input oninput="npFamList(this.value)" ') + '<div id="np-famr" role="group" aria-label="Patients found"></div>' +
+    (minor ? '<div class="np-alone">' + SC.html('Checkbox', {label:'Seen without a parent', id:'np-alone', checked:!!NP.alone}).replace('<input ', '<input onchange="NP.alone=this.checked" ') + scInfoHtml('Choose this case by case, when a young person can consent to this care on their own. The chart shows it beside their age.') + '</div>' : '');
+}
+function npFamPaint(focus){ var h = document.getElementById('np-fam'); if(!h) return; h.innerHTML = npFamHTML(); var f = focus && h.querySelector(focus); if(f) f.focus(); }
+function npFamOpen(){ NP.famOpen = true; npFamPaint('#np-famq'); }
+function npFamList(q){
+  var h = document.getElementById('np-famr'); if(!h) return; var t = psNorm(q), n = q.replace(/\D/g, '');
+  var L = t.length < 2 ? [] : psDir().filter(function(p){ if(p.state || !(p.y && psAge(p.dob) >= 19)) return false; return n.length > 3 ? p.phnD.indexOf(n) > -1 || csVisit(p.key).callback.replace(/\D/g, '').indexOf(n) > -1 : t.split(' ').every(function(w){ return p.parts.some(function(x){ return x.t.indexOf(w) === 0; }); }); }).slice(0, 4);
+  h.innerHTML = L.map(function(p){ return '<button type="button" class="np-fam-r" data-k="' + csEsc(p.key) + '" onclick="npFamSet(this.getAttribute(\'data-k\'))" title="Use this patient’s phone, email and address"><b>' + csEsc(p.legal) + '</b><span>' + csEsc(psFmt(p.dob)) + ' · ' + csEsc(csVisit(p.key).callback || 'No phone') + '</span></button>'; }).join('') ||
+    (t.length < 2 ? '' : '<p class="np-fam-0">No patient found. Check the spelling, or type the contact details below.</p>');
+}
+function npFamSet(key){
+  npRead(); var old = NP.fam && NP.fam.got || {}, p = key && psPerson(key), got = p ? {phone:csVisit(key).callback, email:wnMail(key), address:ptAddr(key)} : {};
+  ['phone', 'email', 'address'].forEach(function(k){ if(!NP.v[k] || NP.v[k] === old[k]) NP.v[k] = got[k] || ''; delete NP.err[k]; var i = document.getElementById('np-' + k); if(i) i.value = NP.v[k]; });
+  NP.fam = p ? {key:key, legal:p.legal, got:got} : null; NP.famOpen = false; NP.alone = false; delete NP.err.fam;
+  npFamPaint(p ? 'button' : '#np-fam-b, #np-famq');
+}
 function npRead(){
   var d = document.getElementById('np-drawer'); if(!d) return;
-  ['first','last','pref','phn','phone','email','concern'].forEach(function(k){ var i = d.querySelector('#np-' + k); if(i) NP.v[k] = i.value.trim(); });
+  ['first','last','pref','phn','phone','email','address','concern'].forEach(function(k){ var i = d.querySelector('#np-' + k); if(i) NP.v[k] = i.value.trim(); });
   var db = d.querySelector('#np-dob'); if(db) NP.v.dob = npMdy(db.value);
   ['sex','payer','win'].forEach(function(k){ var c = d.querySelector('input[name="np-' + k + '"]:checked'); if(c) NP.v[k] = c.value; });
 }
@@ -12867,17 +12943,18 @@ function npSave(){
   if(v.payer !== 'private'){ var phn = (v.phn || '').replace(/\s/g, ''); if(!phn) e.phn = 'Enter the 10-digit PHN from their BC health card'; else if(!/^9\d{9}$/.test(phn)) e.phn = 'A BC PHN is 10 digits and starts with 9'; }
   if(v.phone && v.phone.replace(/\D/g, '').length < 10) e.phone = 'Enter a 10-digit number';
   if(v.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) e.email = 'Check the email address';
+  if(npMinor() && !NP.fam && !NP.alone) e.fam = 'Find the parent or guardian, or choose “Seen without a parent”';
   if(!v.concern) e.concern = 'Say why they’re booking';
   NP.err = e;
-  var bad = ['phn','dob','first','last','sex','phone','email','concern'].filter(function(k){ return e[k]; });
-  if(bad.length){ npRender(bad[0] === 'sex' ? 'np-sex' : 'np-' + bad[0]); if(bad[0] === 'sex'){ var r = document.querySelector('input[name="np-sex"]'); if(r) r.focus(); } return; }
+  var bad = ['phn','dob','first','last','sex','fam','phone','email','concern'].filter(function(k){ return e[k]; });
+  if(bad.length){ npRender(bad[0] === 'sex' ? 'np-sex' : bad[0] === 'fam' ? 'np-famq' : 'np-' + bad[0]); if(bad[0] === 'sex'){ var r = document.querySelector('input[name="np-sex"]'); if(r) r.focus(); } return; }
   var sx = v.sex === 'Female' ? 'F' : (v.sex === 'Male' ? 'M' : 'X');
   var name = v.first + ' ' + v.last + ', ' + age + sx, n = 2;
   while(QUEUE_DATA.some(function(r){ return r.name === name; })) name = v.first + ' ' + v.last + ' (' + (n++) + '), ' + age + sx;
   var priv = v.payer === 'private';
   QUEUE_DATA.push({pos:QUEUE_DATA.length + 1, name:name, legal:v.first + ' ' + v.last, pref:v.pref || v.first, age:age + 'Y', sex:v.sex === 'X' ? 'X' : v.sex,
     plan:priv ? 'Private' : 'MSP', card:priv ? 'private' : NP.card && NP.card.st === 'ok' ? 'verified' : 'pending',   /* Daniel 16 Nov: a new card is Not yet checked until MSP answers */
-    phn:priv ? '' : v.phn.replace(/\s/g, ''), dob:v.dob, phone:v.phone || '', email:v.email || '',
+    phn:priv ? '' : v.phn.replace(/\s/g, ''), dob:v.dob, phone:v.phone || '', email:v.email || '', address:v.address || '', family:NP.fam ? NP.fam.legal : '', alone:npMinor() && !NP.fam,
     concern:v.concern, win:v.win || '8-10', status:'waiting', wait:'0 min', redflag:false, isNew:true});
   var pd = priv ? '' : v.phn.replace(/\D/g, '');
   PT_CHART[name] = {phn:priv ? '—' : pd.slice(0, 4) + ' ' + pd.slice(4, 7) + ' ' + pd.slice(7), pharm:''};   /* the chart's PHN line */
@@ -14363,7 +14440,7 @@ var INBOX_ITEMS = [
     status:'received', lab:'BC Cancer Screening', kind:'screening',
     outcome:'Positive — refer for colonoscopy', outcomeOk:false, recall:'Referral required within 60 days', program:'BC Colon Screening' },
 
-  { patient:'Carol-Anne Feldman', age:'44F', phn:'9650 849 225', dob:'01-04-1982', type:'Imaging', panel:'MRI lumbar spine', received:'Today, 8:02 AM', ago:'1h',
+  { patient:'Carol-Anne Feldman', age:'44F', phn:'9650 912 407', dob:'12-06-1982', type:'Imaging', panel:'MRI lumbar spine', received:'Today, 8:02 AM', ago:'1h',
     status:'received', lab:'Eagle Ridge Imaging',
     impression:'L4–L5 disc protrusion with right nerve root contact. No cord compression.', abnormal:true },
 
@@ -15800,9 +15877,9 @@ function caNext(){
   var paint = function(){ w.innerHTML = '<span class="ca-mark" aria-hidden="true">' + caIc('ai', 15) + '</span><div class="ca-bd"><ul class="ca-think">' + steps.map(function(s, j){ return '<li>' + (j < i ? '<span class="ok">' + caIc('check-circle', 14) + '</span>' : '<span class="dot"' + (j > i ? ' style="animation:none;border-top-color:var(--line)"' : '') + '></span>') + csEsc(s) + '</li>'; }).join('') + '</ul></div>'; };
   paint(); aiScroll();
   var tm = setInterval(function(){ i++; if(i < 3){ paint(); return; } clearInterval(tm);
-    CA.cards[id] = {q:'Who is next?', src:[['Simple chart', 'Today\'s day sheet', 'Call window ' + (r.win || ''), firstLast(r.name) + ' is first in the queue']].concat(crit ? [['Lab results', 'Troponin I 0.42 µg/L, critical', 'Today 7:50 a.m.', ''], ['Intake', 'Chest pressure on exertion for 3 days, eased by rest', 'This morning', '']] : [['Intake', smText(r.concern || ''), 'This morning', '']])};
+    CA.cards[id] = {q:'Who is next?', src:[['Simple chart', 'Today\'s day sheet', r.win === 'add' ? 'Add-ons' : 'Call window ' + (r.win || ''), firstLast(r.name) + ' is first in the queue']].concat(crit ? [['Lab results', 'Troponin I 0.42 µg/L, critical', 'Today 7:50 a.m.', ''], ['Intake', 'Chest pressure on exertion for 3 days, eased by rest', 'This morning', '']] : [['Intake', smText(r.concern || ''), 'This morning', '']])};
     var nm = csEsc(r.legal || firstLast(r.name)), age = [String(r.age || '').replace(/Y$/, ''), fem ? 'Female' : /^m/i.test(String(r.sex || '')) || /M$/.test(r.name) ? 'Male' : ''].filter(Boolean).join(' · ');
-    w.innerHTML = '<span class="ca-mark" aria-hidden="true">' + caIc('ai', 15) + '</span><div class="ca-bd"><p class="ca-lead"><b>' + nm + '</b> is next' + (r.win ? ', from the ' + csEsc(String(r.win).replace('-', '–')) + ' call window' : '') + '.</p>' +
+    w.innerHTML = '<span class="ca-mark" aria-hidden="true">' + caIc('ai', 15) + '</span><div class="ca-bd"><p class="ca-lead"><b>' + nm + '</b> is next' + (r.win === 'add' ? ', an add-on' : r.win ? ', from the ' + csEsc(String(r.win).replace('-', '–')) + ' call window' : '') + '.</p>' +
       '<div class="ca-card">' + caRow('<span style="display:flex;align-items:center;gap:8px">' + SC.html('AvatarCircle', {name:r.legal || firstLast(r.name), size:'medium', decorative:true}) + '<span>' + nm + '<span class="s" style="font-weight:400">' + csEsc(age) + '</span></span></span>', '', '') +
         caRow('Here for', csEsc(smText((typeof concernLine === 'function' ? concernLine(r) : '') || r.concern || '')), '') +
         (crit ? caRow('Needs attention', 'Troponin I 0.42 µg/L, critical, and new atrial fibrillation on today\'s electrocardiogram. Not reviewed yet.', caTag('error', 'Critical')) : '') + '</div>' +
@@ -20550,7 +20627,7 @@ function setChartVer(v){
   var t=document.getElementById('pcv-'+v); if(t) t.classList.add('active');
   document.querySelectorAll('.ver-switch button').forEach(function(b){ b.classList.toggle('active', b.dataset.ver===v); });
 }
-var WIN_TEXT = {'8-10':'8:00\u201310:00','10-2':'10:00\u20132:00','2-5':'2:00\u20135:00','5-7':'5:00\u20137:00'};
+var WIN_TEXT = {'8-10':'8:00\u201310:00','10-2':'10:00\u20132:00','2-5':'2:00\u20135:00','5-7':'5:00\u20137:00', add:'Add-ons'};
 function openChart(name){
   if(typeof DICT !== 'undefined' && DICT && DICT.on) dictStop();   /* dictation never carries into another patient's note */
   var r = QUEUE_DATA.find(function(x){ return x.name===name; }); if(!r) return;
@@ -21183,12 +21260,26 @@ function vswGo(e, a){
 var PT_CHART = {
   'Gloria Mcdonald, 74F':      {phn:'9650 115 886', pharm:'Lincoln Pharmacy, Coquitlam'},
   'Andrey Abushakhmanov, 24M': {phn:'9650 724 614', pharm:'London Drugs, Burnaby'},
-  'Carol-Anne Feldman, 44F':   {phn:'9650 849 225', pharm:'Lincoln Pharmacy, Coquitlam'},
+  'Carol-Anne Feldman, 44F':   {phn:'9650 912 407', pharm:'Lincoln Pharmacy, Coquitlam'},
   'Behdis Maleki, 35F':        {phn:'9650 333 502', pharm:'Save-On-Foods Pharmacy, Kamloops'},
   'K Arli Eyre, 41':           {phn:'9650 912 170', pharm:''},
   'Greg':                      {phn:'9650 441 207', pharm:'Shoppers Drug Mart, Burnaby'},
   'Manjit':                    {phn:'9650 618 334', pharm:'London Drugs, Surrey'},
-  'Korynn':                    {phn:'9650 507 961', pharm:''}
+  'Korynn':                    {phn:'9650 507 961', pharm:''},
+  'Theo Lindqvist, 51M':       {phn:'9650 274 903', pharm:'London Drugs, Burnaby'}
+};
+/* Daniel, 24 Dec ("I want all that on the new portal ... it can't be hidden"; "Where's his address?"): the chart shows how to reach the patient and
+   the pharmacy, in full. DEMO DATA: invented streets, and 555 numbers. */
+var PHARMACIES = {
+  'Lincoln Pharmacy, Coquitlam':      {tel:'604-555-0151', fax:'604-555-0152', addr:'240 Lincoln Avenue, Coquitlam, BC V3B 0A4'},
+  'London Drugs, Burnaby':            {tel:'604-555-0153', fax:'604-555-0154', addr:'68 Holly Street, Burnaby, BC V5H 0A2'},
+  'London Drugs, Coquitlam':          {tel:'604-555-0156', fax:'604-555-0157', addr:'15 Heron Way, Coquitlam, BC V3B 0A6'},
+  'London Drugs, Richmond':           {tel:'604-555-0158', fax:'604-555-0159', addr:'310 Tern Road, Richmond, BC V6Y 0A3'},
+  'London Drugs, Surrey':             {tel:'604-555-0161', fax:'604-555-0162', addr:'77 Willow Road, Surrey, BC V3T 0A5'},
+  'Main Street Pharmacy, Vancouver':  {tel:'604-555-0199', fax:'604-555-0165', addr:'100 Main Street, Vancouver, BC V5T 0A1'},
+  'Save-On-Foods Pharmacy, Kamloops': {tel:'250-555-0166', fax:'250-555-0167', addr:'402 River Street, Kamloops, BC V2C 0A7'},
+  'Shoppers Drug Mart, Burnaby':      {tel:'604-555-0168', fax:'604-555-0169', addr:'125 Maple Crescent, Burnaby, BC V5C 0A9'},
+  'Shoppers Drug Mart, Surrey':       {tel:'604-555-0173', fax:'604-555-0174', addr:'9 Cedar Road, Surrey, BC V3S 0A8'}
 };
 function ptChart(name){ return PT_CHART[name] || {phn:'—', pharm:''}; }
 
@@ -22230,7 +22321,16 @@ var RX_QUICK = [
   {label:'Urinary tract infection', key:'nitrofurantoin-100', days:5}
 ];
 /* demo addresses for the pad (invented, like the patients) */
-var RX_ADDR = {'Gloria Mcdonald, 74F':'88 Cedar Lane, Coquitlam, BC', 'Greg':'212 Maple Crescent, Burnaby, BC', 'Behdis Maleki, 35F':'1406 Birch Street, Surrey, BC', 'Manjit':'35 Alder Road, Kamloops, BC'};
+var RX_ADDR = {'Gloria Mcdonald, 74F':'88 Cedar Lane, Coquitlam, BC V3B 0B1', 'Andrey Abushakhmanov, 24M':'17 Spruce Avenue, Burnaby, BC V5H 0B2', 'Carol-Anne Feldman, 44F':'306 Larch Street, Coquitlam, BC V3K 0B3',
+  'Behdis Maleki, 35F':'1406 Birch Street, Kamloops, BC V2C 0B4', 'K Arli Eyre, 41':'52 Arbutus Road, Langford, BC V9B 0B5', 'Greg':'212 Maple Crescent, Burnaby, BC V5C 0B6', 'Manjit':'35 Alder Road, Surrey, BC V3T 0B7',
+  'Korynn':'8 Harbour Street, Victoria, BC V8V 0B8', 'Theo Lindqvist, 51M':'41 Juniper Street, Burnaby, BC V5G 0B9', 'Julia Walker, 58F':'200 Sample Avenue, Vancouver, BC V5T 0A2'};
+/* a patient added today keeps the address typed in; the other charts get an invented street in their recorded city */
+function ptAddr(name){
+  var r = QUEUE_DATA.filter(function(x){ return x.name === name; })[0] || {}; if(r.address != null) return r.address; if(RX_ADDR[name]) return RX_ADDR[name]; if(r.isNew) return '';
+  var p = psPerson(name); if(!p || !p.city) return '';
+  var n = 0; String(name).split('').forEach(function(c){ n = (n * 31 + c.charCodeAt(0)) % 9973; });
+  return (n % 380 + 11) + ' ' + ['Birch Street', 'Willow Road', 'Alder Lane', 'Spruce Avenue', 'Larch Street'][n % 5] + ', ' + p.city + ', BC';
+}
 var RX_IND = {htn:'High blood pressure', dm:'Type 2 diabetes', lipid:'Cholesterol', thyroid:'Underactive thyroid', mood:'Depression', sleep:'Sleep', pain:'Pain',
   uti:'Infection', iron:'Iron deficiency', bone:'Osteoporosis', cv:'Heart and stroke prevention', coldsore:'Cold sores', gi:'Stomach acid', chest:'Chest infection'};
 /* Daniel, 31 Oct: "PharmaNet live", "Uploaded file", "Patient only" */
@@ -23672,6 +23772,12 @@ function csOnChart(){ var s = document.getElementById('screen-patientchart'); re
 
 /* ---------- this-visit state, per patient ----------
    DEMO VALUES: v2 has no consent or callback data, so these are invented for the demo (555-01xx is a fictional number range). */
+function ptTel(t){ var d = String(t || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''); return d.length === 10 ? d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6) : String(t || ''); }
+/* one number per patient: today's sheet 0110 and up, everyone else 0120 and up; the patient portal's example patient keeps her own */
+function ptDemoTel(name, i){
+  if(/^Julia Walker/.test(name)) return '604-555-0142';
+  var k = PS_OFF.map(function(o){ return o.name; }).indexOf(name); return k > -1 ? '604-555-01' + (20 + k) : QUEUE_DATA[i] && QUEUE_DATA[i].name === name ? '604-555-01' + (10 + i) : '';
+}
 function csVisit(name){
   if(CS.visit[name]) return CS.visit[name];
   var i = Math.max(0, QUEUE_DATA.map(function(x){ return x.name; }).indexOf(name));
@@ -23680,7 +23786,7 @@ function csVisit(name){
      primarily clinical." Only the phone line, the callback and consent are kept. Consent is the one check that gates Sign off. */
   return (CS.visit[name] = {
     consent: L ? 'On file, ' + csShort(L.date) : '',
-    mode:'Phone', callback:'604-555-01' + String(10 + i)
+    mode:'Phone', callback:(QUEUE_DATA[i] && QUEUE_DATA[i].name === name && QUEUE_DATA[i].isNew) ? ptTel(QUEUE_DATA[i].phone) : ptDemoTel(name, i)
   });
 }
 /* Daniel, 12 Oct: "we can remove all of this" (the This visit block: phone, callback, consent). "We would know this information."
@@ -23730,10 +23836,14 @@ function csRenderSnap(name){
      no divider. Daniel, 4 Nov: the PHN, the allergies and the pharmacy stay here. cv2HdFit shortens the pharmacy first; an allergy is never cut. */
   var ph = ptPharm(name), cm = ph.lastIndexOf(', '), hf = function(cls, icon, html, tip){ return '<span class="hf ' + cls + '"' + (tip ? ' data-tt="' + csEsc(tip) + '"' : '') + '>' + (icon && window.SC && SC.icon ? SC.icon(icon, {size:16}) : '') + html + '</span>'; };
   var alAll = AL.chart.concat(AL.pending).map(function(x){ return x.label + ' (' + x.rx + ')'; });
-  if(sub) sub.innerHTML = hf('', '', csEsc([age, r.sex || 'Sex not recorded'].filter(Boolean).join(', '))) + hf('', '', full === 'Not recorded' ? 'No PHN on file' : 'PHN ' + full) +
-    (nk ? hf('hf-ok', 'check-circle', 'No known drug allergies')
+  /* Daniel, 24 Dec: birth date, PHN, phone, email, address and the pharmacy are on the details line under the name (ptdPaint), always in view, and
+     the allergy sits after Sign off ("Right there. That's where it belongs, like in this little row") */
+  var ptd = typeof cv2On === 'function' && cv2On(), who = hf('', '', csEsc([age, r.sex || 'Sex not recorded'].filter(Boolean).join(', ')) + (r.family ? ' · family of ' + csEsc(r.family) : r.alone ? ' · seen without a parent' : ''));
+  var alg = (nk ? hf('hf-ok', 'check-circle', 'No known drug allergies')
       : '<span class="hf hf-al" role="group" aria-label="Allergies: ' + csEsc(alAll.join(', ') || 'not recorded') + '">' + SC.html('Tag', {color:'warning', startIcon:'warning'}, alAll.length ? alAll.slice(0, 1).join('') + (alAll.length > 1 ? ' and ' + (alAll.length - 1) + ' more' : '') : 'Allergies not recorded').replace('<span ', '<span data-tt="' + csEsc(alAll.length ? 'Allergies: ' + alAll.join(', ') + (AL.pending.length ? '. Not yet on the chart list' : '') : 'Ask the patient and record their allergies') + '" ') +
-        AL.pending.slice(0, 1).map(function(x){ return scIconBtn({icon:'add', js:'ptAllergyAdd(' + x.idx + ')', title:'Add ' + x.label + ' to the chart allergies'}); }).join('') + '</span>') +
+        AL.pending.slice(0, 1).map(function(x){ return scIconBtn({icon:'add', js:'ptAllergyAdd(' + x.idx + ')', title:'Add ' + x.label + ' to the chart allergies'}); }).join('') + '</span>');
+  if(ptd) ptdPaint(name, alg); else ptdHide();
+  if(sub) sub.innerHTML = ptd ? who : who + hf('', '', full === 'Not recorded' ? 'No PHN on file' : 'PHN ' + full) + alg +
     hf('hf-ph', 'location', '<span class="hf-t">' + csEsc(ph ? (cm > 0 ? ph.slice(0, cm) : ph) : 'No pharmacy on file') + (cm > 0 ? '<span class="hf-c">' + csEsc(ph.slice(cm)) + '</span>' : '') + '</span>', ph ? 'Pharmacy: ' + ph : 'No pharmacy on file');
   var gb = document.getElementById('cs-goes'); if(!gb){ gb = document.createElement('span'); gb.id = 'cs-goes'; var nm0 = document.querySelector('#pcv-c .cs-nmrow .vc-nm'); if(nm0) nm0.after(gb); }
   if(gb){ var gp = r.legal && r.pref && r.legal.split(' ')[0] !== r.pref ? r.pref : ''; gb.hidden = !gp; gb.textContent = gp ? '“' + gp + '”' : ''; gb.setAttribute('data-tt', gp ? 'Goes by ' + gp : ''); }
@@ -23872,7 +23982,30 @@ function ecgLine(it){ return csEsc((it && it.interp) || traceFlag(it)); }
    row reads Critical with the red critical icon, and the header counts it as critical. Display only: the item's tier stays labTier's/csNAItems' (the
    critical bar, the checklist and Home read a lab value from crit items), and Current is unchanged. */
 function naSevTier(x){ return x && x.ecg && typeof cv2On === 'function' && cv2On() ? 'crit' : x.tier; }
+/* Daniel, 24 Dec (the results in the chart: "I want this displayed like the inbox"): the chart's rows are the inbox's rows without the patient, built from
+   the same cells: the report with every value and its range, the flag, when it was collected and received, Open report */
+function criRow(o){
+  return '<div class="cri-row' + (o.lv ? ' cri-' + o.lv : '') + '"><div class="ri-in">' + o.rep + '</div><div class="cri-fl ri-in">' + o.flag + '</div><div class="cri-wh ri-in">' + o.when + '</div><div class="cri-go">' +
+    SC.html('Button', {variant:'secondary-main', size:'medium', startIcon:'eye-on'}, o.label || 'Open report').replace('<button ', '<button onclick="' + scEsc(o.js) + '" aria-haspopup="dialog" title="' + csEsc(o.title || 'Open the full report and sign it off') + '" ') + '</div></div>';
+}
+function criWhen(rec, by){
+  var m = /^(Today|Yesterday), (.+)$/.exec(rec || ''), d = new Date(); if(m && m[1] === 'Yesterday') d.setDate(d.getDate() - 1);
+  var t = m && /(\d{1,2}):(\d{2}) (AM|PM)/.exec(m[2]);
+  var w = t ? d.getFullYear() + '/' + d.toLocaleDateString('en-US', {month:'short'}) + '/' + ('0' + d.getDate()).slice(-2) + ' ' + ('0' + ((+t[1] % 12) + (t[3] === 'PM' ? 12 : 0))).slice(-2) + ':' + t[2] : rec;
+  return '<div class="ri-when"><span data-tt="Received">' + csEsc(w || '') + '</span>' + (by ? '<span class="ri-by">' + csEsc(by) + '</span>' : '') + '</div>';
+}
+function criResult(x){
+  var it = x.it, q = RI_ROWS.filter(function(r){ return r.bat && riIx(r) === x.idx; })[0], js = 'naRev(' + x.idx + ',this)';
+  if(q) return criRow({lv:riFlag(q), rep:riLines(q), flag:riFlagCell(q), when:riDates(riWhen(q)), js:js});
+  var crit = x.ecg && naSevTier(x) === 'crit', tst = (it.tests || []).map(function(t){ var f = lrFlag(t.f, t.v), up = /high/.test(t.f || ''), low = /low/.test(t.f || ''), v = csEsc(t.v + (t.u ? ' ' + t.u : '')) + (up ? ' ↑' : low ? ' ↓' : '');
+    return '<div class="ri-o ' + (f.crit ? 'ri-fc' : f.alert ? 'ri-fw' : 'ri-fa') + '"><span class="ri-v ri-vg"><span class="ri-vn">' + csEsc(t.n) + '</span><span class="ri-vv"><span class="ri-nb">' + (up || low ? '<b class="ri-b">' + v + '</b>' : v) + '</span>' + (t.ref ? ' <span class="ri-rg">(' + csEsc(t.ref) + ')</span>' : '') + '</span></span></div>'; }).join('');
+  var txt = x.ecg ? ecgLine(it) : csEsc(it.impression || it.outcome || '');
+  return criRow({lv:crit || x.lv === 'crit' ? 'critical' : x.lv === 'alert' ? 'alert' : '', js:js, when:criWhen(it.received, it.lab),
+    rep:'<div class="ri-sect"><div class="ri-cat">' + csEsc(it.panel) + '</div>' + (txt ? '<p class="cri-t">' + txt + '</p>' : '') + tst + '</div>',
+    flag:crit || x.lv === 'crit' ? SC.html('Tag', {color:'error', startIcon:'error'}, 'Critical') : x.lv === 'alert' ? SC.html('Tag', {color:'warning', startIcon:'warning'}, 'Alert') : x.abn ? '<span class="ri-ab">Abnormal</span>' : ''});
+}
 function csNARowV2(x, related, also){
+  if(typeof cv2On === 'function' && cv2On()){ CS.naRows = CS.naRows || {}; if(x.tier !== 'info' || !CS.naRows[x.idx]) CS.naRows[x.idx] = {x:x, also:also || []}; return criResult(x); }
   var sev = naSevTier(x), T = CS_TIER[x.lv === 'alert' ? 'alert' : sev], it = x.it, t = x.test;
   var mk = x.idx + '-' + (t ? String(t.n).replace(/[^a-z0-9]/gi,'') : 'abn');
   var val, up = t && (t.f || '').indexOf('high') > -1, low = t && (t.f || '').indexOf('low') > -1;
@@ -28285,7 +28418,7 @@ function pcSplitOpen(caret){
    ============================================================ */
 var WN = {}, WN_SUBJ = 'Please update your phone number';
 function wnMail(name){
-  var r = (typeof QUEUE_DATA !== 'undefined' ? QUEUE_DATA : []).filter(function(x){ return x.name === name; })[0] || {}; if(r.isNew || r.email) return r.email || '';
+  var r = (typeof QUEUE_DATA !== 'undefined' ? QUEUE_DATA : []).filter(function(x){ return x.name === name; })[0] || {}; if(r.isNew || r.email != null) return r.email || '';
   return /^Behdis/.test(name) ? '' : csBase(name).toLowerCase().replace(/[^a-z]+/g, '.').replace(/^\.|\.$/g, '') + '@example.com';
 }
 function wnNum(name){ return WN[name] && WN[name].next || csVisit(name).callback; }
@@ -32332,6 +32465,53 @@ function cv2Mount(){
   if(snap) snap.insertBefore(CV2.meta, clk || acts || null);
 }
 /* the patient's name and details ride in the top bar, beside the search, on wide screens (the chart's own header row goes) */
+/* ---------- the details line and its form (Daniel, 24 Dec) ---------- */
+var PTD = null;
+function ptdNode(){ if(!PTD){ PTD = document.createElement('section'); PTD.id = 'pt-facts'; PTD.setAttribute('aria-label', 'Patient details'); } return PTD; }
+function ptdHide(){ ['pt-facts', 'cv2-alg'].forEach(function(id){ var e = document.getElementById(id); if(e) e.hidden = true; }); }
+/* above the steps; in a narrow window, where the name has its own row, under the name */
+function ptdPlace(){
+  var e = ptdNode(), v = v2El('v2'), hd = v2El('cv2-hd'), top = document.body.classList.contains('pt-top'); if(!v || !v.parentNode) return;
+  if(top){ if(e.nextSibling !== v) v.parentNode.insertBefore(e, v); }
+  else if(hd && e.parentNode !== hd) hd.appendChild(e);
+}
+function ptdPaint(name, alg){
+  var e = ptdNode(), r = csRow() || {}, p = psPerson(name) || {}, phn = ptChart(name).phn, dob = p.dob || npIso(r.dob), ad = ptAddr(name).split(', '), ph = ptPharm(name), P = PHARMACIES[ph], tel = csVisit(name).callback, mail = wnMail(name);
+  var ln = function(t, tip){ return '<p' + (tip ? ' data-tt="' + csEsc(tip) + '"' : '') + '>' + t + '</p>'; }, none = function(t){ return '<span class="none">' + t + '</span>'; };
+  var box = function(ic, a, b, c){ return '<div class="pdl ' + (c || '') + '">' + SC.icon(ic, {size:20}) + '<div>' + a + b + '</div></div>'; };
+  var d = dob ? new Date(dob + 'T12:00') : null;
+  e.innerHTML = box('user', ln('Born ' + (d ? d.getDate() + ' ' + d.toLocaleDateString('en-US', {month:'long'}) + ' ' + d.getFullYear() : 'date not recorded')), ln(phn && phn !== '—' ? 'PHN ' + csEsc(psPhn(phn)) : none('No PHN on file'))) +
+    box('phone', ln(tel ? csEsc(tel) : none('No phone on file')), ln(mail ? csEsc(mail) : none('No email on file'))) +
+    box('home', ln(ad[0] ? csEsc(ad[0]) : none('No address on file')), ad.length > 1 ? ln(csEsc(ad.slice(1).join(', '))) : '') +
+    box('location', ln(ph ? '<b>' + csEsc(ph) + '</b>' + (P ? ' · ' + csEsc(P.addr.split(', ')[0]) : '') : none('No pharmacy on file')), P ? ln('Phone ' + P.tel + ' · Fax ' + P.fax) : '', 'pdl-ph') +
+    '<div class="pdl-ed">' + scIconBtn({icon:'edit', js:'ptdOpen()', title:'Change the phone, email, address or pharmacy'}) + '</div>';
+  e.hidden = false; ptdPlace();
+  var nav = v2El('cv2-nav'), hd = v2El('v2-head'), a = document.getElementById('cv2-alg'); if(!a){ a = document.createElement('div'); a.id = 'cv2-alg'; }
+  a.innerHTML = alg; a.hidden = false; if(nav && hd && hd.parentNode === nav && hd.nextSibling !== a) nav.insertBefore(a, hd.nextSibling);
+}
+function ptdOpen(){
+  var name = PC_CURRENT, r = csRow(); if(!r) return;
+  var host = document.getElementById('ptd-host'); if(!host){ host = document.createElement('div'); host.id = 'ptd-host'; document.body.appendChild(host); }
+  host.innerHTML = SC.html('Drawer', {id:'ptd-drw', title:'Patient details', description:r.legal || csBase(name), primaryAction:{label:'Save', id:'ptd-save', title:'Save these details in the chart'}, secondaryAction:{label:'Cancel', id:'ptd-x'}},
+    ['Input', {label:'Mobile number', id:'ptd-tel', type:'tel', autoComplete:'off', value:csVisit(name).callback || undefined}],
+    ['Input', {label:'Email', id:'ptd-mail', type:'email', autoComplete:'off', value:wnMail(name) || undefined}],
+    ['Input', {label:'Home address', id:'ptd-addr', autoComplete:'off', value:ptAddr(name) || undefined}],
+    SC.raw(scDdHtml('ptd-ph', 'Pharmacy', [{value:'', label:'No pharmacy on file'}].concat(Object.keys(PHARMACIES).map(function(k){ return {value:k, label:k}; })), ptPharm(name), '')));
+  scDdAuto(host);
+  var d = document.getElementById('ptd-drw');
+  var err = function(id, msg){ var i = document.getElementById(id); toast(msg, 'warning'); i.setAttribute('aria-invalid', 'true'); i.focus(); };
+  d.addEventListener('click', function(ev){
+    var b = ev.target.closest('button'); if(ev.target === d || b && (b.id === 'ptd-x' || b.getAttribute('aria-label') === 'Close')) return d.close(); if(!b || b.id !== 'ptd-save') return;
+    var g = function(id){ return document.getElementById(id).value.trim(); }, tel = g('ptd-tel'), mail = g('ptd-mail'), n = tel.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+    if(tel && n.length !== 10) return err('ptd-tel', 'Write the number with its area code');
+    if(mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return err('ptd-mail', 'Check the email address');
+    if(ptTel(tel) !== csVisit(name).callback){ csVisit(name).callback = ptTel(tel); if(typeof WN !== 'undefined' && WN[name]) delete WN[name]; }
+    r.email = mail; r.address = g('ptd-addr');
+    var ph = document.getElementById('ptd-ph-v').value; (PT_CHART[name] = PT_CHART[name] || {phn:'—'}).pharm = ph; if(typeof RX_STATE !== 'undefined' && RX_STATE[name]) RX_STATE[name].pharm = ph;
+    d.close(); csRenderSnap(name); wnPaint(name); toast('Patient details saved');
+  });
+  d.showModal();
+}
 function cv2TopSync(){
   var tb = document.querySelector('.topbar'), sc = document.getElementById('screen-patientchart'); if(!tb || !sc) return;
   var on = typeof cv2On === 'function' && cv2On() && sc.classList.contains('active') && scVW() >= 1260;   /* 29 Nov: under 1260 the name had no room beside the search and was covered; it takes its own row */
@@ -32362,6 +32542,7 @@ function cv2TopSync(){
     st.setProperty('--tb-r', Math.round(scVW() - (rt ? rt.getBoundingClientRect().left : r.right) + 24) + 'px');
   }
   var psT = document.getElementById('ps-tb'); if(psT){ if(!psT.dataset.ph) psT.dataset.ph = psT.getAttribute('placeholder') || ''; psT.setAttribute('placeholder', on ? 'Search patients' : psT.dataset.ph); }   /* the chart's search is short: its words fit it */
+  if(document.getElementById('pt-facts')) ptdPlace();
   cv2HdFit();
   if(typeof v2Fit === 'function') v2Fit();
 }
@@ -32389,7 +32570,7 @@ function cv2CallsHome(){
   if(calls && calls.parentNode) calls.parentNode.removeChild(calls);
 }
 function cv2Unmount(){
-  cv2CallsHome(); document.body.classList.remove('pt-top');
+  ptdHide(); cv2CallsHome(); document.body.classList.remove('pt-top');
   if(CV2.meta && CV2.meta.parentNode) CV2.meta.parentNode.removeChild(CV2.meta);
   var ck = v2El('cv2-chk'); if(ck) ck.remove();   /* physician pass B2: the checklist is Version 2's */
   cv2Drawer(false, true);
@@ -32438,18 +32619,19 @@ function cv2Sync(){
   if(CV2.meta.getAttribute('data-h') !== h){ CV2.meta.innerHTML = h; CV2.meta.setAttribute('data-h', h); paintPd(CV2.meta); }
 }
 /* Needs attention: one quiet column header over the dense rows (decorative: each row's cells carry their own words for a screen reader) */
+var CRI_COLS = '<span>Report</span><span>Flag</span><span>Collected / Received</span><span></span>';
 function cv2NaCols(){
   ['vc-alerts', 'vc-signoff'].forEach(function(id){
-    var el = v2El(id); if(!el || el.hidden || !el.querySelector('.vca-row')) return;
+    var el = v2El(id); if(!el || el.hidden || !el.querySelector('.cri-row')) return;
     if(el.querySelector('.cv2-na-cols')) return;
     var d = document.createElement('div'); d.className = 'cv2-na-cols'; d.setAttribute('aria-hidden', 'true');
-    d.innerHTML = '<span>Severity</span><span>Finding</span><span>Reference</span><span>Received</span><span></span>';
+    d.innerHTML = CRI_COLS;
     var h = el.querySelector(':scope > .cs-h3'); el.insertBefore(d, h ? h.nextSibling : el.firstChild);
   });
 }
 function cv2GoAlerts(){
   v2Tab('review', false);
-  setTimeout(function(){ var b = document.querySelector(':is(#vc-alerts,#vc-signoff) .cs-side :is(.btn,.cv2-na-go)'); if(b) b.focus({preventScroll:true}); }, 60);
+  setTimeout(function(){ var b = document.querySelector(':is(#vc-alerts,#vc-signoff) .cri-go button'); if(b) b.focus({preventScroll:true}); }, 60);
 }
 
 /* ---------- right: the patient context. Allergies and Previous encounters join the existing sections (same data, nothing new) ---------- */
@@ -33017,7 +33199,8 @@ var PS_PEOPLE = {
   'K Arli Eyre, 41':           {dob:'1985-02-14', city:'Langford',  ph:'3307', addr:'a5'},
   'Greg':                      {dob:'1968-09-03', city:'Burnaby',   ph:'8814', addr:'a6'},
   'Manjit':                    {dob:'1960-04-22', city:'Surrey',    ph:'6402', addr:'a7'},
-  'Korynn':                    {dob:'1996-12-01', city:'Victoria',  ph:'1975', addr:'a8'}
+  'Korynn':                    {dob:'1996-12-01', city:'Victoria',  ph:'1975', addr:'a8'},
+  'Theo Lindqvist, 51M':       {dob:'1975-05-06', city:'Burnaby',   ph:'0118', addr:'a9'}
 };
 /* patients who are not on today's day sheet: the earlier and later day sheets (OTHER_DAYS), then the invented ones that show each state.
    seen: the day sheet they were on (-2, -1) or are booked on (+1, +2). state: inactive | deceased | duplicate. panel 'other': not on your panel. */
@@ -33314,7 +33497,7 @@ function psBody(){
   var top = PS.mode === 'degraded' ? '<p class="ps-note">' + psIc('alert') + '<span>Cedar is unavailable. Exact name, PHN and date of birth searches still work.</span></p>' : '';
   if(!raw.trim()){
     if(clues) clues.innerHTML = '';
-    if(PS.safe) return top + psState('eyeoff', 'Safe mode is on', 'Suggestions and recent patients are hidden. Enter a full PHN, or a full name and date of birth, then press Enter.');
+    if(PS.safe) return top + psState('eyeoff', 'Names are hidden', 'Suggestions and recent patients do not show. Enter a full PHN, or a full name and date of birth, then press Enter.');
     var rec = psDir().filter(function(p){ return p.recent && p.chart; }).sort(function(a, b){ return PS.recent.indexOf(a.key) - PS.recent.indexOf(b.key); }).slice(0, 5);
     if(!rec.length) return top;
     return top + '<div role="listbox" id="ps-list" aria-label="Recent patients"><div role="group" aria-labelledby="ps-g-recent"><p class="ps-gh" id="ps-g-recent">Recent</p>' +
@@ -33336,9 +33519,9 @@ function psBody(){
   /* safe mode (spec §3): no autocomplete, no candidate cards, no recent list; only an exact identifier, after Enter, gives one row with the name alone */
   if(PS.safe){
     PS.safeHit = null;
-    if(PS.ran !== C.raw) return top + notes + psState('eyeoff', 'Suggestions are hidden in safe mode', 'Press Enter to look up a full PHN, or a full name and date of birth.');
+    if(PS.ran !== C.raw) return top + notes + psState('eyeoff', 'Suggestions are hidden', 'Press Enter to look up a full PHN, or a full name and date of birth.');
     var ex = S.res.filter(function(m){ return m.tier === 3 && m.p.chart; });
-    if(ex.length !== 1) return top + notes + psState('eyeoff', 'No exact match', 'Candidate lists are hidden in safe mode.');
+    if(ex.length !== 1) return top + notes + psState('eyeoff', 'No exact match', 'The names that are close are not shown.');
     PS.safeHit = ex[0].p.key;
     return top + '<div role="listbox" id="ps-list" aria-label="Exact match"><div role="group" aria-labelledby="ps-g-best"><p class="ps-gh" id="ps-g-best">Exact match</p>' + psCard(ex[0], 'best') + '</div></div>';
   }
@@ -33522,14 +33705,15 @@ function psClose(keepFocus){
   var op = PS.opener; PS.opener = null;
   if(keepFocus !== true && op && document.contains(op) && op.getClientRects().length) op.focus({preventScroll:true});
 }
+function psSafePd(){ var b = document.getElementById('ps-safe-pd'); if(b){ b.setAttribute('aria-checked', String(PS.safe)); b.querySelector('.pd-swv').textContent = PS.safe ? 'On' : 'Off'; } }
 function psSafe(on){
   PS.safe = typeof on === 'boolean' ? on : !PS.safe;
   try { localStorage.setItem('sc-ps-safe', PS.safe ? '1' : '0'); } catch(e){}
   var b = document.getElementById('ps-safe-tb'); if(b){ b.setAttribute('aria-pressed', String(PS.safe)); b.classList.toggle('on', PS.safe); }
-  document.body.classList.toggle('ps-safe-on', PS.safe);
+  document.body.classList.toggle('ps-safe-on', PS.safe); psSafePd();
   PS.active = ''; PS.hover = '';
   if(PS.open) psRender();
-  toast(PS.safe ? 'Safe mode on: patient suggestions and recent lists are hidden' : 'Safe mode off');
+  toast(PS.safe ? 'Patient names are hidden in search' : 'Patient names show in search again');
 }
 
 /* ---------- chart states (spec §8) and the action blocks ---------- */
@@ -33670,7 +33854,7 @@ function psGateClose(g){ var isRx = g.parentNode.id === 'rx-sheet'; g.removeAttr
     tb.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === 'ArrowDown'){ e.preventDefault(); go(); } });
   }
   paintPd(document.querySelector('.topbar')); paintPd(document.getElementById('ps-ov'));
-  if(PS.safe){ var sb = document.getElementById('ps-safe-tb'); if(sb){ sb.setAttribute('aria-pressed', 'true'); sb.classList.add('on'); } document.body.classList.add('ps-safe-on'); }
+  if(PS.safe){ var sb = document.getElementById('ps-safe-tb'); if(sb){ sb.setAttribute('aria-pressed', 'true'); sb.classList.add('on'); } document.body.classList.add('ps-safe-on'); psSafePd(); }
   /* the shared drawer stack: Escape closes the top layer, Tab stays inside */
   var ov = document.getElementById('ps-ov');
   if(ov && typeof DRW_CLOSE !== 'undefined'){
@@ -34134,11 +34318,11 @@ function ctSeen(p, out, crit){ var d = ptlGet(); d.bpSeen = d.bpSeen || {}; d.bp
   renderChartAlerts = function(name){
     var r = _al.apply(this, arguments), s = !CS.empty && name ? ctSum(ctPat(name)) : null; if(!s || !s.open || ctChart(s.p) !== name) return r;
     var c = s.open === 'critical', el = document.getElementById(c ? 'vc-alerts' : 'vc-signoff'); if(!el) return r;
-    if(el.hidden || !el.innerHTML){ el.hidden = false; el.innerHTML = '<h3 class="cs-h3" id="' + (c ? 'cs-na-h' : 'cs-so-h') + '">' + (c ? 'Needs attention' : 'To sign off') + '</h3><div class="cv2-na-cols" aria-hidden="true"><span>Severity</span><span>Finding</span><span>Reference</span><span>Received</span><span></span></div>'; }
+    if(el.hidden || !el.innerHTML){ el.hidden = false; el.innerHTML = '<h3 class="cs-h3" id="' + (c ? 'cs-na-h' : 'cs-so-h') + '">' + (c ? 'Needs attention' : 'To sign off') + '</h3><div class="cv2-na-cols" aria-hidden="true">' + CRI_COLS + '</div>'; }
     var w = c ? 'Critical' : 'To review', v = c ? s.hot.v : s.av, x = c ? s.hot.x : s.L[s.L.length - 1];
-    el.insertAdjacentHTML('beforeend', '<div class="cs-group"><div class="vca-row v2-nar cs-' + (c ? 'crit' : 'todo') + '"><span class="ic vca-ic" role="img" aria-label="' + w + '" data-pdic="' + (c ? 'crit' : 'alert') + '"></span><div class="vca-main"><p class="v2-na-k">' + w + '</p><span class="cv2-na-sev" aria-hidden="true">' + SC.html.apply(SC, ctTagOf(s)) + '</span>' +
-      '<p class="vca-t"><span class="cv2-fv"><b>' + (c ? 'Home blood pressure' : 'Home blood pressure, average') + '</b> <span class="vca-v">' + ctBP(v) + ' mmHg</span></span><span class="v2-na-ref"><span class="cv2-refk">Reference </span>&lt;' + (c ? ctBP(s.T.crit) : s.av[0] >= s.T.review[0] || s.av[1] >= s.T.review[1] ? ctBP(s.T.review) : s.T.risk + ' systolic') + '</span><span class="cv2-na-dt"><span class="vh">Received </span>' + ctWhen(x) + '</span></p></div>' +
-      '<div class="cs-side"><p class="cs-stage">' + csIc('clock') + '<span>Not reviewed</span></p><button type="button" class="cv2-na-go" onclick="ctOpen(PC_CURRENT)" aria-haspopup="dialog" title="Open the readings"><span class="vh">Review readings</span>' + csIc('chevr') + '</button></div></div></div>');
+    el.insertAdjacentHTML('beforeend', '<div class="cs-group">' + criRow({lv:c ? 'critical' : '', flag:SC.html.apply(SC, ctTagOf(s)), js:'ctOpen(PC_CURRENT)', label:'Open readings', title:'Open the home blood pressure readings',
+      when:'<div class="ri-when"><span data-tt="Received">' + csEsc(ctWhen(x)) + '</span><span class="ri-by">Patient portal</span></div>',
+      rep:'<div class="ri-sect"><div class="ri-cat">Home blood pressure</div><div class="ri-o ' + (c ? 'ri-fc' : 'ri-fa') + '"><span class="ri-v ri-vg"><span class="ri-vn">' + (c ? 'Reading' : '7-day average') + '</span><span class="ri-vv"><span class="ri-nb"><b class="ri-b">' + ctBP(v) + ' mmHg</b></span> <span class="ri-rg">(&lt;' + (c ? ctBP(s.T.crit) : s.av[0] >= s.T.review[0] || s.av[1] >= s.T.review[1] ? ctBP(s.T.review) : s.T.risk + ' systolic') + ')</span></span></span></div></div>'}) + '</div>');
     paintPd(el); return r;
   };
 })();
